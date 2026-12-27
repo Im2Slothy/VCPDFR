@@ -1,9 +1,13 @@
+#include "arrestscene.h"
 #include "mdt.h"
 #include "police.h"
 #include "hud.h"
 #include "radio.h"
+#include "repair.h"
+#include "shiftscreen.h"
 #include "fleet.h"
 #include "clearway.h"
+#include "lang.h"
 #include "offroad.h"
 #include "api.h"
 
@@ -42,6 +46,8 @@ bool owner()
 // Nothing in here waits: it also runs in the handler before a reload, where a script can't.
 void shutdownWorld()
 {
+  shiftscreen::clear(); // first: you're yourself again, where you stood
+  repair::clear();
   mdt::clear();
   ambient::clear();
   dispatch::clear();
@@ -53,6 +59,7 @@ void shutdownWorld()
   partner::clear();
   pursuit::clear();
   transport::clear();
+  arrestscene::clear();
   coroner::clear();
   fire::clear();
   tow::clear();
@@ -368,7 +375,7 @@ void openVehicles()
                                            duty::save();
                                            core::notify("Saved (%d saved).", fleet::savedCount(dept));
                                          }));
-              items.push_back(ui::action("Swap my patrol car", "A new patrol car built like a saved one, beside you.",
+              items.push_back(ui::action("Swap my patrol car", "A new one beside you: built like a saved car, or the undercover car you picked.",
                                          [] {
                                            fleet::clearPreview();
                                            duty::newPatrolCar();
@@ -385,6 +392,9 @@ void changeUnits()
 void openSettings()
 {
   ui::push({"Settings", [](ui::Items& items) {
+              items.push_back(ui::link("Language", "What LPDFR shows in your language, and how to make a translation yourself.",
+                                       lang::openPage));
+              items.back().value = [] { return lang::current(); };
               items.push_back(ui::link(core::fmt("Plugins (%d)", api::pluginCount()),
                                        "The plugins in mods\\lpdfr\\plugins and whether each one loaded.", [] {
                                          ui::push({"Plugins", [](ui::Items& rows) { api::addPluginRows(rows); }});
@@ -834,7 +844,7 @@ void buildRoot(ui::Items& items)
     }, "Your callsign on the radio."));
     items.push_back(ui::colored(ui::action("Go on duty...",
                                            "Pick your agency (" + duty::shortName(duty::jurisdiction()) +
-                                               " here, or any other), your uniform, and start your shift.",
+                                               " here, or any other), your uniform and your car, and start your shift.",
                                            [] {
                                              duty::openClockIn();
                                            }),
@@ -912,7 +922,12 @@ void buildRoot(ui::Items& items)
     records::open();
   }));
 
+  repair::addRows(items);
+
   items.push_back(ui::section("Shift"));
+  items.push_back(ui::link("Undercover cars", "Drive an unmarked car: no livery, no roof bar, the lights hidden. It's parked beside you.",
+                           [] { duty::openUndercover(); }));
+  items.back().value = [] { return duty::undercoverChoice(); };
   items.push_back(ui::link("Shift report", "Arrests, citations, calls and pursuits.", openReport));
   items.push_back(ui::link("Career", "Rank, certifications, commendations and transfers.", [] { career::open(); }));
   items.push_back(ui::link("Controls", "Keys and buttons.", openControls));
@@ -1507,7 +1522,11 @@ int g_keptFrames = 0;    // frames the second fiber drew in its place (the perf 
 void drawWaiting()
 {
   ui::keepFromGame();
-  if (mdt::up())
+  if (shiftscreen::up())
+    shiftscreen::redraw();
+  else if (repair::up())
+    repair::redraw();
+  else if (mdt::up())
     mdt::redraw();
   else if (duty::on() && core::now() - g_lastStatusAt < 30.0)
   {
@@ -1515,7 +1534,7 @@ void drawWaiting()
     drawPlates();
   }
   hud::draw(core::now());
-  if (!ui::isOpen())
+  if (!ui::isOpen() && !repair::up())
     ui::drawHints();
   g_drawn = true;
 }
@@ -1591,6 +1610,7 @@ void stopWorld()
 void reloadSettings()
 {
   core::reloadUnits();
+  lang::load();
   duty::load();
   partner::load();
   motorpool::load();
@@ -1602,10 +1622,12 @@ void reloadSettings()
   holster::reload();
   shouldermic::reload();
   mdt::reload();
+  shiftscreen::reload();
   scene::reload();
   wash::reload();
   fleet::reload();
   coroner::reload();
+  arrestscene::reload();
 }
 
 // Before Insert's reload: the game is put back as it was, since the copy that comes next knows nothing of this
@@ -1737,6 +1759,7 @@ void scriptMain()
       g_running = true;
       stopped = false;
       game::removeLeftoverBlips();
+      lang::load();
       duty::load();
       partner::load();
       motorpool::load();
@@ -1767,6 +1790,7 @@ void scriptMain()
       PERF("uniform", uniform::tick(now));
       PERF("duty", duty::tick(now));
       PERF("motorpool", motorpool::tick(now));
+      PERF("arrest", arrestscene::tick(now));
       PERF("contacts", contacts::tick(now));
       PERF("api", api::tick(now));
       PERF("callouts", callouts::tick(now));
@@ -1789,6 +1813,7 @@ void scriptMain()
       PERF("backup", backup::tick(now));
       PERF("discord", discord::tick(now));
       PERF("update", update::tick(now));
+      PERF("lang", lang::tick(now));
       playing::tick();
       PERF("court", court::tick(now));
       PERF("criminals", criminals::tick(now));
@@ -1806,22 +1831,29 @@ void scriptMain()
                                              contacts::stoppedCount() > 0 || contacts::custodyCount() > 0 ||
                                              voice::transmitting()));
       PERF("context", handleContext());
-      PERF("keys", handleKeys());
+      if (!repair::up()) // (the window is dark)
+        PERF("keys", handleKeys());
       PERF("hints", addHints(now));
       PERF("keeplights", keepLightBar(now));
     }
     PERF("radio", radio::tick(now));
-    if (game::exists(game::me()) && !ui::isOpen())
+    if (game::exists(game::me()) && !ui::isOpen() && !shiftscreen::up() && !repair::up())
       PERF("marker", drawTargetMarker(now));
+    PERF("start", shiftscreen::tick(now));
+    PERF("repair", repair::tick(now));
     PERF("mdt", mdt::tick(now));
     PERF("ui", ui::tick(now));
     mdt::after();
+    shiftscreen::after();
+    repair::after();
     if (menuWasOpen && !ui::isOpen())
       fleet::clearPreview();
     menuWasOpen = ui::isOpen();
-    PERF("hud", drawHud());
+    if (!repair::up())
+      PERF("hud", drawHud());
     PERF("hudDraw", hud::draw(now));
-    PERF("hintsDraw", ui::drawHints());
+    if (!repair::up())
+      PERF("hintsDraw", ui::drawHints());
     g_drawn = true;
     Perf::frameEnd(now);
     WAIT(0);

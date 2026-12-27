@@ -8,6 +8,7 @@
 //
 // lpdfr.ini: radio_animation = 2 on foot and in vehicles, 1 on foot only, 0 never.
 
+#include "arrestscene.h"
 #include "micarm.h"
 #include "police.h"
 #include "radio.h"
@@ -53,6 +54,9 @@ constexpr uint32_t kLower = 0x5D40B28Du;   // outro: 1.7 s, the hand is down aft
 constexpr uint32_t kLeftArm = 0xB785E4BBu; // leftarmonly_filter: collarbone to fingertips
 constexpr uint32_t kUpperSecondary = 16 | 32, kLoop = 1;
 constexpr double kWaitForHand = 0.7; // you start talking after this at the latest
+constexpr int kHoldMs = 2500;         // the hold clip ends by itself, should nothing else end it (its turn is 1.4 s)
+constexpr double kTooLong = 45.0;     // nobody talks this long: the hand comes down
+constexpr uint64_t kClearSecondary = 0x06DF28F8E8931309ull; // CLEAR_PED_SECONDARY_TASK
 
 int g_mode = 2; // 0 never, 1 on foot, 2 in vehicles too
 bool g_loaded = false, g_missing = false;
@@ -61,7 +65,9 @@ int g_cutShort = 0;
 double g_requestUntil = 0;
 bool g_ready = false; // the clips are in memory
 micarm::State g_arm;
-uint32_t g_clip = 0;
+uint32_t g_clip = 0; // the one asked for last
+double g_nextLook = 0, g_leftSince = 0; // a clip still playing with the hand down
+double g_wantedFrom = 0;
 double g_askedAt = -1e9, g_askedFrom = 0; // a line of yours waits for the hand
 double g_gestureUntil = -1e9;
 std::string g_why; // why the arm isn't free, as last logged
@@ -124,16 +130,48 @@ void release()
   g_requestUntil = 0;
 }
 
-bool playing(const Ped& p)
+bool playing(const Ped& p, uint32_t clip)
 {
-  return g_clip && yes(vh::invoke<uint64_t>(kIsPlayingAnim, p, int32_t(kDict), int32_t(g_clip), int32_t(3)));
+  return clip && yes(vh::invoke<uint64_t>(kIsPlayingAnim, p, int32_t(kDict), int32_t(clip), int32_t(3)));
 }
 
-void stop(const Ped& p)
+// Every clip of the hand that still plays, not only the last one asked for: when the game skips one, the one before it
+// goes on (the hold clip went round for good like that, the hand stuck at the shoulder). TRUE: there was one.
+bool stopAll(const Ped& p)
 {
-  if (playing(p))
-    vh::invoke<void>(kStopAnim, p, int32_t(kDict), int32_t(g_clip), -4.0f);
+  bool any = false;
+  for (uint32_t clip : {kRaise, kHold, kLower})
+    if (playing(p, clip))
+    {
+      vh::invoke<void>(kStopAnim, p, int32_t(kDict), int32_t(clip), -4.0f);
+      any = true;
+    }
   g_clip = 0;
+  return any;
+}
+
+// The hand is down: nothing of it may still play.
+void watch(const Ped& p, double now)
+{
+  if (now < g_nextLook || now - g_arm.since < 0.5) // (its last clip is still fading out)
+    return;
+  g_nextLook = now + 0.25;
+  if (!stopAll(p))
+  {
+    g_leftSince = 0;
+    return;
+  }
+  if (g_leftSince == 0)
+  {
+    g_leftSince = now;
+    core::log("radio mic: a clip was still playing with the hand down: stopped");
+  }
+  else if (now - g_leftSince > 0.6 && game::has(kClearSecondary))
+  {
+    g_leftSince = now;
+    vh::invoke<void>(kClearSecondary, p);
+    core::log("radio mic: ... and it went on: cleared");
+  }
 }
 
 void play(const Ped& p, uint32_t clip, float in, float out, int ms, uint32_t flags, float from = 0.f)
@@ -171,6 +209,8 @@ const char* busy(const Ped& p)
     return "your gun is being drawn or put away";
   if (scene::fistfight())
     return "you're in a fight";
+  if (arrestscene::busy(p))
+    return "your hands are on someone";
   for (const Busy& b : kBusy)
     if (game::has(b.native) && yes(vh::invoke<uint64_t>(b.native, p)))
       return b.what;
@@ -219,8 +259,8 @@ void tick(double now)
   const Ped p = game::me();
   if (g_mode <= 0 || !duty::on() || !available() || !game::exists(p))
   {
-    if (game::exists(p))
-      stop(p);
+    if (game::exists(p) && g_ready)
+      stopAll(p);
     g_arm = {};
     g_measured[0] = g_measured[1] = false;
     g_cutShort = 0;
@@ -231,7 +271,13 @@ void tick(double now)
     return;
 
   const bool ptt = voice::onRadio();
-  const bool wanted = ptt || radio::youTalking() || now - g_askedAt < 0.3 || now < g_gestureUntil;
+  bool wanted = ptt || radio::youTalking() || now - g_askedAt < 0.3 || now < g_gestureUntil;
+  if (!wanted)
+    g_wantedFrom = now;
+  else if (now - g_wantedFrom > kTooLong)
+    wanted = false;
+  if (g_arm.arm == micarm::Arm::Down)
+    watch(p, now);
   if (!wanted && g_arm.arm == micarm::Arm::Down)
   {
     g_why.clear();
@@ -244,7 +290,7 @@ void tick(double now)
     if (*why)
       core::log("radio mic: %s: %s", g_arm.arm == micarm::Arm::Down ? "hand stays down" : "hand let go", why);
   }
-  const bool on = playing(p);
+  const bool on = playing(p, g_clip);
   const float phase = on ? vh::invoke<float>(kAnimTime, p, int32_t(kDict), int32_t(g_clip)) : 0.f;
   const bool back = g_arm.arm == micarm::Arm::Lowering;
   switch (micarm::step(g_arm, wanted, !*why, on, phase, now))
@@ -254,7 +300,7 @@ void tick(double now)
     play(p, kRaise, 0.2f, 0.25f, -1, 0);
     break;
   case micarm::Do::Hold:
-    play(p, kHold, back ? 0.35f : 0.25f, 0.25f, -1, kLoop);
+    play(p, kHold, back ? 0.35f : 0.25f, 0.25f, kHoldMs, kLoop);
     break;
   case micarm::Do::Again:
     play(p, kRaise, 0.25f, 0.25f, -1, 0, micarm::kAgainFrom);
@@ -263,11 +309,11 @@ void tick(double now)
     play(p, kLower, 0.15f, 0.3f, 900, 0); // (the rest of the clip only stands there: your arm is yours again)
     break;
   case micarm::Do::Stop:
-    stop(p);
+    stopAll(p);
     break;
   case micarm::Do::Failed:
     core::log("radio mic: the game didn't play the animation: not tried again for %.1f s", g_arm.notBefore - now);
-    g_clip = 0;
+    stopAll(p);
     break;
   case micarm::Do::Nothing:
     if (g_arm.cutShort > g_cutShort)
@@ -276,6 +322,9 @@ void tick(double now)
         core::log("radio mic: the game ended the clip early; the other one took over");
       g_cutShort = g_arm.cutShort;
     }
+    // The game didn't take the clip that brings it down: the one before it is ended, which lets go of the arm too.
+    if (g_arm.arm == micarm::Arm::Lowering && !g_arm.seen && now - g_arm.since > 0.35 && stopAll(p))
+      core::log("radio mic: the hand came down without its clip");
     if (g_arm.arm == micarm::Arm::AtMic && now - g_arm.since > 0.5)
       measure(p);
     break;
@@ -285,8 +334,8 @@ void tick(double now)
 void clear()
 {
   const Ped p = game::me();
-  if (game::exists(p))
-    stop(p);
+  if (game::exists(p) && g_ready)
+    stopAll(p);
   g_arm = {};
   g_gestureUntil = g_askedAt = -1e9;
   release();

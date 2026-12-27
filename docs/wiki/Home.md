@@ -17,6 +17,7 @@ mode. New here? Start with the [README](../../README.md), then come back for the
 - [Department vehicles](Department-Vehicles.md): how LPDFR copies the real VCPD cars, light bar and all.
 - [Radio and voices](Radio-and-Voices.md): the dispatcher, people talking back, ElevenLabs voices.
 - [Customising](Customising.md): callouts and callout packs, the duty loadout, the console.
+- [Translating](Translating.md): LPDFR in your language, and how to make a translation yourself.
 
 ## Reference
 - [Settings (`lpdfr.ini`)](Settings.md): every setting and what it does.

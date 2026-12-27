@@ -223,6 +223,34 @@ void fighter(const Ped& officer, const Ped& own)
 }
 } // namespace
 
+namespace
+{
+// You are OFFICER from now on, standing at AT; ORIGINAL, your own character, waits out of sight. FALSE: the game wouldn't
+// hand them to you, and nothing has changed.
+bool putOn(const Ped& officer, const Ped& original, Vector3 at, float h, const char* model)
+{
+  game::keep(original);
+  if (!game::takeControl(officer))
+  {
+    core::log("uniform: the game did not hand you %s", model);
+    return false;
+  }
+  game::hide(original, true);
+  game::teleport(original, game::vec(at.x, at.y, at.z - 25.f));
+  game::teleport(officer, at);
+  game::setHeading(officer, h);
+  settle(officer, original);
+  g_original = original;
+  g_officer = officer;
+  game::show(officer);
+  g_home = at;
+  g_showUntil = core::now() + 5.0;
+  store();
+  core::log("uniform: now wearing %s (visible %d)", model, game::visible(officer) ? 1 : 0);
+  return true;
+}
+} // namespace
+
 bool wear(const char* model, bool quiet)
 {
   const Ped self = game::me();
@@ -264,26 +292,19 @@ bool wear(const char* model, bool quiet)
     return false;
   }
   game::keep(officer);
-  game::keep(original);
-  if (!game::takeControl(officer))
+  if (!putOn(officer, original, at, h, o.model))
   {
-    core::log("uniform: the game did not hand you %s", o.model);
     game::removePed(officer);
     return false;
   }
-  game::hide(original, true);
-  game::teleport(original, game::vec(at.x, at.y, at.z - 25.f));
-  game::teleport(officer, at);
-  game::setHeading(officer, h);
-  settle(officer, original);
-  g_original = original;
-  g_officer = officer;
-  game::show(officer);
-  g_home = at;
-  g_showUntil = core::now() + 5.0;
-  store();
-  core::log("uniform: now wearing %s (visible %d)", o.model, game::visible(officer) ? 1 : 0);
   return true;
+}
+
+bool become(const Ped& officer, const char* model)
+{
+  if (wearing() || !game::exists(officer) || game::dead(officer))
+    return false;
+  return putOn(officer, game::me(), game::pos(officer), game::heading(officer), model);
 }
 
 bool respawnAt(Vector3 at, float heading)

@@ -26,6 +26,7 @@ enum class Do
 constexpr double kReach = 0.45;     // into the first clip: the hand is there
 constexpr double kLinger = 0.3;     // between two things you say the hand stays
 constexpr double kNeverPlayed = 0.6;
+constexpr int kSkips = 2; // the game skipped a clip while the hand is up: the other one, this many times in a row
 constexpr double kLowerFor = 1.0;
 constexpr float kRaised = 0.85f;    // this far through the first clip the next one takes over
 constexpr double kRetrySoon = 1.5, kRetryAfter = 20.0; // after it failed; the third time in a row
@@ -43,6 +44,7 @@ struct State
   double notBefore = -1e9;
   bool again = false; // at the microphone with the first clip, not the hold clip
   int fails = 0;      // in a row
+  int skips = 0;      // clips at the microphone the game didn't play, in a row
   int cutShort = 0;   // times the clip at the microphone ended before its turn was over (for the log)
 };
 
@@ -78,9 +80,17 @@ inline Do step(State& s, bool wanted, bool can, bool playing, float phase, doubl
   const bool want = wanted || now - s.wantedAt < kLinger;
   const double age = now - s.since;
   s.seen = s.seen || playing;
+  if (s.seen)
+    s.skips = 0;
+  if (s.arm == Arm::AtMic && !s.seen && want && age > kNeverPlayed && s.skips < kSkips)
+  {
+    ++s.skips; // (the one before it still holds the hand up)
+    return turn(s, now);
+  }
   if ((s.arm == Arm::Raising || s.arm == Arm::AtMic) && !s.seen && age > kNeverPlayed)
   {
     enter(s, Arm::Down, now);
+    s.skips = 0;
     s.notBefore = now + (++s.fails % 3 ? kRetrySoon : kRetryAfter);
     return Do::Failed;
   }

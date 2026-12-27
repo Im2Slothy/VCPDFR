@@ -2,6 +2,7 @@
 // seat; on foot they stay at your shoulder. On a traffic stop they cover the passenger side of the car you pulled
 // over; when someone fights or shoots they take them on; in a foot chase they run the suspect down. Settings
 // (Partner) or the radio page brings one; they go home when your shift ends. lpdfr.ini: partner=1.
+#include "arrestscene.h"
 #include "police.h"
 #include "radio.h"
 #include "fleet.h"
@@ -36,6 +37,8 @@ enum class Doing
 Doing g_doing = Doing::Follow;
 Ped g_target;
 double g_retaskAt = 0;
+Ped g_cuffing; // someone they brought down and are cuffing (arrestscene.cpp)
+double g_cuffUntil = 0;
 
 // Something to say about what they just started doing: once each time it starts (not while it goes on), at most
 // one line every 25 seconds, never one of the last few lines again.
@@ -592,6 +595,8 @@ void tick(double now)
     }
   }
 
+  if (g_cuffing.valid() && (!game::exists(g_p) || game::dead(g_p)))
+    g_cuffing = Ped{};
   if (!game::exists(g_p))
     return;
   if (game::dead(g_p))
@@ -644,6 +649,18 @@ void tick(double now)
     return;
   g_next = now + 0.6;
   informTick(now);
+
+  // Cuffing someone they brought down.
+  if (g_cuffing.valid())
+  {
+    const bool there = game::exists(g_cuffing) && !game::dead(g_cuffing) && contacts::isStopped(g_cuffing);
+    if (there && arrestscene::state(g_cuffing) == arrestscene::State::Busy && now < g_cuffUntil)
+      return;
+    if (there)
+      contacts::arrest(g_cuffing, true, false, "Your partner");
+    g_cuffing = Ped{};
+    g_doing = Doing::Follow, g_retaskAt = now;
+  }
 
   const Ped self = game::me();
   const Vehicle mine = game::myVehicle();
@@ -730,7 +747,16 @@ void tick(double now)
       game::leaveVehicle(g_p);
       return;
     }
-    if (game::dist(game::pos(g_p), game::pos(runner)) < 2.2f)
+    const float reach = game::dist(game::pos(g_p), game::pos(runner));
+    if (reach < 15.f)
+      arrestscene::standBy();
+    if (reach < 3.f && pursuit::tackle(g_p, runner))
+    {
+      g_cuffing = runner;
+      g_cuffUntil = now + 35.0;
+      return;
+    }
+    if (reach < 2.2f)
     {
       pursuit::forceSurrender(runner);
       core::notify("Your partner caught %s!", persona::name(runner).c_str());

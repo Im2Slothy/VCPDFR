@@ -1,6 +1,7 @@
 #include "input.h"
 
 #include "game.h"
+#include "padhold.h"
 
 #include <algorithm>
 #include <mutex>
@@ -230,6 +231,63 @@ bool playStationPad()
   static Fn fn = reinterpret_cast<Fn>(GetProcAddress(GetModuleHandleA("ViceHook.dll"), "getPadKind"));
   return fn && fn() == 2; // VH_PAD_PLAYSTATION
 }
+
+// ---- Buttons kept from the game ----
+int g_padHold = 1; // lpdfr.ini pad_hold: 0 ViceHook's way only, 1 the game's actions switched off too on a PlayStation pad, 2 only that, on any pad
+padhold::Held g_held;
+constexpr uint64_t kDisableControl = 0xF863094301664992ull; // DISABLE_CONTROL_ACTION
+constexpr uint64_t kJustPressed = 0xE224B6D0A7FBE8EFull;    // IS_CONTROL_JUST_PRESSED
+
+const uint32_t* actionHashes()
+{
+  static uint32_t h[std::size(padhold::kActions)] = {};
+  if (!h[0])
+    for (size_t i = 0; i < std::size(h); ++i)
+      h[i] = core::joaat(padhold::kActions[i].name);
+  return h;
+}
+
+// The game's own actions on these buttons do nothing in this frame. (Group 0 is playing, 2 the game's own menus.)
+void switchOff(Buttons buttons, bool menu)
+{
+  if (!buttons || !game::has(kDisableControl) || !(g_padHold == 2 || (g_padHold == 1 && playStationPad())))
+    return;
+  const uint32_t* h = actionHashes();
+  for (size_t i = 0; i < std::size(padhold::kActions); ++i)
+    if (padhold::off(padhold::kActions[i], buttons, menu))
+      for (int32_t group : {0, 2})
+        vh::invoke<void>(kDisableControl, group, h[i], TRUE);
+  static bool s_said = false;
+  if (!s_said)
+    core::log("pad: %s: the game's own actions on the d-pad, A and B are switched off while LPDFR uses them",
+              playStationPad() ? "a PlayStation controller" : "pad_hold = 2");
+  s_said = true;
+}
+
+// A button of LPDFR's went down by itself and one of the game's actions with it: one that isn't switched off yet.
+void watch(Buttons pressed)
+{
+  static bool s_told[std::size(padhold::kActions)] = {};
+  if (!game::has(kJustPressed) || !(g_padHold == 2 || (g_padHold == 1 && playStationPad())))
+    return;
+  const uint32_t* h = actionHashes();
+  for (size_t i = 0; i < std::size(padhold::kActions); ++i)
+    if (padhold::kActions[i].when == padhold::When::Watch && !s_told[i] &&
+        (vh::invoke<uint64_t>(kJustPressed, int32_t(0), h[i]) & 0xFF))
+    {
+      s_told[i] = true;
+      core::log("pad: button %04X is LPDFR's now, and the game took it for %s", unsigned(pressed), padhold::kActions[i].name);
+    }
+}
+
+// The d-pad, A and B (or some of them) are LPDFR's in this frame.
+void keep(Buttons buttons, bool menu)
+{
+  if (g_padHold != 2)
+    blockGameInput(VH_BLOCK_PAD_NAV);
+  g_held.take(buttons, g_padPrev, menu, core::now());
+  switchOff(buttons, menu);
+}
 }
 
 std::string padLabel(const std::string& xbox)
@@ -266,6 +324,7 @@ void load(const core::Ini& ini)
     g_modifier = parsePad(ini.get("pad_modifier"), g_modifier);
   const std::string mode = ini.get("prompts", "auto");
   g_promptMode = mode == "keyboard" ? 1 : mode == "pad" ? 2 : 0;
+  g_padHold = ini.geti("pad_hold", 1);
 }
 
 void save(core::Ini& ini)
@@ -489,6 +548,13 @@ void tick(double now, bool menuOpen)
   const bool echo = (g_keysDown > 0 && now - g_lastKeyboard < 1.0) || now - g_lastKeyboard < 0.3;
   const Buttons b = buttonsOf(pad), was = g_padPrev;
   g_padPrev = b;
+  if (const Buttons kept = g_held.tick(b, now))
+  {
+    switchOff(kept, g_held.menu);
+    const Buttons pressed = b & ~was;
+    if ((pressed & kept) && !(pressed & ~kept))
+      watch(pressed);
+  }
   if (echo)
     return;
   // Any pad button pressed, a stick pushed or a trigger pulled: you're on the pad (the prompts show its buttons).
@@ -505,7 +571,7 @@ void tick(double now, bool menuOpen)
   };
   const bool theirs = !menuOpen && !(b & (kDpadUp | kDpadDown | kDpadLeft | kDpadRight)) && (((b & kB) && !ours(kB)) || ((b & kA) && !ours(kA)));
   if (g_modifier && (b & g_modifier) && !theirs && (g_blockWhileHeld || (b & g_pad[int(Action::Menu)])))
-    blockGameInput(VH_BLOCK_PAD_NAV);
+    keep(padhold::kDpad | (ours(kA) ? kA : 0u) | (ours(kB) ? kB : 0u), false);
   auto edge = [&](Buttons bit) {
     return bit && (b & bit) && !(was & bit);
   };
@@ -676,7 +742,7 @@ bool blockHeldMenuKeys()
     }
   if (g_padPrev & (kA | kB))
   {
-    blockGameInput(VH_BLOCK_PAD_NAV);
+    keep(padhold::kAll, true);
     held = true;
   }
   return held;
@@ -786,6 +852,11 @@ std::string promptAdjust()
 const char* actionName(Action a)
 {
   return kActionNames[int(a)];
+}
+
+void keepPad()
+{
+  keep(padhold::kAll, true);
 }
 
 void setBlockWhileHeld(bool on)

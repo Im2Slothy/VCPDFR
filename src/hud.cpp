@@ -3,12 +3,15 @@
 // Everything slides and fades in and out, and text types itself out as it's said.
 #include "hud.h"
 
+#include "lang.h"
+#include "menurows.h"
 #include "police.h"
 #include "ui.h"
 
 #include <cctype>
 #include <cmath>
 #include <deque>
+#include <unordered_map>
 
 namespace hud
 {
@@ -36,8 +39,10 @@ float aspect() // window height over width
 
 float tw(const std::string& s, float size, int font = 0)
 {
-  const float w = font == 0 ? getTextWidth(s.c_str(), size) : 0.f;
-  return w > 0.f ? w : float(s.size()) * size * (font == 2 ? 0.27f : 0.31f);
+  // (Chinese and the like are in none of the fonts: Windows draws them with the same other one in each.)
+  const float letters = langrules::width(s);
+  const float w = font == 0 || letters > float(langrules::letters(s)) ? getTextWidth(s.c_str(), size) : 0.f;
+  return w > 0.f ? w : letters * size * (font == 2 ? 0.27f : 0.31f);
 }
 
 uint32_t fade(uint32_t c, float a)
@@ -76,35 +81,30 @@ std::string firstChars(const std::string& s, size_t n)
   return s.substr(0, std::min(i, s.size()));
 }
 
-// Words into lines no wider than `width` at `size`.
+// Words into lines no wider than `width` at `size`. Kept: a card is drawn every frame, and measuring takes a while.
 std::vector<std::string> wrap(const std::string& s, float size, float width, int font = 0)
 {
-  std::vector<std::string> out;
-  std::string line, word;
-  auto flush = [&] {
-    if (word.empty())
-      return;
-    const std::string trial = line.empty() ? word : line + " " + word;
-    if (!line.empty() && tw(trial, size, font) > width)
-    {
-      out.push_back(line);
-      line = word;
-    }
-    else
-      line = trial;
-    word.clear();
-  };
-  for (char c : s)
-  {
-    if (c == ' ')
-      flush();
-    else
-      word += c;
-  }
-  flush();
-  if (!line.empty())
-    out.push_back(line);
-  return out;
+  if (s.empty())
+    return {};
+  static std::unordered_map<std::string, std::vector<std::string>> kept;
+  static float check = 0.f;
+  const float now = tw("Leonida 0123", 0.0158f); // another one when the window changes size
+  if (std::fabs(now - check) > 1e-6f || kept.size() > 120)
+    kept.clear(), check = now;
+  const std::string key = core::fmt("%.4f|%.4f|%d|", size, width, font) + s;
+  const auto it = kept.find(key);
+  if (it != kept.end())
+    return it->second;
+  return kept[key] = menurows::wrap(s, width, [&](const std::string& t) { return tw(t, size, font); });
+}
+
+// How many characters LINES have together, and how many of them are out AGE seconds into the SECONDS they take.
+size_t typed(const std::vector<std::string>& lines, float age, float seconds)
+{
+  size_t all = 0;
+  for (const std::string& l : lines)
+    all += langrules::letters(l);
+  return age >= seconds ? all : size_t(float(all) * std::max(0.f, age) / seconds);
 }
 
 void poly(std::initializer_list<float> xy, uint32_t c)
@@ -303,7 +303,7 @@ void drawRadio(double now)
     const float in = ease(age / 0.25f), out = std::min(1.f, (life - age) / 0.5f);
     const float a = std::min(in, out);
     const float x = x0 - (1.f - in) * 0.08f;
-    const std::vector<std::string> lines = wrap(t.text, size, w - 0.028f, 3);
+    const std::vector<std::string> lines = wrap(lang::tr(t.text), size, w - 0.028f, 3);
     const float bodyH = lineH * float(lines.size()) + 0.026f;
     const float h = headH + bodyH;
     drawRect(x + 0.003f, y + 0.005f, w, h, fade(0x00000070, a));
@@ -315,7 +315,7 @@ void drawRadio(double now)
     drawRect(ix + 0.0015f, iy + 0.006f, 0.006f, 0.005f, fade(0x0D1A14FF, a)); // its screen
     drawRect(ix + 0.006f, iy - 0.002f, 0.0012f, 0.007f, fade(0x9CF0B0FF, a)); // antenna
     const bool typing = age < typeTime;
-    text(core::fmt("CH 1  \xC2\xB7  %s", t.from.c_str()), ix + 0.016f, y + 0.0055f, 0.0128f, fade(0x9CF0B0FF, a), 0, 3);
+    text(lang::tr(core::fmt("CH 1  \xC2\xB7  %s", t.from.c_str())), ix + 0.016f, y + 0.0055f, 0.0128f, fade(0x9CF0B0FF, a), 0, 3);
     // signal bars, and TX blinking while it's coming in
     for (int b = 0; b < 4; ++b)
     {
@@ -327,7 +327,7 @@ void drawRadio(double now)
     // body: the words, typed as they come in; a waveform while they do
     vgrad(x, y + headH, w, bodyH, fade(0x08130DE8, a), fade(0x050B08E8, a), 5);
     drawRect(x, y + headH, 0.0028f, bodyH, fade(t.from == "DISPATCH" ? 0x2FBF71FF : 0x3D7BFFFF, a));
-    const size_t shown = size_t(std::max(0.f, age) * kRadioCps);
+    const size_t shown = typed(lines, age, typeTime);
     size_t used = 0;
     float ly = y + headH + 0.006f;
     for (const std::string& l : lines)
@@ -336,7 +336,7 @@ void drawRadio(double now)
         break;
       const std::string part = firstChars(l, shown - used);
       text(part, x + 0.012f, ly, size, fade(0xC4F7D2FF, a), 0, 3);
-      used += l.size() + 1;
+      used += langrules::letters(l);
       ly += lineH;
     }
     const float wy = y + headH + bodyH - 0.010f;
@@ -364,14 +364,15 @@ void drawDialogue(double now)
     return;
   const float a = std::min(ease(age / 0.2f), std::min(1.f, (life - age) / 0.45f));
   const float w = 0.46f, size = 0.0195f, lineH = 0.026f;
-  const std::vector<std::string> lines = wrap(g_line.line, size, w - 0.04f);
+  const std::vector<std::string> lines = wrap(lang::tr(g_line.line), size, w - 0.04f);
   const float youH = g_line.you.empty() ? 0.f : 0.024f;
   const float h = 0.012f + youH + 0.026f + lineH * float(lines.size()) + 0.018f * float(g_line.notes.size()) + 0.010f;
   const float x = 0.5f - w * 0.5f;
   const float y = (g_under ? (ui::hintsUp() ? 0.893f : 0.985f) : 0.865f) - h - (1.f - ease(age / 0.25f)) * 0.02f;
   g_dialogueTop = 0.865f - h;
   const uint32_t moodColor = g_line.mood == 2 ? 0xFF5A4BFF : g_line.mood == 1 ? 0xFFC43DFF : g_line.mood < 0 ? 0x6FA8FFFF : 0x4BE38AFF;
-  const char* moodTag = g_line.mood == 2 ? "HOSTILE" : g_line.mood == 1 ? "NERVOUS" : g_line.mood < 0 ? "OFFICER" : "CALM";
+  const std::string moodTag = lang::tr(g_line.mood == 2 ? "HOSTILE" : g_line.mood == 1 ? "NERVOUS" : g_line.mood < 0 ? "OFFICER" : "CALM");
+  const std::string speaker = lang::tr(g_line.speaker, false);
   drawRect(x + 0.003f, y + 0.005f, w, h, fade(0x00000060, a));
   vgrad(x, y, w, h, fade(0x0E1628E8, a), fade(0x060A14E8, a), 6);
   drawRect(x, y, 0.0035f, h, fade(moodColor, a));
@@ -379,31 +380,32 @@ void drawDialogue(double now)
   float ty = y + 0.008f;
   if (!g_line.you.empty())
   {
-    text("YOU", x + 0.016f, ty + 0.002f, 0.0115f, fade(0x6FA8FFFF, a), 0, 2);
-    text("\xE2\x80\x9C" + g_line.you + "\xE2\x80\x9D", x + 0.040f, ty, 0.0148f, fade(0xA9B6C8FF, a), 0, 4);
+    const std::string you = lang::tr("YOU");
+    text(you, x + 0.016f, ty + 0.002f, 0.0115f, fade(0x6FA8FFFF, a), 0, 2);
+    text("\xE2\x80\x9C" + lang::tr(g_line.you) + "\xE2\x80\x9D", x + std::max(0.040f, 0.022f + tw(you, 0.0115f, 2)), ty, 0.0148f, fade(0xA9B6C8FF, a), 0, 4);
     ty += youH;
   }
   circle(x + 0.020f, ty + 0.010f, 0.0045f, fade(moodColor, a));
-  text(g_line.speaker, x + 0.030f, ty, 0.0195f, fade(moodColor, a), 0, 2);
-  const float nameW = tw(g_line.speaker, 0.0195f, 2);
+  text(speaker, x + 0.030f, ty, 0.0195f, fade(moodColor, a), 0, 2);
+  const float nameW = tw(speaker, 0.0195f, 2);
   const float tagW = tw(moodTag, 0.0105f) + 0.010f;
   rounded(x + 0.036f + nameW, ty + 0.003f, tagW, 0.016f, 0.004f, fade((moodColor & 0xFFFFFF00u) | 0x40u, a));
   text(moodTag, x + 0.036f + nameW + tagW * 0.5f, ty + 0.0045f, 0.0105f, fade(moodColor, a), 1);
   ty += 0.026f;
-  const size_t shown = size_t(std::max(0.f, age) * kTalkCps);
+  const size_t shown = typed(lines, age, typeTime);
   size_t used = 0;
   for (const std::string& l : lines)
   {
     if (used >= shown)
       break;
     text(firstChars(l, shown - used), x + 0.020f, ty, size, fade(0xFFFFFFFF, a));
-    used += l.size() + 1;
+    used += langrules::letters(l);
     ty += lineH;
   }
   if (age >= typeTime)
     for (const std::string& n : g_line.notes)
     {
-      text(n, x + 0.020f, ty, 0.0145f, fade(0xFFC43DFF, a));
+      text(lang::tr(n), x + 0.020f, ty, 0.0145f, fade(0xFFC43DFF, a));
       ty += 0.018f;
     }
 }
@@ -476,7 +478,8 @@ void drawPtt(double now)
     bottom = radioMode ? "CH 1  \xC2\xB7  DISPATCH  \xC2\xB7  speak now" : "Speak now: ask, order or just talk";
   }
   const float barsW = 0.050f;
-  std::string b2 = bottom;
+  top = lang::tr(top);
+  std::string b2 = lang::tr(bottom, !result); // (not what you said yourself)
   const float room2 = w - (tx - x) - barsW - 0.018f;
   if (tw(b2, 0.0128f) > room2)
   {
@@ -520,7 +523,7 @@ void drawNotes(double now)
       break;
     const float age = float(now - it->at);
     const float in = ease(age / 0.25f), a = std::min(in, std::min(1.f, float(kLife - age) / 0.5f));
-    const std::vector<std::string> lines = wrap(it->text, size, w - 0.03f);
+    const std::vector<std::string> lines = wrap(lang::tr(it->text), size, w - 0.03f);
     const float h = lineH * float(lines.size()) + 0.014f;
     const float x = (g_under ? 0.690f : 0.988f) - w + (1.f - in) * 0.06f;
     drawRect(x + 0.003f, y + 0.004f, w, h, fade(0x00000060, a));
@@ -637,7 +640,7 @@ void drawCard(double now)
   poly({tx, tyy, tx - 0.012f, tyy - 0.008f, tx - 0.004f, tyy - 0.006f}, fade(0x0B3A2EFF, a));
   poly({tx, tyy, tx + 0.012f, tyy - 0.008f, tx + 0.004f, tyy - 0.006f}, fade(0x0B3A2EFF, a));
   text("LEONIDA", x + 0.080f, y + 0.008f, 0.032f, fade(0xFFFFFFFF, a), 0, 1);
-  text(idOnly ? "IDENTIFICATION CARD" : "DRIVER LICENSE", x + w - 0.010f, y + 0.012f, 0.0125f, fade(0xFFE2B0FF, a), 2, 2);
+  text(lang::tr(idOnly ? "IDENTIFICATION CARD" : "DRIVER LICENSE"), x + w - 0.010f, y + 0.012f, 0.0125f, fade(0xFFE2B0FF, a), 2, 2);
   text("USA", x + w - 0.010f, y + 0.032f, 0.0115f, fade(0xFFFFFFC0, a), 2, 2);
   // portrait
   const float phx = x + 0.010f, phy = y + hh + 0.010f, pw = 0.068f, ph = H - hh - 0.062f;
@@ -653,7 +656,7 @@ void drawCard(double now)
   float fy = phy - 0.002f;
   auto field = [&](const char* num, const char* label, const std::string& value, float vx, float vy, float vsize,
                    uint32_t vcol) {
-    text(core::fmt("%s %s", num, label), vx, vy, 0.0095f, fade(0xB3261EFF, a), 0, 2);
+    text(std::string(num) + " " + lang::tr(label), vx, vy, 0.0095f, fade(0xB3261EFF, a), 0, 2);
     text(value, vx, vy + 0.011f, vsize, fade(vcol, a), 0, 2);
   };
   field("4d", idOnly ? "ID NO" : "DL", g_card.number, fx, fy, 0.0175f, 0xB3261EFF);
@@ -676,7 +679,7 @@ void drawCard(double now)
   if (g_card.donor)
   {
     circle(fx + 0.074f, fy + 0.016f, 0.0040f, fade(0xD8262BFF, a));
-    text("DONOR", fx + 0.080f, fy + 0.010f, 0.0115f, fade(0xD8262BFF, a), 0, 2);
+    text(lang::tr("DONOR"), fx + 0.080f, fy + 0.010f, 0.0115f, fade(0xD8262BFF, a), 0, 2);
   }
   // ghost portrait, bottom right
   const float gx = x + w - 0.030f, gy = y + H - 0.050f;
@@ -719,10 +722,10 @@ void statusBar(const Status& s)
   const float lw = 0.112f;
   drawRect(x, y, lw, h, 0x0A1630F0);
   shield(x + 0.009f, y + 0.009f, 0.031f, 0xE8C25AFF, 0x0B1A38FF);
-  text(s.unit, x + 0.031f, y + 0.006f, 0.021f, 0xFFFFFFFF, 0, 2);
+  text(lang::tr(s.unit, false), x + 0.031f, y + 0.006f, 0.021f, 0xFFFFFFFF, 0, 2);
   text(s.callsign, x + 0.031f, y + 0.030f, 0.0125f, 0xA9C1E6FF, 0, 3);
   // the status pill: pulses when something new comes in, flashes in a pursuit
-  const char* name = stateName(s.state);
+  const std::string name = lang::tr(stateName(s.state));
   uint32_t pc = stateColor(s.state);
   if (s.state == State::Pursuit)
     pc = std::fmod(now, 0.6) < 0.3 ? 0xFF2D2DFF : 0x3D7BFFFF;
@@ -739,12 +742,13 @@ void statusBar(const Status& s)
   float chipsW = 0.f;
   std::vector<std::pair<std::string, uint32_t>> chips;
   if (s.custody)
-    chips.push_back({core::fmt("CUSTODY %d", s.custody), 0xFFC43DFF});
+    chips.push_back({lang::tr(core::fmt("CUSTODY %d", s.custody)), 0xFFC43DFF});
   if (s.backup)
-    chips.push_back({core::fmt("UNITS %d", s.backup), 0x6FA8FFFF});
+    chips.push_back({lang::tr(core::fmt("UNITS %d", s.backup)), 0x6FA8FFFF});
   for (const auto& c : chips)
     chipsW += tw(c.first, 0.0105f) + 0.016f;
-  const float clockW = tw(s.shift, 0.0145f, 3) + 0.020f;
+  const std::string shift = lang::tr(s.shift);
+  const float clockW = tw(shift, 0.0145f, 3) + 0.020f;
   const float room = right - clockW - chipsW - tx - 0.006f;
   // Shortened to fit, on whole characters (a cut "\xC2\xB7" would show as a box).
   auto fitTo = [](std::string t, float size, float width) {
@@ -762,13 +766,13 @@ void statusBar(const Status& s)
     return t + "...";
   };
   const std::string title =
-      fitTo((s.code3 ? "CODE 3  \xC2\xB7  " : "") + (s.title.empty() ? std::string("Available for calls") : s.title), 0.0165f, room);
+      fitTo((s.code3 ? lang::tr("CODE 3") + "  \xC2\xB7  " : "") + lang::tr(s.title.empty() ? std::string("Available for calls") : s.title), 0.0165f, room);
   text(title, tx, y + 0.008f, 0.0165f, 0xFFFFFFFF);
-  const std::string where = fitTo(s.where, 0.0122f, room - (s.state == State::Dispatch ? 0.06f : 0.f));
+  const std::string where = fitTo(lang::tr(s.where), 0.0122f, room - (s.state == State::Dispatch ? 0.06f : 0.f));
   if (!s.key.empty() && s.state == State::Dispatch)
   {
     const float iw = ui::buttonIcons(s.key, tx, y + 0.029f, 0.015f, true);
-    text("respond  \xC2\xB7  " + where, tx + iw + 0.004f, y + 0.0295f, 0.0122f, 0xA9B6C8FF);
+    text(lang::tr("respond") + "  \xC2\xB7  " + where, tx + iw + 0.004f, y + 0.0295f, 0.0122f, 0xA9B6C8FF);
   }
   else
     text(where, tx, y + 0.0295f, 0.0122f, 0xA9B6C8FF);
@@ -786,7 +790,7 @@ void statusBar(const Status& s)
   circle(kx, ky, 0.0058f, 0x0D1B36FF);
   drawLine(kx, ky, kx, ky - 0.0045f, 0.0012f, 0xA9C1E6FF);
   drawLine(kx, ky, kx + 0.0028f * aspect() * 1.6f, ky, 0.0012f, 0xA9C1E6FF);
-  text(s.shift, kx + 0.008f, y + 0.017f, 0.0145f, 0xE8EEF8FF, 0, 3);
+  text(shift, kx + 0.008f, y + 0.017f, 0.0145f, 0xE8EEF8FF, 0, 3);
   // bottom: a light bar on Code 3 and in pursuits, a thin line otherwise
   if (s.state == State::Pursuit || (s.code3 && (s.state == State::EnRoute || s.state == State::OnScene)))
   {
@@ -812,10 +816,11 @@ void statusBar(const Status& s)
   if (!s.hint.empty())
   {
     const float in = ease(float(now - g_bar.hintAt) / 0.3f);
-    const float hw = tw(s.hint, 0.0135f) + 0.030f, hx = 0.5f - hw * 0.5f, hy = y + h + 0.004f - (1.f - in) * 0.012f;
+    const std::string hint = lang::tr(s.hint);
+    const float hw = tw(hint, 0.0135f) + 0.030f, hx = 0.5f - hw * 0.5f, hy = y + h + 0.004f - (1.f - in) * 0.012f;
     drawRect(hx, hy, hw, 0.024f, fade(0x0B1220E6, in));
     drawRect(hx, hy, 0.0028f, 0.024f, fade(s.hintColor, in));
-    text(s.hint, hx + 0.016f, hy + 0.005f, 0.0135f, fade(s.hintColor, in));
+    text(hint, hx + 0.016f, hy + 0.005f, 0.0135f, fade(s.hintColor, in));
   }
 }
 
@@ -894,6 +899,7 @@ void idCard(const IdCard& c, double seconds)
 // ---- Reports ----
 struct Report
 {
+  std::string whole; // "Court: Ana Ruiz"
   std::string tag, title;
   std::vector<std::string> lines;
   uint32_t accent = 0x3D7BFFFF;
@@ -912,7 +918,7 @@ void drawReport(double now)
   const float w = 0.30f, size = 0.0152f, lineH = 0.0205f, headH = 0.034f;
   std::vector<std::string> lines;
   for (const std::string& l : r.lines)
-    for (const std::string& part : wrap(l, size, w - 0.034f))
+    for (const std::string& part : wrap(lang::tr(l), size, w - 0.034f))
       lines.push_back(part);
   if (lines.size() > 9)
     lines.resize(9);
@@ -927,10 +933,24 @@ void drawReport(double now)
   // header: a dark band, a tag in the accent colour, the title
   vgrad(x, y, w, headH, fade(0x16294FF0, a), fade(0x0C1A36F0, a), 4);
   drawRect(x, y, w, 0.0012f, fade(0xFFFFFF22, a));
-  const float tagW = tw(r.tag, 0.0118f, 2) + 0.014f;
+  // In another language: the title as a whole, then its tag off the front as in report().
+  std::string tag = r.tag, title = r.title;
+  const std::string said = lang::tr(r.whole);
+  if (said != r.whole)
+  {
+    const size_t colon = said.find(": "), full = said.find("\xEF\xBC\x9A");
+    const size_t cut = std::min(colon, full);
+    if (r.title != r.whole && cut != std::string::npos && cut < 40)
+      tag = lang::upper(said.substr(0, cut)), title = said.substr(cut + (cut == full ? 3 : 2));
+    else
+      tag = lang::tr("REPORT"), title = said;
+  }
+  else
+    tag = lang::tr(r.tag);
+  const float tagW = tw(tag, 0.0118f, 2) + 0.014f;
   rounded(x + 0.010f, y + 0.0085f, tagW, 0.018f, 0.004f, fade(r.accent, a));
-  text(r.tag, x + 0.010f + tagW * 0.5f, y + 0.0095f, 0.0118f, fade(0x0B1220FF, a), 1, 2);
-  text(r.title, x + 0.010f + tagW + 0.008f, y + 0.0085f, 0.0158f, fade(0xFFFFFFFF, a), 0, 2);
+  text(tag, x + 0.010f + tagW * 0.5f, y + 0.0095f, 0.0118f, fade(0x0B1220FF, a), 1, 2);
+  text(title, x + 0.010f + tagW + 0.008f, y + 0.0085f, 0.0158f, fade(0xFFFFFFFF, a), 0, 2);
   // body: the accent down the left, the lines
   drawRect(x, y + headH, 0.0028f, bodyH, fade(r.accent, a));
   float ly = y + headH + 0.010f;
@@ -951,6 +971,7 @@ void report(const std::string& title, const std::vector<std::string>& lines, dou
 {
   // "Court: Ana Ruiz" -> tag COURT, title Ana Ruiz; "Vehicle search" -> tag REPORT, title Vehicle search.
   Report r;
+  r.whole = title;
   const size_t colon = title.find(": ");
   if (colon != std::string::npos && colon < 20)
     r.tag = title.substr(0, colon), r.title = title.substr(colon + 2);
@@ -999,8 +1020,8 @@ void marker(float x, float y, const std::string& label, const std::string& sub)
 {
   g_marker.x = x;
   g_marker.y = y;
-  g_marker.label = label;
-  g_marker.sub = sub;
+  g_marker.label = lang::tr(label);
+  g_marker.sub = lang::tr(sub);
   g_marker.at = core::now();
 }
 

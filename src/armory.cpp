@@ -296,6 +296,15 @@ std::vector<std::vector<uint32_t>> parseLoadout(const std::string& text)
   out.erase(std::remove_if(out.begin(), out.end(), [](const std::vector<uint32_t>& v) { return v.empty(); }), out.end());
   return out;
 }
+
+// lpdfr.ini's duty_loadout, or the one it comes with.
+std::vector<std::vector<uint32_t>> dutyLoadout()
+{
+  core::Ini ini;
+  ini.load(core::iniPath());
+  const std::string text = ini.get("duty_loadout");
+  return parseLoadout(text.empty() ? kDefaultLoadout : text);
+}
 }
 
 uint32_t giveTaser(const Ped& p)
@@ -310,16 +319,11 @@ uint32_t giveTaser(const Ped& p)
 
 int equip(const Ped& p, bool force)
 {
-  core::Ini ini;
-  ini.load(core::iniPath());
-  std::string text = ini.get("duty_loadout");
-  if (text.empty())
-    text = kDefaultLoadout;
   int given = 0;
   std::string names, missing;
   // In your own clothes the weapons go to your own character: theirs are never swapped out for duty ones.
   const bool own = p == game::me() && !uniform::wearing();
-  for (const std::vector<uint32_t>& slot : parseLoadout(text))
+  for (const std::vector<uint32_t>& slot : dutyLoadout())
   {
     // Hashes the game calls weapons first; the others only if none of those could be given (a failed
     // give takes a few seconds).
@@ -354,5 +358,65 @@ int equip(const Ped& p, bool force)
   if (given && weaponparts::dutyLight(p))
     core::notify("Your K17 has its weapon light.");
   return given;
+}
+
+int refill(const Ped& p, int* filled)
+{
+  *filled = 0;
+  std::vector<uint32_t> mine;
+  auto add = [&](uint32_t w) {
+    if (w && std::find(mine.begin(), mine.end(), w) == mine.end() && carried(p, w))
+      mine.push_back(w);
+  };
+  // What hangs on them (hands, hips, back), then the duty weapons, which may be put away where nobody sees them.
+  constexpr uint64_t kWeaponAt = 0x465FE2ABC5781BB4ull; // GET_CURRENT_PED_WEAPON (by attach point)
+  if (game::has(kWeaponAt))
+    for (int point = 0; point < 14; ++point)
+    {
+      alignas(16) uint64_t out[4] = {};
+      if (vh::invoke<uint64_t>(kWeaponAt, p, reinterpret_cast<Any>(out), int32_t(point), FALSE) & 0xFF)
+        add(uint32_t(out[0]));
+    }
+  for (const std::vector<uint32_t>& slot : dutyLoadout())
+    for (uint32_t w : slot)
+      add(w);
+
+  constexpr uint64_t kMaxInClip = 0x15769D055C723003ull, kSetInClip = 0x29A34B68232D56CBull, kByType = 0xAA86B93EC62DDFCEull;
+  int guns = 0;
+  std::string text;
+  std::vector<uint32_t> types;
+  for (uint32_t w : mine)
+  {
+    const uint32_t type = WEAPON::GET_PED_AMMO_TYPE_FROM_WEAPON(p, w);
+    if (!type)
+      continue; // a baton
+    ++guns;
+    if (std::find(types.begin(), types.end(), type) != types.end())
+      continue; // two guns, one kind of ammo
+    types.push_back(type);
+    const int was = game::has(kByType) ? WEAPON::GET_PED_AMMO_BY_TYPE(p, type) : -1;
+    fillAmmo(p, w);
+    const int now = game::has(kByType) ? WEAPON::GET_PED_AMMO_BY_TYPE(p, type) : -1;
+    if (now > was || was < 0)
+      ++*filled;
+    text += core::fmt(" %08X %d -> %d;", w, was, now);
+  }
+  // The gun in their hands is loaded as well.
+  if (guns > 0 && game::armed(p) && game::has(kMaxInClip) && game::has(kSetInClip))
+  {
+    alignas(16) uint64_t out[4] = {};
+    if (vh::invoke<uint64_t>(kWeaponAt, p, reinterpret_cast<Any>(out), int32_t(0), FALSE) & 0xFF)
+    {
+      const uint32_t held = uint32_t(out[0]);
+      const int most = held && carried(p, held) && WEAPON::GET_PED_AMMO_TYPE_FROM_WEAPON(p, held) ? WEAPON::GET_MAX_AMMO_IN_CLIP(p, held) : 0;
+      if (most > 0 && most <= 500)
+      {
+        WEAPON::SET_AMMO_IN_CLIP(p, held, most);
+        text += core::fmt(" %08X in hand loaded with %d;", held, most);
+      }
+    }
+  }
+  core::log("ammo: %d weapon(s) carried, %d take ammo, %d filled:%s", int(mine.size()), guns, *filled, text.c_str());
+  return guns;
 }
 }

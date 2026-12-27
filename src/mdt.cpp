@@ -17,6 +17,7 @@
 
 #include "fleet.h"
 #include "hud.h"
+#include "lang.h"
 #include "mdtcam.h"
 #include "menurows.h"
 #include "police.h"
@@ -253,7 +254,7 @@ float measure(const std::string& s, float size)
   if (it != g_text.words.end())
     return it->second;
   const float w = getTextWidth(s.c_str(), size);
-  return g_text.words[key] = w > 0.f ? w : float(s.size()) * size * 0.31f;
+  return g_text.words[key] = w > 0.f ? w : langrules::width(s) * size * 0.31f;
 }
 
 menurows::Measure measureAt(float size)
@@ -402,7 +403,11 @@ bool startCamera()
   if (game::has(kBoneIndex) && game::has(kBonePos))
   {
     const int bone = vh::invoke<int>(kBoneIndex, g_car, kGlow);
-    if (bone >= 0)
+    if (bone < 0)
+    {
+      core::log("mdt: this car has no laptop in it: shown as a panel");
+      return false;
+    }
     {
       const Axes a = axesOf(g_car);
       const V off = into(a, of(vh::invoke<Vector3>(kBonePos, g_car, int32_t(bone))) - a.at) - g_spot.bone;
@@ -975,7 +980,8 @@ void onInput(const ui::Items& items, int* sel, input::Nav* in)
 // A click on the screen mustn't fire your gun, and these keys and buttons work the pages. Everything else is yours.
 void block()
 {
-  blockGameInput(VH_BLOCK_PAD_NAV | VH_BLOCK_MOUSE | (input::typing() ? VH_BLOCK_KEYBOARD : 0));
+  blockGameInput(VH_BLOCK_MOUSE | (input::typing() ? VH_BLOCK_KEYBOARD : 0));
+  input::keepPad();
   if (!input::typing())
     for (int vk : {VK_UP, VK_DOWN, VK_LEFT, VK_RIGHT, VK_RETURN, VK_BACK, VK_ESCAPE, VK_TAB, VK_PRIOR, VK_NEXT, VK_NUMPAD0,
                    VK_NUMPAD2, VK_NUMPAD4, VK_NUMPAD5, VK_NUMPAD6, VK_NUMPAD8, g_key})
@@ -1034,11 +1040,11 @@ void bootScreen(const Rect& r, double now)
   const float cx = r.x + r.w * 0.5f, y = r.y + r.h * 0.34f;
   shield(cx - 0.036f * k * 0.8f / windowAspect(), y - 0.095f * k, 0.072f * k);
   text("LPDFR MDT", cx, y, 0.040f * k, kWhite, 1, 2);
-  text("LEONIDA MOBILE DATA TERMINAL", cx, y + 0.048f * k, 0.0150f * k, kSoft, 1, 3);
+  text(lang::tr("LEONIDA MOBILE DATA TERMINAL"), cx, y + 0.048f * k, 0.0150f * k, kSoft, 1, 3);
   const float w = r.w * 0.30f;
   rounded(cx - w * 0.5f, y + 0.092f * k, w, 0.006f * k, 0.003f * k, 0x1C2A44FF);
   rounded(cx - w * 0.5f, y + 0.092f * k, std::max(0.004f, w * t), 0.006f * k, 0.003f * k, 0x3D7BFFFF);
-  text(t < 0.5f ? "Connecting to " + g_header.unit + " dispatch" : "Signed in as " + g_header.callsign, cx, y + 0.110f * k, 0.0140f * k,
+  text(lang::tr(t < 0.5f ? "Connecting to " + g_header.unit + " dispatch" : "Signed in as " + g_header.callsign), cx, y + 0.110f * k, 0.0140f * k,
        kDim, 1, 3);
 }
 
@@ -1065,13 +1071,14 @@ void titleBar(const Rect& r)
   const float size = 0.0165f * k, ty = y + (h - size) * 0.5f - 0.001f;
   text(g_header.shift, right, ty, size, 0xE8EEF8FF, 2);
   right -= measure(g_header.shift, size) + 0.010f;
-  const float cs = 0.0140f * k, cw = measure(g_header.state, cs) + 0.014f, ch = 0.024f * k;
+  const std::string state = lang::tr(g_header.state);
+  const float cs = 0.0140f * k, cw = measure(state, cs) + 0.014f, ch = 0.024f * k;
   rounded(right - cw, y + (h - ch) * 0.5f, cw, ch, 0.006f * k, g_header.color);
-  text(g_header.state, right - cw * 0.5f, y + (h - cs) * 0.5f - 0.001f, cs, 0x08101FFF, 1);
+  text(state, right - cw * 0.5f, y + (h - cs) * 0.5f - 0.001f, cs, 0x08101FFF, 1);
   right -= cw + 0.010f;
   text(g_header.callsign, right, ty, size, kGold, 2);
   right -= measure(g_header.callsign, size) + 0.012f;
-  text(fit(g_header.department, 0.0145f * k, std::max(0.f, right - x)), x, y + (h - 0.0145f * k) * 0.5f, 0.0145f * k, 0xC9D6EAFF);
+  text(fit(lang::tr(g_header.department), 0.0145f * k, std::max(0.f, right - x)), x, y + (h - 0.0145f * k) * 0.5f, 0.0145f * k, 0xC9D6EAFF);
 }
 
 void tabs(const Rect& r)
@@ -1088,7 +1095,7 @@ void tabs(const Rect& r)
     if (on)
       rect(r.x, y + 0.007f * k, 0.0022f, h - 0.014f * k, kGold);
     const float size = 0.0182f * k;
-    text(g_tabs[size_t(i)].name, r.x + 0.011f, y + (h - size) * 0.5f - 0.001f, size, on ? kWhite : 0xC4CEDDFF);
+    text(lang::tr(g_tabs[size_t(i)].name), r.x + 0.011f, y + (h - size) * 0.5f - 0.001f, size, on ? kWhite : 0xC4CEDDFF);
     const int n = g_tabs[size_t(i)].count ? g_tabs[size_t(i)].count() : 0;
     if (n > 0)
     {
@@ -1118,10 +1125,10 @@ void trail(const Rect& r, const ui::View& v, float x, float w, float y)
     hit(x, y, bw + 0.010f, h, What::Back);
     at = x + bw + 0.013f;
   }
-  const std::string title = fit(v.path.empty() ? std::string() : v.path.back(), size, x + w - 0.010f - at);
+  const std::string title = fit(v.path.empty() ? std::string() : lang::tr(v.path.back()), size, x + w - 0.010f - at);
   std::string before;
   for (size_t i = 0; i + 1 < v.path.size(); ++i)
-    before += v.path[i] + "  \xE2\x80\xBA  ";
+    before += lang::tr(v.path[i]) + "  \xE2\x80\xBA  ";
   if (!before.empty() && measure(before, size) + measure(title, size) <= x + w - 0.010f - at)
   {
     text(before, at, ty, size, kDim);
@@ -1159,9 +1166,12 @@ void rows(const ui::View& v, float x, float w, float top, float room, double now
       s.link = s.value == ">";
       if (s.value.size() > 4 && s.value.front() == '<' && s.value.back() == '>')
         s.value = s.value.substr(2, s.value.size() - 4), s.both = true;
-      std::string label = it.label;
-      if (it.select && label.size() > 3 && label.compare(label.size() - 3, 3, "...") == 0)
-        label.resize(label.size() - 3);
+      if (!s.toggle && !s.link)
+        s.value = lang::tr(s.value);
+      std::string label = lang::tr(it.label);
+      for (const char* dots : {"...", "\xE2\x80\xA6"}) // ("…": a translation's)
+        while (it.select && label.size() > 3 && label.compare(label.size() - 3, 3, dots) == 0)
+          label.resize(label.size() - 3);
       s.row = &rowOf(label, s.toggle || s.link ? std::string() : s.value, s.toggle ? 0.040f : s.link ? 0.012f : 0.f,
                      w - 0.030f - (s.both ? 0.024f : 0.f), size);
       heights[size_t(i)] = std::min(room, rowH + lineH * float(s.row->lines - 1));
@@ -1178,9 +1188,7 @@ void rows(const ui::View& v, float x, float w, float top, float room, double now
     const bool sel = i == v.sel;
     if (it.header)
     {
-      std::string caps = it.label;
-      for (char& c : caps)
-        c = char(std::toupper(static_cast<unsigned char>(c)));
+      const std::string caps = lang::upper(lang::tr(it.label));
       const float hs = 0.0138f * k;
       text(caps, x + 0.010f, y + rowH - hs * 1.55f, hs, kBlueText);
       const float from = x + 0.010f + (caps.empty() ? 0.f : measure(caps, hs) + 0.006f);
@@ -1191,8 +1199,9 @@ void rows(const ui::View& v, float x, float w, float top, float room, double now
     if (it.text)
     {
       // A box to type in: its name, what's in it, and a blinking line.
-      const float lw = measure(it.label, size) + 0.010f, bx = x + 0.010f + lw, bw = w - 0.020f - lw, bh = h - 0.008f * k;
-      text(it.label, x + 0.010f, y + (h - size) * 0.5f - 0.001f, size, sel ? kWhite : 0xD6DEEAFF);
+      const std::string name = lang::tr(it.label);
+      const float lw = measure(name, size) + 0.010f, bx = x + 0.010f + lw, bw = w - 0.020f - lw, bh = h - 0.008f * k;
+      text(name, x + 0.010f, y + (h - size) * 0.5f - 0.001f, size, sel ? kWhite : 0xD6DEEAFF);
       rounded(bx, y + 0.004f * k, bw, bh, 0.006f * k, sel ? 0x3D7BFFFF : 0xFFFFFF30);
       rounded(bx + 0.0010f, y + 0.0058f * k, bw - 0.0020f, bh - 0.0036f * k, 0.005f * k, 0x050A16FF);
       const float ts = size * 1.08f, by = y + (h - ts) * 0.5f - 0.001f;
@@ -1202,7 +1211,7 @@ void rows(const ui::View& v, float x, float w, float top, float room, double now
         const bool pad = input::device() == input::Device::Pad;
         const std::string how = sel ? (pad && !g_board ? "Press " + input::promptOk() + " to type" : it.hint)
                                     : pad ? "Go up here to search" : "Go up here, or click, to type";
-        text(fit(how, ts * 0.92f, bw - 0.016f), bx + 0.010f, by, ts * 0.92f, 0x66748CFF);
+        text(fit(lang::tr(how), ts * 0.92f, bw - 0.016f), bx + 0.010f, by, ts * 0.92f, 0x66748CFF);
       }
       else
         text(*it.text, bx + 0.007f, by, ts, kWhite);
@@ -1226,7 +1235,7 @@ void rows(const ui::View& v, float x, float w, float top, float room, double now
       const bool on = s.value == "ON";
       const float pw = 0.034f, ph = 0.020f * k, py = y + (h - ph) * 0.5f, ps = 0.0125f * k;
       rounded(right - pw, py, pw, ph, ph * 0.5f, on ? 0x2FBF71FF : 0x3A4456FF);
-      text(s.value, right - pw * 0.5f, py + (ph - ps) * 0.5f - 0.0005f, ps, on ? 0x06140CFF : 0xB8C4D6FF, 1);
+      text(lang::tr(s.value), right - pw * 0.5f, py + (ph - ps) * 0.5f - 0.0005f, ps, on ? 0x06140CFF : 0xB8C4D6FF, 1);
     }
     else if (s.link)
     {
@@ -1271,7 +1280,7 @@ void rows(const ui::View& v, float x, float w, float top, float room, double now
     rounded(x + w - 0.0050f, top + (room - th) * above / std::max(0.001f, all - seen), 0.0032f, th, 0.002f, 0x6F9CFFC0);
   }
   if (n == 0)
-    text("Nothing here", x + 0.010f, top + 0.010f * k, size, kDim);
+    text(lang::tr("Nothing here"), x + 0.010f, top + 0.010f * k, size, kDim);
 }
 
 // The highlighted row in full.
@@ -1288,7 +1297,7 @@ void detail(const ui::View& v, float x, float w, float top, float room)
   const float in = 0.010f, ts = 0.0205f * k, ds = 0.0168f * k;
   float y = top + 0.012f * k;
   const float end = top + room - 0.006f * k;
-  for (const std::string& l : wrapped(it.label, ts, w - in * 2.f))
+  for (const std::string& l : wrapped(lang::tr(it.label), ts, w - in * 2.f))
   {
     if (y + ts > end)
       return;
@@ -1297,7 +1306,7 @@ void detail(const ui::View& v, float x, float w, float top, float room)
   }
   const std::string value = it.value ? it.value() : std::string();
   if (value.size() > 1 && value != "ON" && value != "OFF" && value.front() != '<')
-    for (const std::string& l : wrapped(value, ds, w - in * 2.f))
+    for (const std::string& l : wrapped(lang::tr(value), ds, w - in * 2.f))
     {
       if (y + ds > end)
         return;
@@ -1309,11 +1318,15 @@ void detail(const ui::View& v, float x, float w, float top, float room)
   y += 0.009f * k;
   // A sentence to a line: records read as a list that way.
   std::string part;
-  const std::string& d = it.desc;
+  const std::string d = lang::tr(it.desc);
   for (size_t i = 0; i <= d.size(); ++i)
   {
     const bool stop = i == d.size() || (d[i] == ' ' && i > 0 && d[i - 1] == '.' && part.size() > 12);
-    if (!stop)
+    // (Chinese has no space after its full stop.)
+    const bool full = !stop && part.size() > 12 && part.compare(part.size() - 3, 3, "\xE3\x80\x82") == 0;
+    if (full)
+      --i; // this character starts the next one
+    if (!stop && !full)
     {
       part += d[i];
       continue;
@@ -1348,11 +1361,11 @@ void board(float x, float w, float y)
   for (int row = 0; row < 4; ++row)
     for (int i = 0; i < 10; ++i)
       if (kBoard[row][i] == '\b')
-        key(row, i, i + 1, "DEL", 0.0140f * k);
+        key(row, i, i + 1, lang::tr("DEL"), 0.0140f * k);
       else
         key(row, i, i + 1, std::string(1, kBoard[row][i]), 0.0195f * k);
-  key(4, 0, kDoneFrom, "SPACE", 0.0150f * k);
-  key(4, kDoneFrom, 10, "DONE", 0.0150f * k);
+  key(4, 0, kDoneFrom, lang::tr("SPACE"), 0.0150f * k);
+  key(4, kDoneFrom, 10, lang::tr("DONE"), 0.0150f * k);
 }
 
 void foot(const Rect& r, const ui::View& v, float x, float w)
@@ -1383,8 +1396,9 @@ void foot(const Rect& r, const ui::View& v, float x, float w)
       help.push_back({"Up", "search"});
   }
   float at = x + 0.010f;
-  for (const auto& e : help)
+  for (auto& e : help)
   {
+    e.first = lang::tr(e.first), e.second = lang::tr(e.second);
     const float kw = measure(e.first, size) + 0.009f, ew = measure(e.second, size);
     if (at + kw + 0.004f + ew > x + w - 0.006f)
       break;

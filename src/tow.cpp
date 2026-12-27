@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include "lang.h"
 #include "radio.h"
 #include "fleet.h"
 #include "offroad.h"
@@ -342,8 +343,8 @@ void drawPicker()
     drawLine(x0, y1, x0 + lx, y1, th, c), drawLine(x0, y1, x0, y1 - ly, th, c);
     drawLine(x1, y1, x1 - lx, y1, th, c), drawLine(x1, y1, x1, y1 - ly, th, c);
     const Ped owner = contacts::ownerOf(v);
-    const std::string label = "TOW  \xC2\xB7  " + (owner.valid() ? persona::name(owner) + "'s car" : std::string("This vehicle")) +
-                              "  \xC2\xB7  " + core::distance(game::distTo(v));
+    const std::string label = lang::tr("TOW  \xC2\xB7  " + (owner.valid() ? persona::name(owner) + "'s car" : std::string("This vehicle")) +
+                                       "  \xC2\xB7  " + core::distance(game::distTo(v)));
     const float cw = getTextWidth(label.c_str(), 0.016f) + 0.018f, cx = (x0 + x1) * 0.5f, cy = y0 - 0.036f;
     drawRect(cx - cw * 0.5f + 0.002f, cy + 0.003f, cw, 0.026f, 0x00000070);
     drawRect(cx - cw * 0.5f, cy, cw, 0.026f, 0x0B1220EE);

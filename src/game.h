@@ -112,9 +112,6 @@ bool removeObject(Entity& o);
 int passengerSeats(const Vehicle& v);
 void handsUp(const Ped& p, const Ped& facing, int ms);
 void cuff(const Ped& p);
-// You walk up and cuff the suspect with the game's own arrest animation.
-void arrestAnim(const Ped& officer, const Ped& suspect);
-bool beingArrested(const Ped& p);
 void showCuffs(const Ped& p, bool on);
 bool cuffed(const Ped& p);
 void uncuff(const Ped& p);
@@ -141,14 +138,16 @@ float degreesToRot(float d);
 float halfLength(const Entity& e, float fallback);
 // The model's box around its origin (min and max corners, metres). FALSE when the game won't say.
 bool modelBox(const Entity& e, Vector3* mn, Vector3* mx);
+bool modelBox(uint64_t model, Vector3* mn, Vector3* mx); // (a loaded one)
 // Hitches TRAILER to TRUCK; TRUE once the game reports it hitched.
 bool hitchTrailer(const Vehicle& truck, const Vehicle& trailer);
 // Fixes CHILD to PARENT at OFFSET (parent's right, forward, up) turned by PITCH degrees (nose up > 0).
 void attach(const Entity& child, const Entity& parent, Vector3 offset, float pitch);
 void detach(const Entity& e);
 bool attached(const Entity& e);
-std::vector<Ped> nearbyPeds(float radius, int max);
-std::vector<Vehicle> nearbyVehicles(float radius, int max);
+// (Empty for a few seconds after a teleport, while the place fills up. ATONCE: whoever is there already.)
+std::vector<Ped> nearbyPeds(float radius, int max, bool atOnce = false);
+std::vector<Vehicle> nearbyVehicles(float radius, int max, bool atOnce = false);
 
 void neverWanted(bool on);
 void storyPaused(bool on);

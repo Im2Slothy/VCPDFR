@@ -56,6 +56,9 @@ MODELS = ['stanierg2', 'buffalo6', 'lowline', 'bison1800', 'blast', 'gauntlet4',
 # department's own preset from a special car's (the kit's bull bar, interior set, plate reader and aerial, the number
 # font, the plate, the light set: presets keep the kit's where a street car has its department's).
 ROLLED = {0x635872AA, 0x08C08BC7, 0x3932473B, 0x3DAFD9EE, 0xEE6777A4, 0x0DE015EA, 0xA239AC32, LIGHTS}
+# The interiors with the police laptop in them: those with <model>_int_pol_laptop_mount_1 among their elements.
+LAPTOP_CABINS = {0x6714C937, 0xD50A2E64, 0xBF5402F8, 0xFD9BDB81, 0x7EB55DBA, 0x7D00ED42, 0x7CE5ED10, 0xAD3EAEB5,
+                 0x57B089AF, 0xDE380193, 0x7F85275C}
 MAX_PAIRS, MAX_WHOLE = 64, 256
 
 
@@ -63,8 +66,9 @@ def h(t):
     return int(t, 16) if t and t.startswith('0x') else 0
 
 
-def read(path, with_presets):
-    """A vehicle data file's variation records, part definitions, feature lists and (a model's) presets."""
+def read(path, with_presets, cabins=None):
+    """A vehicle data file's variation records, part definitions, feature lists and (a model's) presets. CABINS: the
+    parts for the slot called INTERIOR go in it, and what each record puts there."""
     recs, presets, feats, parts = {}, [], {}, {}
     for _, e in ET.iterparse(path, events=('end',)):
         if e.tag != 'Item':
@@ -76,6 +80,8 @@ def read(path, with_presets):
                 opts = [(h(o.findtext('_0x8E6612BF')), float(o.findtext('probability') or 0)) for o in s.findall('_0xA12FF3A2/Item')]
                 chains = [[h(i.text) for i in g.findall('Item')] for g in s.findall('_0x47B64A77/Item')]
                 slots.append((h(s.findtext('slot')), opts, chains))
+                if cabins is not None and s.findtext('slot') == 'INTERIOR' and opts:
+                    cabins['records'][h(e.findtext('name'))] = max(opts, key=lambda o: o[1])[0]
             recs.setdefault(h(e.findtext('name')), {
                 'spec': h(e.findtext('_0x954DEE30')), 'slots': slots,
                 'req': [h(i.text) for i in e.findall('_0xB6B97572/_0x3CB87F34/Item')],
@@ -90,6 +96,8 @@ def read(path, with_presets):
             e.clear()
         elif t == '_0x0CAEF606':
             parts[h(e.findtext('name'))] = (h(e.findtext('slot')), [h(i.text) for i in e.findall('_0x61E1E572/Item')])
+            if cabins is not None and e.findtext('slot') == 'INTERIOR':
+                cabins['parts'].add(h(e.findtext('name')))
             e.clear()
     return recs, presets, feats, parts
 
@@ -185,7 +193,8 @@ def main():
         if not paths:
             print(f"// {model}: no vehicleinfo", file=sys.stderr)
             continue
-        recs, presets, mfeats, mparts = read(paths[0], True)
+        cabins = {'records': {}, 'parts': set()}
+        recs, presets, mfeats, mparts = read(paths[0], True, cabins)
         allrecs, feats, parts = dict(crecs), dict(cfeats), dict(cparts)
         allrecs.update(recs)
         feats.update(mfeats)
@@ -256,6 +265,14 @@ def main():
                         continue
                     whole.append(q)
             whole += [p for s, p in sorted(leaf.items()) if p and p not in whole]
+            # The inside: the police presets of the Gauntlet, the Bison 1800 and the Granger hold the unmarked car's,
+            # without the laptop, and Vice City's Stanier none at all. They get the base police record's own (the
+            # likeliest where it rolls two): a patrol car's.
+            cabin = next((cabins['records'][b] for b in bases if b in cabins['records']), 0)
+            if whole and cabin in LAPTOP_CABINS and not LAPTOP_CABINS & set(whole):
+                at = next((i for i, q in enumerate(whole) if q in cabins['parts']), len(whole))
+                whole = [q for q in whole if q not in cabins['parts']]
+                whole.insert(at, cabin)
             pairs = sorted((s, p) for s, p in leaf.items() if p)
             if fp:  # (the slot fitting keeps the factory paint part too: what the department record puts on)
                 pairs = sorted(pairs + [(FACTORY_PAINT, fp)])
@@ -294,4 +311,5 @@ def main():
     print(f"{len(result)} recipes, {problems} preset mismatches", file=sys.stderr)
 
 
-main()
+if __name__ == '__main__':
+    main()

@@ -89,8 +89,20 @@ enum class Kit
   K9,
   Air,
   Swat,
-  Count
+  // The undercover cars, in the order of kUndercoverCars (undercover_cars.inc). New kit goes after them: the career file
+  // keeps what's unlocked by these places.
+  Undercover,
+  Count = Undercover + 8
 };
+constexpr int kUndercover = int(Kit::Count) - int(Kit::Undercover);
+constexpr Kit undercover(int i)
+{
+  return Kit(int(Kit::Undercover) + (i < 0 ? 0 : i >= kUndercover ? kUndercover - 1 : i));
+}
+constexpr bool isUndercover(Kit k)
+{
+  return int(k) >= int(Kit::Undercover) && int(k) < int(Kit::Undercover) + kUndercover;
+}
 struct Issue
 {
   const char* name;
@@ -110,7 +122,16 @@ inline const Issue& issue(Kit k)
       {"K9 unit", "A handler and a police dog: sniffs cars for drugs and runs down suspects on foot.", &Sheet::arrests, 10, "arrests"},
       {"Air support", "A police helicopter when you ask for one. Dispatch still sends it by itself to look for a suspect who got out of sight.",
        &Sheet::pursuits, 15, "pursuits"},
-      {"SWAT", "A van of four armed tactical officers when you ask for them.", &Sheet::callouts, 20, "calls"}};
+      {"SWAT", "A van of four armed tactical officers when you ask for them.", &Sheet::callouts, 20, "calls"},
+      {"Undercover Stanier", "An unmarked sedan, its lights behind the glass.", &Sheet::arrests, 5, "arrests"},
+      {"Undercover Lowline", "An unmarked sedan with lights in the grille and the rear bumper.", &Sheet::stops, 20, "stops"},
+      {"Undercover Montagne", "An unmarked SUV with lights in the grille.", &Sheet::callouts, 12, "calls"},
+      {"Undercover Buffalo", "A quick unmarked sedan with lights in the grille and the rear bumper.", &Sheet::pursuits, 8, "pursuits"},
+      {"Undercover Landstalker", "A big unmarked SUV with lights in the grille and the bumper.", &Sheet::arrests, 25, "arrests"},
+      {"Undercover Granger", "A big unmarked SUV with lights in the grille and down its sides.", &Sheet::callouts, 30, "calls"},
+      {"Undercover Bison 1800", "An unmarked pickup truck with lights all round.", &Sheet::bolo, 3, "BOLO arrests"},
+      {"Undercover Gauntlet", "An unmarked muscle car with lights all round: the fastest of them.", &Sheet::pursuits, 25, "pursuits"}};
+  static_assert(sizeof(kList) / sizeof(kList[0]) == size_t(Kit::Count), "one row for each kit");
   return kList[int(k) % int(Kit::Count)];
 }
 inline bool reached(Kit k, const Sheet& s)

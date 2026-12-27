@@ -57,10 +57,22 @@ bool curbNear(Vector3 around, Vector3* out);
 // uniform: the agency's officer code ("vb", "lc"...): its learned look is fitted.
 Vehicle spawnVehicle(const std::vector<Model>& models, Vector3 at, float heading, const std::string& presetKey,
                      const std::string& uniform = "");
+// ---- Undercover cars ----
+// The game's own unmarked police cars (undercover_cars.inc): no livery, numbers, roof bar or push bar; the lights are
+// behind the glass and in the grille, the laptop and the siren inside. One for each careerrules::undercover(i).
+const char* undercoverName(int i);
+uint64_t undercoverModel(int i);
+std::vector<std::string> undercoverPaints(); // the paints the game gives them, by name
+// Made here, still taking its parts (buildHidden it). Invalid when it couldn't be.
+Vehicle spawnUndercover(int i, int paint, Vector3 at, float heading);
+bool undercover(const Vehicle& v); // one of those
+
 // The first ped model that can be made here.
 Ped spawnPed(const std::vector<std::string>& models, Vector3 at, float heading);
 // A point put on the ground just under it (unchanged when the ground there isn't known).
 Vector3 onGround(Vector3 at);
+// The ground below FROM, however far. FALSE: the game doesn't know it (the place isn't loaded).
+bool groundBelow(Vector3 from, float* z);
 
 // Every tick: rebuilt cars are checked for a few seconds and parts the game changed are fitted again.
 void upkeep(double now);
@@ -79,6 +91,9 @@ bool building(const Vehicle& v);
 // TRUE for a vehicle LPDFR made (your patrol car, units): police cars the game doesn't flag as police (a copy of a
 // real VCPD car is built on the model's own kit, so the game reports it as a plain SUV).
 bool madeHere(const Vehicle& v);
+// After a repair: the parts the car had before it (vparts::list then) that are off or swapped now go back on. How many
+// weren't on (0: all there), -1 when its parts can't be read. byAdd: with the game's own add instead of the fit native.
+int partsBack(const Vehicle& v, const std::vector<uint32_t>& had, bool byAdd, std::string* text);
 // A car whose speed is watched every frame while somebody drives it, and given back when the game takes it off the car
 // from one frame to the next (rolling.h). Every car spawnVehicle makes is one; others are added with this.
 void keepRolling(const Vehicle& v);

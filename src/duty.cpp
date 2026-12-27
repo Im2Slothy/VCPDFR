@@ -1,4 +1,7 @@
+#include "arrestscene.h"
 #include "police.h"
+#include "parking.h"
+#include "shiftscreen.h"
 #include "radio.h"
 #include "fleet.h"
 
@@ -115,6 +118,14 @@ double g_nextRespect = 0;
 
 // The patrol car model picked on the go-on-duty page (0: any of the agency's).
 uint64_t g_startCar = 0;
+Vehicle g_readyCar; // the very car of the start-of-shift screen, while the shift starts
+// The undercover car you drive instead of a marked one (its place in undercover_cars.inc, -1: none), and its paint.
+int g_undercover = -1, g_undercoverPaint = 0;
+// The one you drive now: none while it's locked (career mode on, and your record not there yet).
+int undercoverNow()
+{
+  return g_undercover >= 0 && career::unlocked(careerrules::undercover(g_undercover)) ? g_undercover : -1;
+}
 // Your patrol car for the shift, parked at the curb where you went on duty.
 Vehicle g_patrolCar;
 int g_patrolBlip = 0;
@@ -148,46 +159,44 @@ void removePatrolCar()
   g_patrolCar = Vehicle{};
 }
 
+double g_arrived = -1e9;  // when you were last taken to a station: the street there takes a few seconds to load
+bool g_noCurb = false;    // there was no room for your car near you
+bool g_carOwed = false;   // so it's parked for you as soon as there is
+double g_nextOwed = 0;
+
+// Yours from now on: open, on your map, and it stays.
+void yourCar(const Vehicle& v)
+{
+  removePatrolCar(); // the one you had
+  g_carOwed = false;
+  g_patrolCar = v;
+  game::keep(g_patrolCar);
+  VEHICLE::SET_VEHICLE_DOORS_LOCKED(g_patrolCar, 1);
+  fleet::keyless(g_patrolCar);
+  g_patrolBlip = game::blipAdd(game::pos(g_patrolCar), "blip_style_personal_vehicle", "blip_car");
+}
+
+// A place for your car at a curb near you with room for it: nobody and nothing in the way (parking.h). Rather where you
+// aren't looking: it's built out of sight and then shown.
+bool curbSpot(Vector3* out, float* outHeading)
+{
+  parking::Spot s;
+  g_noCurb = !parking::find(game::pos(game::me()), parking::Size{}, {}, true, &s, g_arrived);
+  if (g_noCurb)
+    return false;
+  *out = s.at, *outHeading = s.heading;
+  return true;
+}
+
 // The new car is made first: the one you had is only given up once there's another. FALSE: none could be made.
 bool spawnPatrolCar()
 {
-  const Vehicle old = g_patrolCar;
-  const Vector3 here = game::pos(game::me());
   Vector3 at;
   float heading = 0.f;
-  // The nearest stretch of road you aren't looking at (the car is built hidden and then shown: it used to appear in
-  // front of you); in your view only when there's no other.
-  bool found = false;
-  for (float away : {14.f, 30.f, 45.f})
-  {
-    Vector3 p;
-    float h = 0.f, sx = 0.f, sy = 0.f;
-    if (!fleet::roadNear(here, away, &p, &h))
-      continue;
-    // Pulled in to the right-hand curb, facing along the road.
-    const float a = h * 0.0174533f;
-    p = game::vec(p.x + std::cos(a) * 3.2f, p.y + std::sin(a) * 3.2f, p.z);
-    // Clear of the car you have: a length further along the road, away from it.
-    if (game::exists(old) && game::dist2d(p, game::pos(old)) < 7.f)
-    {
-      const Vector3 o = game::pos(old);
-      const float fx = -std::sin(a), fy = std::cos(a);
-      const float along = (p.x - o.x) * fx + (p.y - o.y) * fy >= 0.f ? 8.f : -8.f;
-      p = game::vec(p.x + fx * along, p.y + fy * along, p.z);
-    }
-    const bool inView = game::screenPos(game::vec(p.x, p.y, p.z + 0.8f), &sx, &sy);
-    if (!found || !inView)
-      at = p, heading = h;
-    found = true;
-    if (!inView)
-      break;
-  }
-  if (!found)
-  {
-    core::log("patrol car: no road near you");
+  if (!curbSpot(&at, &heading))
     return false;
-  }
   const std::string code = departmentKey();
+  const int under = undercoverNow();
   std::vector<fleet::Model> models =
       fleet::forDepartment(code, departmentCode(), department().find("Sheriff") != std::string::npos);
   // The car picked on the go-on-duty page first.
@@ -199,23 +208,26 @@ bool spawnPatrolCar()
         if (m.key == g_startCar)
           models.insert(models.begin(), m);
   }
-  const Vehicle made = fleet::spawnVehicle(models, at, heading, code, departmentCode());
+  Vehicle made;
+  if (under >= 0)
+    made = fleet::spawnUndercover(under, g_undercoverPaint, at, heading);
+  const bool unmarked = game::exists(made);
+  if (under >= 0 && !unmarked)
+    core::log("patrol car: the undercover %s couldn't be made: a marked car instead", fleet::undercoverName(under));
+  if (!unmarked)
+    made = fleet::spawnVehicle(models, at, heading, code, departmentCode());
   if (!game::exists(made))
   {
     core::log("patrol car: none could be made");
     return false;
   }
-  removePatrolCar(); // the one you had
-  g_patrolCar = made;
-  game::keep(g_patrolCar);
   // Built like the backup cars (the real car's look, light bar, sirens), out of sight until it's whole.
-  fleet::buildHidden(g_patrolCar);
-  VEHICLE::SET_VEHICLE_DOORS_LOCKED(g_patrolCar, 1);
-  fleet::keyless(g_patrolCar);
-  g_patrolBlip = game::blipAdd(game::pos(g_patrolCar), "blip_style_personal_vehicle", "blip_car");
-  core::notify("Your patrol car is being parked %s away (marked on the map): ready in a few seconds.",
+  fleet::buildHidden(made);
+  yourCar(made);
+  core::notify("Your %s is being parked %s away (marked on the map): ready in a few seconds.",
+               unmarked ? core::fmt("undercover %s", fleet::undercoverName(under)).c_str() : "patrol car",
                core::distance(game::distTo(g_patrolCar)).c_str());
-  if (!fleet::agencyKnown(code) && fleet::savedCount(code) == 0)
+  if (!unmarked && !fleet::agencyKnown(code) && fleet::savedCount(code) == 0)
     core::notify("Doesn't look like one of theirs? Get into a real one near the station: LPDFR copies its look.");
   return true;
 }
@@ -236,21 +248,73 @@ bool knowsRealCars(const std::string& code)
   return ini.geti("real_cars_" + code, 0) != 0 && fleet::savedCount(code) > 0;
 }
 
+// The car you picked on the start-of-shift screen: brought to the curb near you when the shift starts somewhere else.
+// FALSE: it's gone, or it didn't get here.
+bool takeReadyCar()
+{
+  const Vehicle car = g_readyCar;
+  g_readyCar = Vehicle{};
+  if (!game::exists(car))
+    return false;
+  const float before = game::distTo(car);
+  if (before > 60.f)
+  {
+    if (!parking::bring(car, g_arrived))
+    {
+      core::log("patrol car: the one you picked didn't come along (it was %.0f m away, %s): another like it", before,
+                game::exists(car) ? "still there" : "gone");
+      Vehicle left = car;
+      if (game::exists(left))
+        game::removeVehicle(left);
+      return false;
+    }
+  }
+  yourCar(car);
+  core::log("patrol car: the one you picked, %.0f m from you (it was %.0f m away)", game::distTo(car), before);
+  return true;
+}
+
 void offerPatrolCar()
 {
+  if (takeReadyCar())
+    return;
   const std::string code = departmentKey();
   if (!givePatrolCar)
   {
     core::notify("Take a patrol car from the station lot.");
     return;
   }
-  if (knowsRealCars(code) || fleet::agencyKnown(code))
+  if (undercoverNow() >= 0 || knowsRealCars(code) || fleet::agencyKnown(code))
   {
     if (spawnPatrolCar())
       return;
+    if (g_noCurb)
+    {
+      g_carOwed = true;
+      g_nextOwed = core::now() + 4.0;
+      core::notify("There's no room to park your patrol car here. It's parked for you as soon as there is.");
+      return;
+    }
   }
   core::notify("Take a patrol car from the station lot. LPDFR copies its look, and from your next shift a car "
                "like it is parked for you.");
+}
+
+// The car there was no room for when the shift started, once you're somewhere with room. In another police car by
+// then, you have one.
+void owedTick(double now)
+{
+  if (!g_carOwed || now < g_nextOwed)
+    return;
+  g_nextOwed = now + 4.0;
+  constexpr uint64_t kLawVehicle = 0x1A222320871FDED3ull;
+  const Vehicle in = game::myVehicle();
+  if (game::exists(in) && !(game::has(kLawVehicle) && (vh::invoke<uint64_t>(kLawVehicle, in) & 0xFF)))
+    return; // (driving somebody's car: when you're out of it)
+  if (!g_on || game::exists(g_patrolCar) || game::exists(in))
+    g_carOwed = false;
+  else if (!spawnPatrolCar() && !g_noCurb)
+    g_carOwed = false; // (there was room, but the game made none)
 }
 
 // Getting into one of the game's own police cars near your station: its exact look (livery, paint, light
@@ -597,6 +661,18 @@ void load()
   neverWantedOnDuty = ini.geti("never_wanted_on_duty", 1) != 0;
   autoStart = ini.geti("auto_start", 1) != 0;
   givePatrolCar = ini.geti("patrol_car", 1) != 0;
+  {
+    // By name: the list may grow.
+    const std::string car = ini.get("undercover_car", ""), paint = ini.get("undercover_paint", "");
+    g_undercover = -1, g_undercoverPaint = 0;
+    for (int i = 0; i < careerrules::kUndercover; ++i)
+      if (car == fleet::undercoverName(i))
+        g_undercover = i;
+    const std::vector<std::string> paints = fleet::undercoverPaints();
+    for (int i = 0; i < int(paints.size()); ++i)
+      if (paint == paints[size_t(i)])
+        g_undercoverPaint = i;
+  }
   const std::string gender = ini.get("officer_gender", "male");
   g_gender = gender == "female" ? 1 : gender == "random" ? 2 : 0;
   g_career.arrests = ini.geti("career_arrests", 0);
@@ -619,6 +695,8 @@ void save()
   ini.seti("callout_distance", callouts::distance);
   ini.seti("auto_start", autoStart ? 1 : 0);
   ini.seti("patrol_car", givePatrolCar ? 1 : 0);
+  ini.set("undercover_car", g_undercover >= 0 ? fleet::undercoverName(g_undercover) : "");
+  ini.set("undercover_paint", fleet::undercoverPaints()[size_t(g_undercoverPaint)]);
   ini.set("officer_gender", g_gender == 1 ? "female" : g_gender == 2 ? "random" : "male");
   ini.seti("auto_callouts", autoCallouts ? 1 : 0);
   ini.seti("callout_minutes", calloutMinutes);
@@ -677,6 +755,7 @@ void set(bool want)
     street::clear();
     pursuit::clear();
     transport::clear();
+    arrestscene::clear();
     coroner::clear();
     fire::clear();
     tow::clear();
@@ -697,6 +776,7 @@ void set(bool want)
     g_department.clear();
     g_pendingDept.clear();
     g_startCar = 0;
+    g_carOwed = false;
     career::shiftEnded();
     radio::call("ten seven, end of watch.");
     radio::say(core::fmt("Copy %s, ten seven. Good work today.", radio::callsignSpoken().c_str()));
@@ -796,26 +876,54 @@ bool goToStation(const Station& s)
   constexpr uint64_t kSafeCoord = 0x75BE663549E37178ull, kSideOfRoad = 0x737FF61BE90B904Eull;
   alignas(16) float out[4] = {0, 0, 0, 0};
   bool ok = false;
-  for (int t = 0; t < 60 && !ok; ++t) // up to ~6 s
+  float ground = 0.f, nearest = 1e9f; // what the game says of the place, for the log
+  const char* how = "a safe place";
+  auto close = [&] {
+    const float d = game::dist2d(game::vec(out[0], out[1], 0.f), game::vec(s.x, s.y, 0.f));
+    nearest = std::min(nearest, d);
+    return out[2] != 0.f && d < 150.f;
+  };
+  for (int t = 0; t < 80 && !ok; ++t) // up to ~8 s
   {
     STREAMING::REQUEST_COLLISION_AT_COORD(high);
     game::waitFrame(100);
     if (t < 8)
       continue; // give the area a moment to stream in
-    const Vector3 probe = game::vec(s.x, s.y, probeZ);
-    ok = game::has(kSafeCoord) &&
-         PATHFIND::GET_SAFE_COORD_FOR_PED(probe, TRUE, Any(reinterpret_cast<uintptr_t>(out)), 16) && out[2] != 0.f;
-    if (!ok && game::has(kSideOfRoad))
-      ok = PATHFIND::GET_POSITION_BY_SIDE_OF_ROAD(probe, -1, Any(reinterpret_cast<uintptr_t>(out))) && out[2] != 0.f;
-    if (ok && game::dist2d(game::vec(out[0], out[1], 0.f), game::vec(s.x, s.y, 0.f)) > 150.f)
-      ok = false;
+    // From the height it's known at, else from the ground there once the game knows it.
+    float z = 0.f;
+    if (s.z == 0.f && fleet::groundBelow(high, &z))
+      ground = z;
+    for (float probe : {probeZ, ground + 1.f})
+    {
+      if (ok || (probe == 1.f && ground == 0.f))
+        continue;
+      const Vector3 at = game::vec(s.x, s.y, probe);
+      ok = game::has(kSafeCoord) &&
+           PATHFIND::GET_SAFE_COORD_FOR_PED(at, TRUE, Any(reinterpret_cast<uintptr_t>(out)), 16) && close();
+      if (!ok && game::has(kSideOfRoad))
+        ok = PATHFIND::GET_POSITION_BY_SIDE_OF_ROAD(at, -1, Any(reinterpret_cast<uintptr_t>(out))) && close();
+    }
+    // Neither after three seconds: the pavement of the nearest road.
+    if (!ok && t >= 30)
+    {
+      Vector3 node{};
+      float h = 0.f;
+      if (fleet::roadAt(game::vec(s.x, s.y, ground != 0.f ? ground : probeZ), &node, &h))
+      {
+        const float a = h * 0.0174533f;
+        out[0] = node.x + std::cos(a) * 5.5f, out[1] = node.y + std::sin(a) * 5.5f, out[2] = node.z;
+        ok = close() && fleet::groundBelow(game::vec(out[0], out[1], node.z + 2.f), &z) && std::fabs(z - node.z) < 3.f;
+        if (ok)
+          out[2] = z, how = "beside the nearest road";
+      }
+    }
   }
   if (!ok && s.z != 0.f)
   {
     // A known spot: stood on it even if the game found no safer place near (beside the sergeant, not on him).
     const float aside = s.locker ? 1.5f : 0.f;
     out[0] = s.x + aside, out[1] = s.y - aside, out[2] = s.z;
-    ok = true;
+    ok = true, how = "its known place";
   }
   // Let go whatever happened meanwhile.
   if (game::exists(me))
@@ -828,7 +936,14 @@ bool goToStation(const Station& s)
     core::log("station: the game changed your character on the way");
     ok = false;
   }
-  core::log("station: %s %s (%.1f, %.1f, %.1f)", s.name.c_str(), ok ? "reached" : "not reachable", out[0], out[1], out[2]);
+  if (ok)
+  {
+    g_arrived = core::now();
+    core::log("station: %s reached (%.1f, %.1f, %.1f), %s", s.name.c_str(), out[0], out[1], out[2], how);
+  }
+  else
+    core::log("station: %s not reachable: the ground there %.1f, the nearest place the game gave %.0f m off", s.name.c_str(), ground,
+              nearest);
   return ok;
 }
 
@@ -844,6 +959,7 @@ void clearAfterDeath()
   k9::clear();
   pursuit::clear();
   transport::clear();
+  arrestscene::clear();
   coroner::clear();
   fire::clear();
   tow::clear();
@@ -912,6 +1028,72 @@ Vehicle patrolCar()
   return game::exists(g_patrolCar) ? g_patrolCar : Vehicle{};
 }
 
+std::string undercoverChoice()
+{
+  const int i = undercoverNow();
+  if (i < 0)
+    return "Off";
+  std::string paint = fleet::undercoverPaints()[size_t(g_undercoverPaint)];
+  if (!paint.empty())
+    paint[0] = char(std::tolower(static_cast<unsigned char>(paint[0])));
+  return std::string(fleet::undercoverName(i)) + ", " + paint;
+}
+
+bool lowProfile()
+{
+  const Vehicle v = game::myVehicle();
+  return game::exists(v) && fleet::undercover(v) && !game::sirenOn(v) && lightbar::stage() == 0;
+}
+
+void openUndercover()
+{
+  // Picked: parked beside you on duty, else kept for the shift you're about to start.
+  static const auto pick = [](int i) {
+    g_undercover = i;
+    save();
+    core::log("patrol car: %s picked", i >= 0 ? ("undercover " + undercoverChoice()).c_str() : "a marked car");
+    if (g_on)
+    {
+      ui::close();
+      newPatrolCar();
+      return;
+    }
+    if (i >= 0 && !givePatrolCar)
+      core::notify("Turn on \"Park a patrol car for me\" to start your shift with it.");
+    ui::pop();
+  };
+  ui::push({"Undercover cars", [](ui::Items& items) {
+              const int now = undercoverNow();
+              items.push_back(ui::choice("Colour", fleet::undercoverPaints(), &g_undercoverPaint,
+                                         "The colours the game gives its own unmarked police cars. Pick the colour, then the car.",
+                                         [](int) { save(); }));
+              items.back().adjust = [step = items.back().adjust](int dir) {
+                step(dir);
+                save();
+              };
+              items.push_back(ui::action("A marked car",
+                                         g_on ? "Your department's own patrol car, parked beside you."
+                                              : "Your department's own patrol car.",
+                                         [] { pick(-1); }));
+              items.back().value = [now] { return std::string(now < 0 ? "In use" : ""); };
+              items.push_back(ui::section("Undercover"));
+              for (int i = 0; i < careerrules::kUndercover; ++i)
+              {
+                const careerrules::Kit kit = careerrules::undercover(i);
+                if (!career::unlocked(kit))
+                {
+                  career::lockedRows(items, {kit});
+                  continue;
+                }
+                items.push_back(ui::action(fleet::undercoverName(i),
+                                           std::string(careerrules::issue(kit).gives) +
+                                               (g_on ? " Select to have it parked beside you." : " Select to start your shift in it."),
+                                           [i] { pick(i); }));
+                items.back().value = [now, i] { return std::string(now == i ? "In use" : ""); };
+              }
+            }});
+}
+
 void newPatrolCar()
 {
   if (!g_on)
@@ -954,6 +1136,7 @@ void tick(double now)
       keepSergeant(st, now);
 
   learnTick(now);
+  owedTick(now);
   if (g_on && game::exists(g_patrolCar))
   {
     const bool in = game::myVehicle() == g_patrolCar;
@@ -1063,7 +1246,7 @@ void tick(double now)
     g_nextWanted = now + 1.0;
   }
 
-  if (!atStation())
+  if (shiftscreen::up() || !atStation())
     return;
   const Vector3 here = game::pos(game::me());
   const Station* s = nullptr;
@@ -1079,6 +1262,8 @@ void tick(double now)
   {
     if (g_on)
       clockOut();
+    else if (shiftscreen::usable())
+      shiftscreen::open();
     else
       clockIn();
   }
@@ -1305,6 +1490,81 @@ std::vector<std::string> agencyNames()
   return out;
 }
 
+std::string keyFor(const std::string& dept)
+{
+  return keyOf(dept);
+}
+
+std::string startAgency()
+{
+  const std::string home = career::homeDepartment();
+  return home.empty() ? jurisdiction() : home;
+}
+
+void chooseAgency(const std::string& dept)
+{
+  g_pendingDept = dept;
+}
+
+std::string startStation(bool* own)
+{
+  const Station* s = homeStation();
+  *own = s && shortName(s->name) == shortName(chosenDepartment());
+  return s ? shortName(s->name) : std::string();
+}
+
+int undercoverPick()
+{
+  return undercoverNow();
+}
+
+int undercoverPaint()
+{
+  return g_undercoverPaint;
+}
+
+void pickUndercover(int i, int paint)
+{
+  g_undercover = std::max(-1, std::min(careerrules::kUndercover - 1, i));
+  g_undercoverPaint = std::max(0, std::min(int(fleet::undercoverPaints().size()) - 1, paint));
+}
+
+bool travel()
+{
+  const Station* s = homeStation();
+  if (s && goToStation(*s))
+    return true;
+  core::notify("Couldn't reach the station: going on duty here.");
+  return false;
+}
+
+void startShift(const std::string& dept, const Vehicle& car, uint64_t model)
+{
+  if (g_on)
+    return;
+  g_department = dept;
+  g_readyCar = car;
+  // Asked for again during the shift, it's this one.
+  g_startCar = g_undercover < 0 ? model : 0;
+  set(true);
+  g_readyCar = Vehicle{};
+  if (!game::exists(car) || g_patrolCar != car || fleet::held(car))
+    return;
+  bool in = false;
+  for (int i = 0; i < 12 && !in; ++i)
+  {
+    if (!game::inVehicle(game::me()))
+      game::seatIn(game::me(), car, -1);
+    game::waitFrame(80);
+    in = game::inVehicle(game::me()) && game::vehicleOf(game::me()) == car;
+  }
+  const Vector3 stood = game::pos(car);
+  if (in)
+    game::waitFrame(400);
+  core::log("patrol car: you're %s; %.1f m from where it stood, %.0f km/h", in ? "at the wheel" : "beside it: the game didn't put you in",
+            game::dist(game::pos(car), stood), game::speed(car) * 3.6f);
+}
+
 // On duty right where you are (or at its station), as an officer of the department chosen on the go-on-duty page
 // (the one whose jurisdiction you're in unless you picked another).
 void clockInHere(const std::string& chosenModel, bool stayHere)
@@ -1361,6 +1621,8 @@ void openClockIn()
 {
   if (g_on)
     return;
+  if (shiftscreen::usable())
+    return shiftscreen::open(); // the same choices, with your officer and your car there to see
   static int s_uniform = 0, s_agency = -1;
   static bool s_stayHere = false;
   // Each time the page opens, the agency starts as the jurisdiction you're in (career mode: your own department).
@@ -1427,9 +1689,14 @@ void openClockIn()
                   s_carDept = dept, s_car = 0;
                 s_car = std::max(0, std::min(int(carNames.size()) - 1, s_car));
                 g_startCar = s_car > 0 ? cars[size_t(s_car - 1)].key : 0;
-                items.push_back(ui::choice("Patrol car", carNames, &s_car,
+                if (undercoverNow() < 0) // (an undercover car takes its place)
+                  items.push_back(ui::choice("Patrol car", carNames, &s_car,
                                            "The car you start with: one of " + sname + "'s, in their livery.",
                                            [cars](int i) { g_startCar = i > 0 ? cars[size_t(i - 1)].key : 0; }));
+                items.push_back(ui::link("Undercover car",
+                                         "Start in an unmarked car instead: no livery, no roof bar, the lights hidden.",
+                                         [] { openUndercover(); }));
+                items.back().value = [] { return undercoverChoice(); };
               }
               career::modeRow(items, [] { preselect(); });
               items.push_back(ui::section(""));

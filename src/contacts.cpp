@@ -1,5 +1,6 @@
 // People you deal with: stops on foot, traffic stops, questioning, searches, citations, arrests and booking.
 #include "api.h"
+#include "arrestscene.h"
 #include "chargelist.h"
 #include "police.h"
 #include "radio.h"
@@ -60,7 +61,17 @@ struct Contact
   bool idChecked = false, searched = false, cuffed = false, breathTested = false, vehicleChecked = false;
   bool vehicleSearched = false, engineOff = false, greeted = false;
   double since = 0, nextTask = 0;
-  double arrestUntil = 0; // the arrest animation runs until this time
+  double arrestUntil = 0; // you're cuffing them (arrestscene.cpp), until this time at the latest
+  // Or you're taking the cuffs off (for good: you're letting them go), or patting them down.
+  enum class Hands
+  {
+    None,
+    CuffsOff,
+    LetGo,
+    Search
+  } hands = Hands::None;
+  double handsUntil = 0;
+  bool cited = false, quiet = false; // (LetGo)
   Vehicle vehicle;        // the car this person was pulled over in
   bool carLocked = false; // that car was locked behind them (a felony stop): unlocked when they're dealt with
   Vehicle leftCar;        // the car they left running from you: theirs to search and tow once they're in custody
@@ -519,16 +530,24 @@ void foundOn(const Ped& p, const std::vector<std::string>& things)
       found.push_back(t);
 }
 
+// You have your hands on them already.
+bool handsOn(const Contact& c)
+{
+  return c.arrestUntil != 0 || c.hands != Contact::Hands::None;
+}
+
+// Your hands go to it (the scene has begun): nobody gives them anything else to do.
+void setHands(Contact& c, Contact::Hands what)
+{
+  c.hands = what;
+  c.handsUntil = core::now() + 25.0;
+  c.nextTask = c.handsUntil;
+}
+
+// What the pat down turned up.
 void patDown(const Ped& p)
 {
-  if (!within(p))
-  {
-    if (Contact* c = find(p))
-      c->searched = false;
-    return;
-  }
   const persona::Record r = persona::of(p);
-  radio::react(p, radio::Line::PatDown);
   // A wallet or ID in their pockets tells you who they are.
   if (std::find(r.pockets.begin(), r.pockets.end(), std::string("Wallet")) != r.pockets.end())
     persona::identify(p);
@@ -686,7 +705,13 @@ void searchPerson(const Ped& p)
 {
   if (!within(p))
     return;
-  ensure(p, Role::Stopped).searched = true;
+  Contact& c = ensure(p, Role::Stopped);
+  if (handsOn(c))
+    return;
+  radio::react(p, radio::Line::PatDown);
+  if (arrestscene::search(game::me(), p))
+    return setHands(c, Contact::Hands::Search); // (what you find: once you're done)
+  c.searched = true;
   patDown(p);
 }
 
@@ -1144,6 +1169,31 @@ void setHold(const Ped& p, Hold h)
     core::notify("%s follows you.", n.c_str());
 }
 
+void cuffsOff(Contact& c)
+{
+  if (game::cuffed(c.ped))
+    game::uncuff(c.ped);
+  game::showCuffs(c.ped, false);
+  c.cuffed = false;
+}
+
+// They're no longer in custody, but still detained.
+void uncuffed(Contact& c)
+{
+  cuffsOff(c);
+  c.role = Role::Stopped;
+  c.hold = Hold::Follow;
+  c.placedIn = Vehicle{};
+  c.nextTask = core::now() + 2.0;
+  core::notify("You take the cuffs off %s. They're still detained.", persona::name(c.ped).c_str());
+}
+
+// You take the cuffs off with your own hands: on foot, at arm's length.
+bool canUncuff(const Ped& p)
+{
+  return !game::inVehicle(p) && !game::inVehicle(game::me()) && game::distTo(p) < 3.5f;
+}
+
 // Takes the cuffs off; the person stays detained (stopped) until you let them go.
 void uncuffPerson(const Ped& p)
 {
@@ -1152,17 +1202,14 @@ void uncuffPerson(const Ped& p)
     return;
   if (c->arrestUntil != 0)
     return core::notify("The cuffs are still going on.");
+  if (handsOn(*c))
+    return;
+  c->boardUntil = c->walkInUntil = 0;
+  if (canUncuff(p) && arrestscene::release(game::me(), p))
+    return setHands(*c, Contact::Hands::CuffsOff);
   if (game::inVehicle(p))
     game::leaveVehicle(p);
-  c->boardUntil = c->walkInUntil = 0;
-  game::uncuff(p);
-  game::showCuffs(p, false);
-  c->cuffed = false;
-  c->role = Role::Stopped;
-  c->hold = Hold::Follow;
-  c->placedIn = Vehicle{};
-  c->nextTask = core::now() + 2.0;
-  core::notify("You take the cuffs off %s. They're still detained.", persona::name(p).c_str());
+  uncuffed(*c);
 }
 
 void idCheck(const Ped& p)
@@ -1328,6 +1375,8 @@ std::vector<ContextAction> baseActions(const Ped& p)
       out.push_back({"Look them over", [p] { cases::look(p); }});
     return out;
   }
+  if (handsOn(*c))
+    return out; // being cuffed, uncuffed or searched
   if (c->role == Role::Stopped)
   {
     out.push_back({"Ask for ID", [p] { idCheck(p); }});
@@ -1362,8 +1411,6 @@ std::vector<ContextAction> baseActions(const Ped& p)
     out.push_back({"Take out", [p] { takeOut(p); }});
     return out;
   }
-  if (c->arrestUntil != 0)
-    return out; // still being cuffed
   out.push_back({c->hold == Hold::Drag ? "Let go" : "Drag", [p] {
                    Contact* cc = find(p);
                    if (cc)
@@ -1395,6 +1442,8 @@ std::vector<Suggestion> suggestions(const Ped& p)
       out.push_back({{"Ask questions", [p] { openQuestions(p); }}, "Get their side of what happened."});
     return out;
   }
+  if (handsOn(*c))
+    return out;
   const persona::Record r = persona::of(p);
   const persona::Conduct cd = persona::conduct(p);
   const Vehicle car = carOf(p, c);
@@ -2109,6 +2158,20 @@ void leaveAfter(const Ped& who, const Vehicle& car, double wait, int tries)
 
 void releaseNow(const Ped& p, bool cited)
 {
+  // Out of their cuffs first (the tick below comes back here once they're off).
+  if (Contact* c = find(p))
+    if (c->cuffed && (c->hands == Contact::Hands::CuffsOff || c->hands == Contact::Hands::LetGo ||
+                      (!handsOn(*c) && canUncuff(p) && arrestscene::release(game::me(), p))))
+    {
+      if (c->hands == Contact::Hands::None)
+        setHands(*c, Contact::Hands::LetGo);
+      c->hands = Contact::Hands::LetGo;
+      c->cited = cited;
+      c->quiet = g_quietRelease;
+      g_quietRelease = false;
+      return;
+    }
+  arrestscene::cancel(p);
   criminals::letGo(p, cited); // while we still know who they are
   town::released(p, cited);
   if (!g_quietRelease && game::exists(p))
@@ -2183,7 +2246,14 @@ void releaseNow(const Ped& p, bool cited)
   callouts::released(p);
 }
 
-void arrest(const Ped& p, bool byOfficer, bool bringing)
+void callInArrest(bool yours)
+{
+  if (yours)
+    radio::call("one in custody.");
+  radio::say(core::fmt("Copy %s, one in custody.", radio::callsignSpoken().c_str()));
+}
+
+void arrest(const Ped& p, bool byOfficer, bool bringing, const char* who)
 {
   if (!game::exists(p) || game::dead(p))
     return;
@@ -2215,38 +2285,43 @@ void arrest(const Ped& p, bool byOfficer, bool bringing)
   game::ignoreWorld(p, true);
   if (game::exists(c.vehicle))
     game::indicators(c.vehicle, false, false);
+  // You take hold of them and put the cuffs on. (Off their knees first.)
+  const Ped self = game::me();
+  const bool kneeling = c.felony == Felony::Knees;
+  c.hands = Contact::Hands::None;
+  const bool down = !byOfficer && arrestscene::arresting(self, p); // (you brought them down and are at it)
+  if (!down)
+    arrestscene::cancel(p); // (an officer still at it: called away, or you take over)
+  const bool played = down || (!byOfficer && game::distTo(p) < 6.f && arrestscene::start(self, p, kneeling ? 1.5 : 0.0));
   if (game::inVehicle(p) && !seatedIn(p, g_lastVehicle))
     game::leaveVehicle(p);
-  else
-    game::clearTasks(p, true);
-  const Ped self = game::me();
-  if (!byOfficer && !game::inVehicle(p) && !game::inVehicle(self) && game::distTo(p) < 6.f)
+  else if (!down && (played ? kneeling : !game::cuffed(p)))
+    game::clearTasks(p, !played);
+  if (played)
   {
-    // The game's arrest: you step behind the suspect and put the cuffs on.
-    game::arrestAnim(self, p);
-    c.arrestUntil = core::now() + 8.0;
+    c.arrestUntil = core::now() + 35.0;
     c.nextTask = c.arrestUntil;
-    core::log("arrest %s: arrest animation started", game::ref(p).c_str());
+    core::log("arrest %s: you're cuffing them", game::ref(p).c_str());
   }
   else
   {
-    game::cuff(p);
+    if (!game::cuffed(p))
+      game::cuff(p);
     game::showCuffs(p, true);
     c.cuffed = game::cuffed(p);
     core::log("arrest %s: cuffed %d", game::ref(p).c_str(), c.cuffed ? 1 : 0);
     c.nextTask = core::now() + (game::inVehicle(p) ? 3.0 : 1.0);
   }
   if (bringing)
-    core::notify("A backup officer has %s in cuffs and is bringing them to you, %s away.", persona::name(p).c_str(),
+    core::notify("%s has %s in cuffs and is bringing them to you, %s away.", who, persona::name(p).c_str(),
                  core::distance(game::distTo(p)).c_str());
   else if (byOfficer)
-    core::notify("A backup officer has %s in cuffs: they're in your custody.", persona::name(p).c_str());
+    core::notify("%s has %s in cuffs: they're in your custody.", who, persona::name(p).c_str());
   else
     core::notify("%s is under arrest.", persona::name(p).c_str());
   radio::react(p, radio::Line::Arrested);
-  if (!byOfficer)
-    radio::call("one in custody.");
-  radio::say(core::fmt("Copy %s, one in custody.", radio::callsignSpoken().c_str()));
+  if (!played) // (your hands are full: you call it in once the cuffs are on)
+    callInArrest(!byOfficer);
 }
 
 void hold(const Ped& p, double seconds)
@@ -2385,7 +2460,7 @@ std::vector<Ped> custodyOnFoot()
 {
   std::vector<Ped> out;
   for (const Contact& c : g_list)
-    if (c.role == Role::Custody && c.arrestUntil == 0 && !seatedIn(c.ped, g_lastVehicle) && !backup::medicHas(c.ped) && !backup::medicWaiting(c.ped))
+    if (c.role == Role::Custody && !handsOn(c) && !seatedIn(c.ped, g_lastVehicle) && !backup::medicHas(c.ped) && !backup::medicWaiting(c.ped))
       out.push_back(c.ped);
   return out;
 }
@@ -2394,7 +2469,7 @@ std::vector<Ped> custodyInCar()
 {
   std::vector<Ped> out;
   for (const Contact& c : g_list)
-    if (c.role == Role::Custody && c.arrestUntil == 0 && seatedIn(c.ped, g_lastVehicle) && !backup::medicHas(c.ped) && !backup::medicWaiting(c.ped))
+    if (c.role == Role::Custody && !handsOn(c) && seatedIn(c.ped, g_lastVehicle) && !backup::medicHas(c.ped) && !backup::medicWaiting(c.ped))
       out.push_back(c.ped);
   return out;
 }
@@ -2667,7 +2742,7 @@ void buildPerson(const Ped& p, ui::Items& items)
     items.push_back(ui::link("Charges", "What they'll be booked for. Add your own.", [p] {
       openCharges(p);
     }));
-    if (!game::inVehicle(p) && c->arrestUntil == 0)
+    if (!game::inVehicle(p) && !handsOn(*c))
     {
       const Hold h = c->hold;
       if (h != Hold::Drag)
@@ -2688,7 +2763,7 @@ void buildPerson(const Ped& p, ui::Items& items)
                                      putIn(p);
                                    }));
     }
-    if (c->arrestUntil == 0)
+    if (!handsOn(*c))
       items.push_back(ui::action("Uncuff", "Take the cuffs off. They stay detained until you let them go.", [p] {
         uncuffPerson(p);
       }));
@@ -2751,7 +2826,7 @@ void buildPerson(const Ped& p, ui::Items& items)
       items.push_back(ui::action("Cancel transport", "The transport unit goes back; your prisoners stay with you.", [] {
         radio::call("cancel that transport, I'll take them in.", [] { transport::cancel(); });
       }));
-    if (c->arrestUntil == 0)
+    if (!handsOn(*c))
       items.push_back(ui::action("Release", "Remove the handcuffs and let the person go.", [p] {
         release(p, false);
         ui::pop();
@@ -2844,6 +2919,14 @@ void bookingWaypointTick(double now)
   if (now < g_nextBookingCheck)
     return;
   g_nextBookingCheck = now + 1.0;
+  if (pursuit::active())
+    return; // the map is the chase's: the way to the station comes after it
+  static int s_routes = 0;
+  if (s_routes != pursuit::routes())
+  {
+    s_routes = pursuit::routes();
+    g_bookingWaypoint = false; // the chase's route took its place
+  }
   bool seated = false, anyone = false;
   for (const Contact& c : g_list)
     if (c.role == Role::Custody && game::exists(c.ped))
@@ -2921,22 +3004,56 @@ void tick(double now)
     }
     if (c.arrestUntil != 0)
     {
-      const bool wasCuffed = game::cuffed(c.ped), arresting = game::beingArrested(c.ped);
-      const bool done = wasCuffed && !arresting;
-      if (!done && now < c.arrestUntil)
+      const arrestscene::State state = arrestscene::state(c.ped);
+      if (state == arrestscene::State::Busy && now < c.arrestUntil)
       {
         ++i;
         continue;
       }
+      // Broken off (you were shot at, one of you fell): the cuffs go on all the same.
+      arrestscene::cancel(c.ped);
       if (!game::cuffed(c.ped))
         game::cuff(c.ped);
       game::showCuffs(c.ped, true);
       c.cuffed = game::cuffed(c.ped);
-      core::log("arrest %s: animation %s (cuffed before %d, still being arrested %d), cuffed %d",
-                game::ref(c.ped).c_str(), done ? "finished" : "timed out", wasCuffed ? 1 : 0, arresting ? 1 : 0,
-                c.cuffed ? 1 : 0);
+      core::log("arrest %s: %s, cuffed %d", game::ref(c.ped).c_str(),
+                state == arrestscene::State::Done ? "done" : "the cuffs went on without the rest of it", c.cuffed ? 1 : 0);
+      callInArrest(true);
       c.arrestUntil = 0;
       c.nextTask = now + 0.5;
+    }
+    if (c.hands != Contact::Hands::None)
+    {
+      const arrestscene::State state = arrestscene::state(c.ped);
+      if (state == arrestscene::State::Busy && now < c.handsUntil)
+      {
+        ++i;
+        continue;
+      }
+      arrestscene::cancel(c.ped);
+      const Contact::Hands what = c.hands;
+      const bool done = state == arrestscene::State::Done;
+      c.hands = Contact::Hands::None;
+      c.nextTask = now + 0.5;
+      const Ped who = c.ped;
+      if (what == Contact::Hands::Search)
+      {
+        c.searched = c.searched || done;
+        if (done)
+          patDown(who);
+        else
+          core::notify("You didn't get to search %s.", persona::name(who).c_str());
+      }
+      else if (what == Contact::Hands::CuffsOff)
+        uncuffed(c); // (broken off or not: they're off)
+      else
+      {
+        const bool cited = c.cited;
+        g_quietRelease = c.quiet;
+        cuffsOff(c);
+        releaseNow(who, cited);
+      }
+      continue; // (they may be off the list now)
     }
     const float d = game::distTo(c.ped);
     // Left behind: let go. Not someone who has just given up far from you (your units caught them): the officer is

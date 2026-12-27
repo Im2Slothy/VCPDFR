@@ -5,6 +5,8 @@
 // watched: a suspect who doesn't move gets a simpler task, and the log says which one worked.
 #include "bringin.h"
 #include "api.h"
+#include "arrestscene.h"
+#include "chaseroute.h"
 #include "police.h"
 #include "radio.h"
 #include "fleet.h"
@@ -50,6 +52,11 @@ struct Runner
   double searchUntil = 0, nextSpot = 0;
   double searchFrom = 0; // the air unit began looking round where they were last seen at
   double footSince = 0;  // running on foot since: they tire
+  double tackleAt = 0;   // you've been close enough to tackle them since
+  // Who sees them: you, or only one of your units (then their marker is the kind you see from far off, with a route).
+  chaseroute::Sight sight;
+  bool blipFar = false, byAir = false;
+  double nextLook = 0, saidEyesAt = -100;
 };
 constexpr double kSearchTime = 90.0;  // the air unit's search: no sighting for this long and they got away
 constexpr float kSpotRange = 170.f;   // the helicopter sees the suspect within this (with nothing in between)
@@ -66,7 +73,7 @@ double g_startedAt = 0;
 bool g_active = false;
 bool g_airSearch = true; // pursuit_air_search in lpdfr.ini
 
-constexpr float kVisual = 140.f;    // closer than this you see the suspect: the blip follows them
+constexpr float kVisual = chaseroute::kVisual; // closer than this you see the suspect: the blip follows them
 constexpr float kLoseRange = 480.f; // farther than this for kLoseTime and they got away
 constexpr double kLoseTime = 25.0;
 
@@ -75,12 +82,42 @@ int g_airBlip = 0;
 Vector3 g_airAt{};
 bool g_airRoute = false; // the waypoint is its
 
+// The route to a suspect only a unit sees (pursuit_route in lpdfr.ini), and how many chases have set one.
+chaseroute::Route g_route;
+bool g_routeOn = true;
+int g_routes = 0;
+
+// The chase's waypoint off the map, whoever set it.
+void dropRoute()
+{
+  if (g_route.on || g_airRoute)
+    game::clearWaypoint();
+  g_route = {};
+  g_airRoute = false;
+}
+
 void dropAirMark()
 {
   game::blipRemove(g_airBlip);
-  if (g_airRoute)
+  if (g_airRoute && !g_route.on)
     game::clearWaypoint();
   g_airRoute = false;
+}
+
+// Their marker. FAR: only a unit sees them, so it's the kind that shows from anywhere, larger and red (the enemy
+// marker you get when you're near them is one for people around you).
+void mark(Runner& r, Vector3 at, bool far_, bool afresh = false)
+{
+  if (!afresh && r.blipFar == far_ && game::blipExists(r.blip))
+    return game::blipMove(r.blip, at);
+  game::blipRemove(r.blip);
+  r.blipFar = far_;
+  r.blip = game::blipAdd(at, far_ ? "blip_style_objective_minor" : "blip_style_enemy", r.onFoot ? "blip_npc_target" : "blip_car");
+  if (far_)
+  {
+    game::blipColour(r.blip, {"color_red"});
+    game::blipScale(r.blip, 1.5f);
+  }
 }
 
 Runner* find(const Ped& p)
@@ -225,12 +262,16 @@ bool inCombat(const Ped& p)
   return false;
 }
 
-void surrender(Runner& r)
+// BY: the officer who is bringing them down this moment (they stay in that, nobody tells them to put their hands up).
+void surrender(Runner& r, const Ped& by = Ped{})
 {
   const Ped p = r.ped;
   const float away = game::distTo(p);
   if (away > 60.f)
     core::notify("%s gave up %s from you: marked on your map.", persona::name(p).c_str(), core::distance(away).c_str());
+  else if (by.valid())
+    core::notify(by == game::me() ? "You bring %s down." : by == partner::ped() ? "Your partner brings %s down." : "An officer brings %s down.",
+                 persona::name(p).c_str());
   else
     core::notify("%s gives up!", persona::name(p).c_str());
   radio::say(core::fmt("Copy %s, suspect stopped. All units, slow it down.", radio::callsignSpoken().c_str()));
@@ -241,13 +282,14 @@ void surrender(Runner& r)
     game::engine(game::vehicleOf(p), false);
   }
   else
-    game::clearTasks(p, true);
+    game::clearTasks(p, !by.valid() && !game::ragdoll(p)); // (at once would have someone tased on their feet again)
   contacts::stop(p, false, true);
   if (!game::inVehicle(p))
   {
     contacts::disarm(p);
-    game::handsUp(p, game::me(), 20000);
-    contacts::hold(p, 20.0);
+    if (!by.valid())
+      game::handsUp(p, game::me(), 20000);
+    contacts::hold(p, by.valid() ? 35.0 : 20.0);
     if (game::exists(r.abandoned))
     {
       unlockAbandoned(r);
@@ -260,6 +302,19 @@ void surrender(Runner& r)
 }
 
 } // namespace
+
+bool tackle(const Ped& officer, const Ped& p)
+{
+  Runner* r = find(p);
+  if (!r || r->resolved || r->fighting || game::inVehicle(p) || !arrestscene::canTackle(officer, p))
+    return false;
+  if (!(officer == game::me()) && game::speed(p) < 1.5f)
+    return false; // (they stand there: an officer just takes hold of them)
+  surrender(*r, officer);
+  if (!arrestscene::tackle(officer, p))
+    game::handsUp(p, officer, 20000);
+  return true;
+}
 
 bool forceSurrender(const Ped& p)
 {
@@ -370,7 +425,7 @@ void start(const Ped& suspect, const char* reason, bool autoUnits)
     }
   }
   r.lastSeen = game::pos(suspect);
-  r.blip = game::blipAdd(r.lastSeen, "blip_style_enemy", r.onFoot ? "blip_npc_target" : "blip_car");
+  mark(r, r.lastSeen, false, true);
   r.nextSurrender = now + 6.0;
   contacts::addSuspect(suspect);
   g_runners.push_back(r);
@@ -399,6 +454,7 @@ void start(const Ped& suspect, const char* reason, bool autoUnits)
     core::Ini ini;
     ini.load(core::iniPath());
     g_airSearch = ini.get("pursuit_air_search", "1") != "0";
+    g_routeOn = ini.get("pursuit_route", "1") != "0";
     if (autoUnits && ini.get("pursuit_auto_backup", "1") != "0")
       radio::later(4.0, [] {
         if (g_active)
@@ -553,14 +609,40 @@ void tick(double now)
     // How close the nearest of you and your units is: a unit right on the suspect keeps the chase going.
     const float seenD = std::min(d, backup::nearestUnit(at));
 
+    // Who sees them. (While the air unit searches it's the search below that says when it has found them.)
+    if (now >= r.nextLook)
+    {
+      r.nextLook = now + 0.5;
+      const bool ground = backup::unitSees(r.ped);
+      const bool air = r.searching ? r.spotted : !ground && backup::airSees(r.ped, kSpotRange);
+      if (ground || air)
+        r.byAir = !ground;
+      if (chaseroute::update(r.sight, d, ground || air, now))
+      {
+        core::log("pursuit %s: %s has eyes on them, %.0f m from you: marked with a route", game::ref(r.ped).c_str(),
+                  r.byAir ? "the air unit" : "a unit", d);
+        if (now - r.saidEyesAt > 45.0 && !r.searching) // (the search says so itself)
+        {
+          r.saidEyesAt = now;
+          core::notify("%s has eyes on %s, %s away: %s.", r.byAir ? "Air One" : "Backup", persona::name(r.ped).c_str(),
+                       core::distance(d).c_str(), g_routeOn ? "follow the route on your map" : "marked on your map");
+          const std::string way = radio::headingWord(game::heading(r.onFoot ? Entity(r.ped) : Entity(r.vehicle)));
+          radio::unit(r.byAir ? "Air one" : "Backup unit",
+                      core::fmt("%s eyes on the suspect, %s %s.", r.byAir ? "Air one, we have" : "We've got",
+                                r.onFoot ? "running" : "heading", way.c_str()));
+        }
+      }
+    }
+
     // Blip: exact while you or a unit can see them, the last known position (every few seconds) when you can't.
     // While the air unit is still looking for them nobody knows where they are: it stays where they were last seen.
     const bool hidden = r.searching && !r.spotted;
-    if (seenD < kVisual || (!hidden && now >= r.nextBlip))
+    const bool seen = seenD < kVisual || r.sight.eyes;
+    if (seen || (!hidden && now >= r.nextBlip))
     {
-      game::blipMove(r.blip, at);
+      mark(r, at, r.sight.remote);
       r.lastSeen = at;
-      r.nextBlip = now + (seenD < kVisual ? 0.0 : 6.0);
+      r.nextBlip = now + (seen ? 0.0 : 6.0);
     }
 
     // The air unit looking for them: close enough to the helicopter and in its line of sight they're spotted
@@ -578,7 +660,7 @@ void tick(double now)
         }
         r.spotted = true;
         r.searchUntil = now + kSearchTime;
-        game::blipMove(r.blip, at);
+        mark(r, at, r.sight.remote);
         r.lastSeen = at;
         r.nextBlip = now + 6.0;
         airCalledOut(at);
@@ -618,7 +700,7 @@ void tick(double now)
         Vector3 heli;
         const bool airUp = r.searching && backup::airPosition(&heli);
         if (r.searching)
-          game::clearWaypoint();
+          dropRoute();
         core::notify("Dispatch: all units, we lost %s. Suspect escaped.", persona::name(r.ped).c_str());
         radio::say(core::fmt("All units, suspect lost, last seen in %s.%s Resume normal patrol.",
                              radio::district(r.lastSeen).c_str(), airUp ? " Air one is clear." : ""));
@@ -636,8 +718,8 @@ void tick(double now)
       r.farSince = 0;
       if (r.searching)
       {
-        r.searching = r.spotted = false; // you're back on them
-        game::clearWaypoint();
+        r.searching = r.spotted = false; // you're back on them, or a unit is
+        dropRoute();
       }
     }
 
@@ -661,8 +743,7 @@ void tick(double now)
       game::keep(r.vehicle);
       r.slowSince = 0;
       r.carSince = now;
-      game::blipRemove(r.blip);
-      r.blip = game::blipAdd(at, "blip_style_enemy", "blip_car");
+      mark(r, at, r.blipFar, true);
       core::notify("The suspect is back in a vehicle!");
       fleeTask(r, now);
     }
@@ -672,8 +753,7 @@ void tick(double now)
       r.onFoot = true;
       leaveCar(r);
       r.nextTask = now + 0.5;
-      game::blipRemove(r.blip);
-      r.blip = game::blipAdd(at, "blip_style_enemy", "blip_npc_target");
+      mark(r, at, r.blipFar, true);
     }
 
     if (!r.onFoot && game::exists(r.vehicle))
@@ -792,11 +872,31 @@ void tick(double now)
       }
     }
 
+    // Close behind them: you can bring them down.
+    if (r.onFoot && !r.fighting && !game::inVehicle(r.ped) && !game::inVehicle(self) && d < 12.f)
+    {
+      arrestscene::standBy();
+      if (arrestscene::canTackle(self, r.ped))
+      {
+        if (r.tackleAt == 0)
+          r.tackleAt = now;
+        const Ped who = r.ped;
+        if (prompt::offer("Tackle them", [who] {
+              if (tackle(game::me(), who))
+                contacts::arrest(who);
+            }))
+          continue;
+      }
+    }
+    else
+      r.tackleAt = 0;
+
     // Giving up: caught up with on foot, or held at gunpoint.
     if (r.onFoot && now >= r.nextSurrender)
     {
       r.nextSurrender = now + 1.5;
-      bool caught = !game::inVehicle(self) && d < 2.6f;
+      // (Not before you've had a moment to tackle them.)
+      bool caught = !game::inVehicle(self) && d < 2.6f && (r.tackleAt == 0 || now - r.tackleAt > 2.5);
       // Down on the ground (tased): they give up. The nearest backup officer cuffs them, else you do.
       constexpr uint64_t kIsRagdoll = 0xA7E3A4AAB81B1688ull;
       if (game::has(kIsRagdoll) && (vh::invoke<uint64_t>(kIsRagdoll, r.ped) & 0xFF))
@@ -816,7 +916,23 @@ void tick(double now)
           continue;
         }
       }
-      // An officer on their heels: they grab the suspect, who mostly gives up there and then.
+      // An officer on their heels: they bring the suspect down, or grab them, who mostly gives up there and then.
+      bool down = false;
+      for (const Ped& o : backup::officers())
+      {
+        const float od = game::dist(game::pos(o), at);
+        if (r.fighting || od > 15.f || game::inVehicle(o))
+          continue;
+        arrestscene::standBy();
+        if (od < 3.f && core::chance(0.75f) && tackle(o, r.ped))
+        {
+          backup::takeIntoCustody(o, r.ped);
+          down = true;
+          break;
+        }
+      }
+      if (down)
+        continue;
       Ped catcher;
       for (const Ped& o : backup::officers())
         if (!game::inVehicle(o) && game::dist(game::pos(o), at) < 2.4f)
@@ -852,7 +968,44 @@ void tick(double now)
       }
     }
   }
+  // The route: to the nearest one only a unit sees, or was the last to. None while you have one of them in sight.
+  const Runner* to = nullptr;
+  bool mine = false;
+  for (const Runner& r : g_runners)
+    if (!r.resolved && game::exists(r.ped))
+    {
+      mine = mine || r.sight.mine;
+      if (r.sight.remote && (!to || game::dist2d(r.lastSeen, here) < game::dist2d(to->lastSeen, here)))
+        to = &r;
+    }
+  const bool wanted = g_routeOn && to && !mine;
+  const bool had = g_route.on;
+  switch (chaseroute::step(g_route, wanted, wanted ? to->lastSeen.x : 0.f, wanted ? to->lastSeen.y : 0.f, now))
+  {
+  case chaseroute::Do::Set:
+    game::setWaypoint(to->lastSeen);
+    if (!had)
+      ++g_routes;
+    dropAirMark(); // (their own marker says it now)
+    break;
+  case chaseroute::Do::Clear:
+    game::clearWaypoint();
+    core::log("pursuit: route off: %s", mine ? "you see them yourself" : "nobody left to follow");
+    break;
+  case chaseroute::Do::Nothing:
+    break;
+  }
   finishIfDone();
+}
+
+bool routed()
+{
+  return g_route.on;
+}
+
+int routes()
+{
+  return g_routes;
 }
 
 bool airSearchFor(const Ped& runner, Vector3* lastSeen, double* searchingFor)
@@ -868,6 +1021,7 @@ bool airSearchFor(const Ped& runner, Vector3* lastSeen, double* searchingFor)
 void end(const char* how)
 {
   dropAirMark();
+  dropRoute();
   if (!g_active)
     return;
   api::emit("lpdfr.pursuit.ended", core::fmt("{\"outcome\":%s}", api::json(how ? how : "").c_str()));
@@ -875,8 +1029,6 @@ void end(const char* how)
   {
     game::blipRemove(r.blip);
     unlockAbandoned(r);
-    if (!r.resolved && r.searching)
-      game::clearWaypoint(); // called off in the middle of the air search
     const bool held = game::exists(r.ped) && (contacts::inCustody(r.ped) || contacts::isStopped(r.ped));
     if (!r.resolved && !held)
       criminals::escaped(r.ped); // called off: they got away
@@ -911,6 +1063,8 @@ bool hidden(const Vehicle& v)
 
 void airCalledOut(Vector3 at)
 {
+  if (g_route.on)
+    return; // their own marker and the route follow them already
   g_airAt = at;
   if (game::blipExists(g_airBlip))
     game::blipMove(g_airBlip, at);
@@ -937,6 +1091,7 @@ void airCalledOut(Vector3 at)
 void clear()
 {
   dropAirMark();
+  dropRoute();
   for (Runner& r : g_runners)
   {
     game::blipRemove(r.blip);
@@ -1027,7 +1182,9 @@ bool status(std::string* title, std::string* detail)
   }
   else
     *title = "Foot chase";
-  *detail = bestD < kVisual ? core::fmt("Suspect in sight, %s ahead%s", core::distance(bestD).c_str(), with.c_str())
+  *detail = best->sight.mine ? core::fmt("Suspect in sight, %s ahead%s", core::distance(bestD).c_str(), with.c_str())
+            : best->sight.eyes ? core::fmt("%s has eyes on them, %s away%s", best->byAir ? "Air One" : "Backup",
+                                           core::distance(bestD).c_str(), with.c_str())
                             : core::fmt("Suspect out of sight, last seen %s away%s",
                                         core::distance(game::dist(best->lastSeen, game::pos(game::me()))).c_str(),
                                         with.c_str());
@@ -1054,10 +1211,10 @@ std::string hudLine(uint32_t* color)
     return core::fmt("AIR SEARCH  %s  %s  %.0f s left", best->spotted ? "AIR ONE HAS VISUAL" : "searching",
                      core::distance(bestD).c_str(),
                      best->searchUntil - core::now());
-  const bool seen = bestD < kVisual;
+  const bool seen = best->sight.mine || best->sight.eyes;
   const float sp = game::speed(game::inVehicle(best->ped) ? Entity(game::vehicleOf(best->ped)) : Entity(best->ped));
   return core::fmt("PURSUIT  %s  %s  %s  %s  units %d", game::inVehicle(best->ped) ? "vehicle" : "on foot",
-                   seen ? "IN SIGHT" : "LAST SEEN",
+                   best->sight.mine ? "IN SIGHT" : seen ? "UNIT HAS EYES" : "LAST SEEN",
                    core::distance(seen ? bestD : game::dist(best->lastSeen, game::pos(game::me()))).c_str(), core::speed(sp).c_str(),
                    backup::count());
 }

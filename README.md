@@ -37,9 +37,10 @@ Work for **any agency in Leonida**: the police of Vice City, Vice Beach, Vice-Da
 Waning Sands, Ambrosia, Watson Bay, Key Lento and Port Gellhorn, the Leonard, Lummox, Mariana and Kelly County
 sheriffs, or the Leonida Highway Patrol. You wear their uniform, and your patrol car, backup, K9 and transport
 are their cars, built the way the game builds them (their livery, light bar, light pattern and siren). You get
-your gear (K17 with a weapon light, taser, baton, flashlight), pick your patrol car or let LPDFR pick, and
-start at that agency's own station. Everything is in one police menu: **M** on keyboard, **LT + D-pad →** on
-a controller.
+your gear (K17 with a weapon light, taser, baton, flashlight), see your officer beside the car while you pick both, and
+start at that agency's own station or right where you are. Or go undercover: eight unmarked cars with hidden lights, which you unlock
+one by one in career mode. Everything is in one police menu: **M** on keyboard, **LT + D-pad →** on
+a controller. It also repairs your car and refills your ammo and health.
 
 <p align="center">
   <img src="docs/ui/agencies.svg" alt="The go-on-duty page with the agency, uniform and patrol car choices, and Leonida's 16 agencies with their cars" width="100%">
@@ -147,6 +148,11 @@ Hold **K** (or **R3**) and say "I need backup", "license and registration" or "s
 panel at the top shows your microphone level and what was heard. Talk freely and people answer back, and
 anything said on the radio goes to dispatch.
 
+### 🌐 Your language
+Everything on the screen can be translated, with no building: **Settings → Language → Start a new translation**
+writes a text file with every line LPDFR shows. Type yours after the English, save, and the game shows it. The
+voices stay English. [How it works, and how to share yours](docs/wiki/Translating.md).
+
 ### 💬 Discord status
 Your friends see what you're doing on Discord as it happens: *On patrol* or *Foot patrol*, *Dispatch:
 Armed robbery*, *Responding: Armed robbery (Code 3 to Vice Beach)*, *On scene*, *Traffic stop*, *Stopped
@@ -234,7 +240,7 @@ Everything can be rebound in **Menu → Controls**. Full list: [Controls](docs/w
 
 ## Your first shift
 
-1. Open the menu and choose **Go on duty**. Pick a uniform and you're taken to the VCPD station.
+1. Open the menu and choose **Go on duty**. Pick your uniform and your car on the screen that opens, and start the shift.
 2. Walk around the station lot: LPDFR learns what the real VCPD cars look like, so your patrol car and
    every backup unit match them.
 3. Wait for dispatch, or go looking for trouble. Press **T** (LT + D-pad ↓) to answer a call.

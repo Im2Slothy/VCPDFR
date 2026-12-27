@@ -1,6 +1,7 @@
 #include "ui.h"
 
 #include "hud.h"
+#include "lang.h"
 #include "menurows.h"
 #include "radio.h"
 
@@ -53,7 +54,7 @@ std::vector<Hint> g_hints;
 // Roughly how wide text is on screen (window widths) at this height: average glyph of the overlay font.
 float textWidth(const std::string& s, float size)
 {
-  return float(s.size()) * size * 0.31f;
+  return langrules::width(s) * size * 0.31f;
 }
 
 // Text width from the overlay itself when it can tell, else the estimate.
@@ -124,9 +125,12 @@ std::string fit(const std::string& s, float size, float width)
 }
 
 // "Case notes..." opens a page: the arrow says so, and the dots look like text that was cut off.
-std::string withoutDots(const std::string& s)
+std::string withoutDots(std::string s)
 {
-  return s.size() > 3 && s.compare(s.size() - 3, 3, "...") == 0 ? s.substr(0, s.size() - 3) : s;
+  for (const char* dots : {"...", "\xE2\x80\xA6"}) // ("…": a translation's)
+    while (s.size() > 3 && s.compare(s.size() - 3, 3, dots) == 0)
+      s.resize(s.size() - 3);
+  return s;
 }
 
 // A soft shadow under a card: two dark rectangles a little down and to the right.
@@ -442,7 +446,10 @@ void keepFromGame()
   if (g_host && g_host->block)
     g_host->block();
   else
-    blockGameInput(VH_BLOCK_KEYBOARD | VH_BLOCK_PAD_NAV);
+  {
+    blockGameInput(VH_BLOCK_KEYBOARD);
+    input::keepPad();
+  }
 }
 
 void park()
@@ -490,10 +497,12 @@ void panel(float x, float y, float w, const std::vector<std::pair<std::string, u
     return;
   const float lineH = size * 1.35f;
   const float h = lineH * float(lines.size()) + size * 0.7f;
-  size_t longest = 0;
+  std::vector<std::string> says;
   for (const auto& l : lines)
-    longest = std::max(longest, l.first.size());
-  w = std::max(w, float(longest) * size * 0.31f + 0.02f);
+  {
+    says.push_back(lang::tr(l.first));
+    w = std::max(w, textWidth(says.back(), size) + 0.02f);
+  }
   if (x < 0.f)
     x = 0.5f - w * 0.5f;
   shadow(x, y, w, h);
@@ -501,9 +510,9 @@ void panel(float x, float y, float w, const std::vector<std::pair<std::string, u
   drawRect(x, y, 0.003f, h, kBlue);
   drawRect(x, y, w, 0.0015f, 0xFFFFFF18);
   float ly = y + size * 0.35f;
-  for (const auto& l : lines)
+  for (size_t i = 0; i < lines.size(); ++i)
   {
-    drawText(l.first.c_str(), x + 0.008f, ly, size, l.second, 0);
+    drawText(says[i].c_str(), x + 0.008f, ly, size, lines[i].second, 0);
     ly += lineH;
   }
 }
@@ -788,10 +797,10 @@ float buttonIcons(const std::string& label, float x, float y, float h, bool draw
   if (rest.rfind("Hold ", 0) == 0)
   {
     const float size = h * 0.55f;
+    const std::string hold = lang::tr("Hold");
     if (draw)
-      drawText("Hold", cur, y + (h - size) * 0.45f, size, kWhite, 0);
-    const float tw = getTextWidth("Hold", size);
-    cur += (tw > 0.f ? tw : textWidth("Hold", size)) + gap;
+      drawText(hold.c_str(), cur, y + (h - size) * 0.45f, size, kWhite, 0);
+    cur += measure(hold, size) + gap;
     rest = rest.substr(5);
   }
   // "Up/Down", "D-pad up/down": one icon for a D-pad pair, two keys for the arrows
@@ -869,8 +878,12 @@ void drawHints()
     return w > 0.f ? w * 0.94f : textWidth(s, size);
   };
   float total = pad;
+  std::vector<std::string> says;
   for (const Hint& hn : s_shown)
-    total += buttonIcons(hn.button, 0.f, 0.f, icon, false) + gap + textW(hn.text) + pad * 2.f;
+  {
+    says.push_back(lang::tr(hn.text));
+    total += buttonIcons(hn.button, 0.f, 0.f, icon, false) + gap + textW(says.back()) + pad * 2.f;
+  }
   total -= pad;
   const float x0 = 0.5f - total * 0.5f, y = 0.902f + (1.f - in) * 0.012f;
   rounded(x0 + 0.003f, y + 0.005f, total, h, 0.012f, fadeA(0x00000070));
@@ -883,8 +896,8 @@ void drawHints()
     if (i > 0)
       drawRect(x - pad, y + h * 0.24f, 0.0011f, h * 0.52f, fadeA(0xFFFFFF26));
     const float iw = buttonIcons(hn.button, x, y + (h - icon) * 0.5f, icon, in > 0.4f);
-    drawTextFont(hn.text.c_str(), x + iw + gap, y + (h - size) * 0.5f - 0.001f, size, fadeA(0xE6ECF5FF), 0, 3);
-    x += iw + gap + textW(hn.text) + pad * 2.f;
+    drawTextFont(says[i].c_str(), x + iw + gap, y + (h - size) * 0.5f - 0.001f, size, fadeA(0xE6ECF5FF), 0, 3);
+    x += iw + gap + textW(says[i]) + pad * 2.f;
   }
 }
 
@@ -899,14 +912,14 @@ void commandPanel(const std::string& title, const std::string& status,
   // What doesn't fit on a line goes on over the next one.
   measuredTick();
   constexpr float lineH = 0.0205f, statusH = 0.017f;
-  const std::vector<std::string>& says = wrapped(status, 0.0145f, w - 0.024f);
+  const std::vector<std::string>& says = wrapped(lang::tr(status), 0.0145f, w - 0.024f);
   const float head = headH + statusH * float(says.size() - 1);
   std::vector<const std::vector<std::string>*> texts;
   float h = head + 0.006f + 0.010f;
   for (const auto& r : rows)
   {
     const float at = 0.018f + (r.first.empty() ? 0.f : buttonIcons(r.first, 0.f, 0.f, 0.022f, false) + 0.008f);
-    texts.push_back(&wrapped(withoutDots(r.second), size, w - at - 0.024f));
+    texts.push_back(&wrapped(withoutDots(lang::tr(r.second)), size, w - at - 0.024f));
     h += rowH + lineH * float(texts.back()->size() - 1);
   }
   float y = std::min(card ? 0.30f : 0.54f, 0.965f - h);
@@ -916,7 +929,7 @@ void commandPanel(const std::string& title, const std::string& status,
   rounded(x, y, w, head, 0.012f, 0x163266F2);
   drawRect(x, y + head * 0.5f, w, head * 0.5f, 0x0E244CF2);
   drawRect(x, y + 0.002f, 0.0032f, head - 0.002f, 0xE8C25AFF);
-  drawTextFont(fit(title, 0.024f, w - 0.024f).c_str(), x + 0.012f, y + 0.007f, 0.024f, kWhite, 0, 2);
+  drawTextFont(fit(lang::tr(title, false), 0.024f, w - 0.024f).c_str(), x + 0.012f, y + 0.007f, 0.024f, kWhite, 0, 2);
   for (size_t k = 0; k < says.size(); ++k)
     drawText(says[k].c_str(), x + 0.012f, y + 0.036f + statusH * float(k), 0.0145f, 0xA9C1E6FF, 0);
   lightBar(x, y + head - 0.003f, w, 0.003f);
@@ -947,8 +960,9 @@ void commandPanel(const std::string& title, const std::string& status,
   }
 }
 
-void worldMarker(float x, float y, const std::string& label)
+void worldMarker(float x, float y, const std::string& who)
 {
+  const std::string label = lang::tr(who, false);
   // A diamond pointing down at the person, with the name above it.
   const float s = 0.010f;
   for (int i = 0; i < 4; ++i)
@@ -989,10 +1003,11 @@ void nameplate(float x, float y, const Plate& p)
 
   const float nameSize = 0.019f * scale, subSize = 0.0138f * scale, tagSize = 0.0112f * scale;
   const float pad = 0.008f * scale, gap = 0.006f * scale;
-  const std::string name = fit(p.name, nameSize, 0.20f);
-  const std::string sub = fit(p.sub, subSize, 0.24f);
+  const std::string name = fit(lang::tr(p.name, false), nameSize, 0.20f);
+  const std::string sub = fit(lang::tr(p.sub), subSize, 0.24f);
+  const std::string tag = lang::tr(p.tag);
   const float nameW = measure(name, nameSize) * 0.92f;
-  const float tagW = p.tag.empty() ? 0.f : measure(p.tag, tagSize) * 0.92f + 0.011f * scale;
+  const float tagW = tag.empty() ? 0.f : measure(tag, tagSize) * 0.92f + 0.011f * scale;
   const float keyH = subSize * 1.3f;
   const float keyW = p.key.empty() ? 0.f : buttonIcons(p.key, 0.f, 0.f, keyH, false) + 0.005f;
   const float subW = (sub.empty() ? 0.f : measure(sub, subSize) * 0.94f) + keyW;
@@ -1026,7 +1041,7 @@ void nameplate(float x, float y, const Plate& p)
   {
     const float px = tx + nameW + gap, ph = tagSize * 1.45f, py = ny + (nameSize - ph) * 0.5f + 0.0012f;
     rounded(px, py, tagW, ph, ph * 0.5f, fade(p.accent, a));
-    drawTextFont(p.tag.c_str(), px + tagW * 0.5f, py + (ph - tagSize) * 0.5f - 0.0004f, tagSize, fade(kInk, a), 1, 2);
+    drawTextFont(tag.c_str(), px + tagW * 0.5f, py + (ph - tagSize) * 0.5f - 0.0004f, tagSize, fade(kInk, a), 1, 2);
   }
   // The line under: the button (its icon) and what's going on.
   if (twoLines)
@@ -1051,8 +1066,8 @@ void edgeMarker(float angle, const Plate& p)
   const float x = std::clamp(0.5f + sx * 0.44f, 0.06f, 0.94f);
   const float y = std::clamp(0.5f - cy * 0.40f, 0.10f, 0.88f);
   const float size = 0.0138f;
-  const std::string label = p.tag.empty() ? p.name : p.tag;
-  const std::string dist = core::distance(p.distance);
+  const std::string label = p.tag.empty() ? lang::tr(p.name, false) : lang::tr(p.tag);
+  const std::string dist = lang::tr(core::distance(p.distance));
   const float h = 0.030f, disc = h * 0.5f;
   const float discW = disc * aspect() * 2.f;
   const float w = discW + 0.010f + measure(label, size) * 0.92f + 0.008f + measure(dist, size) * 0.92f + 0.012f;
@@ -1204,8 +1219,11 @@ void tick(double)
       s.toggle = s.value == "ON" || s.value == "OFF";
       s.link = s.value == ">";
       if (s.value.size() > 4 && s.value.front() == '<' && s.value.back() == '>')
-        s.value = "\xE2\x80\xB9 " + s.value.substr(2, s.value.size() - 4) + " \xE2\x80\xBA";
-      s.row = &rowOf(it.select ? withoutDots(it.label) : it.label, s.toggle || s.link ? std::string() : s.value,
+        s.value = "\xE2\x80\xB9 " + lang::tr(s.value.substr(2, s.value.size() - 4)) + " \xE2\x80\xBA";
+      else if (!s.toggle && !s.link)
+        s.value = lang::tr(s.value);
+      const std::string label = lang::tr(it.label);
+      s.row = &rowOf(it.select ? withoutDots(label) : label, s.toggle || s.link ? std::string() : s.value,
                      s.toggle ? 0.040f : s.link ? 0.012f : 0.f, kW - 0.014f - 0.016f);
       heights[size_t(i)] = std::min(listH, kRowH + kLineH * float(s.row->lines - 1));
     }
@@ -1248,7 +1266,7 @@ void tick(double)
     const float m = bh * 0.2f;
     drawRect(bx + m * aspect(), by + m, bw - 2.f * m * aspect(), bh * 0.36f, 0x0B1A38FF);
     drawTextFont(MOD_NAME, bx + bw + 0.010f, kY + 0.006f, 0.036f, kWhite, 0, 2);
-    drawTextFont("LEONIDA POLICE  \xC2\xB7  FIRST RESPONSE", bx + bw + 0.011f, kY + 0.043f, 0.0118f, 0xC9D6EAFF, 0, 3);
+    drawTextFont(lang::tr("LEONIDA POLICE  \xC2\xB7  FIRST RESPONSE").c_str(), bx + bw + 0.011f, kY + 0.043f, 0.0118f, 0xC9D6EAFF, 0, 3);
   }
   lightBar(X, kY + kHeaderH - 0.004f, kW, 0.004f);
 
@@ -1270,9 +1288,9 @@ void tick(double)
     drawText(count.c_str(), X + kW - 0.010f - cw * 0.5f, y + (kSubH - 0.0135f) * 0.5f, 0.0135f, 0xA9B6C8FF, 1);
     std::string crumbs;
     for (size_t k = 0; k + 1 < g_stack.size(); ++k)
-      crumbs += g_stack[k].page.title + "  \xE2\x80\xBA  ";
+      crumbs += lang::tr(g_stack[k].page.title) + "  \xE2\x80\xBA  ";
     const float room = kW - cw - 0.034f;
-    const std::string title = fit(top.page.title, 0.0165f, room);
+    const std::string title = fit(lang::tr(top.page.title), 0.0165f, room);
     std::string trail = crumbs;
     while (!trail.empty() && textWidth(trail + title, 0.0165f) > room)
     {
@@ -1312,9 +1330,7 @@ void tick(double)
     if (it.header)
     {
       // A section: small caps and a fine rule.
-      std::string caps = it.label;
-      for (char& c : caps)
-        c = char(std::toupper(static_cast<unsigned char>(c)));
+      const std::string caps = lang::upper(lang::tr(it.label));
       const float hs = 0.0128f;
       if (!caps.empty())
       {
@@ -1338,7 +1354,7 @@ void tick(double)
         const bool onv = s.value == "ON";
         const float pw = 0.036f, ph = 0.019f, px = right - pw, py = y + (rowH - ph) * 0.5f;
         rounded(px, py, pw, ph, ph * 0.5f, onv ? 0x2FBF71FF : 0x3A4456FF);
-        drawTextFont(s.value.c_str(), px + pw * 0.5f, py + (ph - 0.0118f) * 0.5f - 0.0004f, 0.0118f,
+        drawTextFont(lang::tr(s.value).c_str(), px + pw * 0.5f, py + (ph - 0.0118f) * 0.5f - 0.0004f, 0.0118f,
                      onv ? 0x06140CFF : 0xB8C4D6FF, 1, 2);
       }
       else if (s.link)
@@ -1373,26 +1389,22 @@ void tick(double)
 
   // Button help for the device you're using.
   const bool canAdjust = n > 0 && items[size_t(top.sel)].adjust;
-  std::vector<std::pair<std::string, const char*>> help = {{input::promptOk(), "select"}, {input::promptBack(), "back"}};
+  std::vector<std::pair<std::string, std::string>> help = {{input::promptOk(), lang::tr("select")}, {input::promptBack(), lang::tr("back")}};
   if (canAdjust)
-    help.push_back({input::promptAdjust(), "change"});
+    help.push_back({input::promptAdjust(), lang::tr("change")});
   {
     constexpr float icon = 0.020f, size = 0.0145f;
     drawRect(X + 0.010f, y, kW - 0.020f, 0.0010f, 0xFFFFFF14);
-    auto textW = [&](const char* t) {
-      const float w = getTextWidth(t, size);
-      return w > 0.f ? w : textWidth(t, size);
-    };
     float total = 0.f;
     for (const auto& hp : help)
-      total += buttonIcons(hp.first, 0.f, 0.f, icon, false) + 0.004f + textW(hp.second) + 0.014f;
+      total += buttonIcons(hp.first, 0.f, 0.f, icon, false) + 0.004f + measure(hp.second, size) + 0.014f;
     total -= 0.014f;
     float hx = X + (kW - total) * 0.5f;
     for (const auto& hp : help)
     {
       hx += buttonIcons(hp.first, hx, y + (footH - icon) * 0.5f, icon, true) + 0.004f;
-      drawTextFont(hp.second, hx, y + (footH - size) * 0.5f, size, 0x9FB0C8FF, 0, 3);
-      hx += textW(hp.second) + 0.014f;
+      drawTextFont(hp.second.c_str(), hx, y + (footH - size) * 0.5f, size, 0x9FB0C8FF, 0, 3);
+      hx += measure(hp.second, size) + 0.014f;
     }
     y += footH;
   }
@@ -1400,7 +1412,7 @@ void tick(double)
   // What the selected row does, on a card below.
   if (n > 0 && !items[size_t(top.sel)].desc.empty())
   {
-    const std::vector<std::string>& lines = wrapped(items[size_t(top.sel)].desc, 0.0158f, kW - 0.030f - 0.012f);
+    const std::vector<std::string>& lines = wrapped(lang::tr(items[size_t(top.sel)].desc), 0.0158f, kW - 0.030f - 0.012f);
     const float lh = 0.019f;
     const float h = lh * float(lines.size()) + 0.016f;
     y += 0.008f;

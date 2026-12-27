@@ -75,6 +75,25 @@ it's whole.
   (`lightbar`, `lightbar_quick_off`, `lightbar_off_key`, `lightbar_stick_blip`, `lightbar_police_only`.)
 - Your lights stay on when you get out.
 
+## Undercover cars
+Eight unmarked cars, whatever agency you work for: the Stanier, Lowline, Montagne, Buffalo, Landstalker, Granger,
+Bison 1800 and Gauntlet. No livery, numbers, roof bar, push bar, searchlight or police aerials. The lights are behind
+the windscreen and the rear window, and on most of them in the grille and bumpers too; the siren and the
+[MDT](On-Screen-UI.md#the-mdt) work as in a marked car.
+
+- **Police menu > Undercover cars** (on duty) parks the one you pick beside you. **Undercover car** on the go-on-duty page
+  starts your shift in it. **A marked car** goes back to your department's own. Your pick is remembered.
+- **Colour:** black, graphite, grey, silver, white, slate blue, navy or dark red, the paints the game gives its own
+  unmarked police cars. Pick the colour, then the car.
+- In career mode [each one opens with your record](Career-and-BOLOs.md#career). With career mode off, or
+  `career_unlocks=0`, they're all there from the start.
+- **With your lights off nobody can tell you're the police.** Speeders don't slow down when they see you, a corner deal
+  goes on until you're right beside it, and nobody waves you down. Lights on, and you're a police car like any other.
+- Backup and the other units still come in marked cars.
+
+The cars are the game's own unmarked police cars (`src/undercover_cars.inc`, from its vehicle data): every patrol model
+has a record for one, with a light set that drives all of a police car's lights but the roof bar's.
+
 ## Technical notes
 - Part slots and items are the game's mod items (`_GET_CURRENT_MOD_ITEM_IN_SLOT_ON_VEHICLE`,
   `_ADD_MOD_ITEM_TO_VEHICLE` with four cells, `_REMOVE_MOD_ITEM_FROM_VEHICLE`).

@@ -4,8 +4,8 @@
 // keyboard, the d-pad and the left stick, and which device you used last (for on-screen prompts).
 //
 // Keys come from ViceHook's keyboard handler: GetAsyncKeyState goes quiet while the game's keyboard input
-// is blocked, the handler keeps receiving every transition. Pads come from getPadState (XInput, and SDL 3
-// under larp/VODKA), which is never blocked.
+// is blocked, the handler keeps receiving every transition. Pads come from getPadState (XInput, SDL 3 under
+// larp/VODKA, and PlayStation pads read from Windows), which is never blocked.
 
 #include "core.h"
 
@@ -48,6 +48,8 @@ void tick(double now, bool menuOpen);
 void reset();
 // After the menu closed: keeps the key or button that closed it from the game while it's still down. FALSE once it's up.
 bool blockHeldMenuKeys();
+// A menu of LPDFR's is up: the d-pad, A and B are its own in this frame, whatever way the launcher reads the pad.
+void keepPad();
 
 // TRUE once in the frame the action was triggered.
 bool pressed(Action a);

@@ -647,16 +647,6 @@ void handsUp(const Ped& p, const Ped& facing, int ms)
   TASK::TASK_HANDS_UP(p, ms, facing, -1, 0);
 }
 
-void arrestAnim(const Ped& officer, const Ped& suspect)
-{
-  TASK::TASK_ARREST_PED(officer, suspect);
-}
-
-bool beingArrested(const Ped& p)
-{
-  return TASK::IS_PED_BEING_ARRESTED(p) != 0;
-}
-
 void showCuffs(const Ped& p, bool on)
 {
   PED::SET_ENABLE_HANDCUFFS(p, on ? TRUE : FALSE, FALSE);
@@ -822,11 +812,16 @@ float degreesToRot(float d)
 
 bool modelBox(const Entity& e, Vector3* outMin, Vector3* outMax)
 {
+  return exists(e) && modelBox(model(e), outMin, outMax);
+}
+
+bool modelBox(uint64_t key, Vector3* outMin, Vector3* outMax)
+{
   constexpr uint64_t kDims = 0x2FAB58182347222Aull; // GET_MODEL_DIMENSIONS
-  if (!exists(e) || !has(kDims))
+  if (!has(kDims))
     return false;
   alignas(16) float mn[8] = {}, mx[8] = {};
-  vh::invoke<void>(kDims, model(e), reinterpret_cast<Any>(mn), reinterpret_cast<Any>(mx));
+  vh::invoke<void>(kDims, key, reinterpret_cast<Any>(mn), reinterpret_cast<Any>(mx));
   const float w = mx[0] - mn[0], l = mx[1] - mn[1], h = mx[2] - mn[2];
   if (!std::isfinite(w) || !std::isfinite(l) || !std::isfinite(h) || l < 1.f || l > 30.f || w <= 0.f || h <= 0.f ||
       h > 15.f)
@@ -924,9 +919,9 @@ bool justTeleported()
 }
 }
 
-std::vector<Ped> nearbyPeds(float radius, int max)
+std::vector<Ped> nearbyPeds(float radius, int max, bool atOnce)
 {
-  if (justTeleported())
+  if (justTeleported() && !atOnce)
     return {};
   const Ped self = me();
   const Vector3 c = pos(self);
@@ -949,9 +944,9 @@ std::vector<Ped> nearbyPeds(float radius, int max)
   return out;
 }
 
-std::vector<Vehicle> nearbyVehicles(float radius, int max)
+std::vector<Vehicle> nearbyVehicles(float radius, int max, bool atOnce)
 {
-  if (justTeleported())
+  if (justTeleported() && !atOnce)
     return {};
   const Ped self = me();
   const Vector3 c = pos(self);

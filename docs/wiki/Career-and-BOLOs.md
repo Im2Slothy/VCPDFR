@@ -23,7 +23,7 @@ turn into a call for help or a pursuit.
 ## Career
 **Police menu > Career.**
 
-Career mode is **your choice each time you go on duty** (the *Career mode* row on the *Go on duty* page, also
+Career mode is **your choice each time you go on duty** (the *Career mode* row on the *Start of shift* screen, also
 shown in the station locker room; your last choice is remembered). With it off there are no ranks, certification
 perks, hearings, suspensions or transfers, all equipment and units are open, and nothing you do that shift counts toward
 your career. Criminals, BOLOs and other units work either way.
@@ -39,6 +39,19 @@ your career. Criminals, BOLOs and other units work either way.
   | K9 unit | 10 arrests |
   | Air support | 15 pursuits |
   | SWAT | 20 calls |
+
+  And the [undercover cars](Department-Vehicles.md#undercover-cars), one by one:
+
+  | Undercover car | Opens at |
+  | --- | --- |
+  | Stanier | 5 arrests |
+  | Buffalo | 8 pursuits |
+  | Montagne | 12 calls |
+  | Lowline | 20 stops |
+  | Landstalker | 25 arrests |
+  | Gauntlet | 25 pursuits |
+  | Granger | 30 calls |
+  | Bison 1800 | 3 BOLO arrests |
 
   Until then they're grey in the menus, with how far you are; the Career page lists them all. Patrol backup, medics, the fire
   department, transport, tow trucks, your partner, the MDT and the radar are always there, and dispatch still sends the

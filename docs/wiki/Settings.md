@@ -12,6 +12,9 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `never_wanted_on_duty` | `1` | Other police leave you alone on duty. |
 | `show_prompts` | `1` | Button prompts at the bottom of the screen. |
 | `prompts` | `auto` | Prompt buttons: `auto` (the device you used last), `keyboard` or `pad`. |
+| `pad_hold` | `1` | While LPDFR uses the D-pad, A and B (cross, circle), the game doesn't. `1`: on a PlayStation controller the game's own actions on them are switched off too, for launchers that read it directly. `0`: ViceHook's way only. `2`: only by switching the actions off, on any controller (for testing). |
+| `language` | `en` | The translation in use: the name of its file in `mods\lpdfr\lang\` without `.tsv` ([Translating](Translating.md)). |
+| `language_missing` | `0` | `1`: texts the translation has no line for are listed in a `.missing.tsv` file beside it. |
 
 ## Calls
 | Setting | Default | What it does |
@@ -33,9 +36,9 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `dispatch_incidents` | `1` | Other units' incidents on the radio, some of which you can join. `0`: the old radio chatter. |
 | `dispatch_minutes` | `4` | About how often a new incident starts. |
 | `career_discipline` | `1` | Misconduct that gets reported goes on your file and leads to hearings. |
-| `career_unlocks` | `1` | In career mode, equipment and special units open up with your record. `0`: everything from the start. |
+| `career_unlocks` | `1` | In career mode, equipment, special units and undercover cars open up with your record. `0`: everything from the start. |
 | `smart_traffic` | `1` | Pulled-over drivers avoid other cars; traffic slows at your stops. |
-| `police_presence` | `1` | Speeders slow for your car; corner deals break up. |
+| `police_presence` | `1` | Speeders slow for your car; corner deals break up. Not for an undercover car with its lights off. |
 | `rolling_backup_chance` | `30` | Percent of traffic stops another car checks on. `0`: never. |
 | `flagdowns` | `1` | People flag you down. |
 | `flagdown_minutes` | `6` | About how often. |
@@ -47,6 +50,7 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `crime_scenes` | `1` | Scenes to go back to after a shooting. |
 | `scene_after_minutes` | `30` | How long before there is a scene to go back to. |
 | `pursuit_air_search` | `1` | An air unit searches when you lose sight of a suspect. |
+| `pursuit_route` | `1` | A route on your map to a suspect only one of your units sees. `0`: the marker without the route. |
 | `calm_bystanders` | `1` | Passers-by don't panic at sirens, guns or crashes while you're on duty. |
 | `drawn_unit_lights` | `1` | Red and blue light drawn on Code 3 units that have no lights of their own. |
 | `booking_range` | `80` | How close to a station you must be to book suspects (m). |
@@ -59,7 +63,11 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `aim_light` | `1` | The K17's light comes on while you aim. |
 | `duty_holster` | `1` | Police holster animations for your sidearm. |
 | `radio_animation` | `2` | Your hand goes to your shoulder microphone while you talk on the radio. `1`: on foot only. `0`: never. |
-| `patrol_car` | `1` | Park a patrol car for you at the start of a shift. |
+| `patrol_car` | `1` | A patrol car of your own at the start of a shift. |
+| `start_screen` | `1` | The start of shift screen, with your officer beside the car. `0`: a page in the police menu instead. |
+| `start_here` | `0` | `1`: the shift starts where you are, not at the station (the screen's *Start* row). |
+| `undercover_car` | (empty) | The undercover car you drive instead of a marked one, by name (`Stanier`, `Bison 1800`...). Empty: a marked car. |
+| `undercover_paint` | `Black` | Its colour, by the name in the menu. |
 
 ## The MDT
 | Setting | Default | What it does |
@@ -105,6 +113,7 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `ems_bag_right`, `ems_bag_forward`, `ems_bag_up` | `0.30`, `0.05`, `-0.50` | Where the bag sits beside the medic who carries it (m from their middle), if it looks off. |
 | `ems_transport` | `1` | Someone badly hurt (or brought back) walks to the ambulance with a medic and is driven to hospital. `0`: everyone is treated on scene. |
 | `ems_brief` | `1` | A medic walks over and tells you what they did before the unit leaves. `0`: a notice only. |
+| `arrest_animations` | `1` | You, backup, your partner and the tactical team cuff people with the game's own arrest animations: on their feet, on the ground, or after a tackle. The same for taking the cuffs off and for a pat down. `0`: all of it happens at once, and nobody is tackled. |
 | `coroner` | `1` | When EMS can't revive someone, the coroner is called and collects the body. `0`: the body stays. |
 | `coroner_in_view` | `1` | If the game won't let the body lie on the gurney, it's taken away while the attendants stand over it, even with you watching. `0`: only when you aren't looking. |
 | `coroner_body_up` | `0` | Moves the body up (or down, negative) on the gurney, in metres. |

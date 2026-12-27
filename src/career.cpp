@@ -190,6 +190,8 @@ void progress()
   const bool before = g.kit < 0;
   if (before)
     g.kit = 0, changed = true;
+  std::vector<std::string> opened; // (several at once, from a record made before there was that much to unlock: one toast)
+  std::string gives;
   for (int i = 0; i < int(Kit::Count); ++i)
   {
     if ((g.kit >> i) & 1 || !careerrules::reached(Kit(i), s))
@@ -200,8 +202,20 @@ void progress()
     core::log("career: unlocked: %s%s", k.name, before ? " (already earned)" : "");
     if (before || !g_unlocks)
       continue;
-    core::notify("Unlocked: %s.", k.name);
-    ui::toast(std::string("Unlocked: ") + k.name, {k.gives}, 9.0);
+    opened.push_back(k.name);
+    gives = k.gives;
+    if (careerrules::isUndercover(Kit(i)))
+      gives += " Pick it under Undercover cars in the police menu.";
+  }
+  if (opened.size() == 1)
+  {
+    core::notify("Unlocked: %s.", opened[0].c_str());
+    ui::toast("Unlocked: " + opened[0], {gives}, 9.0);
+  }
+  else if (!opened.empty())
+  {
+    core::notify("Your record unlocked %d things: see Career in the police menu.", int(opened.size()));
+    ui::toast("Unlocked", opened, 10.0);
   }
   const int r = rankNow();
   if (first)
@@ -612,6 +626,39 @@ std::string unlockText(Kit k)
   return core::fmt("unlocks at %d %s, you have %d.", i.need, i.unit, sheet().*(i.stat));
 }
 
+std::string progress(Kit k)
+{
+  const careerrules::Issue& i = careerrules::issue(k);
+  return core::fmt("%d of %d %s", sheet().*(i.stat), i.need, i.unit);
+}
+
+bool standing(std::string* rank, std::string* next, float* part)
+{
+  load();
+  if (!g_mode)
+    return false;
+  const careerrules::Sheet s = sheet();
+  const int points = careerrules::xp(s), r = rankNow();
+  *rank = careerrules::rank(r).name;
+  *part = 1.f;
+  *next = "The top rank";
+  if (r + 1 >= careerrules::kRanks)
+    return true;
+  const careerrules::Rank &from = careerrules::rank(r), &to = careerrules::rank(r + 1);
+  if (points < to.xp)
+  {
+    *next = core::fmt("%d of %d points to %s", points, to.xp, to.name);
+    *part = float(points - from.xp) / float(to.xp - from.xp);
+  }
+  else
+  {
+    *next = core::fmt("%d of %d shifts to %s", s.shifts, to.shifts, to.name);
+    *part = float(s.shifts) / float(to.shifts);
+  }
+  *part = std::max(0.f, std::min(1.f, *part));
+  return true;
+}
+
 void lockedRows(ui::Items& items, std::initializer_list<Kit> kits)
 {
   for (Kit k : kits)
@@ -735,6 +782,8 @@ void open()
                 items.push_back(ui::section("Equipment and units"));
                 for (int i = 0; i < int(Kit::Count); ++i)
                 {
+                  if (Kit(i) == Kit::Undercover)
+                    items.push_back(ui::section("Undercover cars"));
                   const careerrules::Issue& k = careerrules::issue(Kit(i));
                   if (unlocked(Kit(i)))
                     text(k.name, "Unlocked", k.gives, ui::kGreen);

@@ -1,4 +1,5 @@
 #include "fleet.h"
+#include "parking.h"
 #include "slots.inc"
 #include "paints.inc"
 #include "paint_candidates.inc"
@@ -40,6 +41,7 @@ struct Look
   // A game recipe's whole car: the model's police spec and every part of it, handed to the game as one preset.
   uint32_t spec = 0;
   std::vector<uint32_t> whole;
+  bool plain = false; // an undercover car: no livery on it, and none of the model's police presets in its place
 };
 
 // The game's list of the parts on a car (_GET_MOD_ITEMS_ON_VEHICLE, as Kerosene reads it: a pointer to the
@@ -360,6 +362,7 @@ struct WholeBuild
 std::vector<WholeBuild> g_whole;
 void dressOld(const Vehicle& car, const Model& m, const Look* pick, const std::string& presetKey,
               const std::string& uniform);
+void dressPlain(const Vehicle& car, const Model& m, const Look& look);
 
 // Cars whose parts went on with the game's add: checked again a little later (the add takes effect a few frames on),
 // and what's still missing added again.
@@ -534,6 +537,8 @@ struct AgencyCar
 };
 #include "agencies.inc"
 #include "agency_recipes.inc"
+#include "undercover_cars.inc"
+static_assert(std::size(kUndercoverCars) == careerrules::kUndercover, "one unlock for each undercover car, in this order");
 constexpr uint32_t kLightSetSlot = 0x2964C66Au;
 
 bool isVan(uint64_t model)
@@ -1411,6 +1416,8 @@ struct HiddenBuild
 {
   Vehicle v;
   double since, until;
+  double nextLook = 0;   // whether someone is where it stands
+  double inTheWay = -1;  // since when someone is
   std::vector<Ped> crew; // people seated in it while hidden (hidden with it, or they'd sit in thin air)
 };
 std::vector<HiddenBuild> g_hidden;
@@ -1438,6 +1445,31 @@ void hideCrew(HiddenBuild& h)
   }
 }
 
+// Somebody or another car is where it stands: they walked or drove into it while there was nothing to bump into. It waits
+// for them, up to four seconds: solid at once, it would knock them down, or be flung.
+bool standsInIt(HiddenBuild& h, double now)
+{
+  if (h.inTheWay >= 0 && now - h.inTheWay > 4.0)
+    return false;
+  if (now < h.nextLook)
+    return h.inTheWay >= 0;
+  h.nextLook = now + 0.15;
+  parking::Size z = parking::sizeOf(game::model(h.v));
+  z.half = std::max(0.5f, z.half - 0.35f), z.wide = std::max(0.3f, z.wide - 0.35f); // (touching, not only close by)
+  Vector3 at = game::pos(h.v);
+  const parking::Room r = parking::room({at, game::heading(h.v), 0.f}, z, parking::look({h.v}), false);
+  if (r.people + r.cars == 0)
+  {
+    if (h.inTheWay >= 0)
+      core::log("fleet: a car waited %.1f s for someone to get out of its place", now - h.inTheWay);
+    h.inTheWay = -1;
+    return false;
+  }
+  if (h.inTheWay < 0)
+    h.inTheWay = now;
+  return true;
+}
+
 bool stillBuilding(const Vehicle& v)
 {
   return std::any_of(g_pending.begin(), g_pending.end(), [&](const PendingLook& p) { return p.v == v; }) ||
@@ -1450,6 +1482,50 @@ bool stillBuilding(const Vehicle& v)
 bool madeHere(const Vehicle& v)
 {
   return game::exists(v) && isOurs(v);
+}
+
+int partsBack(const Vehicle& v, const std::vector<uint32_t>& had, bool byAdd, std::string* text)
+{
+  const std::vector<uint32_t> on = game::exists(v) ? vparts::list(v) : std::vector<uint32_t>{};
+  if (on.empty() || had.empty())
+    return -1;
+  std::vector<uint32_t> off;
+  for (uint32_t p : had)
+    if (!vparts::isSet(p) && std::find(on.begin(), on.end(), p) == on.end())
+      off.push_back(p);
+  // What it has now and hadn't before: a bumper that had come off, say. On an unmarked car a livery or a decal among
+  // them would give it away, and comes off again.
+  int fresh = 0;
+  for (uint32_t p : on)
+  {
+    if (std::find(had.begin(), had.end(), p) != had.end())
+      continue;
+    const uint32_t slot = slotOf(p);
+    const bool marks = undercover(v) && slot &&
+                       (slot == kLiverySlot || std::find(std::begin(kDecorSlots), std::end(kDecorSlots), slot) != std::end(kDecorSlots));
+    if (marks && game::has(kRemoveModItem))
+      vh::invoke<void>(kRemoveModItem, v, uint64_t(p));
+    if (text && ++fresh <= 12)
+      *text += core::fmt("%s %08X[%08X]%s", fresh == 1 ? "; new on it:" : "", p, slot, marks ? " taken off" : "");
+  }
+  if (off.empty())
+    return 0;
+  vparts::openSlots(v, had);
+  int n = 0;
+  for (uint32_t p : off)
+  {
+    const uint32_t slot = slotOf(p);
+    uint32_t cur = 0;
+    if (slot && !vparts::slotItem(v, slot, &cur))
+      cur = partIn(v, slot);
+    if (cur && cur != p && game::has(kRemoveModItem))
+      vh::invoke<void>(kRemoveModItem, v, uint64_t(cur));
+    if (!(byAdd && vparts::ready() && vparts::add(v, p)) && game::has(kAddModItem))
+      fitItem(v, p);
+    if (text && ++n <= 24)
+      *text += core::fmt("%s %08X[%08X:%08X]", n == 1 ? "; put back:" : "", p, slot, cur);
+  }
+  return int(off.size());
 }
 
 bool building(const Vehicle& v)
@@ -1465,7 +1541,9 @@ void holdUntilBuilt(const Vehicle& v)
   ENTITY::SET_ENTITY_COLLISION(v, FALSE, FALSE, FALSE);
   ENTITY::FREEZE_ENTITY_POSITION(v, TRUE);
   const double now = core::now();
-  g_hidden.push_back({v, now, now + 20.0, {}});
+  HiddenBuild h{};
+  h.v = v, h.since = now, h.until = now + 20.0;
+  g_hidden.push_back(h);
 }
 
 void buildHidden(const Vehicle& v)
@@ -1663,7 +1741,8 @@ void upkeep(double now)
       std::snprintf(b, sizeof b, " %08X", missing[k]);
       text += b;
     }
-    const bool liveryOn = livery && std::find(on.begin(), on.end(), livery) != on.end();
+    // (An undercover car has none: the parts alone say whether the game took the list.)
+    const bool liveryOn = w.look.plain || (livery && std::find(on.begin(), on.end(), livery) != on.end());
     if (on.empty())
     {
       core::log("fleet: %s for %s: its parts can't be read; left as the game dressed it", w.model.name, w.dept.c_str());
@@ -1678,7 +1757,10 @@ void upkeep(double now)
       const WholeBuild keep = w;
       game::freePreset(keep.preset);
       g_whole.erase(g_whole.begin() + long(i));
-      dressOld(keep.v, keep.model, &keep.look, keep.dept, keep.uniform);
+      if (keep.look.plain)
+        dressPlain(keep.v, keep.model, keep.look);
+      else
+        dressOld(keep.v, keep.model, &keep.look, keep.dept, keep.uniform);
       continue;
     }
     else if (!missing.empty() && w.rounds < 3 && missing != w.tried)
@@ -1748,6 +1830,17 @@ void upkeep(double now)
                 "parts%s%s%s%s",
                 w.model.name, w.dept.c_str(), w.rounds, wanted - int(missing.size()), wanted, livery, others,
                 paintText.c_str(), leftOut.c_str(), missing.empty() ? "" : "; still left out:", text.c_str());
+      if (w.look.plain)
+      {
+        // Nothing on it may give it away: the parts it has besides the list's, and whether its lights are there.
+        std::string more;
+        int n = 0;
+        for (uint32_t p : on)
+          if (std::find(w.look.whole.begin(), w.look.whole.end(), p) == w.look.whole.end() && ++n <= 12)
+            more += core::fmt(" %08X[%08X]", p, slotOf(p));
+        core::log("fleet: undercover %s: livery slot %08X, light patterns %s, not on the list:%s", w.model.name,
+                  liveryOf(w.v), elights::lightBar(w.v) == 1 ? "there" : "NOT there", more.empty() ? " nothing" : more.c_str());
+      }
       // What's in the slot of each part that never went on, whether its slot is closed, and both colours for a paint.
       for (size_t k = 0; k < missing.size(); ++k)
       {
@@ -1787,6 +1880,11 @@ void upkeep(double now)
     hideCrew(h); // a crew seated after the car was made
     if ((now - h.since > 0.5 && !stillBuilding(h.v)) || now >= h.until)
     {
+      if (standsInIt(h, now))
+      {
+        ++i;
+        continue;
+      }
       reveal(h);
       core::log("fleet: a car built out of sight is ready after %.1f s", now - h.since);
       g_hidden.erase(g_hidden.begin() + long(i));
@@ -2470,6 +2568,19 @@ bool roadAt(Vector3 probe, Vector3* out, float* heading)
 
 // On the ground: the height of the ground just under a point (GET_GROUND_Z_AND_NORMAL_FOR_3D_COORD, VISE; the plain
 // GET_GROUND_Z_FOR_3D_COORD isn't in this build), kept only if it's near the height given (not a roof or a cave).
+bool groundBelow(Vector3 from, float* out)
+{
+  constexpr uint64_t kGroundZ = 0x9CE61954D5D63565ull;
+  alignas(16) float z[4] = {0, 0, 0, 0};
+  alignas(16) float n[4] = {0, 0, 0, 0};
+  if (!game::has(kGroundZ) ||
+      !MISC::GET_GROUND_Z_AND_NORMAL_FOR_3D_COORD(from, Any(reinterpret_cast<uintptr_t>(z)), Any(reinterpret_cast<uintptr_t>(n))) ||
+      z[0] == 0.f)
+    return false;
+  *out = z[0];
+  return true;
+}
+
 Vector3 onGround(Vector3 at)
 {
   constexpr uint64_t kGroundZ = 0x9CE61954D5D63565ull;
@@ -2696,7 +2807,132 @@ void dressOld(const Vehicle& car, const Model& m, const Look* pick, const std::s
     core::log("fleet: fitted the look of the %s officers' %s", uniform.c_str(), m.name);
   }
 }
+
+// An undercover car the game didn't take the whole list of: its parts one by one on the model's own kit, as a full copy
+// of a real car is built. Never the model's police presets: those are marked cars.
+void dressPlain(const Vehicle& car, const Model& m, const Look& look)
+{
+  Look l = look;
+  l.extra.swap(l.whole);
+  l.whole.clear();
+  l = readyLook(l);
+  dressOld(car, m, &l, "", "");
+}
+
+// A whole part list (a game recipe's, an undercover car's) goes on as one preset of LPDFR's own: the game switches the
+// car to the police spec, takes off every part the list doesn't have (the stickers and trim it rolled when it made the
+// car among them) and adds the rest itself, as it does with a preset of its own. upkeep looks at the car a moment later
+// and dresses it the older way if the game didn't take the list. FALSE: no such list, or the game made no preset of it.
+// lpdfr.ini whole_car_presets = 0 turns it off (straight to the older way), should the game ever object to it.
+bool dressWhole(const Vehicle& car, const Model& m, const Look& look, const std::string& dept, const std::string& uniform)
+{
+  if (g_wholePresets < 0)
+  {
+    core::Ini ini;
+    ini.load(core::iniPath());
+    g_wholePresets = ini.geti("whole_car_presets", 1) != 0 ? 1 : 0;
+  }
+  if (!g_wholePresets || !look.spec || look.whole.empty())
+    return false;
+  const uint32_t own = game::makePreset(look.spec, look.whole);
+  if (!own)
+    return false;
+  game::applyPreset(car, own);
+  // The preset changed the car's spec, and the game closes every slot again when it does: the paint slots among
+  // them, opened by the paint type parts the car already had. Those parts stay on and are never fitted again, so
+  // the slots stayed closed and the game dropped the preset's paint (the car came out black). Every slot the
+  // list's own parts open is opened again here, before the game's next part update puts the list on.
+  std::string slots;
+  const int reopened = vparts::openSlots(car, look.whole, &slots);
+  core::log("fleet: %s for %s as one preset of the game's own records (spec %08X, %d parts, number %08X); %s%s",
+            m.name, dept.c_str(), look.spec, int(look.whole.size()), own,
+            reopened < 0    ? "its closed slots can't be read yet (they are when the car is looked at)"
+            : reopened == 0 ? "no slot its parts open was closed"
+                            : core::fmt("%d slot(s) its parts open were closed by the change of spec and are open again:",
+                                        reopened)
+                                  .c_str(),
+            slots.c_str());
+  g_whole.push_back({car, m, look, dept, uniform, core::now() + 1.0, own});
+  return true;
+}
+
+std::vector<Vehicle> g_undercover; // the undercover cars made
 } // namespace
+
+const char* undercoverName(int i)
+{
+  return kUndercoverCars[std::max(0, std::min(careerrules::kUndercover - 1, i))].name;
+}
+
+std::vector<std::string> undercoverPaints()
+{
+  std::vector<std::string> out;
+  for (const UndercoverPaint& p : kUndercoverPaints)
+    out.push_back(p.name);
+  return out;
+}
+
+bool undercover(const Vehicle& v)
+{
+  return game::exists(v) && std::find(g_undercover.begin(), g_undercover.end(), v) != g_undercover.end();
+}
+
+uint64_t undercoverModel(int i)
+{
+  return game::modelKey(kUndercoverCars[std::max(0, std::min(careerrules::kUndercover - 1, i))].model);
+}
+
+Vehicle spawnUndercover(int i, int paint, Vector3 at, float heading)
+{
+  const UndercoverCar& u = kUndercoverCars[std::max(0, std::min(careerrules::kUndercover - 1, i))];
+  const UndercoverPaint& c = kUndercoverPaints[std::max(0, std::min(int(std::size(kUndercoverPaints)) - 1, paint))];
+  const Model m{game::modelKey(u.model), {}, u.name};
+  Vehicle car;
+  if (!game::loadModel(m.key, 4000))
+  {
+    core::log("fleet: undercover %s: its model didn't load in 4 s", u.name);
+    return car;
+  }
+  // The game can refuse a car for a moment although its model is there (seen once with the Buffalo, right after going on
+  // duty): asked again for up to 2 s before you get a marked one instead.
+  bool made = false;
+  int tries = 0;
+  while (!made && tries < 8)
+  {
+    if (tries++ > 0)
+      game::waitFrame(250);
+    if (car.valid() && game::exists(car)) // it was made after all, only not there yet in that frame: never a second one
+    {
+      game::show(car);
+      VEHICLE::SET_VEHICLE_ON_GROUND_PROPERLY(car, FALSE, 0, FALSE);
+      made = true;
+      break;
+    }
+    made = game::createVehicle(m.key, game::vec(at.x, at.y, at.z + 0.5f), heading, &car);
+  }
+  if (tries > 1)
+    core::log("fleet: undercover %s: %s after %d tries", u.name, made ? "made" : "the game refused it", tries);
+  game::releaseModel(m.key);
+  if (!made)
+    return Vehicle{};
+  keyless(car);
+  g_ours.push_back(car);
+  keepRolling(car);
+  g_undercover.erase(std::remove_if(g_undercover.begin(), g_undercover.end(), [](const Vehicle& v) { return !game::exists(v); }),
+                     g_undercover.end());
+  g_undercover.push_back(car);
+  Look look;
+  look.model = m.key;
+  look.spec = u.spec;
+  look.whole.assign(u.parts, u.parts + u.count);
+  look.whole.insert(look.whole.end(), std::begin(c.parts), std::end(c.parts));
+  look.plain = true;
+  core::log("fleet: undercover %s, %s (%d parts)", u.name, c.name, int(look.whole.size()));
+  if (!dressWhole(car, m, look, "undercover", ""))
+    dressPlain(car, m, look);
+  elights::watch(car);
+  return car;
+}
 
 Vehicle spawnVehicle(const std::vector<Model>& models, Vector3 at, float heading, const std::string& presetKey,
                      const std::string& uniform)
@@ -2751,40 +2987,8 @@ Vehicle spawnVehicle(const std::vector<Model>& models, Vector3 at, float heading
       core::log("fleet: built from %s %d of %d for %s (%d parts, %d others)",
                 agencyBuild ? "the agency's own build" : "saved car", int(pickIndex) + 1, int(mine.size()),
                 presetKey.c_str(), int(pick->parts.size()), int(pick->extra.size()));
-    // A game recipe's whole car goes on as one preset of LPDFR's own: the game switches the car to the police spec,
-    // takes off every part the list doesn't have (the stickers and trim it rolled when it made the car among them)
-    // and adds the rest itself, as it does with a preset of its own. upkeep looks at the car a moment later and
-    // dresses it the older way if the game didn't take the list.
-    // lpdfr.ini whole_car_presets = 0 turns it off (straight to the older way), should the game ever object to it.
-    if (g_wholePresets < 0)
-    {
-      core::Ini ini;
-      ini.load(core::iniPath());
-      g_wholePresets = ini.geti("whole_car_presets", 1) != 0 ? 1 : 0;
-    }
-    uint32_t own = 0;
-    if (g_wholePresets && agencyBuild && pick && pick->spec && !pick->whole.empty())
-      own = game::makePreset(pick->spec, pick->whole);
-    if (own)
-    {
-      game::applyPreset(car, own);
-      // The preset changed the car's spec, and the game closes every slot again when it does: the paint slots among
-      // them, opened by the paint type parts the car already had. Those parts stay on and are never fitted again, so
-      // the slots stayed closed and the game dropped the preset's paint (the car came out black). Every slot the
-      // list's own parts open is opened again here, before the game's next part update puts the list on.
-      std::string slots;
-      const int reopened = vparts::openSlots(car, pick->whole, &slots);
-      core::log("fleet: %s for %s as one preset of the game's own records (spec %08X, %d parts, number %08X); %s%s",
-                m.name, presetKey.c_str(), pick->spec, int(pick->whole.size()), own,
-                reopened < 0    ? "its closed slots can't be read yet (they are when the car is looked at)"
-                : reopened == 0 ? "no slot its parts open was closed"
-                                : core::fmt("%d slot(s) its parts open were closed by the change of spec and are open again:",
-                                            reopened)
-                                      .c_str(),
-                slots.c_str());
-      g_whole.push_back({car, m, *pick, presetKey, uniform, core::now() + 1.0, own});
-    }
-    else
+    // A game recipe's whole car, as one preset.
+    if (!agencyBuild || !pick || !dressWhole(car, m, *pick, presetKey, uniform))
     {
       if (agencyBuild && pick && !pick->whole.empty())
         core::log("fleet: the game made no preset of %s's part list (spec %08X): the model's preset and its slots", m.name,

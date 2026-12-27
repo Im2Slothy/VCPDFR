@@ -4,6 +4,7 @@
 // drive away and are taken out of the world once out of sight.
 #include "bringin.h"
 #include "api.h"
+#include "arrestscene.h"
 #include "police.h"
 #include "radio.h"
 #include "fleet.h"
@@ -1861,7 +1862,7 @@ void dropTheDead(Unit& u)
   }
 }
 
-// The officer cuffs a runner they caught: up to them, the game's arrest move, and then the suspect is in your
+// The officer cuffs a runner they caught: up to them, the arrest (arrestscene.cpp), and then the suspect is in your
 // custody (cuffed, ready for your car or the transport unit). TRUE while busy with it.
 bool arrestStep(Member& m, double now)
 {
@@ -1879,6 +1880,12 @@ bool arrestStep(Member& m, double now)
     return true;
   }
   const float d = game::dist(game::pos(m.ped), game::pos(s));
+  if (m.arrestAt == 0 && arrestscene::arresting(m.ped, s))
+  {
+    m.arrestAt = now; // (brought down by this officer, who goes on with it)
+    contacts::hold(s, 35.0);
+    core::log("backup: officer %s has brought %s down", game::ref(m.ped).c_str(), game::ref(s).c_str());
+  }
   if (m.arrestAt == 0)
   {
     // Couldn't reach them in 20 s: put behind them only from a few steps off or where you can't see it happen;
@@ -1889,9 +1896,10 @@ bool arrestStep(Member& m, double now)
       if (d >= 1.8f && (d < 5.f || !onScreen(m.ped)))
         game::teleport(m.ped, game::offset(s, 0.f, -0.9f, 0.f));
       game::clearTasks(m.ped, false);
-      game::arrestAnim(m.ped, s);
+      contacts::hold(s, 35.0); // (nobody gives them another task meanwhile)
+      const bool played = arrestscene::start(m.ped, s, 0.5);
       m.arrestAt = now;
-      core::log("backup: officer cuffing %s", game::ref(s).c_str());
+      core::log("backup: officer cuffing %s%s", game::ref(s).c_str(), played ? "" : " at once");
     }
     else if (now >= m.nextTask)
     {
@@ -1900,8 +1908,8 @@ bool arrestStep(Member& m, double now)
     }
     return true;
   }
-  // The move done (or not taken): the cuffs go on and they're yours.
-  if (game::cuffed(s) || now - m.arrestAt > 7.0)
+  // Done (or broken off): the cuffs are on and they're yours.
+  if (arrestscene::state(s) != arrestscene::State::Busy || now - m.arrestAt > 35.0)
   {
     const float away = game::distTo(s);
     contacts::arrest(s, true, away > 25.f);
@@ -4119,7 +4127,8 @@ void takeIntoCustody(const Ped& officer, const Ped& suspect)
     for (Member& m : u.crew)
       if (m.ped == officer)
       {
-        if (u.stage == Stage::Leaving)
+        const bool down = arrestscene::arresting(officer, suspect);
+        if (u.stage == Stage::Leaving && !down)
         {
           contacts::arrest(suspect, true); // the unit is going: the suspect is yours, cuffed
           return;
@@ -4128,7 +4137,8 @@ void takeIntoCustody(const Ped& officer, const Ped& suspect)
         m.arrestAt = 0;
         m.arrestSince = core::now();
         m.nextTask = 0;
-        core::notify("A backup officer caught %s.", persona::name(suspect).c_str());
+        if (!down)
+          core::notify("A backup officer caught %s.", persona::name(suspect).c_str());
         return;
       }
 }
@@ -4320,6 +4330,30 @@ bool airSees(const Ped& p, float range)
   for (const Unit& u : g_units)
     if (u.type == Type::Air && u.stage != Stage::Leaving && game::exists(u.car) && !game::dead(u.car))
       return game::dist(game::pos(u.car), game::pos(p)) < range && game::clearLos(u.car, p);
+  return false;
+}
+
+bool unitSees(const Ped& p)
+{
+  constexpr float kNear = 80.f, kFar = 220.f;
+  if (!game::exists(p))
+    return false;
+  const Vector3 at = game::pos(p);
+  auto sees = [&](const Entity& from) {
+    const float d = game::dist(game::pos(from), at);
+    return d < kNear || (d < kFar && game::clearLos(from, p));
+  };
+  for (const Unit& u : g_units)
+  {
+    if (!police(u.type) || u.type == Type::Air || u.stage == Stage::Leaving)
+      continue;
+    if (u.mounted && game::exists(u.car) && !game::dead(u.car) && sees(u.car))
+      return true;
+    if (!u.mounted)
+      for (const Member& m : u.crew)
+        if (game::exists(m.ped) && !game::dead(m.ped) && sees(m.ped))
+          return true;
+  }
   return false;
 }
 

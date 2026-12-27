@@ -24,6 +24,12 @@ with them). `--check` compares each recipe with the game's own police presets fo
 `--real <garagepolice.py>` (Save Garage's `engine/garagepolice.py`) with the part lists of cars the game itself put on
 the street.
 
+`src/undercover_cars.inc` is made from the same XML: the game's unmarked police cars and their paints.
+
+```
+python tools/gen_undercover.py <xml> > src/undercover_cars.inc
+```
+
 `tools/package.sh` makes the release zip, `build/LPDFR-<version>.zip`. It holds the installer, `LPDFR.asi`, the
 pinned official ViceHook (downloaded once and checked against the release's SHA-256), the SDK and the licences.
 
@@ -33,6 +39,10 @@ pinned official ViceHook (downloaded once and checked against the release's SHA-
 | `main.cpp` | Startup, the main tick, the police menu, perf logging. |
 | `duty.cpp` | Going on and off duty, stations, the patrol car, learning real police cars, relationships. |
 | `uniform.cpp` | Uniforms (the character swap). |
+| `shiftscreen.cpp` | The start of shift screen: finds a curb with a clear view, puts the officer and the car there, and starts the shift with them. |
+| `parking.cpp`, `roomrules.h` | Finds a curb near you with room for a car: nobody and nothing in the way. |
+| `shiftpanel.cpp`, `shiftstage.h` | How that screen looks, and where everything stands and what its cameras see. |
+| `repair.cpp` | "You and your car" in the menu: the car repaired behind a dark screen, ammo and health refilled. |
 | `armory.cpp`, `weaponparts.cpp`, `holster.cpp` | Duty weapons, the K17's weapon light, holster animations. |
 | `contacts.cpp`, `persona.cpp`, `questions.cpp`, `records.cpp` | Stops, people, questions, records, arrests and booking. |
 | `callouts.cpp` | Calls and the callouts API. |
@@ -46,6 +56,7 @@ pinned official ViceHook (downloaded once and checked against the release's SHA-
 | `menurows.h` | How the menu's rows are laid out: long texts go on over the next line, and the page scrolls by the rows' heights (used by `ui.cpp`). |
 | `wayin.h` | Finds a drivable way over open ground (round trees, walls, water and steep banks) and drives a unit along it; nothing of the game in it. |
 | `offroad.cpp` | Asks the game about the ground for `wayin.h` and steers backup, EMS, the K9, transport, the coroner and the tow truck in to you off the road, and out again. |
+| `arrestscene.cpp`, `cuffing.h` | Cuffing, tackling, uncuffing and searching someone with the game's own clips, for you, backup, your partner and the tactical team; `cuffing.h` has where the two are through them, nothing of the game in it. |
 | `gurney.h` | Where things go on the coroner's gurney and round it (the hands that push it, the body, its place beside a body); nothing of the game in it. |
 | `anim.cpp` | Plays the game's own animation clips on a person or a thing. |
 | `radar.cpp`, `platereader.cpp` | The traffic radar and the plate reader that comes on with it. |
@@ -56,6 +67,8 @@ pinned official ViceHook (downloaded once and checked against the release's SHA-
 | `radio.cpp`, `radiofx.h`, `eleven.cpp`, `lines.cpp` | The radio, voices, what people say. |
 | `update.cpp`, `playing.cpp` | The check for a newer version; the count of people playing (its server is `server/count.py`). |
 | `ui.cpp`, `input.cpp` | The overlay UI, button icons, input and bindings. |
+| `padhold.h` | The game's own actions on the D-pad, A and B, switched off while LPDFR uses those buttons; nothing of the game in it. |
+| `lang.cpp`, `langrules.h`, `lang_texts.inc` | Translations of what's on the screen: the files players write, how a text finds its line, and every text there is (collected by `tools/gen_lang.py`). |
 | `game.cpp` | Wrappers around the game's natives. |
 
 ## Notes for contributors
@@ -65,3 +78,6 @@ pinned official ViceHook (downloaded once and checked against the release's SHA-
 - Natives come from ScriptHook VI's database and VISE's research. Many are unnamed; comments say where each
   hash comes from.
 - Keep per-frame work small: `perf:` lines show each part's cost.
+- Added or changed a text players see? Run `python tools/gen_lang.py`: it collects them for translators. Text you draw
+  goes through `lang::tr()` where it's measured and drawn, never where it's made or compared.
+- A translation somebody sends in goes in `lang/`; `python tools/check_lang.py` checks it.

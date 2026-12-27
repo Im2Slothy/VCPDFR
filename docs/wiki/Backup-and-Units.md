@@ -57,8 +57,8 @@ Units are never dropped right on top of you. `lpdfr.log` says how each unit came
   use the taser or pull them off, then cuff them. No guns for a fist fight.
 - In a **foot chase** they run the suspect down. Each officer carries a **taser**: close behind a runner (about
   14 m, in clear sight) they tase them, and a suspect who's down gives up and is cuffed.
-- In a foot chase they keep after the suspect. When they catch up, the suspect mostly gives up, and the
-  officer cuffs them with the game's arrest move. The suspect is then in your custody.
+- In a foot chase they keep after the suspect. When they catch up they tackle them, or the suspect gives up, and the
+  officer cuffs them there, on the ground or on their feet. The suspect is then in your custody.
 - Someone who gives up or is caught **away from you** is marked on your map. The nearest officer cuffs them and walks them
   back to you, and that unit doesn't clear before they're with you. Runners tire after a while, so they get caught.
 - When you drive off, they get back in their car and follow you (unless they're busy with a suspect).
@@ -157,3 +157,6 @@ and traffic waits until you open the road again or go 100 m past the edge of the
 - **Shooting on a scene:** officers there engage, units about to drive off turn back, and a shooter who runs is chased.
 - **Pursuits:** two Code 3 units join every pursuit (`pursuit_auto_backup`), and an air unit searches when
   you lose sight of the suspect (`pursuit_air_search`).
+- **A unit has eyes on them:** when you've dropped back and one of your units (or Air One) still sees the suspect, a red
+  marker follows them on your map with a route to it, and the status bar says who has them. It goes once you see them
+  yourself. When nobody does, it stays where they were last seen (`pursuit_route`).

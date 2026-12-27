@@ -24,6 +24,13 @@ Remove your `elevenlabs_key` line from anything you share.
 **LPDFR doesn't start.** Check that `LPDFR.asi` is next to `ViceHook.dll`, and that `auto_start` isn't `0`
 (otherwise type `lpdfr` in the ViceHook console).
 
+**Buttons in the menu also do things in the game (circle punches, D-pad up takes out the phone).** This happened in
+0.9.8 and older on PlayStation controllers the launcher reads directly: ViceHook can't keep those presses from the game.
+Newer versions switch the game's own actions off while a menu is up. On an older one, have the launcher read the
+controller through SDL. In VODKA: install **SDL3** under **System → Runtimes**, set **Settings → Controls → PlayStation
+controller input** to **SDL**, and restart the game. If a button still does both, send `lpdfr.log`: its `pad:` lines say
+which action it was.
+
 **The game stutters.** `lpdfr.log` has a `perf:` line every 30 seconds with LPDFR's cost per frame, and a
 `slow frame:` line for any frame over 120 ms with what LPDFR was doing just before. ViceHook's own log says
 when any plugin takes more than 5 ms a frame. Other mods can be the cause too.

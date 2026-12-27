@@ -2,6 +2,7 @@
 # Makes the release zip, build/LPDFR-<version>.zip:
 #   install.bat, install.ps1     the installer (tools/installer)
 #   mods/LPDFR.asi
+#   mods/lpdfr/lang/             the translations in lang/, when there are any
 #   ViceHook/                    the official ViceHook.dll of the pinned release, unchanged, with its LICENSE and
 #                                NOTICE.md (ViceHook's docs/SHIPPING.md); checked against the release's SHA-256
 #   sdk/                         lpdfr.h, lpdfr.hpp and the examples, docs/SDK.md
@@ -28,6 +29,11 @@ echo "$VH_DLL_SHA *$CACHE/bin/ViceHook.dll" | sha256sum -c -
 rm -rf "$OUT"
 mkdir -p "$OUT/mods" "$OUT/ViceHook" "$OUT/sdk/lpdfr" "$OUT/licenses"
 cp build/LPDFR.asi "$OUT/mods/"
+for tr in lang/*.tsv; do
+  case "$tr" in */template.tsv|"lang/*.tsv") continue ;; esac
+  mkdir -p "$OUT/mods/lpdfr/lang"
+  cp "$tr" "$OUT/mods/lpdfr/lang/"
+done
 cp "$CACHE/bin/ViceHook.dll" "$CACHE/LICENSE" "$CACHE/NOTICE.md" "$OUT/ViceHook/"
 cp tools/installer/install.ps1 tools/installer/install.bat "$OUT/"
 cp README.md LICENSE "$OUT/"

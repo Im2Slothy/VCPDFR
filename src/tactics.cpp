@@ -4,6 +4,7 @@
 //   - PIT: ask for authorisation; once given, nudging the rear of the suspect's car spins it out.
 //   - Roadblock: two patrol cars across the road ahead, lights on, officers behind them.
 //   - Radio updates: Air One (or dispatch) calls out where the suspect is heading and how fast.
+#include "arrestscene.h"
 #include "police.h"
 #include "radio.h"
 #include "fleet.h"
@@ -191,7 +192,7 @@ void officerTick(Made& m, double now, const std::vector<Ped>& threats, const std
   {
     if (!game::exists(m.target) || game::dead(m.target) || !contacts::isStopped(m.target))
       m.cuffAt = 0, m.nextTask = now; // somebody else has them, or they are gone
-    else if (game::cuffed(m.target) || now - m.cuffAt > 7.0)
+    else if (arrestscene::state(m.target) != arrestscene::State::Busy || now - m.cuffAt > 35.0)
     {
       contacts::arrest(m.target, true);
       core::log("tactics: officer %s cuffed %s", game::ref(me).c_str(), game::ref(m.target).c_str());
@@ -235,10 +236,19 @@ void officerTick(Made& m, double now, const std::vector<Ped>& threats, const std
     }
     return;
   }
-  if (!m.fighting && game::dist(game::pos(m.target), here) < 2.4f && pursuit::forceSurrender(m.target))
+  const float reach = game::dist(game::pos(m.target), here);
+  if (!m.fighting && reach < 15.f)
+    arrestscene::standBy();
+  if (!m.fighting && reach < 3.f && pursuit::tackle(me, m.target))
+  {
+    m.cuffAt = now;
+    return;
+  }
+  if (!m.fighting && reach < 2.4f && pursuit::forceSurrender(m.target))
   {
     game::clearTasks(me, false);
-    game::arrestAnim(me, m.target);
+    contacts::hold(m.target, 35.0);
+    arrestscene::start(me, m.target, 0.5);
     m.cuffAt = now;
     return;
   }

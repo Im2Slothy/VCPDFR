@@ -183,6 +183,20 @@ void clockInHere(const std::string& chosenModel = "", bool stayHere = false);
 // The go-on-duty page: uniform and car for this jurisdiction, then start.
 void openClockIn();
 void clockOut();
+// ---- For the start-of-shift screen (shiftscreen.cpp) ----
+std::vector<std::string> agencyNames();          // every agency, in full
+std::string codeOf(const std::string& dept);     // its officers' model code
+std::string keyFor(const std::string& dept);     // its key for its cars, and in lpdfr.ini
+std::string startAgency();                       // your own department (career mode), else whoever polices here
+void chooseAgency(const std::string& dept);      // the one you're about to work for ("": none)
+std::string startStation(bool* own);             // where its shifts start, and whether that's its own
+int undercoverPick();                            // the undercover car you drive (-1 none, or it's locked)
+int undercoverPaint();
+void pickUndercover(int i, int paint);
+bool travel();                                   // to that station (waits)
+// On duty where you stand, in what you wear, at the wheel of CAR: it comes along when it's far away. None, or no room for it
+// there: one like it (MODEL) is parked near you.
+void startShift(const std::string& dept, const Vehicle& car, uint64_t model);
 // The department whose jurisdiction you are in (nearest station), and the one you are on duty for.
 std::string jurisdiction();
 std::string department();
@@ -218,6 +232,13 @@ void addStationHere();
 void newPatrolCar();
 // The patrol car parked for you this shift (none: an empty handle).
 Vehicle patrolCar();
+// Which undercover car you drive instead of a marked one, and its colour; one still locked in career mode is grey. On
+// duty the one you pick is parked beside you.
+void openUndercover();
+// The undercover car picked ("Stanier, black"), "Off" with none (or one that's locked).
+std::string undercoverChoice();
+// You're in an undercover car with its lights off: nobody on the street can tell you're the police.
+bool lowProfile();
 // After the respawn: weapons again, the scene you left is cleared, dispatch says so.
 void onRespawned();
 // The game changed the character you play in the middle of a shift (not LPDFR): the scene is cleared, duty gear again.
@@ -239,6 +260,7 @@ void countPursuit();
 void countWarning();
 
 extern bool autoCallouts;
+extern bool givePatrolCar; // a patrol car of your own when the shift starts
 extern int calloutMinutes;
 extern bool showPrompts;
 extern bool neverWantedOnDuty;
@@ -273,7 +295,7 @@ void stop(const Ped& p, bool mayFlee = true, bool parked = false);
 void release(const Ped& p, bool cited);
 // byOfficer: a backup officer made the arrest (no arrest move for you, the officer has done it).
 // bringing: that officer walks them back to you from where they caught them.
-void arrest(const Ped& p, bool byOfficer = false, bool bringing = false);
+void arrest(const Ped& p, bool byOfficer = false, bool bringing = false, const char* who = "A backup officer");
 // Hands someone over without booking them at the station (transport unit took them).
 void handOver(const Ped& p);
 // Leave this person's current task alone for a while (hands up after a surrender).
@@ -437,6 +459,9 @@ void requestUnits();
 bool demandSurrender(const Ped& p);
 // Brought down (a K9 caught them): they give up now.
 bool forceSurrender(const Ped& p);
+// OFFICER (you, too) brings a runner down, who gives up there and is cuffed on the ground (arrestscene.cpp). FALSE: not
+// from here. Ends in contacts::arrest, which is for the caller to see to.
+bool tackle(const Ped& officer, const Ped& p);
 int unitCount();
 std::vector<Ped> runnersOnFoot();
 // Every suspect still running, in a car or on foot.
@@ -457,6 +482,10 @@ bool airSearchFor(const Ped& runner, Vector3* lastSeen, double* searchingFor);
 bool hidden(const Vehicle& v);
 // The air unit called out where a suspect is: marked on your map, with a route there when you're not close.
 void airCalledOut(Vector3 at);
+// The map's waypoint is the chase's now: it leads to a suspect only one of your units sees. ROUTES counts those set, so
+// whoever had one of their own on the map can tell it's gone.
+bool routed();
+int routes();
 }
 
 // Something to do or answer right now on the Context button ("Close the road"), asked every frame it stands: a hint at
@@ -745,6 +774,8 @@ bool wearing();
 bool put(int index);
 // Changes into this ped model (out of a vehicle only). FALSE (logged) when the model can't be used.
 bool wear(const char* model, bool quiet);
+// You become this officer, who's standing there already, and take over where they stand. FALSE: the game wouldn't.
+bool become(const Ped& officer, const char* model);
 // After the officer died on duty: you take over a new officer of the same model here.
 bool respawnAt(Vector3 at, float heading);
 void takeOff();
@@ -770,6 +801,8 @@ namespace armory
 // force: give again even if the game says they're carried (after a respawn the inventory still lists
 // weapons the new officer doesn't have).
 int equip(const Ped& p, bool force = false);
+// The ammo of everything they carry, full again: how many weapons take ammo, and how many weren't full (filled).
+int refill(const Ped& p, int* filled);
 // A taser for someone (a backup officer): the weapon hash given, 0 when none could be. Waits (script thread).
 uint32_t giveTaser(const Ped& p);
 }
@@ -818,6 +851,8 @@ bool requestAirSearch();
 bool airPosition(Vector3* out);
 // TRUE when your air unit sees this person: within RANGE m of the helicopter and nothing in between.
 bool airSees(const Ped& p, float range);
+// TRUE when one of your police units on the ground sees this person: close by, or further off with nothing in between.
+bool unitSees(const Ped& p);
 // How far the nearest of your police units (its car or one of its officers) is from AT; 1e9 when there's none.
 float nearestUnit(Vector3 at);
 void dismiss(bool keepEms = false); // keepEms: medics stay until they're done
@@ -998,6 +1033,9 @@ float surrenderBonus();
 int swatAccuracy();
 bool investigator();
 std::string rankName();
+std::string progress(careerrules::Kit k); // "4 of 10 arrests"
+// Your rank, what's left to the next one and how far you are there (0..1). FALSE with career mode off.
+bool standing(std::string* rank, std::string* next, float* part);
 std::string homeDepartment(); // "" before the first shift
 int suspendedSeconds();       // 0: not suspended
 } // namespace career

@@ -8,6 +8,7 @@
 // leaves it off.
 #include "fleet.h"
 #include "hud.h"
+#include "lang.h"
 #include "mdt.h"
 #include "platerules.h"
 #include "police.h"
@@ -345,8 +346,8 @@ void draw(float x, float bottom, float w)
   }
   if (hit)
     drawRect(x, y, w, headH, blink ? 0xC8202AE0 : 0x5A0F15E0);
-  drawText(hit ? "PLATE READER  \xC2\xB7  HIT" : "PLATE READER", x + 0.010f, y + 0.0055f, 0.0155f, 0xFFFFFFFF, 0);
-  drawText((core::fmt("%d READ", g_count) + (g_hits ? core::fmt("  \xC2\xB7  %d HIT%s", g_hits, g_hits == 1 ? "" : "S") : std::string())).c_str(),
+  drawText(lang::tr(hit ? "PLATE READER  \xC2\xB7  HIT" : "PLATE READER").c_str(), x + 0.010f, y + 0.0055f, 0.0155f, 0xFFFFFFFF, 0);
+  drawText(lang::tr(core::fmt("%d READ", g_count) + (g_hits ? core::fmt("  \xC2\xB7  %d HIT%s", g_hits, g_hits == 1 ? "" : "S") : std::string())).c_str(),
            x + w - 0.010f, y + 0.0075f, 0.0118f, g_hits ? 0xFFC43DFF : 0xC9D6EAFF, 2);
   const float wy = y + headH, cw = w * 0.5f;
   drawRect(x, wy, w, winH, 0x070B16F0);
@@ -374,12 +375,12 @@ void draw(float x, float bottom, float w)
     else
       drawRect(left, py, pw, ph, 0x000000C0);
     const float ty = py + ph + 0.0055f;
-    drawText(side == 0 ? "FRONT" : "REAR", left, ty, 0.0118f, 0x9FB0C8FF, 0);
+    drawText(lang::tr(side == 0 ? "FRONT" : "REAR").c_str(), left, ty, 0.0118f, 0x9FB0C8FF, 0);
     const uint32_t c = !any || !fresh        ? 0x6F7F95FFu
                        : bad                 ? (blink ? 0xFFFFFFFFu : ui::kRed)
                        : s.w.hit == Hit::Minor ? ui::kAmber
                                              : ui::kGreen;
-    drawText(any ? s.status.c_str() : "NO PLATE", left + pw, ty, 0.0118f, c, 2);
+    drawText(lang::tr(any ? s.status : "NO PLATE").c_str(), left + pw, ty, 0.0118f, c, 2);
   }
 }
 

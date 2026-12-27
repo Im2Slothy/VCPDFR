@@ -43,6 +43,10 @@ can do with them right now, the likeliest first:
 | In custody | Drag / Let go, Follow me / Stay here, Put in vehicle, Ask questions, Uncuff |
 | In custody, in a car | Take out |
 
+## Chasing someone on foot
+Within about 3 m of a runner the prompt **Tackle them** comes up: the Context button brings them down, and you cuff them
+right there.
+
 ## Button prompts
 Prompts on screen show the buttons of the device you're using: the controller's own buttons (Xbox or
 PlayStation) when you use a pad, key caps and the mouse when you use keyboard and mouse. They switch as soon

@@ -125,7 +125,7 @@ void unease(double now)
 void calmTraffic(double now)
 {
   const Vehicle mine = game::myVehicle();
-  const bool cruiser = game::exists(mine) && lightbar::policeCar(mine);
+  const bool cruiser = game::exists(mine) && lightbar::policeCar(mine) && !duty::lowProfile(); // (one they can tell is)
   Vehicle stopped;
   Ped stoppedDriver;
   bool pulling = false;
@@ -285,7 +285,8 @@ void tickCorner(double now)
   g_corner.next = now + 1.0;
   const Ped me = game::me();
   const bool inCar = game::inVehicle(me) && lightbar::policeCar(game::vehicleOf(me));
-  if (game::distTo(a) < (inCar ? 45.f : 22.f) && game::clearLos(me, a))
+  // (From an undercover car you can watch them from across the street: it's right beside them that they catch on.)
+  if (game::distTo(a) < (duty::lowProfile() ? 12.f : inCar ? 45.f : 22.f) && game::clearLos(me, a))
   {
     g_corner.scattered = now;
     const Vector3 here = game::pos(me);
@@ -543,7 +544,7 @@ void startFlag(double now)
   const Ped me = game::me();
   const bool driving = game::inVehicle(me);
   const Vehicle mine = game::myVehicle();
-  if (driving && !lightbar::policeCar(mine))
+  if (driving && (!lightbar::policeCar(mine) || duty::lowProfile())) // (nobody waves down a car they can't tell is yours)
     return;
   // Someone behind you, flashing their lights.
   if (driving && game::has(kFullBeam) && core::chance(0.4f))

@@ -529,9 +529,14 @@ bool isSet(uint32_t part)
 
 std::vector<uint32_t> opened(const std::vector<uint32_t>& parts)
 {
+  // The police laptop: no part in the data opens its slot, and the Buffalo, the Granger and the Bison 1800 start with it
+  // closed, so they had the mount without the laptop (and the MDT nothing to show itself on).
+  constexpr uint32_t kLaptop = 0x9CCD770E, kLaptopSlot = 0x41842DC9;
   std::vector<uint32_t> out, shut;
   for (uint32_t p : parts)
   {
+    if (p == kLaptop)
+      out.push_back(kLaptopSlot);
     const SlotRule key{p, 0};
     const auto byPart = [](const SlotRule& a, const SlotRule& b) { return a.part < b.part; };
     for (auto r = std::equal_range(std::begin(kSlotOpeners), std::end(kSlotOpeners), key, byPart); r.first != r.second;

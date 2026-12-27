@@ -9,6 +9,8 @@
 #include <string>
 #include <vector>
 
+#include "langrules.h"
+
 namespace menurows
 {
 using Measure = std::function<float(const std::string&)>;
@@ -21,17 +23,44 @@ inline size_t nextChar(const std::string& s, size_t i) // the start of the next 
   return i;
 }
 
+// Chinese and Japanese have no spaces: a line may end after any character, but not before a closing mark or after an
+// opening one.
+inline bool closes(uint32_t c)
+{
+  switch (c)
+  {
+  case 0x3001: case 0x3002: case 0x3009: case 0x300B: case 0x300D: case 0x300F: case 0x3011: case 0x30FC:
+  case 0xFF01: case 0xFF05: case 0xFF09: case 0xFF0C: case 0xFF0E: case 0xFF1A: case 0xFF1B: case 0xFF1F:
+  case 0x2019: case 0x201D: case 0x2026: case 0x00B7:
+  case '.': case ',': case '!': case '?': case ':': case ';': case ')': case '%':
+    return true;
+  }
+  return false;
+}
+inline bool opens(uint32_t c)
+{
+  switch (c)
+  {
+  case 0x3008: case 0x300A: case 0x300C: case 0x300E: case 0x3010: case 0xFF08: case 0x2018: case 0x201C: case '(':
+    return true;
+  }
+  return false;
+}
+
 // Words into lines no wider than WIDTH; a word wider than that is broken. Never empty.
 inline std::vector<std::string> wrap(const std::string& text, float width, const Measure& measure)
 {
   std::vector<std::string> out;
   std::string line, word;
   float lineW = 0.f;
-  const float space = std::max(0.f, measure("a b") - measure("ab"));
+  const float between = std::max(0.f, measure("a b") - measure("ab"));
+  bool glued = false; // the word goes on straight from the one before it
+  uint32_t last = 0;  // the word's last character
   auto put = [&] {
     if (word.empty())
       return;
     float w = measure(word);
+    const float space = glued ? 0.f : between;
     if (!line.empty() && lineW + space + w > width)
     {
       out.push_back(line);
@@ -48,18 +77,32 @@ inline std::vector<std::string> wrap(const std::string& text, float width, const
       w = measure(word);
     }
     lineW = line.empty() ? w : lineW + space + w;
-    line += (line.empty() ? "" : " ") + word;
+    line += (line.empty() || glued ? "" : " ") + word;
     word.clear();
+    glued = false;
   };
-  for (char c : text)
-    if (c == ' ' || c == '\n')
+  for (size_t i = 0; i < text.size();)
+  {
+    size_t next = i + 1;
+    if (text[i] == ' ' || text[i] == '\n')
     {
       put();
-      if (c == '\n' && !line.empty())
+      if (text[i] == '\n' && !line.empty())
         out.push_back(line), line.clear(), lineW = 0.f;
     }
     else
-      word += c;
+    {
+      const uint32_t c = langrules::codepoint(text, i, &next);
+      if (!word.empty() && (langrules::wide(c) || langrules::wide(last)) && !closes(c) && !opens(last))
+      {
+        put();
+        glued = true;
+      }
+      word.append(text, i, next - i);
+      last = c;
+    }
+    i = next;
+  }
   put();
   if (!line.empty() || out.empty())
     out.push_back(line);

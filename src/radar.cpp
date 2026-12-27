@@ -10,6 +10,7 @@
 // ("radar on"); L (radar_lock_key) or "lock it" locks the front target. The plate reader (platereader.cpp) comes on and
 // goes off with it, and its panel stands on this one. lpdfr.ini: units (imperial or metric, Settings > Units),
 // radar_alert (the alert speed, in those units; 0: no alert), radar_range (m).
+#include "lang.h"
 #include "mdt.h"
 #include "police.h"
 #include "radio.h"
@@ -268,8 +269,8 @@ void draw()
     {
       drawRect(sx, sy, sw, sh, 0x111111FF);
       drawRect(sx + 0.002f, sy + 0.0035f, sw - 0.004f, sh - 0.007f, 0xF4F4F0FF);
-      drawText("SPEED", sx + sw * 0.5f, sy + 0.010f, 0.0115f, 0x111111FF, 1);
-      drawText("LIMIT", sx + sw * 0.5f, sy + 0.025f, 0.0115f, 0x111111FF, 1);
+      drawText(lang::tr("SPEED").c_str(), sx + sw * 0.5f, sy + 0.010f, 0.0115f, 0x111111FF, 1);
+      drawText(lang::tr("LIMIT").c_str(), sx + sw * 0.5f, sy + 0.025f, 0.0115f, 0x111111FF, 1);
       drawTextFont(lim.c_str(), sx + sw * 0.5f, sy + 0.045f, 0.052f, 0x111111FF, 1, 2);
     }
     else
@@ -300,9 +301,9 @@ void draw()
     drawRect(x, y, w, headH - 0.003f, blink ? 0xC8202AE0 : 0x5A0F15E0);
   // Over the alert speed but within the limit: an alert, not speeding.
   const bool overLimit = g_front.speeding() || g_rear.speeding();
-  drawText(overLimit ? "RADAR  ·  SPEEDING" : frontSpeeding || rearSpeeding ? "RADAR  ·  ALERT" : "RADAR", x + 0.010f, y + 0.006f, 0.017f,
+  drawText(lang::tr(overLimit ? "RADAR  ·  SPEEDING" : frontSpeeding || rearSpeeding ? "RADAR  ·  ALERT" : "RADAR").c_str(), x + 0.010f, y + 0.006f, 0.017f,
            0xFFFFFFFF, 0);
-  drawText(core::fmt("%s  ·  %s", core::metric() ? "KM/H" : "MPH", g_locked.valid() ? "LOCKED" : "MOVING").c_str(), x + w - 0.010f,
+  drawText(lang::tr(core::fmt("%s  ·  %s", core::metric() ? "KM/H" : "MPH", g_locked.valid() ? "LOCKED" : "MOVING")).c_str(), x + w - 0.010f,
            y + 0.0085f, 0.0125f, g_locked.valid() ? 0xFFC43DFF : 0xC9D6EAFF, 2);
   const bool phase = std::fmod(core::now(), 0.9) < 0.45;
   drawRect(x, y + headH - 0.003f, w * 0.5f, 0.003f, phase ? 0xFF3B3BFF : 0x7A1C1CFF);
@@ -316,10 +317,10 @@ void draw()
     const float cx = x + cw * (float(col) + 0.5f);
     drawRect(x + cw * float(col) + 0.004f, wy + 0.022f, cw - 0.008f, 0.042f,
              flash ? (blink ? 0x8A1018E0 : 0x2A0508E0) : 0x000000C0);
-    drawText(label, cx, wy + 0.004f, 0.012f, 0x9FB0C8FF, 1);
+    drawText(lang::tr(label).c_str(), cx, wy + 0.004f, 0.012f, 0x9FB0C8FF, 1);
     drawTextFont(big.c_str(), cx, wy + 0.020f, 0.040f, bigColor, 1, 2);
     if (!small.empty())
-      drawText(small.c_str(), cx, wy + 0.066f, 0.0115f, 0xFFC43DFF, 1);
+      drawText(lang::tr(small).c_str(), cx, wy + 0.066f, 0.0115f, 0xFFC43DFF, 1);
     if (arrow)
       drawText(arrow, x + cw * float(col) + 0.010f, wy + 0.004f, 0.012f, 0x9FB0C8FF, 0);
   };
@@ -349,7 +350,7 @@ void draw()
     tx += ui::buttonIcons(key, tx, ly + 0.006f, 0.018f, true) + 0.005f;
   const std::string what = frontLocked ? core::fmt("Unlock  ·  locked at %.0f %s", g_lockedSpeed, unitName())
                                        : std::string(game::exists(f.target) ? "Lock the front target" : "No target ahead");
-  drawText(what.c_str(), tx, ly + 0.008f, 0.0135f, frontLocked ? 0xFFC43DFF : 0xFFFFFFFF, 0);
+  drawText(lang::tr(what).c_str(), tx, ly + 0.008f, 0.0135f, frontLocked ? 0xFFC43DFF : 0xFFFFFFFF, 0);
 }
 
 // Markers over cars: the one the front antenna reads (or the locked one), and any target that's speeding, with a

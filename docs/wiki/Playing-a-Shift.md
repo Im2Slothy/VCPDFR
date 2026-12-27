@@ -1,18 +1,28 @@
 # Playing a shift
 
 ## 1. Going on duty
-Open the menu (**M** / **LT + D-pad →**) and choose **Go on duty...**.
+Open the menu (**M** / **LT + D-pad →**) and choose **Go on duty...**, or talk to the sergeant at a station. The
+**start of shift** screen opens: your officer stands beside the car at the nearest curb, and what you see is what you
+get. Up and down picks a row, left and right changes it, and the right stick or the mouse turns the officer or goes round
+the car. **B** / **Backspace** leaves without starting, back where you stood.
 - **Agency:** any of Leonida's 16: the Vice City, Vice Beach, Vice-Dale, Hamlet, Capri, Belville, Waning Sands,
   Ambrosia, Watson Bay, Key Lento and Port Gellhorn police, the Leonard, Lummox, Mariana and Kelly County sheriffs,
   and the Leonida Highway Patrol. It starts on the one whose area you're in.
-- **Uniform:** that agency's officer, motorcycle, tactical or air unit, male or female. Highway Patrol troopers
+- **Uniform:** that agency's officer, motorcycle, tactical or air unit, or your own clothes. Highway Patrol troopers
   wear the state trooper uniform with the campaign hat.
-- **Patrol car:** any of the agency's cars (a different one each shift), or the one you pick.
-- **Start shift** takes you to their station (the Highway Patrol's is its headquarters in the north, Vice-Dale's
-  and Key Lento's are at their own buildings),
+- **Officer** and **Face:** a man or a woman, and somebody else in the same uniform until you see the one you want.
+- **Car:** any of the agency's cars, or an unmarked one with a **Colour** of your choice. In career mode the unmarked
+  ones open with your record: you can look at a locked one, but not start in it. See
+  [Undercover cars](Department-Vehicles.md#undercover-cars). Or none, and take one from the station's lot.
+- **Start:** at their station (the Highway Patrol's is its headquarters in the north, Vice-Dale's and Key Lento's are at
+  their own buildings), or right here at the curb you see.
+- The car is only put where it fits: no people, cars, walls or trees in the way. In a crowded place that can be a curb
+  further on. With no room anywhere near, you see the officer alone, and the car is parked for you as soon as there is
+  room.
+- **Start shift** puts you at the wheel of that car as that officer,
   dressed and armed: a Klose K17 (the game's Glock) with its weapon light fitted, a taser, a baton and a
   flashlight. The K17's light comes on by itself while you aim.
-- **Your patrol car** is parked for you from the first shift (**Park a patrol car for me**): one of the agency's
+- **Your patrol car** is one of the agency's
   own cars, built as the game builds them, with their livery, light bar, light pattern and siren. Backup, the
   K9 unit, roadblocks and transport come in that agency's cars too. **Settings > Department vehicles > Show their
   car** parks each of their cars in front of you in turn. See [Department vehicles](Department-Vehicles.md).
@@ -122,7 +132,8 @@ A suspect who runs is marked red. The blip follows them while you can see them a
 position when you can't.
 - Two Code 3 units join automatically, and the radio calls more.
 - Lose sight of them and an air unit searches for up to 90 seconds and sets your waypoint when it spots them.
-- On foot, backup officers run the suspect down and cuff them. The suspect is then in **your** custody.
+- On foot, get within about 3 m and you can **tackle** them (the prompt comes up); you cuff them on the ground.
+- Backup officers and your partner run suspects down and cuff them too. The suspect is then in **your** custody.
 - Cornered drivers bail out, give up or fight.
 - Aim at a runner and order them to give up: some will.
 - **Tactics** (police menu, Pursuit section): **Spike strip ahead** (a unit lays one across the road ahead of the
@@ -151,8 +162,22 @@ position when you can't.
 - Backup fights anyone attacking you or them, advances on shooters and runs in on ones it can't see.
 - On duty, passers-by don't panic at sirens, drawn guns or crashes.
 
+### Patching up
+
+The police menu has a section **You and your car**:
+
+- **Repair vehicle** fixes the car you're in, or your patrol car when you stand near it: damage, tires, windows and
+  dirt. Stop first. The screen goes dark for about three seconds, and you can't be hurt while it is. A wreck can't be
+  repaired: **Swap my patrol car** (Settings, Department vehicles) gets you a new one.
+- **Refill ammo** fills every weapon you carry, the taser too. With no weapon on you, you're issued the duty weapons.
+- **Refill health** gives you full health and stamina, and fills the armor of a vest you wear.
+- Ammo and health can only be refilled while you sit in a vehicle.
+
 ## 6. Arrests, transport and booking
-Cuff the suspect, then:
+Cuff the suspect. Someone standing is cuffed on their feet; someone lying there (tased, knocked down) is rolled over and
+cuffed on the ground, then gets up. A **pat down** takes a few seconds, and what you find comes up when you're done.
+
+Then:
 - **drag** them by the arm, have them **follow** you or **stay** put, and **put them in** any car;
 - with someone in custody sitting in your car, the waypoint goes to the nearest station for booking: booked there,
   they get out and walk in;

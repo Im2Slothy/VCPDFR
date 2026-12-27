@@ -2144,7 +2144,7 @@ void act(Suspect& s, Act a)
 
 void surrender(Suspect& s)
 {
-  game::clearTasks(s.ped, !game::inVehicle(s.ped));
+  game::clearTasks(s.ped, !game::inVehicle(s.ped) && !game::ragdoll(s.ped)); // (someone tased stays down until they get up)
   contacts::stop(s.ped, false, true); // gave up: a high-risk contact
   game::handsUp(s.ped, game::me(), 20000);
   contacts::hold(s.ped, 20.0);
@@ -3310,11 +3310,14 @@ void tick(double now)
   }
 
   // The waypoint follows a scene that moves (a driver on the road).
-  if (g.state == State::EnRoute && g_waypoint && now >= g_nextWaypoint)
+  if (g.state == State::EnRoute && g_waypoint && now >= g_nextWaypoint && !pursuit::routed())
   {
     g_nextWaypoint = now + 10.0;
     const Vector3 at = focus();
-    if (game::dist2d(at, g_waypointAt) > 60.f)
+    static int s_routes = 0;
+    const bool replaced = s_routes != pursuit::routes(); // (a chase on the way there took its place)
+    s_routes = pursuit::routes();
+    if (replaced || game::dist2d(at, g_waypointAt) > 60.f)
     {
       g_waypointAt = at;
       game::setWaypoint(at);
