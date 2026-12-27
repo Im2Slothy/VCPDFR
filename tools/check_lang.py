@@ -2,7 +2,8 @@
 """Checks translation files before they're merged: python tools/check_lang.py [lang/zh-CN.tsv ...] (all of lang/ without).
 
 Problems (the line would be left out, or the file not read): not UTF-8, no tab, a gap (%s, %d, {place}) the English
-hasn't got. Worth a look: a gap that was dropped, a line of an older version, how much is done.
+hasn't got. Worth a look: a gap that was dropped, a backslash written twice, an invisible character, a line of an
+older version, how much is done.
 """
 import glob
 import os
@@ -13,6 +14,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_lang  # noqa: E402
 
+INVISIBLE = re.compile("[\u0000-\u0008\u000b-\u001f\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]")
 GAP = re.compile(r"%(?:(\d+)\$)?[-+#0]*[\d*.]*(?:hh|h|ll|l|z)?([diuxXfFgGeEsc])|\{([A-Za-z0-9_]+)\}")
 
 
@@ -20,6 +22,11 @@ def unquoted(s):
     if len(s) > 1 and s[0] == s[-1] == '"' and '"' not in s[1:-1].replace('""', ""):
         return s[1:-1].replace('""', '"')
     return s
+
+
+def unescaped(s):
+    """\\n, \\t and \\\\ in a field, as the game reads them (langrules.h)."""
+    return re.sub(r"\\([nt\\])", lambda m: {"n": "\n", "t": "\t", "\\": "\\"}[m.group(1)], s)
 
 
 def gaps(s):
@@ -33,7 +40,7 @@ def check(path, texts, counted):
     except UnicodeDecodeError as e:
         print("%s: not saved as UTF-8 (%s)" % (name, e))
         return 1
-    bad, dropped, old, done = [], [], 0, set()
+    bad, dropped, odd, old, done = [], [], [], 0, set()
     for i, line in enumerate(lines, 1):
         if not line.strip() or line.startswith(("#", "@")):
             continue
@@ -41,7 +48,7 @@ def check(path, texts, counted):
             bad.append((i, "no tab between the English and the translation"))
             continue
         cells = line.split("\t")
-        english, said = unquoted(cells[0]).strip(), unquoted(cells[1].strip()).strip()
+        english, said = unescaped(unquoted(cells[0])).strip(), unescaped(unquoted(cells[1].strip())).strip()
         if english not in texts:
             old += 1
         if not said:
@@ -65,11 +72,15 @@ def check(path, texts, counted):
             continue
         if len(use) < len(have):
             dropped.append((i, english, said))
+        if "\\\\" in said:
+            odd.append((i, "shows two backslashes for one: %s" % said))
+        if INVISIBLE.search(said):
+            odd.append((i, "has an invisible character in it: %s" % said))
         done.add(english)
     n = len(done & counted)
     print("%s: %d of %d texts (%d%%), %d problem(s), %d with a gap dropped, %d this version has none of"
           % (name, n, len(counted), 100 * n // max(1, len(counted)), len(bad), len(dropped), old))
-    for i, why in bad:
+    for i, why in bad + odd:
         print("  line %d: %s" % (i, why))
     if "-v" in sys.argv:
         for i, e, s in dropped:

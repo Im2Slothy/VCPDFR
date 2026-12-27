@@ -11,6 +11,10 @@ The voices, the voice commands and `lpdfr.log` stay English.
 
 What the file doesn't have shows in English.
 
+Ready to use:
+- **简体中文** (Simplified Chinese) by [CSTG-XiaoAI](https://github.com/CSTG-XiaoAI):
+  [zh-CN.tsv](https://github.com/LPDFRMOD/LPDFR/raw/master/lang/zh-CN.tsv)
+
 ## Making one
 1. **Settings → Language → Start a new translation.** LPDFR writes a file with every text it shows to
    `mods\lpdfr\lang\` and starts using it. It's named after the language Windows is in (`zh-CN.tsv`), or

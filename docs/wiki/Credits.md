@@ -6,6 +6,8 @@ LPDFR is licensed under **GPL-3.0-or-later** (see `LICENSE`). It builds on the w
   criminals and BOLOs, other units' incidents, fire calls and the fire department, the neighbourhood and the street
   (flag-downs, accidents, corner deals, rolling backup, crime scenes), the medic for one person and the hospital run,
   backup that comes and goes unit by unit, and 24 of the callouts.
+- **CSTG-XiaoAI** ([github.com/CSTG-XiaoAI](https://github.com/CSTG-XiaoAI)), who translated LPDFR into Simplified
+  Chinese (`lang/zh-CN.tsv`).
 - **VCPDFR**: the police mod LPDFR is forked from (duty, uniforms, armory, motor pool, callouts, stops,
   arrests, backup). GPL-3.0.
 - **ViceHook** ([0x000NULL/vicehook](https://github.com/0x000NULL/vicehook), MIT) and its SDK. Its native database
