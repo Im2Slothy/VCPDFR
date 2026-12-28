@@ -18,6 +18,9 @@ Remove your `elevenlabs_key` line from anything you share.
   confirmed.
 
 ## Common problems
+**Anything odd at all? Look at your ViceHook first.** LPDFR needs the [newest one](https://github.com/0x000NULL/vicehook/releases/latest),
+0.36.0 or newer; the first line of `mods\ViceHook.log` says which you have. [How to update it](Installing.md#install).
+
 **LPDFR doesn't start.** Check that `LPDFR.asi` is next to `ViceHook.dll`, and that `auto_start` isn't `0`
 (otherwise type `lpdfr` in the ViceHook console). ViceHook 0.32 and newer leave a mod out of the next start when the game
 crashed in it: type `mods on LPDFR.asi` in the console to turn it back on, and send us the log of the crash.

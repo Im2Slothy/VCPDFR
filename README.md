@@ -24,6 +24,11 @@
 calls from dispatch, pull people over, chase suspects, make arrests and call for backup when things go
 sideways. Play it with a controller or keyboard and mouse, and even talk to dispatch with your voice.
 
+> [!IMPORTANT]
+> **Get the newest [ViceHook](https://github.com/0x000NULL/vicehook/releases/latest) before you install or update LPDFR.** You need **0.36.0 or newer**, and it
+> **isn't in LPDFR's zip**. Already have ViceHook? Check it: an old one makes the menu blink and the plate reader show made-up
+> plates. [How to update it](#install)
+
 > [!NOTE]
 > LPDFR runs on GTA VI **Xbox Series 1.0.2.1** on PC (VODKA / larp) with **ViceHook**. It's an early
 > test build: expect rough edges, and please [report what you find](https://github.com/LPDFRMOD/LPDFR/issues).
@@ -227,11 +232,14 @@ It's an **LPDFR plugin**, and also works without LPDFR.
 
 ## Install
 
-1. Download **`LPDFR-<version>.zip`** from the [latest release](https://github.com/LPDFRMOD/LPDFR/releases/latest)
-   and unpack it anywhere.
-2. You need **[ViceHook](https://github.com/0x000NULL/vicehook/releases) 0.15 or newer** in your game's mods folder.
+1. **Get the newest ViceHook first**, even if you already have one: download `ViceHook-<version>-windows-x64.zip` from the
+   [ViceHook page](https://github.com/0x000NULL/vicehook/releases/latest) and copy **`bin\ViceHook.dll`** from it into your
+   game's mods folder, over the old one. LPDFR needs **0.36.0 or newer**.
+2. Download **`LPDFR-<version>.zip`** from the [releases page](https://github.com/LPDFRMOD/LPDFR/releases) and unpack it anywhere.
 3. Copy **`LPDFR.asi`** from the zip into the mods folder, over the old one if you're updating. Your settings are kept.
 4. Start the game and load story mode. LPDFR starts by itself.
+
+Do it with the game closed. Which ViceHook do you have? The first line of `mods\ViceHook.log` says it.
 
 Using VCPDFR? Remove it first: two police mods fight over the world. Your career stats carry over.
 More help: [Installing](docs/wiki/Installing.md) · [Troubleshooting](docs/wiki/Troubleshooting.md)

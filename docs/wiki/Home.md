@@ -3,6 +3,10 @@
 Everything about **LPDFR** (Leonida Police Department First Response), the police mod for GTA VI story
 mode. New here? Start with the [README](../../README.md), then come back for the details.
 
+> [!IMPORTANT]
+> LPDFR needs the **newest [ViceHook](https://github.com/0x000NULL/vicehook/releases/latest)** (0.36.0 or newer). Get it before you install
+> or update LPDFR: [how](Installing.md#install).
+
 ## Getting started
 - [Installing](Installing.md): what you need, where the files go, updating, removing.
 - [Controls](Controls.md): every key and button, the command panel and rebinding.
