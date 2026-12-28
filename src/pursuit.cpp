@@ -270,8 +270,17 @@ void surrender(Runner& r, const Ped& by = Ped{})
   if (away > 60.f)
     core::notify("%s gave up %s from you: marked on your map.", persona::name(p).c_str(), core::distance(away).c_str());
   else if (by.valid())
-    core::notify(by == game::me() ? "You bring %s down." : by == partner::ped() ? "Your partner brings %s down." : "An officer brings %s down.",
-                 persona::name(p).c_str());
+  {
+    const std::string who = persona::name(p);
+    if (by == k9partner::ped())
+      core::notify("%s brings %s down! Go and cuff them.", k9partner::name().c_str(), who.c_str());
+    else
+      core::notify(by == game::me()          ? "You bring %s down."
+                   : by == partner::ped()    ? "Your partner brings %s down."
+                   : !game::isHuman(by)      ? "The police dog brings %s down! Go and cuff them."
+                                             : "An officer brings %s down.",
+                   who.c_str());
+  }
   else
     core::notify("%s gives up!", persona::name(p).c_str());
   radio::say(core::fmt("Copy %s, suspect stopped. All units, slow it down.", radio::callsignSpoken().c_str()));
@@ -313,6 +322,18 @@ bool tackle(const Ped& officer, const Ped& p)
   surrender(*r, officer);
   if (!arrestscene::tackle(officer, p))
     game::handsUp(p, officer, 20000);
+  return true;
+}
+
+bool broughtDown(const Ped& by, const Ped& p)
+{
+  Runner* r = find(p);
+  if (!r || r->resolved || game::inVehicle(p))
+    return false;
+  if (r->fighting)
+    game::clearTasks(p, true);
+  r->fighting = false;
+  surrender(*r, by);
   return true;
 }
 

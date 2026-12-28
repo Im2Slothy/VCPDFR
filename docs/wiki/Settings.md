@@ -50,6 +50,8 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `crime_scenes` | `1` | Scenes to go back to after a shooting. |
 | `scene_after_minutes` | `30` | How long before there is a scene to go back to. |
 | `pursuit_air_search` | `1` | An air unit searches when you lose sight of a suspect. |
+| `air_one_light` | `1` | Air One lights up the suspect in a pursuit with its searchlight. `0`: no light. |
+| `air_one_code4` | `1` | When it's over your officer raises four fingers to Air One by themselves: code 4, they fly home. `0`: only by radio. |
 | `pursuit_route` | `1` | A route on your map to a suspect only one of your units sees. `0`: the marker without the route. |
 | `calm_bystanders` | `1` | Passers-by don't panic at sirens, guns or crashes while you're on duty. |
 | `drawn_unit_lights` | `1` | Red and blue light drawn on Code 3 units that have no lights of their own. |
@@ -86,6 +88,8 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `radar_default_limit` | `45` | The limit used where a road has none (`70` in km/h). |
 | `radar_alert` | `0` | Also alert at this speed whatever the limit (`0`: off). |
 | `radar_range` | `160` | How far the antennas read (m, 40 to 300). |
+| `radar_look` | `lpdfr` | How the radar and the plate reader look and sound: `lpdfr` or `wraith`, a Wraith ARS 2X (also *Settings > Radar look*). |
+| `radar_size` | `100` | How big the radar and the plate reader are, in percent (40 to 160), in either look (also *Settings > Radar size*). |
 | `plate_reader` | `1` | The plate reader comes on with the radar. `0`: never (also *Radio > Plate reader*). |
 
 ## Backup on scene
@@ -93,6 +97,7 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | --- | --- | --- |
 | `backup_idle_scenarios` | `0` | `1`: officers on scene with nothing to do play the game's animations (notes, phone, photos). Off by default: some looked like gym moves. Off, they stand by and watch the scene. |
 | `backup_idle_skip` | | Scenario hashes (comma separated) officers on scene won't play. Each one played is logged as `backup: officer on scene plays scenario ...`. |
+| `backup_guard` | `1` | Walk away from a prisoner and one unit on scene stays with them until you're back. `0`: off. |
 | `backup_clear_traffic` | `1` | Traffic in the way of a unit coming to you is taken off the road where you aren't looking (Settings > World > Clear traffic for units). Each car taken is logged as `clearway: ...`. `0`: off. |
 | `backup_style_code3` | `4018023F` | The driving flags (hex) of a unit responding Code 3: brakes for cars and people it can't get round, steers round and overtakes, doesn't wait at lights. |
 | `backup_style_code2` | `001040BF` | The same for Code 2: drives with the traffic, steers round what stands in its lane. |
@@ -114,10 +119,16 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `ems_transport` | `1` | Someone badly hurt (or brought back) walks to the ambulance with a medic and is driven to hospital. `0`: everyone is treated on scene. |
 | `ems_brief` | `1` | A medic walks over and tells you what they did before the unit leaves. `0`: a notice only. |
 | `arrest_animations` | `1` | You, backup, your partner and the tactical team cuff people with the game's own arrest animations: on their feet, on the ground, or after a tackle. The same for taking the cuffs off and for a pat down. `0`: all of it happens at once, and nobody is tackled. |
+| `sobriety_animations` | `1` | The field sobriety test and the breathalyzer (for someone on foot) with the game's own animations. `0`: you get the result at once. |
+| `drunk_walk` | `1` | Someone drunk you're dealing with sways and staggers on their feet. `0`: they stand and walk like anyone else. |
 | `coroner` | `1` | When EMS can't revive someone, the coroner is called and collects the body. `0`: the body stays. |
 | `coroner_in_view` | `1` | If the game won't let the body lie on the gurney, it's taken away while the attendants stand over it, even with you watching. `0`: only when you aren't looking. |
 | `coroner_body_up` | `0` | Moves the body up (or down, negative) on the gurney, in metres. |
 | `ems_line_up` | `1` | At a traffic stop, or with your car parked along the road, the ambulance pulls up in line behind your car as backup does. `0`: it stops at the roadside near the patient. |
+| `escort_by_arm` | `1` | You, transport officers and backup take a prisoner by the arm with the game's own animation and walk them. `0`: the prisoner walks along beside you, as before. |
+| `k9_partner` | `0` | `1`: your own police dog joins you every shift (Settings > K9 partner; in career mode once it's unlocked). |
+| `k9_name` | `Rex` | Its name, up to 20 characters: any name you like. |
+| `k9_breed` | `0` | `0`: Belgian Malinois. `1`: German shepherd. |
 | `k9_dog_rides` | `1` | The K9 rides in the back of the handler's car and gets out with them. `0`: it appears beside the car on arrival, as before. |
 | `booking_walk_in` | `1` | Someone you book at a station gets out of your car and walks in. `0`: they're taken away at once, as before. |
 
@@ -130,7 +141,7 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `lightbar_stick_blip` | `0` | `1`: pushing the left stick up blips the siren again. |
 | `lightbar_police_only` | `0` | `1`: stages on police vehicles only (ambulances and fire trucks keep the game's siren). |
 | `headlight_fix` | `1` | In a car LPDFR built, a tap of the headlight button that the game answers with no change switches the lights on (or off) through the game's own light switch. `0`: left to the game. Either way the log says what each tap did (`headlights:` lines). |
-| `whole_car_presets` | `1` | Agency cars are handed to the game as one whole part list from its own records. `0`: the older way (the model's preset, then part by part). |
+| `whole_car_presets` | `0` | How agency cars are dressed. `0`: part by part, from the game's own records; if a car doesn't come out right, LPDFR falls back to `1` for it. `1`: the same parts handed to the game as one ready-made look (0.9.9 and older): the game takes such a car's speed away about twice a second. `2`: the oldest way (the model's own look, then part by part). |
 | `light_wash` | `1` | Red and blue light thrown onto the street around your car when its lights are on (adapted from VIbrant). |
 | `light_wash_units` | `1` | The same around up to four police cars near you with their lights on. |
 | `light_wash_intensity` | `800` | How bright, in percent (0-1200). |
@@ -149,6 +160,7 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `investigations` | `1` | Every call has a story to work out: witnesses, evidence, people who lie, and what really happened at the end. `0`: calls without it. |
 | `voice_log_speech` | `0` | `1` writes what free speech heard in `lpdfr.log`. It is whatever was said in the room: leave it off if you share logs. |
 | `voice_cache_mb` | `300` | Disk space for saved ElevenLabs lines, in MB. Past it, those not heard for longest are deleted at start. `0`: no limit. |
+| `voice_takes` | `3` | How many recordings ElevenLabs makes of a line you hear often, so it isn't the same every time (1 to 5). `1` costs the fewest credits. |
 
 ## Radio and sound
 | Setting | Default | What it does |
@@ -157,6 +169,7 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `radio_chatter` | `1` | Other calls in the county between yours. |
 | `ped_voices` | `game` | People talk out loud. |
 | `officer_voice` | `1` | Your officer says your questions and radio calls out loud. |
+| `voices_outside` | `1` | People's voices come from where they stand, with the street around them. `0`: the plain recording in both ears (also *Settings > Voices from where they stand*). |
 | `sounds` | `1` | Radio chirps, tones and menu sounds. |
 | `radio_volume` | `80` | Volume of the dispatcher and LPDFR's sounds (%). |
 | `elevenlabs_key` and others | | See [Radio and voices](Radio-and-Voices.md). |

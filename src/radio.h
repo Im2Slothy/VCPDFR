@@ -81,6 +81,8 @@ enum class Sfx
   Plate  // the plate reader has a hit
 };
 void sfx(Sfx s);
+// A short recorded sound (22050 a second, one channel), as loud as the radio is set. Nothing with the sounds off.
+void clip(const std::vector<int16_t>& pcm);
 
 void tick(double now);
 // From DLL_PROCESS_DETACH: stops every sound thread (they must not outlive the plugin).

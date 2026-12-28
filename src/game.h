@@ -105,6 +105,10 @@ bool runTo(const Ped& p, Vector3 at);
 bool moveTo(const Ped& p, Vector3 at, float pace);
 // TRUE while the ped is a ragdoll (knocked down, lying hurt). FALSE when the game can't say.
 bool ragdoll(const Ped& p);
+// Knocked out (a fistfight, a fall): alive, but nothing plays on them and they stay down until it's ended. wake() ends it, as
+// the game's missions do, with enough health to stand: they lie there then, or get up by themselves. FALSE: they weren't.
+bool knockedOut(const Ped& p);
+bool wake(const Ped& p);
 // A prop (ViceHook's spawnObject: waits a few frames, so from the builder fiber), shown. FALSE: the game refused.
 bool createObject(uint64_t key, Vector3 at, Entity* out);
 bool removeObject(Entity& o);
@@ -131,6 +135,10 @@ Vector3 camPos();
 Vector3 camForward();
 // TRUE when nothing solid is between the two (the game's line-of-sight test).
 bool clearLos(const Entity& from, const Entity& to);
+// Something solid on a straight line (WHAT: 1 the map, 2 vehicles, 16 objects), other than EXCEPT.
+bool solidBetween(Vector3 a, Vector3 b, int what, const Entity& except);
+// The same, and where: the first of it on the way from a to b.
+bool solidAt(Vector3 a, Vector3 b, int what, const Entity& except, Vector3* at);
 // Rotation angles from the game in degrees, whichever unit this build's rotation natives use.
 float rotToDegrees(float a);
 float degreesToRot(float d);

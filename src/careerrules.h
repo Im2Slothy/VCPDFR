@@ -92,9 +92,10 @@ enum class Kit
   // The undercover cars, in the order of kUndercoverCars (undercover_cars.inc). New kit goes after them: the career file
   // keeps what's unlocked by these places.
   Undercover,
-  Count = Undercover + 8
+  K9Partner = Undercover + 8,
+  Count
 };
-constexpr int kUndercover = int(Kit::Count) - int(Kit::Undercover);
+constexpr int kUndercover = int(Kit::K9Partner) - int(Kit::Undercover);
 constexpr Kit undercover(int i)
 {
   return Kit(int(Kit::Undercover) + (i < 0 ? 0 : i >= kUndercover ? kUndercover - 1 : i));
@@ -130,7 +131,10 @@ inline const Issue& issue(Kit k)
       {"Undercover Landstalker", "A big unmarked SUV with lights in the grille and the bumper.", &Sheet::arrests, 25, "arrests"},
       {"Undercover Granger", "A big unmarked SUV with lights in the grille and down its sides.", &Sheet::callouts, 30, "calls"},
       {"Undercover Bison 1800", "An unmarked pickup truck with lights all round.", &Sheet::bolo, 3, "BOLO arrests"},
-      {"Undercover Gauntlet", "An unmarked muscle car with lights all round: the fastest of them.", &Sheet::pursuits, 25, "pursuits"}};
+      {"Undercover Gauntlet", "An unmarked muscle car with lights all round: the fastest of them.", &Sheet::pursuits, 25, "pursuits"},
+      {"K9 partner", "Your own police dog: it rides with you, sniffs out drugs and brings runners down. Turn it on in Settings, or ask "
+                     "for it on the radio page.",
+       &Sheet::arrests, 15, "arrests"}};
   static_assert(sizeof(kList) / sizeof(kList[0]) == size_t(Kit::Count), "one row for each kit");
   return kList[int(k) % int(Kit::Count)];
 }

@@ -386,7 +386,9 @@ std::vector<std::string> filed(const Ped& p)
     if (c->attacked)
       out.push_back("Assault and battery");
     if (c->dui)
-      out.push_back(core::fmt("DUI (BAC %.3f)", r.bac));
+      out.push_back(core::fmt(c->failedDriving ? "DUI (BAC %.3f, failed the field sobriety test)" : "DUI (BAC %.3f)", r.bac));
+    else if (c->drunkDriving())
+      out.push_back("DUI (failed the field sobriety test)");
     if (c->weaponFound)
       out.push_back("Carrying a concealed weapon");
     if (c->contrabandFound)
@@ -426,7 +428,8 @@ unsigned against(const Ped& p, const std::vector<std::string>& onFile)
     known |= chargelist::facts(c->call);
     known |= (c->driver ? chargelist::Driver : 0u) | (c->hurtSomeone ? chargelist::Hurt : 0u) |
              (c->killedSomeone ? chargelist::Killed : 0u) |
-             (c->hurtOfficer ? chargelist::Officer | chargelist::Force : 0u);
+             (c->hurtOfficer ? chargelist::Officer | chargelist::Force : 0u) |
+             (c->fieldTest == sobrietyrules::Result::Failed || c->fieldTest == sobrietyrules::Result::Unclear ? chargelist::Drink : 0u);
   }
   return known;
 }

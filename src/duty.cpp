@@ -1,4 +1,6 @@
 #include "arrestscene.h"
+#include "sobriety.h"
+#include "escort.h"
 #include "police.h"
 #include "parking.h"
 #include "shiftscreen.h"
@@ -309,7 +311,9 @@ void owedTick(double now)
   g_nextOwed = now + 4.0;
   constexpr uint64_t kLawVehicle = 0x1A222320871FDED3ull;
   const Vehicle in = game::myVehicle();
-  if (game::exists(in) && !(game::has(kLawVehicle) && (vh::invoke<uint64_t>(kLawVehicle, in) & 0xFF)))
+  // (A car LPDFR built is a plain one to the game.)
+  if (game::exists(in) && !fleet::madeHere(in) &&
+      !(game::has(kLawVehicle) && (vh::invoke<uint64_t>(kLawVehicle, in) & 0xFF)))
     return; // (driving somebody's car: when you're out of it)
   if (!g_on || game::exists(g_patrolCar) || game::exists(in))
     g_carOwed = false;
@@ -755,6 +759,8 @@ void set(bool want)
     street::clear();
     pursuit::clear();
     transport::clear();
+    escort::clear();
+    sobriety::clear();
     arrestscene::clear();
     coroner::clear();
     fire::clear();
@@ -959,6 +965,8 @@ void clearAfterDeath()
   k9::clear();
   pursuit::clear();
   transport::clear();
+  escort::clear();
+  sobriety::clear();
   arrestscene::clear();
   coroner::clear();
   fire::clear();

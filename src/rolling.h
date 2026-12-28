@@ -12,7 +12,7 @@ struct Frame
   double t = 0;        // seconds
   float speed = 0.f;   // m/s
   float ahead = 0.f;   // metres moved since the last frame, along the way the car faced then
-  float health = 0.f;  // of the body
+  float health = 0.f;  // of the body, 0..1 in this game
   float brake = 0.f;   // 0..1, what the driver does
 };
 
@@ -28,6 +28,7 @@ struct State
 };
 
 constexpr float kHardest = 14.f; // m/s2: more than any brakes
+constexpr float kDent = 0.002f;  // of the body's health: it hit something
 
 // What this frame says. The speed to give back now, 0 when nothing was taken.
 inline float look(State& s, const Frame& f)
@@ -44,7 +45,7 @@ inline float look(State& s, const Frame& f)
     s.tries = 0;
     return 0.f;
   }
-  if (f.health < was.health - 0.5f) // it hit something
+  if (f.health < was.health - kDent)
   {
     s.tries = 0;
     s.pauseUntil = f.t + 1.0;

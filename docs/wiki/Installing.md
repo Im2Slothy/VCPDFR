@@ -2,7 +2,8 @@
 
 ## What you need
 - GTA VI **Xbox Series build 1.0.2.1**, running on PC through a port such as **VODKA** or **larp**.
-- **[ViceHook](https://github.com/0x000NULL/vicehook/releases)** 0.15 or newer. It isn't in LPDFR's zip.
+- **[ViceHook](https://github.com/0x000NULL/vicehook/releases)** 0.15 or newer; the newest is best (from 0.34 on,
+  LPDFR's menu and hints don't blink while a unit's car is being made). It isn't in LPDFR's zip.
 - Windows 10 or 11. Voice commands use Windows' own English (US) speech recognition, which Windows includes.
 
 ## Install

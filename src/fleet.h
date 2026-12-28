@@ -41,6 +41,8 @@ bool roadNear(Vector3 around, float distance, Vector3* out, float* heading);
 bool roadAt(Vector3 probe, Vector3* out, float* heading);
 // A spot for a person on foot near `around` (pavement, the game gives the height).
 bool footSpot(Vector3 around, Vector3* out);
+// A place on foot 15-30 m behind you that you can't see: someone put there walks up. FALSE: every place tried is in view.
+bool hiddenSpot(Vector3* out);
 // A unit that couldn't get through is moved closer: to a road 40-80 m from `around` out of your sight (then
 // 80-140 m, still unseen), facing it so it drives the rest; the curb beside you (else 30 m behind you) only when no
 // road is out of sight. Does nothing while the car is still being built.
@@ -55,8 +57,17 @@ bool curbNear(Vector3 around, Vector3* out);
 // The first model that can be made here, with one of its presets (the same one for the same key, so a
 // department's cars match). Invalid when none could be made.
 // uniform: the agency's officer code ("vb", "lc"...): its learned look is fitted.
+// how: only the drive test asks for one way of dressing it; the others leave it to lpdfr.ini's whole_car_presets.
+enum class Dress
+{
+  AsSet,
+  Parts,  // its agency's parts one by one, on the model's own spec
+  Preset, // all of them as one preset: the game then takes the car's speed off it twice a second
+  Slots,  // the older way: the model's own police preset, then slot by slot
+  None    // as the game made it
+};
 Vehicle spawnVehicle(const std::vector<Model>& models, Vector3 at, float heading, const std::string& presetKey,
-                     const std::string& uniform = "");
+                     const std::string& uniform = "", Dress how = Dress::AsSet);
 // ---- Undercover cars ----
 // The game's own unmarked police cars (undercover_cars.inc): no livery, numbers, roof bar or push bar; the lights are
 // behind the glass and in the grille, the laptop and the siren inside. One for each careerrules::undercover(i).
@@ -66,6 +77,11 @@ std::vector<std::string> undercoverPaints(); // the paints the game gives them, 
 // Made here, still taking its parts (buildHidden it). Invalid when it couldn't be.
 Vehicle spawnUndercover(int i, int paint, Vector3 at, float heading);
 bool undercover(const Vehicle& v); // one of those
+
+// One part by itself: what's in a slot (0: nothing, or it can't be told), and a part put on, by the mod shop's way or (HARD)
+// with the game's own add. It's on a few frames later.
+uint32_t partOn(const Vehicle& v, uint32_t slot);
+bool fitPart(const Vehicle& v, uint32_t part, bool hard);
 
 // The first ped model that can be made here.
 Ped spawnPed(const std::vector<std::string>& models, Vector3 at, float heading);
@@ -97,6 +113,9 @@ int partsBack(const Vehicle& v, const std::vector<uint32_t>& had, bool byAdd, st
 // A car whose speed is watched every frame while somebody drives it, and given back when the game takes it off the car
 // from one frame to the next (rolling.h). Every car spawnVehicle makes is one; others are added with this.
 void keepRolling(const Vehicle& v);
+// The drive test: from now on this car's speed isn't given back, only how often it was gone is counted.
+void countOnly(const Vehicle& v);
+int timesGone(const Vehicle& v);
 
 // A unit's drive to a point. Each new drive task makes the driver work the route out again: it brakes, then sets off
 // with the wheels spinning. So the task is given only when it's needed: the first time, when the point has moved, the

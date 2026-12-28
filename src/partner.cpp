@@ -345,7 +345,7 @@ void informTick(double now)
              now, true))
       return;
     if (r.bac >= 0.08f &&
-        tell(kDrunk, who, pick({"Smell that? They've been drinking.", "Bloodshot eyes, slurring. Might be worth a breathalyzer.",
+        tell(kDrunk, who, pick({"Smell that? They've been drinking.", "Bloodshot eyes, slurring. Might be worth a breathalyzer.", "They can't stand still. I'd have them walk the line.",
                                 "There's an open container smell coming off them."}),
              now))
       return;
@@ -430,29 +430,6 @@ Ped ped()
 
 namespace
 {
-// A place on foot 15-30 m behind you (or round a corner) that isn't on screen: a partner put there walks up
-// rather than appearing at your side. FALSE when none of a few tries is out of view.
-bool hiddenSpotBehind(Vector3* out)
-{
-  const Ped self = game::me();
-  for (int k = 0; k < 10; ++k)
-  {
-    const float side = core::randFloat(-1.f, 1.f) * 14.f, back = -core::randFloat(15.f, 30.f);
-    Vector3 spot;
-    if (!fleet::footSpot(game::offset(self, side, back, 0.f), &spot))
-      continue;
-    float sx = 0, sy = 0;
-    const bool seen = game::screenPos(game::vec(spot.x, spot.y, spot.z + 1.f), &sx, &sy) && sx > 0.f && sx < 1.f &&
-                      sy > 0.f && sy < 1.f;
-    if (!seen && game::dist2d(spot, game::pos(self)) > 10.f)
-    {
-      *out = spot;
-      return true;
-    }
-  }
-  return false;
-}
-
 // replacement: sent after the last one fell or after you were down (dispatch says so, not the start-of-shift hello).
 void bringOne(bool replacement)
 {
@@ -465,7 +442,7 @@ void bringOne(bool replacement)
   const std::string code = duty::departmentCode();
   const Ped self = game::me();
   Vector3 at = game::offset(self, 1.6f, -12.f, 0.f);
-  hiddenSpotBehind(&at);
+  fleet::hiddenSpot(&at);
   g_p = fleet::spawnPed(duty::streetOfficers(code, core::chance(0.4f)), at, game::heading(self));
   g_downAt = 0;
   if (!game::exists(g_p))
@@ -848,7 +825,7 @@ void tick(double now)
     {
       // Far behind and out of view: put them somewhere out of sight 15-30 m back and let them run up; next to you
       // only when there's nowhere hidden.
-      if (hiddenSpotBehind(&spot))
+      if (fleet::hiddenSpot(&spot))
       {
         game::teleport(g_p, spot);
         game::follow(g_p, self, game::vec(1.5f, -1.5f, 0.f), 3.f);

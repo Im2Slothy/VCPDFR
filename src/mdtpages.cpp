@@ -132,8 +132,8 @@ void plates(ui::Items& items)
     const Vehicle v = s.car;
     std::string value, about;
     bool flagged = false;
-    const bool run = records::plate(s.plate, &value, &about, &flagged) || platereader::known(v, &value, &about, &flagged);
-    ui::Item it = ui::action(s.plate, run ? about : "Select it to run the plate: its owner, registration, insurance, and whether it's stolen.",
+    const bool run = records::car(v, &value, &about, &flagged) || platereader::known(v, &value, &about, &flagged);
+    ui::Item it = ui::action(s.plate.empty() ? "No plate" : s.plate, run ? about : "Select it to run the plate: its owner, registration, insurance, and whether it's stolen.",
                              [v] { contacts::runPlateOnScreen(v); });
     const Ped owner = contacts::ownerOf(v);
     const std::string stopped = owner.valid() ? "stopped, " : "";

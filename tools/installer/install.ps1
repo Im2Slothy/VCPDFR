@@ -6,7 +6,7 @@
 param([string]$ModsDir)
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
-$bundled = '0.27.1' # the ViceHook in ViceHook\ (official, unchanged)
+$bundled = '0.36.0' # the ViceHook in ViceHook\ (official, unchanged)
 
 # bin\ViceHook.dll of every official ViceHook release zip, by SHA-256 (from ViceHook's own install.ps1)
 $official = @{
@@ -45,6 +45,16 @@ $official = @{
     '7fa334ed8c5074491f20e02967de9ca5b97489c12d2c0473b1195c2a40698596' = 'ViceHook.dll 0.26.0'
     'd4c4d6c1fcb475333e0c69ca615f4578bce6fbd7fb050ddc78d6c392b7152f97' = 'ViceHook.dll 0.27.0'
     'a14609433e11a1ed94643b05dbdca4d6532ffb1a6c8bb3133f79d75ada842acf' = 'ViceHook.dll 0.27.1'
+    'da4a5764db08ca018e5f50c747fec3d836994f03fd14404fa42aca9a755d5ad4' = 'ViceHook.dll 0.28.1'
+    '46392d8109bb86ebf2135725b2ad0a5aefc13c855d362841b74a8f68cbeb6db0' = 'ViceHook.dll 0.29.2'
+    '0b8416fbcf78ddceace2c2ef60ddd261437c609666d1826975e29f41b9caa17c' = 'ViceHook.dll 0.30.0'
+    '81faa8379dff5af0fbd7de00aa120a9d9850e8a6c6912f29d3ba2862ac433adc' = 'ViceHook.dll 0.31.0'
+    'c2bd4413f96243a32a7fdda116161ba47634e6c64f2e7fb02129cb95c71c1623' = 'ViceHook.dll 0.32.0'
+    '5e119d75f41d8a36635056b25cb0cbff9c8e3d8ea0dbd563ce858852ae57df7d' = 'ViceHook.dll 0.33.0'
+    '4fc23278bb75732f2dc8d54505fb02d4192cb61f18b0711edace2d9cd7df5868' = 'ViceHook.dll 0.33.2'
+    'f5eb35aa9129bcfc2d0f89075ed2a00321270aec248fcb8d2fef77f749b9cbd8' = 'ViceHook.dll 0.34.0'
+    '8a23190bd840d741e31838d3c08adbee7949986533a022630ef1b0b9851df192' = 'ViceHook.dll 0.35.0'
+    '89f57942e101234732946901a0f1a494d11836335d24a78bf91e06b7d124819a' = 'ViceHook.dll 0.36.0'
 }
 
 function Get-Sha256([string]$path) {

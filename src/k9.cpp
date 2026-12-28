@@ -3,9 +3,11 @@
 //   - Sniff a car: the dog works round the car you stopped. An alert (it sits by the car) means drugs or
 //     contraband inside: probable cause to search it.
 //   - Track a runner: in a foot chase the dog runs the suspect down and holds them until you get there.
+#include "dogs.h"
 #include "police.h"
 #include "radio.h"
 #include "approach.h"
+#include "arrestscene.h"
 #include "offroad.h"
 #include "fleet.h"
 
@@ -48,6 +50,8 @@ constexpr double kSniffTime = 8.0;
 // The last look round for someone to fight (a few times a second, not every frame).
 Ped g_threat;
 double g_nextThreat = 0;
+
+double g_sitUntil = 0; // the dog sits down until then: it has smelled something
 
 double g_dogOutBy = 0; // the dog rode along: out of the car by then, or it's put beside it
 
@@ -148,6 +152,7 @@ void removeAll()
   g_nextThreat = 0;
   g_halted = false;
   g_dogOutBy = 0;
+  g_sitUntil = 0;
   g_stage = Stage::None;
 }
 
@@ -190,16 +195,9 @@ bool makeDog()
   return false;
 }
 
-// The car of someone you stopped, close by (the one to sniff).
 Vehicle carToSniff()
 {
-  Vehicle car;
-  if (contacts::vehicleToSearch(&car).valid())
-    return car;
-  const Ped d = contacts::stoppedDriverNear(30.f);
-  if (d.valid() && game::inVehicle(d))
-    return game::vehicleOf(d);
-  return Vehicle{};
+  return carHere();
 }
 
 // Someone armed within 45 m of the handler who is shooting, or fighting you or the handler: the same people your
@@ -294,6 +292,17 @@ Ped runnerOnFoot()
   return best;
 }
 } // namespace
+
+Vehicle carHere()
+{
+  Vehicle car;
+  if (contacts::vehicleToSearch(&car).valid())
+    return car;
+  const Ped d = contacts::stoppedDriverNear(30.f);
+  if (d.valid() && game::inVehicle(d))
+    return game::vehicleOf(d);
+  return Vehicle{};
+}
 
 bool onScene()
 {
@@ -506,6 +515,14 @@ void tick(double now)
       g_next = 0;
     }
   }
+  // It smelled something: it sits there, as they're taught to.
+  if (g_sitUntil > 0 && game::exists(g_dog))
+  {
+    if (now < g_sitUntil && g_stage == Stage::OnScene)
+      dogs::sit(g_dog, now);
+    else if (dogs::rise(g_dog, now))
+      g_sitUntil = 0;
+  }
   switch (g_stage)
   {
   case Stage::Driving:
@@ -596,7 +613,7 @@ void tick(double now)
     // The handler stays a few steps behind you, the dog at the handler's side.
     if (game::distTo(g_handler) > 6.f)
       game::follow(g_handler, self, game::vec(-1.8f, -2.2f, 0.f), game::distTo(g_handler) > 20.f ? 3.f : 1.f);
-    if (game::exists(g_dog) && game::dist(game::pos(g_dog), game::pos(g_handler)) > 3.f)
+    if (g_sitUntil == 0 && game::exists(g_dog) && game::dist(game::pos(g_dog), game::pos(g_handler)) > 3.f)
       game::follow(g_dog, g_handler, game::vec(0.8f, -0.6f, 0.f), 2.f);
     break;
   case Stage::Sniffing:
@@ -634,7 +651,7 @@ void tick(double now)
       const bool hit = r.contraband || (owner.valid() && persona::of(owner).contraband);
       if (hit)
       {
-        game::standStill(g_dog, 6000);
+        g_sitUntil = now + 8.0;
         ui::toast("K9: positive alert", {"The dog sat down by the car: it smells drugs or contraband inside.",
                                          "Probable cause: search the vehicle."},
                   9.0);
@@ -659,12 +676,11 @@ void tick(double now)
       break;
     }
     const float d = game::dist(game::pos(g_dog), game::pos(g_runner));
-    if (d < 2.5f)
+    if (d < 15.f)
+      arrestscene::standBy(), dogs::ready();
+    if (d < 2.5f && dogs::bringDown(g_dog, g_runner))
     {
-      pursuit::forceSurrender(g_runner);
-      core::notify("The K9 brought %s down! Go and cuff them.", persona::name(g_runner).c_str());
       say(core::fmt("%s, K9 has the suspect detained.", radio::callsignSpoken().c_str()));
-      game::standStill(g_dog, 8000);
       g_stage = Stage::OnScene;
       g_next = now + 8.0;
       break;

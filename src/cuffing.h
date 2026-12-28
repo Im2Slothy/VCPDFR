@@ -238,6 +238,22 @@ constexpr const char* kTackledFrom[] = {"behind", "behind, on their left", "behi
                                         "in front, on their left", "in front, on their right", "their left", "their right"};
 constexpr float kTackleReach = 3.f;
 
+// Someone brought down by a dog falls as if tackled from the side it came from (where it is, seen from them).
+inline int fallFrom(const At& by)
+{
+  const float a = std::atan2(by.x, by.y) * 57.29578f; // 0 ahead of them, 90 to their right
+  const float s = std::fabs(a);
+  if (s < 22.5f)
+    return 3;
+  if (s < 67.5f)
+    return a < 0.f ? 4 : 5;
+  if (s < 112.5f)
+    return a < 0.f ? 6 : 7;
+  if (s < 157.5f)
+    return a < 0.f ? 1 : 2;
+  return 0;
+}
+
 // Someone lying on the ground, rolled onto their front (gameplay@ai_getup@male_generic@enter@to_prone): the clip for the
 // way they lie, from where in it they lie flat, where their hips are then in their own frame, and which way they lie.
 struct Roll

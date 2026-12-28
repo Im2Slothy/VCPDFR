@@ -11,9 +11,12 @@
 #include "lang.h"
 #include "mdt.h"
 #include "platerules.h"
+#include "plates.h"
 #include "police.h"
 #include "radio.h"
 #include "ui.h"
+#include "panelsize.h"
+#include "wraith.h"
 
 #include <deque>
 
@@ -46,6 +49,7 @@ struct Shown // what a camera's window shows
 {
   platerules::Window w;
   std::string plate, status;
+  hud::PlateCard card; // (its stickers)
 } g_shown[2];
 
 struct Mark
@@ -156,7 +160,10 @@ void alert(Read& r, const persona::VehicleRecord& rec)
   if (soon)
     return;
   g_spokenAt = core::now();
-  radio::sfx(radio::Sfx::Plate);
+  if (wraith::on())
+    wraith::soundHit();
+  else
+    radio::sfx(radio::Sfx::Plate);
   std::vector<std::string> lines = {r.plate + ", " + whereIs(r.car) + ".", r.about};
   lines.push_back(r.parked ? (stolen ? "Nobody is in it. Get out and call a tow truck to recover it." : "Nobody is in it.")
                   : stolen ? "Pull it over, and expect trouble: this is a felony stop."
@@ -184,7 +191,7 @@ void read(const Vehicle& v, int side, double now)
   if (!r)
   {
     fresh.car = v;
-    fresh.plate = contacts::plateOf(v);
+    fresh.plate = plates::of(v);
     g_reads.push_back(fresh);
     if (g_reads.size() > kKept)
       g_reads.pop_front();
@@ -212,6 +219,7 @@ void read(const Vehicle& v, int side, double now)
     g_shown[side].w.at = now;
     g_shown[side].plate = r->plate;
     g_shown[side].status = r->status;
+    g_shown[side].card = plates::card(v, rec.registration == "Valid");
   }
   // Somebody you've stopped or are after already: you know about their car.
   const bool known = contacts::ownerOf(v).valid() || (driven && (contacts::known(driver) || pursuit::involves(driver)));
@@ -321,15 +329,59 @@ void scan(const Vehicle& mine, const std::vector<Vehicle>& around, double now)
     }
     if (!inSight(v, now))
       continue;
+    if (plates::waiting(v)) // (the game hasn't made its plate yet)
+    {
+      g_hidden.push_back({v, now + 0.4});
+      continue;
+    }
+    if (plates::of(v).empty()) // nothing on it to read
+    {
+      g_skip.push_back(v);
+      if (g_skip.size() > 80)
+        g_skip.pop_front();
+      continue;
+    }
     read(v, side, now);
     ++reads;
   }
 }
 
-// Its panel, on top of the radar's: x and w the radar's, bottom where this one ends.
-void draw(float x, float bottom, float w)
+// The Wraith ARS 2X's two windows. A hit locks its camera and the plate flashes; the word under it says what's wrong with
+// the car, in turns with LOCKED.
+bool windows(wraithart::Reader* out)
 {
   if (!g_on || hud::cardShowing())
+    return false;
+  const double now = core::now();
+  for (int side = 0; side < 2; ++side)
+  {
+    const Shown& s = g_shown[side];
+    wraithart::Camera& c = out->camera[side];
+    c.plate = s.plate;
+    c.word = "LOCKED";
+    if (s.plate.empty())
+      continue;
+    c.month = s.card.month;
+    c.year = core::fmt("%02d", s.card.year % 100);
+    c.expired = s.card.expired;
+    const double age = now - s.w.at;
+    if (s.w.hit == Hit::Clear || age >= std::max(8.0, platerules::holds(s.w.hit)))
+      continue;
+    c.lit = true;
+    const bool hit = platerules::serious(s.w.hit);
+    if (!hit || std::fmod(age, 2.0) >= 1.0)
+      c.word = s.status;
+    if (hit && age < 3.0) // out and in again, every 0.6 s
+      c.shown = int(std::fabs(1.0 - 2.0 * std::fmod(age, 0.6) / 0.6) * 5.0 + 0.5) * 2;
+  }
+  return true;
+}
+
+// Its panel, on top of the radar's: x and w the radar's, bottom where this one ends. sizing: you're choosing
+// its size, so it shows when it's off too.
+void draw(const Sized& z, float x, float bottom, float w, bool sizing)
+{
+  if ((!g_on && !sizing) || hud::cardShowing())
     return; // (a license or a plate you're holding takes this place)
   const double now = core::now();
   constexpr float headH = 0.026f, winH = 0.066f;
@@ -337,20 +389,20 @@ void draw(float x, float bottom, float w)
   const bool blink = std::fmod(now, 0.5) < 0.25;
   const bool hit = (platerules::serious(g_shown[0].w.hit) && now - g_shown[0].w.at < 12.0) ||
                    (platerules::serious(g_shown[1].w.hit) && now - g_shown[1].w.at < 12.0);
-  drawRect(x + 0.003f, y + 0.005f, w, headH + winH, 0x00000060);
+  z.rect(x + 0.003f, y + 0.005f, w, headH + winH, 0x00000060);
   for (int i = 0; i < 6; ++i)
   {
     const float t = float(i) / 5.f;
     const uint32_t r = uint32_t(0x1A + (0x08 - 0x1A) * t), g = uint32_t(0x3A + (0x15 - 0x3A) * t), b = uint32_t(0x78 + (0x30 - 0x78) * t);
-    drawRect(x, y + headH * float(i) / 6.f, w, headH / 6.f + 0.0005f, (r << 24) | (g << 16) | (b << 8) | 0xF0);
+    z.rect(x, y + headH * float(i) / 6.f, w, headH / 6.f + 0.0005f, (r << 24) | (g << 16) | (b << 8) | 0xF0);
   }
   if (hit)
-    drawRect(x, y, w, headH, blink ? 0xC8202AE0 : 0x5A0F15E0);
-  drawText(lang::tr(hit ? "PLATE READER  \xC2\xB7  HIT" : "PLATE READER").c_str(), x + 0.010f, y + 0.0055f, 0.0155f, 0xFFFFFFFF, 0);
-  drawText(lang::tr(core::fmt("%d READ", g_count) + (g_hits ? core::fmt("  \xC2\xB7  %d HIT%s", g_hits, g_hits == 1 ? "" : "S") : std::string())).c_str(),
+    z.rect(x, y, w, headH, blink ? 0xC8202AE0 : 0x5A0F15E0);
+  z.text(lang::tr(hit ? "PLATE READER  \xC2\xB7  HIT" : "PLATE READER").c_str(), x + 0.010f, y + 0.0055f, 0.0155f, 0xFFFFFFFF, 0);
+  z.text(lang::tr(core::fmt("%d READ", g_count) + (g_hits ? core::fmt("  \xC2\xB7  %d HIT%s", g_hits, g_hits == 1 ? "" : "S") : std::string())).c_str(),
            x + w - 0.010f, y + 0.0075f, 0.0118f, g_hits ? 0xFFC43DFF : 0xC9D6EAFF, 2);
   const float wy = y + headH, cw = w * 0.5f;
-  drawRect(x, wy, w, winH, 0x070B16F0);
+  z.rect(x, wy, w, winH, 0x070B16F0);
   for (int side = 0; side < 2; ++side)
   {
     const Shown& s = g_shown[side];
@@ -358,29 +410,34 @@ void draw(float x, float bottom, float w)
     const bool any = !s.plate.empty(), bad = any && platerules::serious(s.w.hit);
     const bool fresh = any && now - s.w.at < std::max(8.0, platerules::holds(s.w.hit));
     if (bad && fresh)
-      drawRect(x + cw * float(side) + 0.003f, wy + 0.003f, cw - 0.006f, winH - 0.006f, blink ? 0x8A1018E0 : 0x2A0508E0);
+      z.rect(x + cw * float(side) + 0.003f, wy + 0.003f, cw - 0.006f, winH - 0.006f, blink ? 0x8A1018E0 : 0x2A0508E0);
     if (any)
     {
       // The plate as it is: white, green letters, the orange sun between the halves.
-      drawRect(left, py, pw, ph, fresh ? 0xF7F8F4FF : 0x8C9296FF);
-      drawRect(left, py, pw, 0.0035f, fresh ? 0x0B6B45FF : 0x355A4AFF);
+      z.rect(left, py, pw, ph, fresh ? 0xF7F8F4FF : 0x8C9296FF);
+      z.rect(left, py, pw, 0.0035f, fresh ? 0x0B6B45FF : 0x355A4AFF);
       const size_t space = s.plate.find(' ');
       const std::string a = s.plate.substr(0, space), b = space == std::string::npos ? std::string() : s.plate.substr(space + 1);
       const float mid = left + pw * 0.5f;
       const uint32_t ink = fresh ? 0x0B4F33FF : 0x24352EFF;
-      drawTextFont(a.c_str(), mid - 0.0065f, py + 0.0045f, 0.0265f, ink, 2, 1);
-      drawTextFont(b.c_str(), mid + 0.0065f, py + 0.0045f, 0.0265f, ink, 0, 1);
-      drawRect(mid - 0.0026f, py + 0.0155f, 0.0052f, 0.0092f, fresh ? 0xF08A24FF : 0x8A6238FF);
+      if (b.empty()) // (a plate of its owner's own words, without the gap)
+        z.font(a.c_str(), mid, py + 0.0045f, 0.0265f, ink, 1, 1);
+      else
+      {
+        z.font(a.c_str(), mid - 0.0065f, py + 0.0045f, 0.0265f, ink, 2, 1);
+        z.font(b.c_str(), mid + 0.0065f, py + 0.0045f, 0.0265f, ink, 0, 1);
+        z.rect(mid - 0.0026f, py + 0.0155f, 0.0052f, 0.0092f, fresh ? 0xF08A24FF : 0x8A6238FF);
+      }
     }
     else
-      drawRect(left, py, pw, ph, 0x000000C0);
+      z.rect(left, py, pw, ph, 0x000000C0);
     const float ty = py + ph + 0.0055f;
-    drawText(lang::tr(side == 0 ? "FRONT" : "REAR").c_str(), left, ty, 0.0118f, 0x9FB0C8FF, 0);
+    z.text(lang::tr(side == 0 ? "FRONT" : "REAR").c_str(), left, ty, 0.0118f, 0x9FB0C8FF, 0);
     const uint32_t c = !any || !fresh        ? 0x6F7F95FFu
                        : bad                 ? (blink ? 0xFFFFFFFFu : ui::kRed)
                        : s.w.hit == Hit::Minor ? ui::kAmber
                                              : ui::kGreen;
-    drawText(lang::tr(any ? s.status : "NO PLATE").c_str(), left + pw, ty, 0.0118f, c, 2);
+    z.text(lang::tr(any ? s.status : "NO PLATE").c_str(), left + pw, ty, 0.0118f, c, 2);
   }
 }
 

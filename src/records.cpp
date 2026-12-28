@@ -86,8 +86,8 @@ void addVehicle(const Vehicle& v, const Ped& driver)
 void addVehicleRecord(const persona::VehicleRecord& r, const Vehicle& v, const std::string& plate)
 {
   Entry e;
-  // The plate when we have it, else the car itself; the owner's name only as a last resort.
-  e.key = !plate.empty() ? "plate:" + plate : v.valid() ? handleKey("veh", v) : "owner:" + r.owner;
+  // The car itself (two cars in the game can carry the same plate), else its plate; the owner's name only as a last resort.
+  e.key = v.valid() ? handleKey("veh", v) : !plate.empty() ? "plate:" + plate : "owner:" + r.owner;
   e.title = plate.empty() ? "Vehicle of " + r.owner : "Plate " + plate + " (" + r.owner + ")";
   e.flagged = r.stolen || !r.ownerWanted.empty() || r.registration != "Valid" || r.insurance != "Insured";
   e.value = r.stolen ? "STOLEN" : !r.ownerWanted.empty() ? "WANTED OWNER" : r.registration != "Valid" ? r.registration : r.insurance != "Insured" ? "Uninsured" : "Clear";
@@ -139,9 +139,9 @@ bool person(const Ped& p, std::string* value, std::string* detail, bool* flagged
   return about(handleKey("ped", p), value, detail, flagged);
 }
 
-bool plate(const std::string& plate, std::string* value, std::string* detail, bool* flagged)
+bool car(const Vehicle& v, std::string* value, std::string* detail, bool* flagged)
 {
-  return about("plate:" + plate, value, detail, flagged);
+  return about(handleKey("veh", v), value, detail, flagged);
 }
 
 void open()

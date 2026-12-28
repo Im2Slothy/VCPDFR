@@ -9,6 +9,7 @@
 // lpdfr.ini: radio_animation = 2 on foot and in vehicles, 1 on foot only, 0 never.
 
 #include "arrestscene.h"
+#include "escort.h"
 #include "micarm.h"
 #include "police.h"
 #include "radio.h"
@@ -211,6 +212,8 @@ const char* busy(const Ped& p)
     return "you're in a fight";
   if (arrestscene::busy(p))
     return "your hands are on someone";
+  if (escort::busy(p))
+    return "you're holding someone by the arm";
   for (const Busy& b : kBusy)
     if (game::has(b.native) && yes(vh::invoke<uint64_t>(b.native, p)))
       return b.what;

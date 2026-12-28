@@ -68,9 +68,9 @@ void play(const Entity& e, Clip c, const How& how)
   put32(0x1C, how.filter);
   putF(0x20, how.in);
   putF(0x24, how.out);
-  put32(0x28, 0xFFFFFFFFu); // all of it
+  put32(0x28, uint32_t(how.ms));
   put32(0x38, how.flags);
-  put32(0x40, 1);
+  put32(0x40, how.under ? 0 : 1); // (1: beside what they're doing, which is where every other clip goes)
   putF(0x50, -1.f);
   vh::invoke<void>(kPlay, e, reinterpret_cast<Any>(params));
 }

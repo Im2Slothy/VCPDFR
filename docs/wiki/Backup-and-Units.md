@@ -108,6 +108,7 @@ Call it when you have someone in custody. **If a backup unit is already on scene
 officers walk your prisoners to their car, seat them and drive them to jail, with no extra car needed.
 Otherwise a transport car comes: it drives in Code 3, parks at the curb beside you, opens the rear
 door, walks each suspect over and seats them, then signals and pulls away to jail.
+The officer takes each of them by the arm for the walk to the car (`escort_by_arm`).
 Prisoners sitting in your car are fine too: stay parked, and the officer gets them out of it. Drive off and you keep them.
 
 ## Tow truck
@@ -139,12 +140,30 @@ They also keep you informed, once per person or event:
 - **K9: send the dog after the suspect**: in a foot chase the dog runs them down and holds them;
 - **Release the K9 unit** when you're done.
 
+## Your own K9 partner
+A police dog of your own, with you the whole shift. In career mode it opens at 15 arrests; with career mode off you have
+it from the start. Turn on **K9 partner** in Settings and it joins you every shift, or ask for it on the radio page for
+this one. **Its name** and **Its breed** (Belgian Malinois or German shepherd) are in Settings too.
+
+- **On foot** it walks at your side and sits down when you stand still.
+- **In the car** it rides in the back, and makes room for a prisoner. It jumps in and out by the door. On a traffic stop it
+  waits in the car until you let it out.
+- **Sniff**: beside a car you stopped, or a person, choose it under the dog's name in the police menu. It goes round the car
+  with its nose down. When it sits down it has smelled something: probable cause for a search.
+- **Send it after someone**: with a runner on foot in reach a button prompt comes up (it's in the police menu too). It
+  brings them to the ground and stands over them, barking, until you cuff them. It does the same, on your word, to someone
+  fighting or shooting, and by itself to someone swinging at you.
+- **Stay**, **come here** and **pet** are there as well. Nothing can hurt it, and if you get far ahead it catches up.
+- By [voice](Voice-Commands.md): "Rex, get them", "sniff the car", "stay", "heel".
+
 ## Traffic control
 On the radio page: stop all traffic within 25, 50, 100 or 150 m of you. The area shows in red on the map,
 and traffic waits until you open the road again or go 100 m past the edge of the area.
 
 ## On scene and leaving
 - Officers get out one after another, the first checks in with you, and some walk out to keep watch or hold back onlookers.
+- **Walk away from a prisoner and one unit stays with them**: an officer goes over and watches them until you're back,
+  also when the other units leave. Leave the area altogether and that unit takes them to jail for you (`backup_guard`).
 - Once a fight or chase has been over for a while and the job goes on (a prisoner, a scene), extra units clear and one stays
   (two with three or more prisoners).
 - When the job is done, units clear one at a time with their own radio call. Units still on the way turn back.
@@ -157,6 +176,14 @@ and traffic waits until you open the road again or go 100 m past the edge of the
 - **Shooting on a scene:** officers there engage, units about to drive off turn back, and a shooter who runs is chased.
 - **Pursuits:** two Code 3 units join every pursuit (`pursuit_auto_backup`), and an air unit searches when
   you lose sight of the suspect (`pursuit_air_search`).
+- **Air One's searchlight:** the helicopter lights up the suspect, on foot or in a car, and stays on them once they're caught.
+  While nobody knows where they are, the light sweeps the ground where they were last seen. Best seen at night
+  (`air_one_light`).
+- **Four fingers up:** when it's over and Air One is still up there, your officer looks up and raises four fingers: code 4.
+  The crew blink their light, answer on the radio and fly home, and units still on the way turn round. There's nothing to
+  press: it happens the first time you stand still with empty hands, once everyone is caught and cuffed, and Air One waits
+  up to a minute for it. Walk, aim or do anything else and your officer drops it at once. Saying "code four" or releasing
+  your units does it too (`air_one_code4`).
 - **A unit has eyes on them:** when you've dropped back and one of your units (or Air One) still sees the suspect, a red
   marker follows them on your map with a route to it, and the status bar says who has them. It goes once you see them
   yourself. When nobody does, it stays where they were last seen (`pursuit_route`).

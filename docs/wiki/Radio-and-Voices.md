@@ -8,7 +8,9 @@ Dispatch talks to you over the radio, by your callsign:
 
 Between calls you hear other traffic in the county (**Radio chatter**). Backup, medics, the air unit, transport and
 the tow truck answer in voices of their own, with the road or the rotor behind them. It all comes through a police
-radio's narrow channel, with its hiss and squelch: fuller from the car's speaker, thinner from the one on your shoulder.
+radio's narrow channel: the click of their button, the hiss under the voice, a crackle when a unit drives behind something,
+and the crash of static when they let go, until your radio shuts. Fuller from the car's speaker, thinner from the one on your
+shoulder.
 
 ## You talk too
 Your officer says their side out loud: the questions you ask, and what you tell or ask dispatch from the Radio page.
@@ -28,19 +30,31 @@ polite, chatty, curt, sarcastic or jittery. Drunk people slur. Ask twice and the
 **Settings → Radio & sound**: dispatcher voice, radio chatter, people talk, sounds, radio volume, radio check.
 
 ## ElevenLabs voices (optional)
+> **Work in progress.** Who speaks and how they sound on the street is still being worked on, and will change.
+
 With an [ElevenLabs](https://elevenlabs.io) API key, the dispatcher and every person speak with ElevenLabs
 voices instead of the Windows ones:
 1. close the game;
 2. add `elevenlabs_key=YOUR_KEY` to `lpdfr.ini`.
 
-- **Voices:** LPDFR uses the **American** voices in your account and gives each person one that fits their sex and
-  age. It's the same voice every time you meet them, and nobody else has the dispatcher's.
-  Voices labelled "neutral" are only used for women: they sound like one.
-- **Delivery:** people sound like they feel: nervous, annoyed, shouting, drunk.
+- **Voices:** 39 real **Americans** from ElevenLabs' voice library (15 women and 24 men, young to old, from the South, Boston,
+  California and in between), recorded talking the way they talk. Each person gets one that fits their sex and age and keeps it.
+  Somebody new never gets a voice you've just heard: everybody else their age has a turn first. Nobody has the dispatcher's or yours.
+- **The first time** you play with a key, each voice says one short line in the background (about 150 credits, once): a voice
+  that's new to your account takes ElevenLabs 5 seconds to fetch, and afterwards they all answer at once. ElevenLabs lists them
+  under **My Voices** in your account; they don't take up your custom voice slots.
+- **Free ElevenLabs plans** can't use the library: LPDFR then takes the American voices in your account.
+  `elevenlabs_library = 0` does the same on a paid plan.
+- **Delivery:** nobody is told to act, only drunk people slur. On the radio they talk like people at work: the dispatcher
+  quick and flat, you and the other units steady, and faster in a chase.
+- **Where they stand:** people talk to you from where they are. You hear them from their side while you or they move, fainter
+  farther off, duller with their back to you or behind a car window, and with the ground and the walls around them. *Settings >
+  Voices from where they stand* (`voices_outside = 0`) gives you the plain recording in both ears.
+- **Takes:** a line you hear often is recorded up to three times (`voice_takes`), so it never sounds the same twice in a row.
 - **Credits:** each new line costs ElevenLabs credits. Lines are saved in `lpdfr\voices`, so a repeat is free.
-- **Fallback:** no internet, a wrong key or no credits: the Windows voices take over.
+- **Fallback:** no internet, a wrong key or no credits: lines that were saved are still heard, the Windows voices say the rest.
 - Optional: `elevenlabs_model` (default `eleven_v4_turbo`; an account without it gets
-  `eleven_flash_v2_5`), `elevenlabs_dispatcher_voice`, `elevenlabs_my_voice` (your officer),
+  `eleven_flash_v2_5`), `elevenlabs_dispatcher_voice`, `elevenlabs_my_voice` (your officer: the ID of any voice you like),
   `elevenlabs_male_voices`, `elevenlabs_female_voices` (comma-separated voice IDs, any accent), `elevenlabs = 0`.
 
 The words people say are sent to ElevenLabs to be spoken. **Keep your key out of anything you share**,

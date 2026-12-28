@@ -104,7 +104,7 @@ Your officer says your questions and your radio calls out loud, and the answer c
 Radio chatter	电台通话
 Other calls in the county every few minutes while you're free.	空闲时每隔几分钟会听到县内其他单位的电台通话。
 People talk	路人交谈
-Drivers, suspects and officers say their lines out loud: the game's own voice lines, and a voice of their own each (ElevenLabs or Windows) where the game has none. OFF: subtitles only.	司机、嫌疑人和警员会大声说出他们的台词：游戏自带的语音，以及游戏没有语音时各自专属的语音（ElevenLabs 或 Windows）。关：仅字幕。
+Drivers, suspects and officers say their lines out loud, each in a voice of their own (ElevenLabs or Windows). OFF: subtitles only.	司机、嫌疑人和警员会大声说出他们的台词，每个人都有各自专属的语音（ElevenLabs 或 Windows）。关：仅字幕。
 Voice commands	语音指令
 Microphone	麦克风
 The microphone your voice commands are heard on.	用来听取你语音指令的麦克风。
@@ -751,7 +751,7 @@ The car you're in, or your patrol car when you stand near it: damage, tyres, win
 Refill ammo	补充弹药
 Every weapon you carry, the taser too. Only in a vehicle.	补满你携带的所有武器，包括泰瑟枪。只能在车里使用。
 Refill health	补充生命值
-Full health and stamina, and the armor of a vest you wear. Only in a vehicle.	补满生命值和体力，以及所穿防弹衣的护甲。只能在车里使用。
+Brings you back to full health. Only in a vehicle.	将生命值补满。只能在车里使用。
 
 # ---- On the screen: status bar, cards, radar, plate reader ----
 ON PATROL	巡逻中

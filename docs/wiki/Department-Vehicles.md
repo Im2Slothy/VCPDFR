@@ -10,6 +10,10 @@ with a light set of its own (the Highway Patrol's is blue). A car is built from 
 configuration for that agency and model when there is one, else from one of the model's police configurations
 with the agency's livery and light set in place of its own.
 
+The parts go on the plain car, out of your sight, in about two seconds. (Up to 0.9.9 they were handed to the game as one
+ready-made look. A car that wears one loses all its speed about twice a second, so backup stopped and set off again all
+the way to you. `whole_car_presets = 1` in `lpdfr.ini` brings that back.)
+
 | Agency | Cars |
 | --- | --- |
 | Vice City PD | Stanier, Buffalo, Lowline, Montagne |

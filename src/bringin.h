@@ -6,6 +6,7 @@
 namespace bringin
 {
 constexpr float kWithYou = 14.f;      // this close they're handed over
+constexpr float kAtYourSide = 4.f;    // the officer has them by the arm: all the way to you
 constexpr float kFar = 130.f;         // still this far off after kLongWalk: the rest of the way is cut short
 constexpr double kLongWalk = 45.0;
 constexpr double kNoProgress = 20.0;  // this long without getting nearer: stuck
@@ -28,16 +29,19 @@ enum class Do
 };
 
 // toYou: how far the suspect is from you. seen: you could see the suspect or the officer. driving: you're on the move in a car.
-inline Do step(Walk& w, float toYou, bool seen, bool driving, double now)
+// upTo: how close they're brought.
+inline Do step(Walk& w, float toYou, bool seen, bool driving, double now, float upTo = kWithYou)
 {
   if (w.since == 0)
     w = Walk{now, toYou, now, 0};
-  if (toYou < kWithYou)
+  if (toYou < upTo)
     return Do::Handed;
   if (now - w.since > kLongest)
     return Do::GiveUp;
   if (toYou < w.best - 6.f)
     w.best = toYou, w.bestAt = now;
+  if (toYou < kWithYou && now - w.bestAt > 8.0) // (near enough: you're walking about, or something's in the way)
+    return Do::Handed;
   const bool stuck = now - w.bestAt > kNoProgress, slow = now - w.since > kLongWalk && toYou > kFar;
   if ((stuck || slow) && !seen && !driving && toYou > kNear && now >= w.nextTry)
   {

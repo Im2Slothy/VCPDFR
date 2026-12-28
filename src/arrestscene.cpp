@@ -19,6 +19,9 @@
 #include "cuffing.h"
 #include "fleet.h"
 #include "police.h"
+#include "sobriety.h"
+#include "codefour.h"
+#include "wakerules.h"
 
 namespace arrestscene
 {
@@ -88,6 +91,40 @@ struct Scene
 };
 
 std::vector<Scene> g_scenes;
+
+// Someone a dog brought down: their half of a tackle, and its last moment for as long as they lie there.
+struct Fall
+{
+  Ped who;
+  anim::Clip clip{0, 0};
+  double since = 0, lost = 0, held = 0;
+  bool taken = false; // someone is cuffing them where they lie: theirs from here on
+};
+std::vector<Fall> g_falls;
+
+// A prisoner, and how they're got back on their feet when they lie there.
+struct Rise
+{
+  enum class Step
+  {
+    Watch, // nothing to do so far
+    Wake,
+    Roll,
+    Up,
+    Forced
+  };
+  Ped who;
+  Step step = Step::Watch;
+  anim::Clip clip{0, 0};
+  double seen = 0, next = 0;            // asked about last, looked at next
+  double since = 0;                     // down since
+  double at = 0, stepAt = 0;            // it began, this step began
+  double out = 0, upAt = 0, lost = 0, nextWake = 0;
+  float t = 0.f, full = 0.f;
+  int tries = 0;
+  bool stiff = false, said = false;
+};
+std::vector<Rise> g_rises;
 std::vector<uint32_t> g_dicts; // asked for
 double g_last = 0, g_standBy = -1e9;
 bool g_loaded = false, g_enabled = true;
@@ -428,21 +465,29 @@ void grab(Scene& s, double now)
             s.from.y, moved ? ", as a car is in the way" : "", now - s.since);
 }
 
+// Someone who lies there is put where the clip that rolls them over has its first moment look the same. Their heading then.
+float fitToRoll(const Ped& p, const Lying& l, const cuffing::Roll& r)
+{
+  const float h = l.way - r.hips.yaw, a = h * 0.01745329f, c = std::cos(a), n = std::sin(a);
+  const float ground = fleet::onGround(l.hips).z;
+  const Vector3 at = game::vec(l.hips.x - (r.hips.x * c - r.hips.y * n), l.hips.y - (r.hips.x * n + r.hips.y * c), ground + kHigh);
+  if (game::has(kExactPlace))
+    ENTITY::SET_ENTITY_COORDS_NO_OFFSET(p, at, FALSE, FALSE, FALSE, -1.f);
+  else
+    game::teleport(p, game::vec(at.x, at.y, ground));
+  game::setHeading(p, h);
+  return h;
+}
+
 // They lie there: rolled onto their front from however they do, while the officer comes up.
 void roll(Scene& s, const Lying& l, double now)
 {
   const int i = cuffing::rollFor(l.roll);
   const cuffing::Roll& r = cuffing::kRolls[i];
-  const float h = l.way - r.hips.yaw, a = h * 0.01745329f, c = std::cos(a), n = std::sin(a);
   const float ground = fleet::onGround(l.hips).z;
-  const Vector3 at = game::vec(l.hips.x - (r.hips.x * c - r.hips.y * n), l.hips.y - (r.hips.x * n + r.hips.y * c), ground + kHigh);
   game::clearTasks(s.suspect, true);
   stiffen(s, false, true);
-  if (game::has(kExactPlace))
-    ENTITY::SET_ENTITY_COORDS_NO_OFFSET(s.suspect, at, FALSE, FALSE, FALSE, -1.f);
-  else
-    game::teleport(s.suspect, game::vec(at.x, at.y, ground));
-  game::setHeading(s.suspect, h);
+  const float h = fitToRoll(s.suspect, l, r);
   begin(s, cuffing::kKneel, r.from, 1.f, now);
   s.full = r.full;
   playOn(s, false, {kRollDict, core::joaat(r.name)}, 0.f, r.from / r.full);
@@ -564,7 +609,11 @@ void run(Scene& s, double now, float dt)
 void rolling(Scene& s, double now, float dt)
 {
   if (!advance(s, false, false, s.full, now, dt))
+  {
+    core::log("arrest scene %s: rolling over: knocked out %d, limp %d, getting up %d", game::ref(s.suspect).c_str(),
+              game::knockedOut(s.suspect) ? 1 : 0, game::ragdoll(s.suspect) ? 1 : 0, gettingUp(s.suspect) ? 1 : 0);
     return finish(s, now, "the clips don't play");
+  }
   const bool clips = wantGround();
   const cuffing::At to = cuffing::onto(cuffing::kRolled, cuffing::kKneel.path[0]);
   const Vector3 spot = game::offset(s.suspect, to.x, to.y, 0.f), o = game::pos(s.officer);
@@ -633,7 +682,18 @@ void walkToThem(Scene& s, double now)
   const float d = game::dist2d(game::pos(s.officer), game::pos(s.suspect));
   Lying l;
   const bool down = lying(s.suspect, &l);
-  if (down && !gettingUp(s.suspect))
+  if (game::knockedOut(s.suspect) && now - s.since < 4.0)
+  {
+    // They come to first: nothing plays on someone who's knocked out.
+    if (now >= s.nextTurn)
+    {
+      core::log("arrest scene %s: they're knocked out: brought round", game::ref(s.suspect).c_str());
+      game::wake(s.suspect);
+      s.nextTurn = now + 1.0;
+    }
+    s.settled = std::max(s.settled, now + 0.4);
+  }
+  else if (down && !gettingUp(s.suspect))
   {
     const bool all = wantGround() & want(kRollDict);
     if (!all || game::speed(s.suspect) > 0.8f || d > 8.f)
@@ -836,6 +896,307 @@ bool tackle(const Ped& officer, const Ped& runner)
   return true;
 }
 
+bool fall(const Ped& who, const Entity& by)
+{
+  load();
+  if (!g_enabled || !anim::available() || !game::exists(who) || game::dead(who) || game::inVehicle(who) || busy(who) || fallen(who) ||
+      !want(kTackleDict))
+    return false;
+  const cuffing::At from = seenFrom(who, game::pos(by), game::heading(by));
+  const int i = cuffing::fallFrom(from);
+  const cuffing::Move& m = cuffing::kTackles[i];
+  Fall f;
+  f.who = who;
+  f.clip = {kTackleDict, core::joaat(m.suspect)};
+  f.since = core::now();
+  game::clearTasks(who, false);
+  if (game::has(kCanRagdoll))
+    PED::SET_PED_CAN_RAGDOLL(who, FALSE);
+  anim::How how;
+  how.from = std::max(0.f, m.hit - 0.25f) / m.full; // (a moment before they're hit)
+  how.in = 0.15f;
+  how.out = 0.4f;
+  how.flags = anim::kHoldEnd;
+  anim::play(who, f.clip, how);
+  g_falls.push_back(f);
+  core::log("arrest scene %s: brought down by a dog from %s, %.1f m off", game::ref(who).c_str(), cuffing::kTackledFrom[i],
+            std::hypot(from.x, from.y));
+  return true;
+}
+
+bool fallen(const Ped& who)
+{
+  return std::any_of(g_falls.begin(), g_falls.end(), [&](const Fall& f) { return f.who == who; });
+}
+
+namespace
+{
+void getUp(Fall& f, const char* why)
+{
+  if (game::exists(f.who))
+  {
+    if (game::has(kCanRagdoll))
+      PED::SET_PED_CAN_RAGDOLL(f.who, TRUE);
+    if (!game::dead(f.who))
+    {
+      anim::stop(f.who, f.clip);
+      if (!f.taken)
+        contacts::hold(f.who, 0.5); // (then they're stood there as anyone else you stopped)
+    }
+  }
+  core::log("arrest scene %s: no longer on the ground after %.0f s: %s", game::ref(f.who).c_str(), core::now() - f.since, why);
+}
+
+void falls(double now)
+{
+  for (size_t i = 0; i < g_falls.size();)
+  {
+    Fall& f = g_falls[i];
+    if (busy(f.who))
+    {
+      f.taken = true;
+      ++i;
+      continue;
+    }
+    const char* why = f.taken ? "cuffed" : "";
+    if (*why)
+      ;
+    else if (!game::exists(f.who) || game::dead(f.who))
+      why = "gone";
+    else if (game::inVehicle(f.who))
+      why = "in a vehicle";
+    else if (now - f.since > 240.0)
+      why = "nobody came";
+    else if (now - f.since > 0.6 && !anim::playing(f.who, f.clip))
+    {
+      if (f.lost == 0)
+        f.lost = now;
+      if (now - f.lost > 0.4)
+        why = "told to do something else";
+    }
+    else
+      f.lost = 0;
+    if (*why)
+    {
+      getUp(f, why);
+      g_falls.erase(g_falls.begin() + long(i));
+      continue;
+    }
+    if (now >= f.held)
+    {
+      f.held = now + 1.0;
+      contacts::hold(f.who, 3.0);
+    }
+    ++i;
+  }
+}
+} // namespace
+
+namespace
+{
+// ---- A prisoner who lies there ----
+void riseOver(Rise& r, double now, const char* how)
+{
+  if (game::exists(r.who))
+  {
+    if (r.clip.name)
+      anim::stop(r.who, r.clip);
+    if (r.stiff && game::has(kCanRagdoll))
+      PED::SET_PED_CAN_RAGDOLL(r.who, TRUE);
+  }
+  core::log("on the ground %s: %s, %.1f s after it began", game::ref(r.who).c_str(), how, now - r.at);
+  r.clip = {0, 0};
+  r.stiff = false;
+  r.step = Rise::Step::Watch;
+  r.since = 0;
+  r.at = now;
+  r.next = now + 0.5;
+}
+
+void riseClip(Rise& r, uint32_t dict, const char* name, float from, float full, float in, double now, Rise::Step step)
+{
+  r.clip = {dict, core::joaat(name)};
+  anim::How how;
+  how.from = from / full;
+  how.in = in;
+  how.out = 0.3f;
+  how.flags = anim::kHoldEnd;
+  anim::play(r.who, r.clip, how);
+  r.t = from;
+  r.full = full;
+  r.lost = 0;
+  r.step = step;
+  r.stepAt = now;
+}
+
+void riseForced(Rise& r, double now, const char* why)
+{
+  core::log("on the ground %s: %s: put on their feet", game::ref(r.who).c_str(), why);
+  if (r.clip.name)
+    anim::stop(r.who, r.clip);
+  r.clip = {0, 0};
+  game::wake(r.who);
+  game::clearTasks(r.who, true);
+  r.step = Rise::Step::Forced;
+  r.stepAt = now;
+}
+
+void rises(double now, float dt)
+{
+  for (size_t i = 0; i < g_rises.size();)
+  {
+    Rise& r = g_rises[i];
+    const bool there = game::exists(r.who) && !game::dead(r.who);
+    if (!there || now - r.seen > 2.0)
+    {
+      if (r.step != Rise::Step::Watch)
+        riseOver(r, now, there ? "no longer in custody" : "gone");
+      g_rises.erase(g_rises.begin() + long(i));
+      continue;
+    }
+    ++i;
+    if (r.step == Rise::Step::Watch)
+      continue;
+    if (game::inVehicle(r.who))
+    {
+      riseOver(r, now, "in a vehicle");
+      continue;
+    }
+    switch (r.step)
+    {
+    case Rise::Step::Wake:
+    {
+      Lying l;
+      wakerules::Look k;
+      k.knockedOut = game::knockedOut(r.who);
+      k.lying = lying(r.who, &l);
+      k.limp = game::ragdoll(r.who);
+      k.gettingUp = gettingUp(r.who);
+      k.clips = want(kRollDict) & want(kGetUpDict);
+      k.still = game::speed(r.who) < 0.8f;
+      if (k.knockedOut || r.out == 0)
+        r.out = now;
+      if (wakerules::down(k.knockedOut, k.lying, k.limp) || r.upAt == 0)
+        r.upAt = now;
+      k.in = now - r.at;
+      k.awake = now - r.out;
+      k.up = now - r.upAt;
+      switch (wakerules::next(k))
+      {
+      case wakerules::Do::Wake:
+        if (now >= r.nextWake)
+        {
+          game::wake(r.who);
+          r.nextWake = now + 1.0;
+        }
+        break;
+      case wakerules::Do::Roll:
+      {
+        const int n = cuffing::rollFor(l.roll);
+        const cuffing::Roll& c = cuffing::kRolls[n];
+        game::clearTasks(r.who, true);
+        if (game::has(kCanRagdoll))
+          PED::SET_PED_CAN_RAGDOLL(r.who, FALSE);
+        r.stiff = true;
+        fitToRoll(r.who, l, c);
+        riseClip(r, kRollDict, c.name, c.from, c.full, 0.f, now, Rise::Step::Roll);
+        core::log("on the ground %s: they lie %s: rolled over with %s, %.1f s after it began", game::ref(r.who).c_str(),
+                  cuffing::kLying[n], c.name, now - r.at);
+        break;
+      }
+      case wakerules::Do::Force: riseForced(r, now, k.knockedOut ? "they don't come to" : "they don't get up"); break;
+      case wakerules::Do::Done: riseOver(r, now, "on their feet by themselves"); break;
+      case wakerules::Do::Wait: break;
+      }
+      break;
+    }
+    case Rise::Step::Roll:
+    case Rise::Step::Up:
+    {
+      r.t += dt;
+      if (anim::playing(r.who, r.clip))
+        r.lost = 0;
+      else if (r.lost == 0)
+        r.lost = now;
+      if (r.lost != 0 && now - r.lost > 0.5 && r.t < r.full - 0.1f)
+        riseForced(r, now, r.step == Rise::Step::Roll ? "the clip that rolls them over doesn't play" : "the clip that gets them up doesn't play");
+      else if (r.step == Rise::Step::Roll && r.t >= r.full - 0.05f)
+        riseClip(r, kGetUpDict, "front_to_default", 0.f, cuffing::kGetUp, 0.4f, now, Rise::Step::Up);
+      else if (r.step == Rise::Step::Up && r.t >= r.full - 0.03f)
+        riseOver(r, now, "on their feet");
+      break;
+    }
+    case Rise::Step::Forced:
+      if (now - r.stepAt > 1.0)
+      {
+        Lying l;
+        riseOver(r, now, wakerules::down(game::knockedOut(r.who), lying(r.who, &l), game::ragdoll(r.who)) ? "STILL down" : "on their feet");
+      }
+      break;
+    case Rise::Step::Watch: break;
+    }
+  }
+}
+
+bool inScene(const Ped& who)
+{
+  return std::any_of(g_scenes.begin(), g_scenes.end(), [&](const Scene& s) {
+    return s.stage != Stage::Over && ((s.officer == who && s.stage != Stage::GetUp) || s.suspect == who);
+  });
+}
+} // namespace
+
+bool keepUp(const Ped& who, double now)
+{
+  auto it = std::find_if(g_rises.begin(), g_rises.end(), [&](const Rise& r) { return r.who == who; });
+  if (it == g_rises.end())
+  {
+    Rise r;
+    r.who = who;
+    g_rises.push_back(r);
+    it = g_rises.end() - 1;
+  }
+  Rise& r = *it;
+  r.seen = now;
+  if (r.step != Rise::Step::Watch)
+    return true;
+  if (now < r.next)
+    return false;
+  r.next = now + 0.25;
+  if (inScene(who) || fallen(who) || !game::exists(who) || game::dead(who) || game::inVehicle(who))
+  {
+    r.since = 0;
+    return false;
+  }
+  Lying l;
+  const bool out = game::knockedOut(who), lies = lying(who, &l), limp = game::ragdoll(who);
+  if (!wakerules::down(out, lies, limp))
+  {
+    r.since = 0;
+    if (r.tries > 0 && now - r.at > 20.0)
+      r.tries = 0, r.said = false;
+    return false;
+  }
+  if (r.since == 0)
+    r.since = now;
+  if (now - r.since < wakerules::kDownFor)
+    return false;
+  if (r.tries >= wakerules::kTries)
+  {
+    if (!r.said)
+      core::log("on the ground %s: they stay down after %d tries", game::ref(who).c_str(), r.tries);
+    r.said = true;
+    return false;
+  }
+  ++r.tries;
+  r.step = Rise::Step::Wake;
+  r.at = r.stepAt = now;
+  r.out = r.upAt = r.lost = r.nextWake = 0;
+  core::log("on the ground %s: a prisoner lies there for %.1f s (knocked out %d, lying %d, limp %d, getting up %d, health %d): got up, try %d",
+            game::ref(who).c_str(), now - r.since, out ? 1 : 0, lies ? 1 : 0, limp ? 1 : 0, gettingUp(who) ? 1 : 0, game::health(who), r.tries);
+  return true;
+}
+
 State state(const Ped& suspect)
 {
   const Scene* s = find(suspect);
@@ -844,9 +1205,8 @@ State state(const Ped& suspect)
 
 bool busy(const Ped& who)
 {
-  return std::any_of(g_scenes.begin(), g_scenes.end(), [&](const Scene& s) {
-    return s.stage != Stage::Over && ((s.officer == who && s.stage != Stage::GetUp) || s.suspect == who);
-  });
+  return inScene(who) || sobriety::busy(who) || codefour::busy(who) ||
+         std::any_of(g_rises.begin(), g_rises.end(), [&](const Rise& r) { return r.who == who && r.step != Rise::Step::Watch; });
 }
 
 bool arresting(const Ped& officer, const Ped& suspect)
@@ -860,6 +1220,9 @@ void cancel(const Ped& who)
   for (Scene& s : g_scenes)
     if (s.stage != Stage::Over && ((s.officer == who && s.stage != Stage::GetUp) || s.suspect == who))
       finish(s, core::now(), "no longer needed");
+  for (Rise& r : g_rises)
+    if (r.who == who && r.step != Rise::Step::Watch)
+      riseOver(r, core::now(), "something else to do with them");
 }
 
 void tick(double now)
@@ -868,7 +1231,10 @@ void tick(double now)
   g_last = now;
   if (now < g_standBy)
     wantGround();
-  if (g_scenes.empty())
+  falls(now);
+  rises(now, dt);
+  if (g_scenes.empty() && g_falls.empty() &&
+      std::none_of(g_rises.begin(), g_rises.end(), [](const Rise& r) { return r.step != Rise::Step::Watch; }))
   {
     if (!g_dicts.empty() && now >= g_standBy)
     {
@@ -907,6 +1273,13 @@ void clear()
     if (s.stage != Stage::Over)
       letGo(s);
   g_scenes.clear();
+  for (Fall& f : g_falls)
+    getUp(f, "cleared away");
+  g_falls.clear();
+  for (Rise& r : g_rises)
+    if (r.step != Rise::Step::Watch)
+      riseOver(r, core::now(), "cleared away");
+  g_rises.clear();
 }
 
 void reload()

@@ -573,12 +573,20 @@ void drawPlate(double now)
   const std::string left = space == std::string::npos ? t : t.substr(0, space);
   const std::string right = space == std::string::npos ? std::string() : t.substr(space + 1);
   const float cs = H * 0.44f, cy = y + H * 0.30f;
-  text(left, x + w * 0.5f - 0.016f, cy, cs, fade(0x0B4F33FF, a), 2, 1);
-  circle(x + w * 0.5f, cy + cs * 0.52f, H * 0.075f, fade(0xF08A24FF, a));
-  poly({x + w * 0.5f - 0.0015f, cy + cs * 0.52f - H * 0.075f, x + w * 0.5f + 0.004f, cy + cs * 0.52f - H * 0.13f,
-        x + w * 0.5f + 0.0045f, cy + cs * 0.52f - H * 0.075f},
-       fade(0x2E8B3CFF, a)); // a leaf on the sun
-  text(right, x + w * 0.5f + 0.016f, cy, cs, fade(0x0B4F33FF, a), 0, 1);
+  if (space == std::string::npos) // a plate of its owner's own words, without the gap: no sun, in the middle
+  {
+    const float fits = std::min(1.f, (w - 0.030f) / std::max(0.001f, tw(t, cs, 1)));
+    text(t, x + w * 0.5f, cy + cs * (1.f - fits) * 0.5f, cs * fits, fade(0x0B4F33FF, a), 1, 1);
+  }
+  else
+  {
+    text(left, x + w * 0.5f - 0.016f, cy, cs, fade(0x0B4F33FF, a), 2, 1);
+    circle(x + w * 0.5f, cy + cs * 0.52f, H * 0.075f, fade(0xF08A24FF, a));
+    poly({x + w * 0.5f - 0.0015f, cy + cs * 0.52f - H * 0.075f, x + w * 0.5f + 0.004f, cy + cs * 0.52f - H * 0.13f,
+          x + w * 0.5f + 0.0045f, cy + cs * 0.52f - H * 0.075f},
+         fade(0x2E8B3CFF, a)); // a leaf on the sun
+    text(right, x + w * 0.5f + 0.016f, cy, cs, fade(0x0B4F33FF, a), 0, 1);
+  }
   // the registration sticker, top right
   const float sw = 0.034f, sh = H * 0.22f, sx = x + w - sw - 0.012f, sy = y + H * 0.05f;
   const uint32_t sticker = g_plate.expired ? 0xC8342BFF : (g_plate.year % 2 ? 0x2F6FD6FF : 0x2FA05AFF);

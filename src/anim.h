@@ -20,6 +20,8 @@ struct How
   float out = 0.25f;      // and out
   uint32_t filter = 0;    // the bones it moves (0: all of them)
   uint32_t flags = 0;
+  int ms = -1;            // it ends by itself after this long (-1: with the clip)
+  bool under = false;     // in the person's main task: a second clip can go on top of it (they do nothing else meanwhile)
 };
 
 constexpr uint32_t kLoop = 1, kHoldEnd = 2, kWhileWalking = 16 | 32; // (the upper body only, with a filter)

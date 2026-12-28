@@ -9,7 +9,6 @@ Open an [issue](https://github.com/LPDFRMOD/LPDFR/issues) and attach:
 Remove your `elevenlabs_key` line from anything you share.
 
 ## Known issues
-- **Only Vice City PD** can be chosen for a shift. Other departments are still in progress.
 - **People speak with Windows (or ElevenLabs) voices**, not the game's own voice lines: the game refused
   every line LPDFR asked it for.
 - **Running in uniform** can look a little different from your own character: the uniform is a separate
@@ -17,12 +16,11 @@ Remove your `elevenlabs_key` line from anything you share.
 - **A short hitch the moment you call a unit** (about 0.2 s) is the game making the car and its crew.
 - **Crashes during fistfights** have been seen with BrutalFistfightsVI and GoreVI installed. The cause isn't
   confirmed.
-- Some behaviours use game functions still being confirmed (the pull-over, pursuit driving, the transport
-  unit). Each falls back to something simpler when the game doesn't respond, and the log says which ran.
 
 ## Common problems
 **LPDFR doesn't start.** Check that `LPDFR.asi` is next to `ViceHook.dll`, and that `auto_start` isn't `0`
-(otherwise type `lpdfr` in the ViceHook console).
+(otherwise type `lpdfr` in the ViceHook console). ViceHook 0.32 and newer leave a mod out of the next start when the game
+crashed in it: type `mods on LPDFR.asi` in the console to turn it back on, and send us the log of the crash.
 
 **Buttons in the menu also do things in the game (circle punches, D-pad up takes out the phone).** This happened in
 0.9.8 and older on PlayStation controllers the launcher reads directly: ViceHook can't keep those presses from the game.
@@ -35,9 +33,13 @@ which action it was.
 `slow frame:` line for any frame over 120 ms with what LPDFR was doing just before. ViceHook's own log says
 when any plugin takes more than 5 ms a frame. Other mods can be the cause too.
 
-**Backup cars look wrong (no light bar, wrong paint).** Go on duty and walk around the VCPD station lot so
-LPDFR can copy a real car. The log should say `fleet: learned a real Police Montagne ...` and, when a unit is
-built, `fleet: parts done ... light bar 1`. See [Department vehicles](Department-Vehicles.md).
+**Police cars look wrong (no light bar, wrong paint).** Set `whole_car_presets = 1` in `lpdfr.ini` and reload LPDFR: the
+cars are then dressed the way 0.9.9 did it. Send `lpdfr.log` too: the lines `fleet: ... part by part` say which parts
+didn't go on. See [Department vehicles](Department-Vehicles.md).
+
+**Backup stops and goes on its way to you.** Run **Drive test** (Settings, on foot beside a road): three patrol cars are
+driven past you, each dressed another way, and LPDFR counts how often each one loses its speed. The answer is on screen
+and in `lpdfr.log` (`drive test:`).
 
 **Voice commands don't hear me.** See [Voice commands](Voice-Commands.md#if-it-doesnt-hear-you).
 

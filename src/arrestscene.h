@@ -27,6 +27,13 @@ bool tackle(const Ped& officer, const Ped& runner);
 bool canTackle(const Ped& officer, const Ped& runner);
 // Someone may be tackled any moment: the clips are kept in memory for the next seconds.
 void standBy();
+// A dog at BY brings WHO down: they fall as if tackled from there and lie on their front until someone cuffs them (start()
+// does it where they lie). FALSE: it can't be played now.
+bool fall(const Ped& who, const Entity& by);
+bool fallen(const Ped& who); // they lie there still
+// For a prisoner, every frame: left lying on the ground (knocked out, knocked down, an arrest broken off), they're woken,
+// rolled onto their front and get up with their hands cuffed. TRUE while that goes on: no other task for them.
+bool keepUp(const Ped& who, double now);
 
 State state(const Ped& suspect);                         // (Done and Failed are remembered for a few seconds)
 bool busy(const Ped& who);                               // one of the two in it

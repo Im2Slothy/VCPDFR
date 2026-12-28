@@ -5,7 +5,9 @@
 // that doesn't happen in game (a blocked door, a ped that won't walk) is done for them, so a transport
 // always finishes.
 #include "api.h"
+#include "arrestscene.h"
 #include "clearway.h"
+#include "escort.h"
 #include "police.h"
 #include "radio.h"
 #include "approach.h"
@@ -296,6 +298,16 @@ bool recruitUnit()
   return true;
 }
 
+double g_nearSince = 0; // by the car with someone on their arm, not getting any closer
+
+// Where the officer stands with someone on their arm for them to get in at this seat: by the rear door, room to open it.
+Vector3 doorSpot(int seat)
+{
+  Vector3 mn = game::vec(-1.f, -2.4f, 0.f), mx = game::vec(1.f, 2.4f, 0.f);
+  game::modelBox(g_car, &mn, &mx);
+  return game::offset(g_car, seat == 1 ? mn.x - 1.f : mx.x + 1.f, -1.5f, 0.f);
+}
+
 int rearSeat(size_t index)
 {
   static const int seats[] = {2, 1}; // the curb side (rear right) first
@@ -391,8 +403,9 @@ void handBack()
     {
       if (game::inVehicle(p) && game::vehicleOf(p) == g_car && game::myVehicle() != g_car)
         game::leaveVehicle(p);
-      else if (!game::inVehicle(p))
+      else if (!game::inVehicle(p) && !(escort::by(p) == game::me())) // (not off your arm)
       {
+        escort::letGo(p, "the transport is off");
         game::clearTasks(p, false);
         game::standStill(p, -1);
       }
@@ -420,6 +433,11 @@ void sendBack(double now)
 }
 }
 
+namespace
+{
+void begin(const Ped& with);
+}
+
 void request()
 {
   if (!duty::on())
@@ -442,16 +460,48 @@ void request()
   if (g_load.empty())
     return core::notify(contacts::custodyCount() ? "The cuffs are still going on: call transport again in a moment."
                                                  : "Nobody is in custody.");
+  begin(Ped{});
+}
+
+void takeIn(const Ped& prisoner)
+{
+  if (g_stage != Stage::None || !duty::on())
+    return;
+  g_load.clear();
+  const Vector3 at = game::pos(prisoner);
+  for (const Ped& p : contacts::leftBehind())
+    if (!game::inVehicle(p) && game::dist(game::pos(p), at) < 15.f)
+      g_load.push_back(p);
+  if (g_load.empty())
+    return;
+  g_follow = Vehicle{};
+  g_outAt = 0;
+  g_outTries = 0;
+  g_askedStop = false;
+  begin(prisoner);
+}
+
+namespace
+{
+// WITH: called by nobody, the unit that stays with this prisoner takes them.
+void begin(const Ped& with)
+{
   const double now = core::now();
-  radio::chirp();
+  if (!with.valid())
+    radio::chirp();
   // A backup unit already on scene takes them: no car has to come.
-  g_fromBackup = backup::lendForTransport(&g_car, &g_driver, &g_partners);
+  g_fromBackup = backup::lendForTransport(&g_car, &g_driver, &g_partners, with);
+  if (with.valid() && !g_fromBackup)
+  {
+    g_load.clear();
+    return;
+  }
   if (g_fromBackup)
   {
     g_spawned = true; // made by LPDFR: taken out of the world once it's gone
     if (game::inVehicle(g_driver) && game::vehicleOf(g_driver) != g_car)
       game::leaveVehicle(g_driver);
-    else if (!game::inVehicle(g_driver) && game::distTo(g_car) > 35.f)
+    else if (!game::inVehicle(g_driver) && game::dist(game::pos(g_car), game::pos(g_driver)) > 35.f)
       game::enterVehicle(g_driver, g_car, -1, 2.f);
   }
   if (!g_fromBackup && !recruitUnit() && !spawnUnit(loadCentre()))
@@ -479,7 +529,7 @@ void request()
   game::keep(g_driver);
   game::ignoreWorld(g_driver, true);
   for (const Ped& p : g_load)
-    if (!game::inVehicle(p)) // (those in your car stay sitting)
+    if (!game::inVehicle(p) && !escort::held(p)) // (those in your car stay sitting; one on your arm stays there)
     {
       game::clearTasks(p, false);
       game::standStill(p, -1); // wait where they are for the car
@@ -508,6 +558,12 @@ void request()
     }
     else
       setStage(Stage::ToSuspect, now, 25.0);
+    if (with.valid())
+    {
+      core::notify("You've left: your backup takes %s to jail for you.", persona::name(with).c_str());
+      radio::unit("Backup unit", "We'll take your prisoner in for you.");
+      return;
+    }
     core::notify("Backup will transport: the officers put your prisoner%s in their car.", g_load.size() == 1 ? "" : "s");
     radio::say(core::fmt("Copy %s, the unit on scene will transport.", radio::callsignSpoken().c_str()));
     return;
@@ -527,6 +583,7 @@ void request()
   radio::say(core::fmt("Copy %s, transport unit responding code three to your location in %s, E T A %d minute%s.",
                        radio::callsignSpoken().c_str(), radio::district(loadCentre()).c_str(), minutes,
                        minutes == 1 ? "" : "s"));
+}
 }
 
 bool busy()
@@ -602,6 +659,11 @@ bool carrying(const Ped& p)
     if (g_load[i] == p)
       return g_stage != Stage::Leaving;
   return false;
+}
+
+bool loading(const Ped& p)
+{
+  return (g_stage == Stage::Escort || g_stage == Stage::Boarding) && g_next < g_load.size() && g_load[g_next] == p;
 }
 
 void tick(double now)
@@ -878,6 +940,11 @@ void tick(double now)
       g_deadline = now + 15.0;
       g_nextTask = now;
     }
+    if (d < 2.2f && arrestscene::busy(s)) // (getting up off the ground)
+    {
+      g_deadline = std::max(g_deadline, now + 2.0);
+      break;
+    }
     if (d < 2.2f || now >= g_deadline)
     {
       // Didn't get to them: put beside them only where you can't see it. In your view the suspect is called over
@@ -886,9 +953,16 @@ void tick(double now)
         game::teleport(officer, game::offset(s, 0.8f, -0.8f, 0.f));
       // The officer takes the suspect by the arm and walks them to the car.
       radio::react(officer, radio::Line::TransportOfficer);
-      game::follow(s, officer, game::vec(0.5f, -0.7f, 0.f), 1.f);
-      game::goTo(officer, g_car, 2.5f, 1.f);
-      setStage(Stage::Escort, now, 30.0);
+      if (escort::take(officer, s))
+        game::clearTasks(officer, false);
+      else
+      {
+        escort::letGo(s, "the transport officer takes them");
+        game::follow(s, officer, game::vec(0.5f, -0.7f, 0.f), 1.f);
+        game::goTo(officer, g_car, 2.5f, 1.f);
+      }
+      g_nearSince = 0;
+      setStage(Stage::Escort, now, 45.0);
     }
     else if (now >= g_nextTask)
     {
@@ -905,11 +979,28 @@ void tick(double now)
       break;
     }
     const Ped s = g_load[g_next];
-    const bool there = game::dist(game::pos(officer), game::pos(g_car)) < 4.f &&
-                       game::dist(game::pos(s), game::pos(g_car)) < 5.f;
+    const bool arm = escort::by(s) == officer;
+    if (!arm && arrestscene::busy(s)) // (fell on the way, and gets up again)
+    {
+      g_deadline = std::max(g_deadline, now + 5.0);
+      break;
+    }
+    bool there = game::dist(game::pos(officer), game::pos(g_car)) < 4.f && game::dist(game::pos(s), game::pos(g_car)) < 5.f;
+    if (arm)
+    {
+      // By the arm, all the way to the door they get in by.
+      const float off = game::dist2d(game::pos(officer), doorSpot(rearSeat(g_next)));
+      if (!there || game::speed(officer) > 0.4f)
+        g_nearSince = 0;
+      else if (g_nearSince == 0)
+        g_nearSince = now;
+      there = off < 0.9f || (there && now - g_nearSince > 1.5); // (something in the way of the last step)
+    }
     if (there || now >= g_deadline)
     {
       const int seat = rearSeat(g_next);
+      if (arm)
+        escort::letGo(s, there ? "at the car" : "out of time on the way to the car");
       if (seat < 0)
       {
         core::notify("No room for %s in the transport car: they stay with you.", persona::name(s).c_str());
@@ -924,8 +1015,23 @@ void tick(double now)
         game::seatIn(s, g_car, seat);
       setStage(Stage::Boarding, now, there ? 12.0 : 22.0);
     }
+    else if (arm)
+    {
+      if (escort::settled(s) && now >= g_nextTask)
+      {
+        game::moveTo(officer, doorSpot(rearSeat(g_next)), 1.f);
+        g_nextTask = now + 4.0;
+      }
+    }
     else if (now >= g_nextTask)
     {
+      // (It had to let go on the way: once more.)
+      if (game::dist(game::pos(s), game::pos(officer)) < 2.3f && now - g_stageStart < 30.0 && escort::take(officer, s))
+      {
+        game::clearTasks(officer, false);
+        g_nextTask = now + 1.0;
+        break;
+      }
       game::goTo(officer, g_car, 2.5f, 1.f);
       if (game::dist(game::pos(s), game::pos(officer)) > 3.f)
         game::follow(s, officer, game::vec(0.5f, -0.7f, 0.f), 1.f);

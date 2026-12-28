@@ -43,19 +43,20 @@ PIECES = "Pieces of longer texts: optional, do the ones you see on the screen in
 SKIP_FILES = {"lang_texts.inc", "places.inc", "agency_recipes.inc", "eleven.cpp", "crash.cpp", "natives.cpp", "natives.h",
               "discord.cpp", "counter.cpp", "elights.cpp", "vparts.cpp", "weaponparts.cpp", "wash.cpp", "anim.cpp", "game.cpp",
               "offroad.cpp", "offroad.h", "approach.cpp", "approach.h", "pathdrive.h", "slot_locks.inc", "slots.inc",
-              "paint_candidates.inc", "paints.inc", "radiofx.h", "wayin.h", "safespot.h", "gurney.h", "lightbar.cpp"}
+              "paint_candidates.inc", "paints.inc", "radiofx.h", "wayin.h", "safespot.h", "gurney.h", "lightbar.cpp",
+              "airlight.cpp", "wraith_art.inc", "wraithart.h", "wraithstate.h"}
 # Of this file, only what's given to these is shown: the rest is what the microphone listens for.
 ONLY = {"voice.cpp": {"notify", "say", "pick"}}
 # Lowercase words on their own are nearly always ids ("dui", "roadrage"): only these are on the screen.
 KEEP = set("""ahead behind left right front rear north south east west northwest northeast southwest southeast select close done pointer
 tabs search type back male female heavy light mph vehicle patients running heading searching""".split())
 # Tables of people's names, streets and the like: names stay as they are.
-SKIP_TABLES = re.compile(r"^(kFirst\w*|kLast\w*|kStreets?|kCities|kPhonetic|kUnits|kChatterUnits|kBoard|letters)$")
+SKIP_TABLES = re.compile(r"^(kLog\w*|kFirst\w*|kLast\w*|kStreets?|kCities|kPhonetic|kUnits|kChatterUnits|kBoard|letters)$")
 # The radio's alphabet, in callsigns (3 Adam 12): names, the same in every language.
 PHONETIC = set("""Adam Boy Charles David Edward Frank George Henry Ida John King Lincoln Mary Nora Ocean Paul Queen Robert Sam Tom Union
 Victor William X-ray Young Zebra""".split())
 # What's given to these is looked up, compared, logged or stored, not shown.
-SKIP_CALLS = {"log", "get", "geti", "getf", "set", "seti", "setf", "joaat", "rfind", "find", "compare", "strcmp", "strncmp", "strstr",
+SKIP_CALLS = {"log", "logOnly", "unplayed", "riseOver", "riseForced", "get", "geti", "getf", "set", "seti", "setf", "joaat", "rfind", "find", "compare", "strcmp", "strncmp", "strstr",
               "_stricmp", "_wfopen", "fopen", "fprintf", "is", "GetProcAddress", "GetModuleHandleA", "LoadLibraryA", "getBool",
               "drawImage", "regex", "find_first_of", "find_last_of", "find_first_not_of", "find_last_not_of", "erase", "sfx", "strtok",
               "static_assert", "hash", "H", "J", "clip", "bone", "sscanf", "strchr", "substr", "starts", "startsWith", "emit", "publish",

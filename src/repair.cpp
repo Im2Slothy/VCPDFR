@@ -251,7 +251,8 @@ void refillHealth()
   if (most > 0 && was < most)
     ENTITY::SET_ENTITY_HEALTH(p, most, Entity{}, FALSE, FALSE);
   // Stamina and the others, and the armour of whoever wears a vest: each of the six has its own full (Kerosene's Heal &
-  // Restore Vitals); one you haven't got has none.
+  // Restore Vitals); one you haven't got has none. An officer has none of them (they read -1 of -1 in the game), so on
+  // duty this is health alone, and the menu promises no more than that.
   std::string vitals;
   bool more = false;
   if (game::has(kVital) && game::has(kVitalMax) && game::has(kSetVital))
@@ -304,7 +305,7 @@ void addRows(ui::Items& items)
   };
   items.push_back(ui::action("Refill ammo", "Every weapon you carry, the taser too. Only in a vehicle.", refillAmmo));
   items.back().value = [] { return std::string(inCar() ? "" : "get in a vehicle"); };
-  items.push_back(ui::action("Refill health", "Full health and stamina, and the armor of a vest you wear. Only in a vehicle.", refillHealth));
+  items.push_back(ui::action("Refill health", "Brings you back to full health. Only in a vehicle.", refillHealth));
   items.back().value = [] { return inCar() ? core::fmt("%d %%", healthPart()) : std::string("get in a vehicle"); };
 }
 

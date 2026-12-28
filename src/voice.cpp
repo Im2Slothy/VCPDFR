@@ -10,6 +10,7 @@
 // lpdfr.ini: voice = 0 turns it off; voice_min_confidence (0-1, default 0.3); voice_log_speech = 1 writes what free
 // speech heard in lpdfr.log (off by default: it's whatever was said in the room, and logs get shared).
 #include "police.h"
+#include "codefour.h"
 #include "radio.h"
 #include "input.h"
 #include "hud.h"
@@ -68,6 +69,10 @@ enum Cmd
   kLookScene,
   kCallBack,
   kNotes,
+  kDogAfter,
+  kDogSniff,
+  kDogStay,
+  kDogHeel,
   kRadioCount,
   // the person in front of you (100+)
   kPersonBase = 100,
@@ -243,6 +248,21 @@ const std::vector<RadioCmd>& radioCmds()
   return k;
 }
 
+// What your K9 partner listens to, while it's with you (its name in front or not).
+const std::vector<RadioCmd>& dogCmds()
+{
+  static const std::vector<RadioCmd> k = {
+      {kDogAfter,
+       {"get them", "go get them", "get him", "go get him", "get her", "go get her", "send the dog", "release the dog",
+        "send in the dog", "fetch them", "bring them down"}},
+      {kDogSniff,
+       {"sniff the car", "sniff it", "go sniff", "sniff the vehicle", "sniff around", "sniff them", "find it", "find the drugs",
+        "send the dog round the car", "run the dog round the car"}},
+      {kDogStay, {"stay", "sit", "sit down boy", "good dog stay", "wait here boy"}},
+      {kDogHeel, {"heel", "come here boy", "come here girl", "come boy", "come girl", "here boy", "here girl", "back to me"}}};
+  return k;
+}
+
 struct PersonCmd
 {
   std::vector<const char*> phrases;
@@ -308,9 +328,13 @@ const std::vector<PersonCmd>& personCmds()
        {"Arrest"}},
       {{"breathalyzer", "breath test", "blow into this", "blow in here", "I need you to blow into this",
         "I'm going to give you a breathalyzer", "take a breathalyzer", "take a breath test", "blow for me",
-        "breathalyze", "let's do a breathalyzer", "I'm going to test your breath", "portable breath test",
-        "sobriety test", "field sobriety test"},
+        "breathalyze", "let's do a breathalyzer", "I'm going to test your breath", "portable breath test"},
        {"Breathalyzer"}},
+      {{"sobriety test", "field sobriety test", "let's do a sobriety test", "I'm going to give you a sobriety test",
+        "I need you to do a sobriety test", "I'd like you to do a few tests for me", "I want you to do some tests for me",
+        "follow the pen", "follow the pen with your eyes", "follow my pen", "follow my finger", "walk the line",
+        "walk in a straight line", "I need you to walk in a straight line", "walk heel to toe", "stand on one leg"},
+       {"Field sobriety test"}},
       {{"I'll let you off with a warning", "I'm letting you off with a warning", "this is just a warning",
         "this is a warning", "just a warning", "I'm giving you a warning", "I'll give you a warning",
         "consider this a warning", "verbal warning", "I'm giving you a verbal warning", "I'll let it slide",
@@ -350,8 +374,9 @@ const std::vector<PersonCmd>& personCmds()
         "sit on the curb", "take a seat on the curb"},
        {"Stay here"}},
       {{"I've got you", "I got you", "I'm holding you", "I'm taking you", "grab him", "grab her", "escort",
-        "I'll escort you"},
-       {"Drag"}},
+        "I'll escort you", "come with me", "take him by the arm", "take her by the arm", "take them by the arm"},
+       {"Take by the arm"}},
+      {{"I'm letting go", "I'm letting go of you", "I'll let go of you", "let go of him", "let go of her"}, {"Let go"}},
       {{"get in the car", "get in the back", "get in the back of the car", "get in the vehicle",
         "get in the cruiser", "get in the patrol car", "in the car", "in you go", "watch your head",
         "mind your head", "into the car", "step into the car", "put him in the car", "put her in the car"},
@@ -921,6 +946,7 @@ struct Known
 };
 std::vector<Known> g_known;
 Ped g_builtFor, g_builtLoud;
+std::string g_builtDog; // your K9 partner's name in the list (empty: it isn't with you)
 bool g_builtMoving = false;
 bool g_built = false;
 double g_nextBuild = 0;
@@ -1156,6 +1182,14 @@ void buildGrammar(bool log = true)
         for (const char* p : personCmds()[i].phrases)
           add(p, int(kPersonBase + i), 1);
     }
+  g_builtDog = k9partner::present() ? k9partner::name() : std::string();
+  if (!g_builtDog.empty())
+    for (const RadioCmd& c : dogCmds())
+      for (const char* p : c.phrases)
+      {
+        add(g_builtDog + " " + p, int(c.id), 0);
+        add(p, int(c.id), 0);
+      }
   for (const RadioCmd& c : radioCmds())
     for (const char* p : c.phrases)
       add(p, int(c.id), 0);
@@ -1179,6 +1213,8 @@ bool listStale(const Ped& t)
   bool moving = false;
   const Ped loud = contacts::loudspeakerTarget(&moving);
   if (!(loud == g_builtLoud) || (loud.valid() && moving != g_builtMoving))
+    return true;
+  if ((k9partner::present() ? k9partner::name() : std::string()) != g_builtDog)
     return true;
   return !g_built || !(t == g_builtFor) || contacts::voiceQuestions(t) != g_questions;
 }
@@ -1213,11 +1249,14 @@ void runRadio(int id)
   case kBusy: callouts::setBusy(true); break;
   case kAvailable: callouts::setBusy(false); break;
   case kCode4:
-    if (backup::count() + backup::emsCount() > 0) // an ambulance alone too
+  {
+    const int air = codefour::sign() ? 1 : 0; // four fingers up: Air One goes by itself after that
+    if (backup::count() + backup::emsCount() > air) // an ambulance alone too
       backup::dismiss();
-    else
+    else if (air == 0)
       radio::say(core::fmt("Copy %s, code four.", radio::callsignSpoken().c_str()), true);
     break;
+  }
   case kCancel:
     if (backup::count() + backup::emsCount() > 0)
       backup::dismiss();
@@ -1280,10 +1319,20 @@ void runRadio(int id)
       core::notify("Dispatch: no call waiting for you.");
     break;
   case kPursuitUnits: pursuit::requestUnits(); break;
+  case kDogAfter: k9partner::sendAfter(); break;
+  case kDogSniff: k9partner::sniff(); break;
+  case kDogStay: k9partner::stay(); break;
+  case kDogHeel: k9partner::heel(); break;
   case kStopTraffic: scene::stopTraffic(true, 50.f); break;
   case kOpenRoad: scene::stopTraffic(false); break;
   default: break;
   }
+}
+
+// Said to your dog, not over the radio.
+bool toDog(int id)
+{
+  return id >= kDogAfter && id <= kDogHeel;
 }
 
 // What you've said so far, with someone in front of you: a radio command, or it starts the way one does.
@@ -1294,7 +1343,7 @@ bool soundsLikeRadio(const std::string& guess)
   std::string phrase;
   float score = 0.f;
   const int id = nearest(guess, &phrase, &score);
-  return id >= 0 && id < kRadioCount && keyWords(guess).size() >= 2;
+  return id >= 0 && id < kRadioCount && !toDog(id) && keyWords(guess).size() >= 2;
 }
 
 // It was for dispatch, and that only came out once you had finished: the hand goes up for a moment all the same.
@@ -1430,6 +1479,8 @@ void carryOut(Heard h)
     return;
   }
   hud::heard(h.text, true);
+  if (toDog(h.id))
+    return runRadio(h.id);
   if (h.id < kRadioCount)
     hud::radio(radio::callsign(), h.text); // your transmission, on the radio card
   if (h.id < kRadioCount)

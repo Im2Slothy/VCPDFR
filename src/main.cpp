@@ -1,15 +1,23 @@
+#include "airlight.h"
+#include "codefour.h"
+#include "drivetest.h"
+#include "escort.h"
 #include "arrestscene.h"
 #include "mdt.h"
+#include "panelrules.h"
 #include "police.h"
 #include "hud.h"
 #include "radio.h"
 #include "repair.h"
 #include "shiftscreen.h"
+#include "sobriety.h"
 #include "fleet.h"
 #include "clearway.h"
 #include "lang.h"
 #include "offroad.h"
 #include "api.h"
+#include "outside.h"
+#include "wraith.h"
 
 HMODULE g_module = nullptr;
 
@@ -54,11 +62,16 @@ void shutdownWorld()
   criminals::clear();
   town::clear();
   street::clear();
+  drivetest::clear();
   tactics::clear();
   k9::clear();
+  k9partner::clear();
   partner::clear();
   pursuit::clear();
   transport::clear();
+  escort::clear();
+  sobriety::clear();
+  codefour::clear();
   arrestscene::clear();
   coroner::clear();
   fire::clear();
@@ -418,6 +431,7 @@ void openSettings()
                                            else if (!partner::enabled && partner::present())
                                              partner::sendHome();
                                          }));
+              k9partner::settingsRows(items);
               items.push_back(ui::toggle("Crimes on patrol", &ambient::enabled,
                                          "Between calls, things happen near you that nobody called in: a speeder, a "
                                          "drunk driver, a fight, a bag snatch, a carjacking. You decide what to do.",
@@ -470,9 +484,8 @@ void openSettings()
                                          }));
               // Voices on or off (it used to cycle three states, two of them shown as "On"). Off is ped_voices=off;
               // switching on goes back to the default, game (ped_voices=windows from lpdfr.ini also shows as on).
-              items.push_back(ui::action("People talk", "Drivers, suspects and officers say their lines out loud: the game's "
-                                                         "own voice lines, and a voice of their own each (ElevenLabs or "
-                                                         "Windows) where the game has none. OFF: subtitles only.",
+              items.push_back(ui::action("People talk", "Drivers, suspects and officers say their lines out loud, each in a "
+                                                         "voice of their own (ElevenLabs or Windows). OFF: subtitles only.",
                                          [] {
                                            radio::pedVoices = radio::pedVoices == 2 ? 0 : 2;
                                            duty::save();
@@ -484,6 +497,10 @@ void openSettings()
                 radio::pedVoices = radio::pedVoices == 2 ? 0 : 2;
                 duty::save();
               };
+              items.push_back(ui::toggle("Voices from where they stand", &outside::enabled,
+                                         "You hear people from their side, fainter farther off, with the street around "
+                                         "them. OFF: the plain recording in both ears.",
+                                         [] { duty::save(); }));
               items.push_back(ui::section("Voice commands"));
               items.push_back(ui::action("Microphone", "The microphone your voice commands are heard on.", [] {
                 const auto mics = voice::micNames();
@@ -540,6 +557,15 @@ void openSettings()
                                          changeUnits));
               items.back().value = [] { return std::string(core::metric() ? "< KM/H >" : "< MPH >"); };
               items.back().adjust = [](int) { changeUnits(); };
+              items.push_back(ui::action("Radar look", "How the traffic radar and the plate reader look and sound: LPDFR's own "
+                                       "panels, or a Wraith ARS 2X, the radar known from FiveM.",
+                                       [] { wraith::change(); }));
+              items.back().value = [] { return "< " + wraith::name() + " >"; };
+              items.back().adjust = [](int) { wraith::change(); };
+              items.push_back(ui::number("Radar size", &wraith::size, wraith::kSmallest, wraith::kBiggest, 5, "%",
+                                         "How big the traffic radar and the plate reader are, in either look. They show while "
+                                         "you change it.",
+                                         [] { radar::sizeChanged(); }));
               items.push_back(ui::link("Controls", "See and change every key and button.", openControls));
               items.push_back(ui::section("World"));
               items.push_back(ui::toggle("Light wash", &wash::enabled,
@@ -578,6 +604,14 @@ void openSettings()
               items.push_back(ui::action("Blip style test", "Debug: shows every known blip style on the map around you.",
                                          [] {
                                            duty::blipTest();
+                                         }));
+              items.push_back(ui::action(drivetest::on() ? "Stop the drive test" : "Drive test",
+                                         "Debug: three patrol cars are driven past you, each dressed another way, and "
+                                         "LPDFR counts how often each one loses its speed. Start it on foot beside a "
+                                         "road; it takes about two minutes.",
+                                         [] {
+                                           ui::close();
+                                           drivetest::toggle();
                                          }));
               items.push_back(ui::info("Version", [] {
                 return std::string(MOD_VERSION);
@@ -626,6 +660,15 @@ void addUnitRows(ui::Items& items)
   else
     items.push_back(ui::action("Send your partner home", "They head back to the station.",
                                [] { partner::sendHome(); }));
+  if (k9partner::present())
+    items.push_back(ui::action(core::fmt("Send %s home", k9partner::name().c_str()), "Your K9 partner is done for today.",
+                               [] { k9partner::sendHome(); }));
+  else if (career::unlocked(Kit::K9Partner))
+    items.push_back(ui::action("K9 partner", "Your own police dog comes along for the rest of the shift (or turn on K9 partner in "
+                                             "Settings for every shift).",
+                               [] {
+                                 radio::call("can someone bring my dog out to me?", [] { k9partner::bring(); });
+                               }));
   if (!k9::busy() && career::unlocked(Kit::K9))
     items.push_back(ui::action("K9 unit", "A handler and a police dog: sniffs cars you stopped for drugs, "
                                           "runs down suspects on foot.",
@@ -635,9 +678,12 @@ void addUnitRows(ui::Items& items)
   if (const int units = backup::count() + backup::emsCount(); units > 0)
     items.push_back(ui::action(core::fmt("Release units (%d)", units),
                                "Send every unit with you back to patrol.", [] {
-                                 radio::call("my units can clear. Thanks, guys.", [] { backup::dismiss(); });
+                                 radio::call("my units can clear. Thanks, guys.", [] {
+                                   codefour::sign(); // (with Air One up there: your hand says it too)
+                                   backup::dismiss();
+                                 });
                                }));
-  career::lockedRows(items, {Kit::K9, Kit::Air, Kit::Swat});
+  career::lockedRows(items, {Kit::K9, Kit::K9Partner, Kit::Air, Kit::Swat});
 }
 
 void openRadio()
@@ -668,6 +714,7 @@ void openRadio()
               dispatch::addRows(items);
               fire::addRows(items);
               k9::addRows(items);
+              k9partner::addRows(items);
               addUnitRows(items);
               items.push_back(ui::section("Radar"));
               items.push_back(ui::action("Traffic radar",
@@ -686,6 +733,15 @@ void openRadio()
                                            [] { platereader::saveSettings(); }));
               else
                 career::lockedRows(items, {careerrules::Kit::PlateReader});
+              items.push_back(ui::action("Radar look", "How the traffic radar and the plate reader look and sound: LPDFR's own "
+                                       "panels, or a Wraith ARS 2X, the radar known from FiveM.",
+                                       [] { wraith::change(); }));
+              items.back().value = [] { return "< " + wraith::name() + " >"; };
+              items.back().adjust = [](int) { wraith::change(); };
+              items.push_back(ui::number("Radar size", &wraith::size, wraith::kSmallest, wraith::kBiggest, 5, "%",
+                                         "How big the traffic radar and the plate reader are, in either look. They show while "
+                                         "you change it.",
+                                         [] { radar::sizeChanged(); }));
               items.push_back(ui::section("Traffic control"));
               if (scene::trafficStopped())
                 items.push_back(ui::colored(ui::action(core::fmt("Open the road (%s held)", core::distance(scene::trafficRadius()).c_str()),
@@ -754,6 +810,7 @@ void setMdtTabs()
                  ui::push({"Units", [](ui::Items& items) {
                              addUnitRows(items);
                              k9::addRows(items);
+                             k9partner::addRows(items);
                              if (contacts::custodyCount() > 0 && !transport::busy())
                                items.push_back(ui::action("Request a transport unit",
                                                           "Another unit takes everyone in custody to jail.",
@@ -867,6 +924,7 @@ void buildRoot(ui::Items& items)
   callouts::addRows(items);
   pursuit::addRows(items);
   dispatch::addRows(items);
+  k9partner::addRows(items);
 
   items.push_back(ui::section("Patrol"));
   {
@@ -1047,8 +1105,9 @@ void handleContext()
   static Ped s_for;
   static int s_selected = 0;
   static std::string s_label; // the command picked, as it was last shown
+  static panelrules::Guard s_guard;
   const Ped self = game::me();
-  std::vector<contacts::ContextAction> acts = prompt::take(); // first: what you're being asked right now
+  const double now = core::now();
 
   Ped facing;
   if (duty::on() && !ui::isOpen() && !game::inVehicle(self) && input::contextHeld() && !scene::fistfight())
@@ -1063,9 +1122,31 @@ void handleContext()
     if (cop.valid() && (!facing.valid() || offCentre(cop) < offCentre(facing)))
       facing = cop;
   }
+  // Chasing someone on foot: no panel. The button is for bringing them down, or for ordering them to stop.
+  if (facing.valid())
+  {
+    float nearest = 1e9f;
+    for (const Ped& r : pursuit::runnersOnFoot())
+      nearest = std::min(nearest, game::distTo(r));
+    panelrules::Facing f;
+    f.runner = pursuit::involves(facing);
+    f.onFoot = !game::inVehicle(facing);
+    f.yours = contacts::isStopped(facing) || contacts::inCustody(facing);
+    f.away = game::distTo(facing);
+    if (!panelrules::shows(f, nearest))
+    {
+      if (f.runner)
+        contacts::offerSurrender(facing);
+      s_guard.changed(now); // (they give up and the panel comes: not with the press that was meant to tackle them)
+      facing = Ped{};
+    }
+  }
+  std::vector<contacts::ContextAction> acts = prompt::take(); // first: what you're being asked right now
   input::setContextMode(facing.valid());
   if (facing != s_for)
   {
+    if (s_for.valid() && facing.valid())
+      s_guard.changed(now); // (someone else stepped into view)
     s_for = facing;
     s_selected = 0;
     s_label.clear();
@@ -1104,7 +1185,11 @@ void handleContext()
     s_selected = (s_selected + 1) % n;
     radio::sfx(radio::Sfx::Move);
   }
-  const bool doIt = input::contextPressed(2) && !gone;
+  if (gone)
+    s_guard.changed(now);
+  const bool pressed = input::contextPressed(2), doIt = pressed && s_guard.ready(now);
+  if (pressed && !doIt)
+    core::log("command panel: a press left out, the list had just changed (now \"%s\")", labelOf(s_selected).c_str());
   s_label = labelOf(s_selected);
   const bool more = !body && input::contextPressed(3);
 
@@ -1131,6 +1216,7 @@ void handleContext()
   else if (doIt)
   {
     radio::sfx(radio::Sfx::Select);
+    core::log("command panel: \"%s\" for %s", acts[size_t(s_selected)].label.c_str(), game::ref(facing).c_str());
     acts[size_t(s_selected)].run();
   }
 }
@@ -1428,6 +1514,16 @@ void findStatus()
     s.title = title;
     s.where = core::fmt("%s  \xC2\xB7  %s", where.c_str(), core::distance(dist).c_str());
     s.code3 = code3;
+    if (callouts::wrappingUp())
+    {
+      // The suspects are dealt with: what's left is to find out what happened.
+      Vector3 scene;
+      s.state = hud::State::OnScene;
+      s.code3 = false;
+      s.where = "Case still open";
+      if (cases::wayBack(&scene))
+        s.where += "  \xC2\xB7  scene " + core::distance(game::dist2d(scene, game::pos(game::me())));
+    }
   }
   else if (bool traffic = false; contacts::stoppedCount(&traffic) > 0)
   {
@@ -1465,9 +1561,13 @@ void findStatus()
     s.title = "Patrolling " + radio::district(here);
     s.where = "Available for calls";
   }
+  const std::string signing = codefour::hudLine();
+  const std::string testing = signing.empty() ? sobriety::hudLine() : signing;
   const std::string trans = transport::hudLine(), towing = tow::hudLine(),
                     coronerLine = coroner::hudLine(), fireLine = fire::hudLine();
-  if (s.custody && !transport::busy())
+  if (!testing.empty())
+    s.hint = testing, s.hintColor = ui::kAmber;
+  else if (s.custody && !transport::busy())
   {
     s.hint = duty::canBook() ? core::fmt("At the station: book your suspects in the menu (%s)",
                                          input::prompt(input::Action::Menu).c_str())
@@ -1613,6 +1713,7 @@ void reloadSettings()
   lang::load();
   duty::load();
   partner::load();
+  k9partner::load();
   motorpool::load();
   callouts::load();
   radar::reload();
@@ -1628,6 +1729,10 @@ void reloadSettings()
   fleet::reload();
   coroner::reload();
   arrestscene::reload();
+  sobriety::reload();
+  escort::reload();
+  airlight::reload();
+  codefour::reload();
 }
 
 // Before Insert's reload: the game is put back as it was, since the copy that comes next knows nothing of this
@@ -1762,6 +1867,7 @@ void scriptMain()
       lang::load();
       duty::load();
       partner::load();
+      k9partner::load();
       motorpool::load();
       callouts::load();
       ui::open({"Main", buildRoot});
@@ -1790,7 +1896,9 @@ void scriptMain()
       PERF("uniform", uniform::tick(now));
       PERF("duty", duty::tick(now));
       PERF("motorpool", motorpool::tick(now));
+      PERF("escort", escort::tick(now)); // (before the arrests: whoever is held is let go of when one begins)
       PERF("arrest", arrestscene::tick(now));
+      PERF("sobriety", sobriety::tick(now));
       PERF("contacts", contacts::tick(now));
       PERF("api", api::tick(now));
       PERF("callouts", callouts::tick(now));
@@ -1822,9 +1930,12 @@ void scriptMain()
       PERF("town", town::tick(now));
       PERF("street", street::tick(now));
       PERF("ambient", ambient::tick(now));
+      drivetest::tick(now);
       PERF("tactics", tactics::tick(now));
       PERF("k9", k9::tick(now));
       PERF("partner", partner::tick(now));
+      PERF("k9 partner", k9partner::tick(now));
+      PERF("code four", codefour::tick(now));
       // (With dispatch_incidents on, what you hear about other units is real: no made-up chatter on top.)
       PERF("chatter", radio::chatterTick(now, duty::on() && !dispatch::enabled(),
                                          callouts::active() || pursuit::active() || callouts::pending() ||

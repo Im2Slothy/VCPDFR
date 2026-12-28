@@ -3,6 +3,7 @@
 // dispatch can ring back. You put it together: ask everyone, look things over, put what you found to whoever it points
 // at, then arrest, ticket or let go. When the call is over you're told what really happened and how you did.
 // lpdfr.ini: investigations = 0 turns it off (calls as they were before).
+#include "caserules.h"
 #include "police.h"
 #include "radio.h"
 
@@ -78,7 +79,15 @@ struct Case
   bool groundsA = false, groundsB = false; // other grounds to arrest them (a warrant, they fought you...)
   std::vector<Ped> gone;                   // ran off: no longer there to talk to
   bool updated = false, waved = false, rang = false;
-  double searchUntil = 0, nextTend = 0, lingerSince = 0;
+  double searchUntil = 0, nextTend = 0;
+  caserules::Linger linger;
+  // Where the witness and the victim wait for you: they go back there when something has driven them off.
+  struct Post
+  {
+    Vector3 at{};
+    bool back = false;
+    double next = 0;
+  } postW, postB;
 };
 Case g;
 int g_serial = 0;
@@ -232,6 +241,7 @@ void pointOut(std::vector<std::string>* notes)
 void addClue(int i, const std::string& from)
 {
   g.found[size_t(i)] = 1;
+  g.linger.news = core::now();
   const std::string text = fillIn(g.story->clues[size_t(i)].text);
   g.evidence.push_back(from + ": " + text);
   core::log("case %s: %s: %s", g.call.c_str(), from.c_str(), text.c_str());
@@ -240,27 +250,75 @@ void addClue(int i, const std::string& from)
   ui::toast(from, lines, 9.0);
 }
 
-std::vector<std::string> leads()
+// They haven't been asked everything yet.
+bool moreToTell(char r)
+{
+  for (size_t i = 0; i < g.heard.size(); ++i)
+    if (!g.heard[i] && g.story->said[i].who == r)
+      return true;
+  return false;
+}
+
+// A suspect you hold (stopped or in cuffs) you aren't through with.
+bool openWith(char r, float* off)
+{
+  if (!applies(r) || !(moreToTell(r) || canPress(r) || nextClue(char(std::tolower(r))) >= 0))
+    return false;
+  bool any = false;
+  auto look = [&](const Ped& p) {
+    if (there(p) && (contacts::inCustody(p) || contacts::isStopped(p)))
+      any = true, *off = std::min(*off, game::distTo(p));
+  };
+  if (r == 'A')
+    look(g.a);
+  else
+    for (const Ped& p : g.b)
+      look(p);
+  return any;
+}
+
+caserules::Left whatsLeft(float* off)
+{
+  caserules::Left l;
+  float held = 1e9f;
+  const Ped victim = g.bVictim && !g.b.empty() ? g.b.front() : Ped{};
+  l.people = (applies('W') && there(g.witness) && !game::inVehicle(g.witness) && moreToTell('W')) ||
+             (applies('B') && there(victim) && !game::inVehicle(victim) && moreToTell('B'));
+  l.scene = applies('S') && nextClue('S') >= 0;
+  l.suspect = openWith('A', &held);
+  l.suspect = (!g.bVictim && openWith('B', &held)) || l.suspect;
+  *off = l.people || l.scene ? game::dist2d(game::pos(game::me()), g.scene) : held;
+  return l;
+}
+
+// What there is still to do. WRAPPING: the suspects are dealt with, only what can still be done counts.
+std::vector<std::string> leads(bool wrapping = false)
 {
   std::vector<std::string> out;
   if (!g.story || !g.cast)
     return out;
+  auto reachable = [&](char r) {
+    float off = 1e9f;
+    return present(r) && (!wrapping || r == 'W' || (r == 'B' && g.bVictim) || openWith(r, &off));
+  };
   for (char r : {'A', 'B', 'W'})
   {
-    if (!applies(r) || !present(r))
+    if (!applies(r) || !reachable(r))
       continue;
     if (!heardAny(r))
       out.push_back("Get " + label(r) + "'s side of it");
     else if (canPress(r))
       out.push_back("Put what you found to " + label(r));
+    else if (moreToTell(r))
+      out.push_back("Ask " + label(r) + " what else they know");
   }
   if (applies('S') && nextClue('S') >= 0)
     out.push_back("Look over the scene");
-  if (nextClue('a') >= 0 && present('A'))
+  if (nextClue('a') >= 0 && reachable('A'))
     out.push_back("Look over " + label('A') + (g.moving ? " and their car" : ""));
-  if (applies('b') && nextClue('b') >= 0 && present('B'))
+  if (applies('b') && nextClue('b') >= 0 && reachable('B'))
     out.push_back("Look over " + label('B') + (g.moving ? " and their car" : ""));
-  if (!g.rang)
+  if (!g.rang && !wrapping)
     out.push_back("Have dispatch call the caller back");
   return out;
 }
@@ -367,6 +425,10 @@ void setCast(const std::vector<Ped>& suspects, const Ped& victim, const Ped& wit
   if (g.b.empty() && game::exists(victim))
     g.b.push_back(victim), g.bVictim = true;
   g.witness = witness;
+  if (game::exists(witness))
+    g.postW.at = game::pos(witness);
+  if (g.bVictim)
+    g.postB.at = game::pos(victim);
   g.nameA = persona::realName(g.a);
   if (!g.b.empty())
     g.nameB = callouts::officerCall() ? "the officer" : persona::realName(g.b.front());
@@ -484,6 +546,7 @@ std::vector<std::string> heard(const Ped& p, int fact)
   const char r = roleIn(p);
   if (!r)
     return notes;
+  g.linger.news = core::now();
   if (fact == kPressed)
   {
     if (!canPress(r))
@@ -640,6 +703,10 @@ int grounds(const Ped& p, std::string* why)
 void dealt(const Ped& p, Deal d)
 {
   const char r = roleIn(p);
+  if (r)
+    g.linger.news = core::now();
+  if ((r == 'W' || (r == 'B' && g.bVictim)) && (d == Deal::LetGo || d == Deal::Cited))
+    left(p); // (sent on their way)
   if (r != 'A' && r != 'B')
     return;
   Deal& now = r == 'A' ? g.dealA : g.dealB;
@@ -650,7 +717,7 @@ void dealt(const Ped& p, Deal d)
   {
     const persona::Conduct& c = persona::conduct(p);
     (r == 'A' ? g.groundsA : g.groundsB) = !persona::of(p).warrant.empty() || c.fled || c.fledVehicle || c.fought ||
-                                           c.dui || c.weaponFound || c.contrabandFound || c.stolenVehicle;
+                                           c.drunkDriving() || c.weaponFound || c.contrabandFound || c.stolenVehicle;
   }
   if (d == Deal::LetGo || d == Deal::Cited)
     left(p);
@@ -662,24 +729,46 @@ void left(const Ped& p)
     g.gone.push_back(p);
 }
 
+// The suspects are dealt with: is there more to do, and are you still at it?
 bool unfinished(double now)
+{
+  if (!active())
+    return false;
+  float off = 0.f;
+  const caserules::Left l = whatsLeft(&off);
+  const Vehicle mine = game::myVehicle();
+  const bool driving = game::exists(mine) && game::speed(mine) > 3.f;
+  switch (caserules::step(g.linger, l, off, driving, now))
+  {
+  case caserules::Turn::Begins:
+  case caserules::Turn::Remind:
+  {
+    std::vector<std::string> lines = leads(true);
+    if (lines.size() > 4)
+      lines.resize(4);
+    lines.push_back("Go Code 4 on the radio page, or drive off, when you're done.");
+    ui::toast("The case is still open", lines, 12.0);
+    core::log("case %s: the suspects are dealt with, still open: people %d, scene %d, suspect %d, %.0f m off", g.call.c_str(), l.people,
+              l.scene, l.suspect, off);
+    return true;
+  }
+  case caserules::Turn::Open: return true;
+  case caserules::Turn::DroveOff:
+    core::log("case %s: you drove off, %.0f m away", g.call.c_str(), off);
+    return false;
+  case caserules::Turn::Forgotten: core::log("case %s: nothing happened for a long time", g.call.c_str()); return false;
+  default: return false;
+  }
+}
+
+bool wayBack(Vector3* at)
 {
   if (!active() || g.moving)
     return false;
-  const bool talk = (applies('W') && present('W') && !heardAny('W')) ||
-                    (g.bVictim && applies('B') && present('B') && !heardAny('B'));
-  if (!talk && nextClue('S') < 0)
-    return false;
-  if (game::dist2d(game::pos(game::me()), g.scene) > 90.f)
-    return false;
-  if (g.lingerSince == 0)
-  {
-    g.lingerSince = now;
-    core::notify("%s Go Code 4 on the radio page, or drive off, when you're done here.",
-                 talk ? "The suspects are dealt with, but someone here still has something to tell you."
-                      : "The suspects are dealt with. You haven't looked over the scene yet.");
-  }
-  return now - g.lingerSince < 240.0;
+  float off = 0.f;
+  const caserules::Left l = whatsLeft(&off);
+  *at = g.scene;
+  return l.people || l.scene;
 }
 
 void tick(double now)
@@ -699,19 +788,51 @@ void tick(double now)
   // The witness and the victim wait for you and look at you when you're close (not while somebody's still fighting).
   if (!callouts::hostiles().empty())
     return;
-  std::vector<Ped> waiting;
+  std::vector<std::pair<Ped, Case::Post*>> waiting;
   if (g.witness.valid())
-    waiting.push_back(g.witness);
+    waiting.push_back({g.witness, &g.postW});
   if (g.bVictim && !callouts::officerCall())
-    waiting.push_back(g.b.front());
+    waiting.push_back({g.b.front(), &g.postB});
   const Ped self = game::me();
-  for (const Ped& p : waiting)
+  for (const auto& w : waiting)
   {
-    if (!there(p) || contacts::known(p) || game::inVehicle(p) || game::ragdoll(p))
+    const Ped p = w.first;
+    Case::Post& post = *w.second;
+    if (!there(p) || contacts::known(p) || game::inVehicle(p) || game::ragdoll(p) || backup::medicsWith(p))
       continue;
-    const float d = game::distTo(p);
+    const float d = game::distTo(p), off = game::dist2d(game::pos(p), post.at);
+    if (d < 12.f)
+      post.at = game::pos(p), post.back = false; // (you're with them: here will do)
+    else if (off > (post.back ? 2.5f : 7.f))
+    {
+      // Driven off by the fight, or away with a medic: they come back, or you'd have nobody to ask.
+      if (!post.back)
+        core::log("case %s: the %s is %.0f m from where they were: they come back", g.call.c_str(), p == g.witness ? "witness" : "victim",
+                  off);
+      post.back = true;
+      if (now >= post.next)
+      {
+        post.next = now + 6.0;
+        game::keep(p);
+        game::ignoreWorld(p, true);
+        if (!game::moveTo(p, post.at, off > 25.f ? 2.f : 1.f))
+          post.at = game::pos(p); // (no way to send them back: they wait where they are)
+      }
+      continue;
+    }
+    else if (post.back)
+      post.back = false, post.next = 0;
     if (d > 45.f)
+    {
+      // You're after someone: they wait.
+      if (now >= post.next)
+      {
+        post.next = now + 15.0;
+        game::keep(p);
+        game::standStill(p, 25000);
+      }
       continue;
+    }
     const Vector3 me = game::pos(self), at = game::pos(p), fwd = game::offset(p, 0.f, 1.f, 0.f);
     const float len = std::max(0.1f, game::dist2d(me, at));
     const float facing = ((me.x - at.x) * (fwd.x - at.x) + (me.y - at.y) * (fwd.y - at.y)) / len;

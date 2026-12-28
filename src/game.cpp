@@ -590,6 +590,32 @@ bool ragdoll(const Ped& p)
   return exists(p) && has(kRagdoll) && (vh::invoke<uint64_t>(kRagdoll, p) & 0xFF) != 0;
 }
 
+bool knockedOut(const Ped& p)
+{
+  constexpr uint64_t kKnockedOut = 0x153112DE9E89808Cull; // WAS_PED_KNOCKED_OUT (it looks at how they are now)
+  return exists(p) && has(kKnockedOut) && (vh::invoke<uint64_t>(kKnockedOut, p) & 0xFF) != 0;
+}
+
+bool wake(const Ped& p)
+{
+  constexpr uint64_t kTask = 0xF5B6A5D706FBD80Full;   // TASK_KNOCKED_OUT (ped, ms, for good)
+  constexpr uint64_t kFor = 0x1E908484004ADF5Cull;    // _TASK_KNOCKED_OUT_SET_DURATION
+  constexpr uint64_t kTuning = 0x3CE6C12574E0209Cull; // _TASK_KNOCKED_OUT_SET_TUNING
+  if (!knockedOut(p) || dead(p)) // (someone awake would be knocked out by it)
+    return false;
+  if (has(kTuning))
+    TASK::_TASK_KNOCKED_OUT_SET_TUNING(p, 0.f);
+  if (has(kTask))
+    TASK::TASK_KNOCKED_OUT(p, 0, FALSE);
+  if (has(kFor))
+    TASK::_TASK_KNOCKED_OUT_SET_DURATION(p, 0);
+  // (Under three quarters: a medic still has something to look at.)
+  const int max = ENTITY::GET_ENTITY_MAX_HEALTH(p, FALSE), least = max * 7 / 10;
+  if (max > 0 && ENTITY::GET_ENTITY_HEALTH(p) < least)
+    ENTITY::SET_ENTITY_HEALTH(p, least, Entity{}, FALSE, FALSE);
+  return true;
+}
+
 bool createObject(uint64_t key, Vector3 at, Entity* out)
 {
   *out = Entity{};
@@ -798,6 +824,30 @@ bool rotInDegrees()
 {
   return g_rotUnits == 1;
 }
+}
+
+bool solidBetween(Vector3 a, Vector3 b, int what, const Entity& except)
+{
+  Vector3 at{};
+  return solidAt(a, b, what, except, &at);
+}
+
+bool solidAt(Vector3 a, Vector3 b, int what, const Entity& except, Vector3* where)
+{
+  constexpr uint64_t kRay = 0x5CE1AA79C886F927ull;       // START_EXPENSIVE_SYNCHRONOUS_SHAPE_TEST_LOS_PROBE
+  constexpr uint64_t kRayResult = 0xAEF704E212175383ull; // GET_SHAPE_TEST_RESULT
+  if (!has(kRay) || !has(kRayResult))
+    return false;
+  const int t = int(vh::invoke<uint64_t>(kRay, a, b, int32_t(what), except, int32_t(7)) & 0xFFFFFFFF);
+  alignas(16) uint8_t hit[32] = {}, at[32] = {}, normal[32] = {}, ent[32] = {};
+  const int st = int(vh::invoke<uint64_t>(kRayResult, int32_t(t), reinterpret_cast<Any>(hit), reinterpret_cast<Any>(at),
+                                          reinterpret_cast<Any>(normal), reinterpret_cast<Any>(ent), FALSE) & 0xFF);
+  if (st != 2 || !hit[0])
+    return false;
+  float p[3];
+  std::memcpy(p, at, sizeof(p));
+  *where = vec(p[0], p[1], p[2]);
+  return true;
 }
 
 float rotToDegrees(float a)
@@ -1219,6 +1269,7 @@ bool reviveOnFeet(const Ped& p)
     return false;
   if (dead(p))
     PED::RESURRECT_PED(p);
+  wake(p);
   PED::REVIVE_INJURED_PED(p);
   ENTITY::SET_ENTITY_HEALTH(p, ENTITY::GET_ENTITY_MAX_HEALTH(p, FALSE), Entity{}, FALSE, FALSE);
   TASK::CLEAR_PED_TASKS_IMMEDIATELY(p, FALSE, FALSE);

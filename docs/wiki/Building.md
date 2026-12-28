@@ -30,6 +30,14 @@ the street.
 python tools/gen_undercover.py <xml> > src/undercover_cars.inc
 ```
 
+`src/wraith_art.inc` holds what the Wraith ARS 2X look is drawn from: the pictures and sounds of the original, and the
+letters of three open fonts. It needs ffmpeg:
+
+```
+git clone https://github.com/WolfKnight98/wk_wars2x
+python tools/gen_wraith.py wk_wars2x BarlowCondensed-SemiBold.ttf > src/wraith_art.inc
+```
+
 `tools/package.sh` makes the release zip, `build/LPDFR-<version>.zip`. It holds the installer, `LPDFR.asi`, the
 pinned official ViceHook (downloaded once and checked against the release's SHA-256), the SDK and the licences.
 
@@ -57,14 +65,26 @@ pinned official ViceHook (downloaded once and checked against the release's SHA-
 | `wayin.h` | Finds a drivable way over open ground (round trees, walls, water and steep banks) and drives a unit along it; nothing of the game in it. |
 | `offroad.cpp` | Asks the game about the ground for `wayin.h` and steers backup, EMS, the K9, transport, the coroner and the tow truck in to you off the road, and out again. |
 | `arrestscene.cpp`, `cuffing.h` | Cuffing, tackling, uncuffing and searching someone with the game's own clips, for you, backup, your partner and the tactical team; `cuffing.h` has where the two are through them, nothing of the game in it. |
+| `caserules.h` | When the case of a call is over: what counts as something left to do, and as having left. |
+| `escort.cpp`, `holding.h` | Walking a prisoner by the arm with the game's own clips, for you, backup and transport officers; `holding.h` has where the two stand and how they walk there, nothing of the game in it. |
+| `k9partner.cpp`, `dogs.cpp`, `dogrules.h` | Your own police dog. `dogs.cpp` has a dog's moves (sitting, sniffing, a leap, in and out of a car), for the K9 unit too; `dogrules.h` its ways round and into a car, nothing of the game in it. |
+| `airlight.cpp`, `lamprules.h` | Air One's searchlight: the game's own lamp, fitted to the helicopter and kept on the suspect; `lamprules.h` has what it points at and whether it really does. |
+| `codefour.cpp`, `fourrules.h` | Four fingers up to Air One: the arm and the thumb from two of the game's clips at once, the crew's answer; `fourrules.h` has when it's offered and the timing. |
+| `panelrules.h` | When the LT command panel stays shut (a foot chase), and when a press on it doesn't count; nothing of the game in it. |
+| `wakerules.h` | Getting a prisoner who lies on the ground back on their feet: what comes next; nothing of the game in it. |
+| `sobriety.cpp`, `sobrietyrules.h` | The field sobriety test and the breathalyzer with the game's own clips; `sobrietyrules.h` has where the two stand, where there's room for it and what a driver gets wrong, nothing of the game in it. |
 | `gurney.h` | Where things go on the coroner's gurney and round it (the hands that push it, the body, its place beside a body); nothing of the game in it. |
 | `anim.cpp` | Plays the game's own animation clips on a person or a thing. |
 | `radar.cpp`, `platereader.cpp` | The traffic radar and the plate reader that comes on with it. |
+| `wraith.cpp`, `wraithart.h`, `wraithstate.h` | The Wraith ARS 2X look: puts the two panels on the screen and plays their sounds; `wraithart.h` draws them into a picture, `wraithstate.h` is what they show, nothing of the game in either. |
+| `panelsize.h` | Draws a panel at another size (the radar and the plate reader). |
+| `plates.cpp`, `platetext.h` | What's on a car's license plate, read off the car through ViceHook. |
 | `platerules.h` | Which plates the reader's cameras can see and what its windows show; nothing of the game in it. |
 | `fleet.cpp`, `vparts.cpp`, `elights.cpp`, `lightbar.cpp` | Police vehicles: models, looks, parts, lights. |
 | `scene.cpp` | Calm streets, shots fired, attackers, traffic control. |
 | `voice.cpp` | Voice commands (SAPI). |
 | `radio.cpp`, `radiofx.h`, `eleven.cpp`, `lines.cpp` | The radio, voices, what people say. |
+| `outside.cpp`, `streetvoice.h`, `dryvoice.h` | People's voices from where they stand: `outside.cpp` knows where that is and plays them in stereo, `streetvoice.h` turns a recording into a voice in the street (tone, direction, distance, ground, walls), `dryvoice.h` first takes out the room it was recorded in; nothing of the game in the two headers. |
 | `update.cpp`, `playing.cpp` | The check for a newer version; the count of people playing (its server is `server/count.py`). |
 | `ui.cpp`, `input.cpp` | The overlay UI, button icons, input and bindings. |
 | `padhold.h` | The game's own actions on the D-pad, A and B, switched off while LPDFR uses those buttons; nothing of the game in it. |

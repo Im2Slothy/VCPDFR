@@ -61,9 +61,11 @@ there may be lying about it, and sometimes nobody did anything wrong.
 - **Put it to them.** Once something points at somebody who has told you their side, a new question at the top of
   their list confronts them with it. With enough against them they admit it; if they don't budge, find more.
 - **Case notes** (radio page) keep what you've been told, what you've found and what's left to do.
-- Then decide: an arrest, a ticket (what you found out is the first violation on the list) or let them go. When the
-  suspects are dealt with, the call stays open while someone there still has something to tell you, until you go
-  **Code 4** or leave.
+- Then decide: an arrest, a ticket (what you found out is the first violation on the list) or let them go.
+- **An arrest doesn't close the case.** Had to chase one of them down first? You can still question them in your cuffs,
+  talk to the witness and the victim, and look the scene over. You're told what's left to do, the status bar says
+  **Case still open**, and the scene is marked on the map when you're away from it. The call ends when there's nothing left
+  to find out, when you go **Code 4**, or when you drive off. The people of the call wait for you meanwhile.
 - **Case closed** tells you what really happened, how much of it you found out, and whether you got it right.
 
 **Drivers** keep driving when you arrive. Get behind them with your lights on, or signal them, and they pull over; when
@@ -91,6 +93,18 @@ Walk up and talk to them (**Y** / **LT + D-pad ↑**, or hold LT for the command
   hotel keycards to fake IDs, card skimmers and ghost guns; trunks hold surfboards or pill presses);
 - then write a ticket with the actual violations, give a warning, arrest them or let them go.
 
+**Drunk drivers.** You can smell it, they slur, and out of the car they can't stand still. Pick **Field sobriety test** (the
+**LT** panel, the full menu, or just say "follow the pen with your eyes"). They get out if they're still in the car, walk to a
+clear spot off the road, and once you walk up to them you go through all three:
+- **the eyes**: you hold up a pen and move it from side to side;
+- **walk and turn**: you tell them how, then they walk nine steps heel to toe, turn, and come back;
+- **one-leg stand**: you show them, then they stand there and count.
+
+While they walk or stand on one leg you're free to move and watch. Afterwards you see how many clues you counted in each part,
+and whether they **passed**, **failed**, or it's **not clear**. Failing is enough to arrest a driver for DUI. The
+**breathalyzer** puts a number on it, and a judge rarely drops a DUI that has both. Some people refuse the field test; the
+breathalyzer still works. With no room for the walk, you do the other two. **Stop the test** (LT) ends it at any time.
+
 **A safer place to stop.** They stopped on a highway, in a tunnel or at a junction? From your police car (or beside it)
 open the traffic stop (**B** / **LT + D-pad ←**) and pick **Move to a safer place**: you say it over the car's
 **loudspeaker**, and they drive on to a side street or a lot near by, else further along the road. Their car is on your map
@@ -107,8 +121,26 @@ road, read from the road itself. A car going more than 5 mph over the limit of i
 window flashes red with how far over it is, the radar beeps, and a blinking red **SPEEDING** marker sits
 over the car ("72 mph in a 45"). `radar_units = kmh` switches to km/h (and a round limit sign).
 
+**Size.** *Settings > Radar size* (also on the radio page) makes the radar and the plate reader smaller or bigger, from 40
+to 160%. Both show while you change it.
+
+**Another look.** *Settings > Radar look* (also on the radio page) changes the radar and the plate reader into a **Wraith
+ARS 2X**, the radar of WolfKnight's FiveM script:
+
+<img src="../ui/radar-wraith.png" alt="The Wraith ARS 2X look" width="560">
+
+- Orange: the strongest target, in front and behind. The arrows say whether it's closing in or going away, **SAME** and
+  **OPP** whether it goes your way or the other way.
+- Red: the fastest car in the beam when that's another one. Lock the front target and its speed stays here, with **LOCK**
+  lit, while the orange window goes on reading.
+- Green: your own speed (`[]` when you stand still).
+- A speeder is called out by the radar's voice ("front, closing"); the marker over the car stays as it is.
+- On a hit the plate flashes and **LOCKED** lights up, in turns with what's wrong with the car. The stickers on the plates
+  are red when the registration has run out.
+
 **Plate reader (ALPR).** It comes on with the radar, in a panel on top of it. Cameras on the front and back of your car
-read the plates around you, moving or parked, and check each one. Leonida's plates are on the back of the car only: one
+read the plates around you, moving or parked, and check each one. It shows what is really on the plate, and so do dispatch
+and the MDT when you run it (ViceHook 0.21 or newer; an older one can't read plates, and LPDFR makes one up for each car). Leonida's plates are on the back of the car only: one
 coming towards you is read once it has passed, and one right behind you isn't.
 - **Stolen car** or **wanted owner**: a tone, a red marker over the car and on your map, and dispatch confirms it. Pull it
   over. One that's parked with nobody in it can go on a tow truck, and gets back to its owner. Another hit within two
@@ -133,6 +165,7 @@ position when you can't.
 - Two Code 3 units join automatically, and the radio calls more.
 - Lose sight of them and an air unit searches for up to 90 seconds and sets your waypoint when it spots them.
 - On foot, get within about 3 m and you can **tackle** them (the prompt comes up); you cuff them on the ground.
+- Someone **knocked out or knocked down** can be cuffed where they lie. They come round, and get up with their hands cuffed.
 - Backup officers and your partner run suspects down and cuff them too. The suspect is then in **your** custody.
 - Cornered drivers bail out, give up or fight.
 - Aim at a runner and order them to give up: some will.
@@ -142,7 +175,7 @@ position when you can't.
   140 km/h) and **Roadblock ahead** (two units across the road). Air One or dispatch calls out the suspect's
   direction and speed every half minute (every 15 seconds or so with an air unit up). Each time Air One does, the
   spot is **marked on your map**, with a route to it when you're more than 200 m away.
-- A **K9 unit** on scene can be sent after a runner on foot: the dog brings them down and holds them.
+- Your own **K9 partner**, or a **K9 unit** on scene, can be sent after a runner on foot: the dog brings them down and holds them.
 
 ## 5. When it turns violent
 - **Shots fired:** fire your gun (not the taser) or get shot at and a **"10-99?"** prompt comes up for 12
@@ -170,7 +203,7 @@ The police menu has a section **You and your car**:
   dirt. Stop first. The screen goes dark for about three seconds, and you can't be hurt while it is. A wreck can't be
   repaired: **Swap my patrol car** (Settings, Department vehicles) gets you a new one.
 - **Refill ammo** fills every weapon you carry, the taser too. With no weapon on you, you're issued the duty weapons.
-- **Refill health** gives you full health and stamina, and fills the armor of a vest you wear.
+- **Refill health** brings you back to full health.
 - Ammo and health can only be refilled while you sit in a vehicle.
 
 ## 6. Arrests, transport and booking
@@ -178,7 +211,7 @@ Cuff the suspect. Someone standing is cuffed on their feet; someone lying there 
 cuffed on the ground, then gets up. A **pat down** takes a few seconds, and what you find comes up when you're done.
 
 Then:
-- **drag** them by the arm, have them **follow** you or **stay** put, and **put them in** any car;
+- **take them by the arm** and walk them where you want, have them **follow** you or **stay** put, and **put them in** any car;
 - with someone in custody sitting in your car, the waypoint goes to the nearest station for booking: booked there,
   they get out and walk in;
 - or call a **transport unit** from the radio: it drives in Code 3, parks beside you, seats your prisoners

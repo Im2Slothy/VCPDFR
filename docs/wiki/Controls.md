@@ -40,12 +40,15 @@ can do with them right now, the likeliest first:
 | Aiming at someone | Drop it! Hands up! |
 | Stopped, on foot | Ask for ID, Ask questions, Cuff, Pat down |
 | Stopped, in their car | Ask for ID, Ask questions, Order out, Run the plate |
-| In custody | Drag / Let go, Follow me / Stay here, Put in vehicle, Ask questions, Uncuff |
+| In custody | Take by the arm / Let go, Follow me / Stay here, Put in vehicle, Ask questions, Uncuff |
 | In custody, in a car | Take out |
 
 ## Chasing someone on foot
-Within about 3 m of a runner the prompt **Tackle them** comes up: the Context button brings them down, and you cuff them
-right there.
+Within about 3 m of a runner the prompt **Tackle them** comes up: the Context button (LT + A on a controller) brings them
+down, and you cuff them right there. With your weapon on them the same button orders them to give up.
+
+The command panel stays shut while you chase someone on foot, so the button can't pick anything else by accident. For
+everything else about the runner, press Interact (LT + D-pad ↑).
 
 ## Button prompts
 Prompts on screen show the buttons of the device you're using: the controller's own buttons (Xbox or

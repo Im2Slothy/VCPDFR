@@ -43,7 +43,7 @@ date of birth, issue and expiry dates, sex, height, eyes, class, organ donor and
 sheen. Whether it's valid is for dispatch to tell you.
 
 ## The Leonida license plate
-Running a plate shows it: LEONIDA across the top, the characters in green split by an orange sun, the county
+Running a plate shows it, with the characters that are on the car: LEONIDA across the top, the characters in green split by an orange sun, the county
 and THE VICE STATE along the bottom, and the registration sticker in the corner (red and out of date when the
 registration has lapsed). Dispatch's answer comes over the radio.
 

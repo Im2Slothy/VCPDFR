@@ -9,12 +9,15 @@
 // On while you're on duty and driving. Turn it on and off from the radio page, with J (radar_key) or by voice
 // ("radar on"); L (radar_lock_key) or "lock it" locks the front target. The plate reader (platereader.cpp) comes on and
 // goes off with it, and its panel stands on this one. lpdfr.ini: units (imperial or metric, Settings > Units),
-// radar_alert (the alert speed, in those units; 0: no alert), radar_range (m).
+// radar_alert (the alert speed, in those units; 0: no alert), radar_range (m). It has two looks: LPDFR's own, drawn here,
+// and a Wraith ARS 2X (radar_look, wraith.cpp).
 #include "lang.h"
 #include "mdt.h"
 #include "police.h"
 #include "radio.h"
 #include "ui.h"
+#include "panelsize.h"
+#include "wraith.h"
 
 #include <cstring>
 
@@ -32,6 +35,8 @@ struct Reading
   Vehicle target; // the strongest target: the nearest car in the beam
   float speed = -1.f, fast = -1.f;
   bool closing = false; // coming towards you
+  bool sameWay = false; // going the way you are
+  bool fastClosing = false;
   float limit = -1.f;   // the speed limit where the target is
   bool speeding() const { return speed >= 0.f && limit > 0.f && speed > limit + g_tolerance; }
 };
@@ -44,6 +49,7 @@ double g_nextScan = 0;
 Vehicle g_locked;
 float g_lockedSpeed = 0.f;
 bool g_lockedClosing = false;
+double g_onAt = -100; // when it was switched on
 
 std::vector<Vehicle> g_alerted; // cars the alert already sounded for
 double g_nextAlert = 0;
@@ -188,7 +194,11 @@ void scan(const Vehicle& mine)
     const int side = along > 0.f ? 0 : 1;
     Reading& r = side == 0 ? g_front : g_rear;
     const float speed = units(game::speed(v));
-    r.fast = std::max(r.fast, speed);
+    // Ahead of you and coming your way, or behind you and going your way: closing in.
+    const Vector3 tf = facing(v);
+    const bool sameWay = tf.x * f.x + tf.y * f.y > 0.f, closing = side == 0 ? !sameWay : sameWay;
+    if (speed > r.fast)
+      r.fast = speed, r.fastClosing = closing;
     // The beam's hit is the strongest target; otherwise the nearest in the cone.
     const float rank = fromBeam ? -1.f : dist;
     if (rank < best[side])
@@ -196,10 +206,8 @@ void scan(const Vehicle& mine)
       best[side] = rank;
       r.target = v;
       r.speed = speed;
-      // Ahead of you and coming your way, or behind you and going your way: closing in.
-      const Vector3 tf = facing(v);
-      const bool sameWay = tf.x * f.x + tf.y * f.y > 0.f;
-      r.closing = side == 0 ? !sameWay : sameWay;
+      r.closing = closing;
+      r.sameWay = sameWay;
     }
   };
   for (int side = 0; side < 2; ++side)
@@ -225,7 +233,7 @@ void scan(const Vehicle& mine)
   }
 }
 
-void alertCheck(double now, const Reading& r)
+void alertCheck(double now, const Reading& r, int side)
 {
   const bool over = r.speeding() || (g_alert > 0.f && r.speed >= g_alert);
   if (!over || !game::exists(r.target))
@@ -236,10 +244,15 @@ void alertCheck(double now, const Reading& r)
   if (g_alerted.size() > 32)
     g_alerted.erase(g_alerted.begin());
   g_nextAlert = now + 1.0;
-  // The radar's tone, then two short beeps.
-  radio::sfx(radio::Sfx::Alert);
-  radio::later(0.35, [] { radio::sfx(radio::Sfx::Select); });
-  radio::later(0.6, [] { radio::sfx(radio::Sfx::Select); });
+  if (wraith::on())
+    wraith::soundLock(side, r.closing); // "front, closing"
+  else
+  {
+    // The radar's tone, then two short beeps.
+    radio::sfx(radio::Sfx::Alert);
+    radio::later(0.35, [] { radio::sfx(radio::Sfx::Select); });
+    radio::later(0.6, [] { radio::sfx(radio::Sfx::Select); });
+  }
   core::log("radar: %s doing %.0f %s in a %.0f", game::ref(r.target).c_str(), r.speed, unitName(), r.limit);
 }
 
@@ -248,81 +261,145 @@ std::string speedText(float s)
   return s < 0.f ? std::string("--") : core::fmt("%.0f", s);
 }
 
+// You're choosing the size in the menu: both panels show, on or off (sizeChanged).
+double g_sizingUntil = 0;
+bool g_sizing = false;
+bool readerToo()
+{
+  return platereader::enabled && career::unlocked(careerrules::Kit::PlateReader);
+}
+
+// The speed limit of your road, on a sign left of the panel that starts at x (a US sign in mph, a red ring in km/h).
+void drawLimit(const Sized& s, float x, float sy)
+{
+  const float sw = 0.046f, sh = 0.132f, sx = x - sw - 0.008f;
+  const std::string lim = g_myLimit > 0.f ? core::fmt("%.0f", g_myLimit) : std::string("--");
+  s.rect(sx + 0.002f, sy + 0.004f, sw, sh, 0x00000060);
+  if (!core::metric())
+  {
+    s.rect(sx, sy, sw, sh, 0x111111FF);
+    s.rect(sx + 0.002f, sy + 0.0035f, sw - 0.004f, sh - 0.007f, 0xF4F4F0FF);
+    s.text(lang::tr("SPEED").c_str(), sx + sw * 0.5f, sy + 0.010f, 0.0115f, 0x111111FF, 1);
+    s.text(lang::tr("LIMIT").c_str(), sx + sw * 0.5f, sy + 0.025f, 0.0115f, 0x111111FF, 1);
+    s.font(lim.c_str(), sx + sw * 0.5f, sy + 0.045f, 0.052f, 0x111111FF, 1, 2);
+  }
+  else
+  {
+    const float cx = sx + sw * 0.5f, cy = sy + sh * 0.5f, r = sh * 0.42f;
+    float ring[48], inner[48];
+    const float aspect = 9.f / 16.f;
+    for (int i = 0; i < 24; ++i)
+    {
+      const float a = 6.2831853f * float(i) / 24.f;
+      ring[i * 2] = cx + std::cos(a) * r * aspect, ring[i * 2 + 1] = cy + std::sin(a) * r;
+      inner[i * 2] = cx + std::cos(a) * r * 0.78f * aspect, inner[i * 2 + 1] = cy + std::sin(a) * r * 0.78f;
+    }
+    s.poly(ring, 24, 0xD8262BFF);
+    s.poly(inner, 24, 0xF4F4F0FF);
+    s.font(lim.c_str(), cx, cy - 0.020f, 0.040f, 0x111111FF, 1, 2);
+  }
+}
+
+// The Wraith ARS 2X with what the antennas read. What it locks goes into the front FAST window, as on the real one.
+void drawWraith()
+{
+  wraithart::Radar show;
+  static bool s_same[2] = {false, false}; // (SAME or OPP stays on when the car it read has gone)
+  for (int side = 0; side < 2; ++side)
+  {
+    const Reading& r = side == 0 ? g_front : g_rear;
+    wraithart::Antenna& a = show.antenna[side];
+    if (r.speed >= 0.f)
+    {
+      s_same[side] = r.sameWay;
+      a.way = r.closing ? 1 : 2;
+      wraithart::places(a.strong, r.speed);
+    }
+    a.same = s_same[side];
+    a.opposite = !s_same[side];
+    a.xmit = true;
+    a.lockLit = side == 0 && g_locked.valid() && game::exists(g_locked);
+    a.fastLit = !a.lockLit;
+    if (a.lockLit)
+    {
+      wraithart::places(a.fast, g_lockedSpeed);
+      a.fastWay = g_lockedClosing ? 1 : 2;
+    }
+    else if (r.fast > r.speed + 1.f)
+    {
+      wraithart::places(a.fast, r.fast);
+      a.fastWay = r.fastClosing ? 1 : 2;
+    }
+  }
+  wraithart::places(show.patrol, g_patrol, true);
+  if (g_on ? core::now() - g_onAt < 1.6 : g_sizing)
+    show = wraithart::allLit(); // everything lights up as it comes on
+  wraith::Place at;
+  if (!wraith::radar(show, &at))
+    return;
+  const float mid = at.y + at.h * 0.5f;
+  drawLimit(Sized{float(wraith::size) / 100.f, at.x, mid}, at.x, mid - 0.066f);
+  wraithart::Reader plates;
+  bool any = platereader::windows(&plates);
+  if (!any && g_sizing && readerToo())
+  {
+    plates = wraithart::sample();
+    any = true;
+  }
+  if (any)
+    wraith::reader(plates, at);
+}
+
 // The radar's display, bottom right: a header like the menu's, then front, patrol and rear windows.
 void draw()
 {
+  if (wraith::on())
+    return drawWraith();
   constexpr float w = 0.235f, x = 0.985f - 0.235f, headH = 0.030f, winH = 0.082f, lockH = 0.030f;
   const float y = 0.60f;
   const float h = headH + winH + lockH;
+  const Sized s{float(wraith::size) / 100.f, x + w, y + h}; // (its bottom right corner stays where it is)
   const bool blink = std::fmod(core::now(), 0.5) < 0.25;
   const bool frontSpeeding = g_front.speeding() || (g_alert > 0.f && g_front.speed >= g_alert);
   const bool rearSpeeding = g_rear.speeding() || (g_alert > 0.f && g_rear.speed >= g_alert);
-  drawRect(x + 0.003f, y + 0.005f, w, h, 0x00000060);
-  platereader::draw(x, y - 0.008f, w);
+  s.rect(x + 0.003f, y + 0.005f, w, h, 0x00000060);
+  platereader::draw(s, x, y - 0.008f, w, g_sizing && readerToo());
 
-  // The speed limit of your road: a sign left of the panel (a US sign in mph, a red ring in km/h).
-  {
-    const float sw = 0.046f, sh = h - 0.010f, sx = x - sw - 0.008f, sy = y + 0.005f;
-    const std::string lim = g_myLimit > 0.f ? core::fmt("%.0f", g_myLimit) : std::string("--");
-    drawRect(sx + 0.002f, sy + 0.004f, sw, sh, 0x00000060);
-    if (!core::metric())
-    {
-      drawRect(sx, sy, sw, sh, 0x111111FF);
-      drawRect(sx + 0.002f, sy + 0.0035f, sw - 0.004f, sh - 0.007f, 0xF4F4F0FF);
-      drawText(lang::tr("SPEED").c_str(), sx + sw * 0.5f, sy + 0.010f, 0.0115f, 0x111111FF, 1);
-      drawText(lang::tr("LIMIT").c_str(), sx + sw * 0.5f, sy + 0.025f, 0.0115f, 0x111111FF, 1);
-      drawTextFont(lim.c_str(), sx + sw * 0.5f, sy + 0.045f, 0.052f, 0x111111FF, 1, 2);
-    }
-    else
-    {
-      const float cx = sx + sw * 0.5f, cy = sy + sh * 0.5f, r = sh * 0.42f;
-      float ring[48], inner[48];
-      const float aspect = 9.f / 16.f;
-      for (int i = 0; i < 24; ++i)
-      {
-        const float a = 6.2831853f * float(i) / 24.f;
-        ring[i * 2] = cx + std::cos(a) * r * aspect, ring[i * 2 + 1] = cy + std::sin(a) * r;
-        inner[i * 2] = cx + std::cos(a) * r * 0.78f * aspect, inner[i * 2 + 1] = cy + std::sin(a) * r * 0.78f;
-      }
-      drawPoly(ring, 24, 0xD8262BFF);
-      drawPoly(inner, 24, 0xF4F4F0FF);
-      drawTextFont(lim.c_str(), cx, cy - 0.020f, 0.040f, 0x111111FF, 1, 2);
-    }
-  }
+  drawLimit(s, x, y + 0.005f);
   // header
   for (int i = 0; i < 6; ++i)
   {
     const float t = float(i) / 5.f;
     const uint32_t r = uint32_t(0x1A + (0x08 - 0x1A) * t), g = uint32_t(0x3A + (0x15 - 0x3A) * t),
                    b = uint32_t(0x78 + (0x30 - 0x78) * t);
-    drawRect(x, y + headH * float(i) / 6.f, w, headH / 6.f + 0.0005f, (r << 24) | (g << 16) | (b << 8) | 0xF0);
+    s.rect(x, y + headH * float(i) / 6.f, w, headH / 6.f + 0.0005f, (r << 24) | (g << 16) | (b << 8) | 0xF0);
   }
   if (frontSpeeding || rearSpeeding)
-    drawRect(x, y, w, headH - 0.003f, blink ? 0xC8202AE0 : 0x5A0F15E0);
+    s.rect(x, y, w, headH - 0.003f, blink ? 0xC8202AE0 : 0x5A0F15E0);
   // Over the alert speed but within the limit: an alert, not speeding.
   const bool overLimit = g_front.speeding() || g_rear.speeding();
-  drawText(lang::tr(overLimit ? "RADAR  ·  SPEEDING" : frontSpeeding || rearSpeeding ? "RADAR  ·  ALERT" : "RADAR").c_str(), x + 0.010f, y + 0.006f, 0.017f,
+  s.text(lang::tr(overLimit ? "RADAR  ·  SPEEDING" : frontSpeeding || rearSpeeding ? "RADAR  ·  ALERT" : "RADAR").c_str(), x + 0.010f, y + 0.006f, 0.017f,
            0xFFFFFFFF, 0);
-  drawText(lang::tr(core::fmt("%s  ·  %s", core::metric() ? "KM/H" : "MPH", g_locked.valid() ? "LOCKED" : "MOVING")).c_str(), x + w - 0.010f,
+  s.text(lang::tr(core::fmt("%s  ·  %s", core::metric() ? "KM/H" : "MPH", g_locked.valid() ? "LOCKED" : "MOVING")).c_str(), x + w - 0.010f,
            y + 0.0085f, 0.0125f, g_locked.valid() ? 0xFFC43DFF : 0xC9D6EAFF, 2);
   const bool phase = std::fmod(core::now(), 0.9) < 0.45;
-  drawRect(x, y + headH - 0.003f, w * 0.5f, 0.003f, phase ? 0xFF3B3BFF : 0x7A1C1CFF);
-  drawRect(x + w * 0.5f, y + headH - 0.003f, w * 0.5f, 0.003f, phase ? 0x24408CFF : 0x3D7BFFFF);
+  s.rect(x, y + headH - 0.003f, w * 0.5f, 0.003f, phase ? 0xFF3B3BFF : 0x7A1C1CFF);
+  s.rect(x + w * 0.5f, y + headH - 0.003f, w * 0.5f, 0.003f, phase ? 0x24408CFF : 0x3D7BFFFF);
 
   // windows: FRONT | PATROL | REAR, digits in the radar's own colours
   const float wy = y + headH, cw = w / 3.f;
-  drawRect(x, wy, w, winH, 0x070B16F0);
+  s.rect(x, wy, w, winH, 0x070B16F0);
   auto window = [&](int col, const char* label, const std::string& big, uint32_t bigColor, const std::string& small,
                     const char* arrow, bool flash = false) {
     const float cx = x + cw * (float(col) + 0.5f);
-    drawRect(x + cw * float(col) + 0.004f, wy + 0.022f, cw - 0.008f, 0.042f,
+    s.rect(x + cw * float(col) + 0.004f, wy + 0.022f, cw - 0.008f, 0.042f,
              flash ? (blink ? 0x8A1018E0 : 0x2A0508E0) : 0x000000C0);
-    drawText(lang::tr(label).c_str(), cx, wy + 0.004f, 0.012f, 0x9FB0C8FF, 1);
-    drawTextFont(big.c_str(), cx, wy + 0.020f, 0.040f, bigColor, 1, 2);
+    s.text(lang::tr(label).c_str(), cx, wy + 0.004f, 0.012f, 0x9FB0C8FF, 1);
+    s.font(big.c_str(), cx, wy + 0.020f, 0.040f, bigColor, 1, 2);
     if (!small.empty())
-      drawText(lang::tr(small).c_str(), cx, wy + 0.066f, 0.0115f, 0xFFC43DFF, 1);
+      s.text(lang::tr(small).c_str(), cx, wy + 0.066f, 0.0115f, 0xFFC43DFF, 1);
     if (arrow)
-      drawText(arrow, x + cw * float(col) + 0.010f, wy + 0.004f, 0.012f, 0x9FB0C8FF, 0);
+      s.text(arrow, x + cw * float(col) + 0.010f, wy + 0.004f, 0.012f, 0x9FB0C8FF, 0);
   };
   const Reading& f = g_front;
   const bool frontLocked = g_locked.valid() && game::exists(g_locked);
@@ -342,15 +419,15 @@ void draw()
 
   // lock line: the key to lock, or what's locked
   const float ly = wy + winH;
-  drawRect(x, ly, w, lockH, 0x0B1220F0);
-  drawRect(x, ly, w, 0.0012f, 0xFFFFFF14);
+  s.rect(x, ly, w, lockH, 0x0B1220F0);
+  s.rect(x, ly, w, 0.0012f, 0xFFFFFF14);
   const std::string key = g_lockKey ? std::string(1, char(g_lockKey)) : std::string();
   float tx = x + 0.010f;
   if (!key.empty())
-    tx += ui::buttonIcons(key, tx, ly + 0.006f, 0.018f, true) + 0.005f;
+    tx += ui::buttonIcons(key, s.X(tx), s.Y(ly + 0.006f), 0.018f * s.k, true) / s.k + 0.005f;
   const std::string what = frontLocked ? core::fmt("Unlock  ·  locked at %.0f %s", g_lockedSpeed, unitName())
                                        : std::string(game::exists(f.target) ? "Lock the front target" : "No target ahead");
-  drawText(lang::tr(what).c_str(), tx, ly + 0.008f, 0.0135f, frontLocked ? 0xFFC43DFF : 0xFFFFFFFF, 0);
+  s.text(lang::tr(what).c_str(), tx, ly + 0.008f, 0.0135f, frontLocked ? 0xFFC43DFF : 0xFFFFFFFF, 0);
 }
 
 // Markers over cars: the one the front antenna reads (or the locked one), and any target that's speeding, with a
@@ -406,6 +483,7 @@ void toggle()
   if (!g_loaded)
     load();
   g_on = !g_on;
+  g_onAt = core::now();
   if (g_on)
     platereader::start();
   else
@@ -413,7 +491,10 @@ void toggle()
     g_locked = Vehicle{};
     platereader::stop();
   }
-  radio::sfx(g_on ? radio::Sfx::Open : radio::Sfx::Close);
+  if (wraith::on())
+    wraith::soundPower(g_on);
+  else
+    radio::sfx(g_on ? radio::Sfx::Open : radio::Sfx::Close);
   core::notify(!g_on ? "Radar off." : platereader::on() ? "Radar and plate reader on." : "Radar on.");
 }
 
@@ -424,7 +505,10 @@ void lock()
   if (g_locked.valid())
   {
     g_locked = Vehicle{};
-    radio::sfx(radio::Sfx::Back);
+    if (wraith::on())
+      wraith::soundRelease();
+    else
+      radio::sfx(radio::Sfx::Back);
     return;
   }
   if (!game::exists(g_front.target))
@@ -432,7 +516,10 @@ void lock()
   g_locked = g_front.target;
   g_lockedSpeed = g_front.speed;
   g_lockedClosing = g_front.closing;
-  radio::sfx(radio::Sfx::Select);
+  if (wraith::on())
+    wraith::soundLock(0, g_lockedClosing);
+  else
+    radio::sfx(radio::Sfx::Select);
   core::log("radar: locked %s at %.0f %s", game::ref(g_locked).c_str(), g_lockedSpeed, unitName());
 }
 
@@ -456,6 +543,9 @@ void tick(double now)
     lock();
   g_keyWas = k;
   g_lockWas = l;
+  g_sizing = now < g_sizingUntil && ui::menuUp();
+  if (g_sizing)
+    draw();
   if (!g_on || !driving)
     return;
   if (g_locked.valid() && !game::exists(g_locked))
@@ -476,13 +566,19 @@ void tick(double now)
       g_front.limit = limitAt(game::pos(g_front.target));
     if (game::exists(g_rear.target))
       g_rear.limit = limitAt(game::pos(g_rear.target));
-    alertCheck(now, g_front);
-    alertCheck(now, g_rear);
+    alertCheck(now, g_front, 0);
+    alertCheck(now, g_rear, 1);
   }
   if (mdt::up())
     return; // its screen is where the panel would be: the radar goes on measuring, and beeps for a speeder
   draw();
   markTargets();
+}
+
+void sizeChanged()
+{
+  wraith::saveSize();
+  g_sizingUntil = core::now() + 4.0;
 }
 
 void clear()
@@ -497,6 +593,7 @@ void clear()
 void reload()
 {
   g_loaded = false;
+  wraith::load();
   g_locked = Vehicle{}; // its speed was read in the units of before
 }
 } // namespace radar

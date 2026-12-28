@@ -96,6 +96,17 @@ void decide(Case& c)
   // Most cases end in a plea; a thin case (one minor charge) may be dropped; a record makes it worse.
   const int score = worst + (total - worst) / 2 + std::min(c.priors, 4);
   int dropChance = heard.stand.size() == 1 && worst <= 2 ? 25 : worst <= 3 ? 8 : 3;
+  // Drunk driving: the field test alone is an officer's word, a breath test is a number, and the two together hold.
+  if (worst <= 3)
+    for (const std::string& ch : heard.stand)
+      if (ch.rfind("DUI (", 0) == 0)
+      {
+        const bool number = ch.find("BAC") != std::string::npos, field = ch.find("field") != std::string::npos;
+        dropChance = number && field ? 2 : number ? std::min(dropChance, 8) : std::max(dropChance, 20);
+        core::log("court: %s: drunk driving, breath test %d, field test %d: dropped in %d%% of cases", c.name.c_str(), number ? 1 : 0,
+                  field ? 1 : 0, dropChance);
+        break;
+      }
   if (career::investigator())
     dropChance /= 2;
   if (core::randInt(0, 99) < dropChance)

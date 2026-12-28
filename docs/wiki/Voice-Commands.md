@@ -16,9 +16,13 @@ case notes ([Investigating a call](Playing-a-Shift.md)).
 ## Talking to the person in front of you
 "License and registration", "step out of the car", "keys on the dash", "hands where I can see them", "get on
 the ground", "drop the weapon", "turn around", "hands on the hood", "you're under arrest", "blow into this",
+"follow the pen with your eyes", "walk in a straight line" (the field sobriety test),
 "sit on the curb", "follow me", "watch your head", "I'm writing you a ticket", "I'll let you off with a
 warning", "drive safe", and every question on their **Ask questions** page, in their words or yours
 ("do you know why I pulled you over", "where you headed", "any weapons in the car", "you been drinking").
+
+With your [K9 partner](Backup-and-Units.md#your-own-k9-partner) there, it listens too, with its name in front or without:
+"get them", "sniff the car", "stay", "heel".
 
 From your police car, over its **loudspeaker**, to a driver you've stopped (up to 80 m): "move to a safer place", "pull into
 the next parking lot", "you can't stop here", "pull a little further ahead", and once they're moving "stop right there".

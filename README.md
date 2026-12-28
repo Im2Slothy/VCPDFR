@@ -65,8 +65,8 @@ and a judge has the last word.
 
 ### 🛑 Traffic stops
 Pull a car over and they signal and stop somewhere safe. Talk to the people in it (the one you face glows),
-ask questions out loud or from the menu, breathalyze, search the car, then write a ticket, give a warning
-or make an arrest. Conversations play as subtitles, coloured by mood, with anything you notice underneath.
+ask questions out loud or from the menu, put a drunk driver through the field sobriety test (the eyes, walk and
+turn, one-leg stand) and the breathalyzer, search the car, then write a ticket, give a warning or make an arrest. Conversations play as subtitles, coloured by mood, with anything you notice underneath.
 
 <p align="center">
   <img src="docs/ui/traffic-stop.svg" alt="A traffic stop: name plates over the driver and passenger, a marker for a witness off screen, push to talk, the driver's answer as a subtitle and the prompts" width="100%">
@@ -101,10 +101,18 @@ flashes red with how far over they are, an alert sounds, and a marker shows you 
 it, light them up and pull them over. **J** turns the radar on, **L** locks.
 
 The **plate reader** comes on with it: cameras front and back run every plate they see, and a tone and a red marker point
-out a stolen car or a wanted owner. In career mode you unlock it, like the K9, the helicopter and SWAT.
+out a stolen car or a wanted owner. In career mode you unlock it, like the K9, the helicopter and SWAT. The plates are the
+ones on the cars: what you read on the bumper is what the reader shows and what dispatch runs.
 
 <p align="center">
   <img src="docs/ui/radar.svg" alt="The radar panel reading a car at 72 mph in a 45, with the speed limit sign and a blinking SPEEDING marker over the car, with the plate reader above it" width="100%">
+</p>
+
+Two looks to choose from in *Settings > Radar look*: LPDFR's own panels, or a **Wraith ARS 2X**, with its displays, its
+lamp test and its voice ("front, closing"). *Radar size* makes either one smaller or bigger.
+
+<p align="center">
+  <img src="docs/ui/radar-wraith.png" alt="The Wraith ARS 2X look: the plate reader with two Leonida plates, one of them stolen, above the radar with its orange, red and green displays" width="560">
 </p>
 
 ### 🚨 Backup that actually helps
@@ -122,7 +130,8 @@ driver gets pulled out of their car. You see it, you decide what to do.
 Suspects run like they mean it: on foot they head for somewhere well away from you, in a car they use the
 whole road and bail out when it's wrecked. Have a unit lay a **spike strip** ahead of the suspect (or lay
 one yourself), ask dispatch for **PIT authorization** and spin them out, or get a **roadblock** set up
-ahead. Air One searches where they were last seen and calls out where they're heading and how fast.
+ahead. Air One keeps its **searchlight** on them, searches where they were last seen and calls out where they're
+heading and how fast. When it's over, your officer throws up **four fingers** to the helicopter: code 4, and they head home.
 
 <p align="center">
   <img src="docs/ui/pursuit.svg" alt="A vehicle pursuit: the status bar, Air One and dispatch on the radio, the pursuit tactics in the police menu and a spike strip across the road" width="100%">
@@ -134,6 +143,9 @@ passenger side, tells you what they notice at the car (a bulge under a shirt, th
 something under the seat), calls a medic when you're hit and backup when you're outgunned, fights anyone who
 shoots at you and runs suspects down. Call a **K9 unit** to sniff a stopped car for drugs (an alert is
 probable cause to search) or send the dog after a runner.
+
+Or have **your own K9 partner**, unlocked in career mode: a Malinois or a German shepherd that rides in the back, walks
+at your side, sniffs cars and people, and brings runners down.
 
 <p align="center">
   <img src="docs/ui/reports.svg" alt="Report cards for a K9 alert, a court result and a crime on patrol, and the partner's line as a subtitle" width="100%">
@@ -184,6 +196,13 @@ call backup, and react to every stop, arrest, booking, pursuit and verdict. Lua 
 Examples are in [sdk/lpdfr/examples](sdk/lpdfr/examples).
 
 ---
+
+## To do
+
+- [ ] **Voices (work in progress).** The people you meet speak with real American voices through ElevenLabs (your own key,
+  optional). They still aren't where we want them: some sound recorded in a studio instead of standing on the street, and the
+  voices themselves are still being picked. Expect them to change. If one sounds wrong to you, tell us in an
+  [issue](https://github.com/LPDFRMOD/LPDFR/issues) what they said, and whether it was a man or a woman.
 
 ## Featured mod
 
@@ -256,7 +275,7 @@ their own calls, the fires and the fire department, the street life around you a
 
 LPDFR is a fork of **VCPDFR** and builds on the work of the GTA VI modding community: **ViceHook**,
 **VISE**, **Kerosene**, **ViceNativeELS**, **Lightbar**, **CopHolster**, **TenEight**, **MenyooVI** and
-**ScriptHook VI**'s native database, and **GTA VI Rich Presence** gave the idea for the Discord status. Every agency's cars come from Save Garage's police
+**ScriptHook VI**'s native database. The **Wraith ARS 2X** look of the radar is WolfKnight's, and **GTA VI Rich Presence** gave the idea for the Discord status. Every agency's cars come from Save Garage's police
 data: Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage). Thank you! Details and licences: [Credits](docs/wiki/Credits.md).
 
 Licensed under **GPL-3.0-or-later** (see `LICENSE`).

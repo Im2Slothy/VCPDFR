@@ -360,6 +360,28 @@ struct WholeBuild
   std::vector<uint32_t> tried; // what the last round put on: the same parts left out again, and it was the last
 };
 std::vector<WholeBuild> g_whole;
+
+// Cars dressed part by part from a whole part list, on the model's own spec: what a preset does (every part that isn't
+// on the list off, every part that is on), without the car ever wearing one. A car that wears a preset loses all its
+// speed about twice a second, whoever drives it: measured on a ZexM server (Dec 26), where the same car dressed part by
+// part lost none, and in LPDFR's own log it's the police cars that do (all made with a preset) and never the ambulance
+// (made without). Paint included: on its own spec nothing closes the slots the car's paint type parts opened. In the
+// game's data the slots a plain car and a police one start with closed are the same for every part on the lists.
+struct PartsBuild
+{
+  Vehicle v;
+  Model model;
+  Look look;
+  std::string dept, uniform;
+  double at = 0, since = 0; // looked at again; its turn began (0: not yet)
+  double putAt = 0;         // the first round
+  int rounds = 0, same = 0; // rounds done; rounds in a row that changed nothing
+  size_t first = 0;         // how many were missing before the first
+  std::vector<uint32_t> missing;
+};
+std::vector<PartsBuild> g_byParts;
+bool dressPreset(const Vehicle& car, const Model& m, const Look& look, const std::string& dept, const std::string& uniform);
+void dressPlain(const Vehicle& car, const Model& m, const Look& look);
 void dressOld(const Vehicle& car, const Model& m, const Look* pick, const std::string& presetKey,
               const std::string& uniform);
 void dressPlain(const Vehicle& car, const Model& m, const Look& look);
@@ -381,6 +403,21 @@ const uint32_t kDecorSlots[] = {
     0x32E44EFB, 0x2B768E01, 0x97B2584C, // Aero Cover, Badge, Spoiler Stickers
     0x9A861297, 0xDDB76582, 0x6EFC5677, // Rim Cap, Caliper, Steering Wheel Stickers
 };
+
+// More places that only hold what somebody put on their own car, never a piece of the car itself (seen on the police cars
+// of the ZexM script, Dec 26): a car dressed part by part has nothing there but what its list says.
+const uint32_t kOwnerSlots[] = {
+    0x607F6345, 0x439FDDAC, 0x6A3DB192, 0xA49E0F7D, // Rim Livery, Rim Lights, Curb Feelers, Plaques
+    0x5D86BFB4, 0x3BE4D2CC, 0x3BA81545,             // L Plate, Rental, Flag
+    0x2F888063, 0xC120C701, 0xD71712C2,             // Taxi Number, Taxi Ads
+    0x232D2B5F, 0xAC89920D, 0xFC3062EC, 0xD450D996, // things outside, inside and in the doors; cargo
+};
+
+bool ownersThing(uint32_t slot)
+{
+  return slot && (std::find(std::begin(kDecorSlots), std::end(kDecorSlots), slot) != std::end(kDecorSlots) ||
+                  std::find(std::begin(kOwnerSlots), std::end(kOwnerSlots), slot) != std::end(kOwnerSlots));
+}
 
 // Takes off every decoration the build doesn't list (what the game rolled when the car was made).
 void clearDecorations(const Vehicle& v, const std::vector<uint32_t>& wanted)
@@ -1474,6 +1511,7 @@ bool stillBuilding(const Vehicle& v)
 {
   return std::any_of(g_pending.begin(), g_pending.end(), [&](const PendingLook& p) { return p.v == v; }) ||
          std::any_of(g_whole.begin(), g_whole.end(), [&](const WholeBuild& w) { return w.v == v; }) ||
+         std::any_of(g_byParts.begin(), g_byParts.end(), [&](const PartsBuild& b) { return b.v == v; }) ||
          std::any_of(g_jobs.begin(), g_jobs.end(), [&](const FitJob& j) { return j.v == v; }) ||
          std::any_of(g_recheck.begin(), g_recheck.end(), [&](const Recheck& r) { return r.v == v; });
 }
@@ -1647,7 +1685,223 @@ namespace
 {
 void burstTick(double now); // (with watchDrive, below)
 void rollTick(double now);
+
+// How much of a look's whole part list is on a car.
+struct Fit
+{
+  std::vector<uint32_t> missing;
+  std::vector<int> closed;             // each missing part's slot: 1 closed, 0 open, -1 can't be read
+  int wanted = 0, others = 0;          // the parts counted; what's on the car besides the list
+  uint32_t livery = 0;
+  bool liveryOn = false;
+  std::string leftOut, text;           // for the log
+};
+
+// ON: the car's own part list. A part is on when that list has it or the game's own slot reader finds it in its slot
+// (paint isn't always in the list). Two kinds of part the game leaves off its own cars too aren't missing: a part that is
+// only a set of other parts (the game puts those on, never the set), and a part whose slot is closed with nothing on the
+// list to open it.
+Fit fitOf(const Vehicle& v, const Look& look, const std::vector<uint32_t>& on)
+{
+  Fit f;
+  for (const auto& sp : look.parts)
+    if (sp.first == kLiverySlot)
+      f.livery = sp.second;
+  // (An undercover car has none: the parts alone say whether it's whole.)
+  f.liveryOn = look.plain || (f.livery && std::find(on.begin(), on.end(), f.livery) != on.end());
+  std::vector<uint32_t> notOn, slots;
+  int sets = 0, shut = 0;
+  std::string shutText;
+  for (uint32_t p : look.whole)
+  {
+    if (vparts::isSet(p))
+    {
+      ++sets;
+      continue;
+    }
+    ++f.wanted;
+    if (std::find(on.begin(), on.end(), p) != on.end())
+      continue;
+    const uint32_t slot = slotOf(p);
+    uint32_t cur = 0;
+    if (slot && vparts::slotItem(v, slot, &cur) && cur == p)
+      continue;
+    notOn.push_back(p);
+    slots.push_back(slot);
+  }
+  const std::vector<uint32_t> opens = vparts::opened(look.whole);
+  const std::vector<int> closed = vparts::slotsClosed(v, slots);
+  for (size_t k = 0; k < notOn.size(); ++k)
+  {
+    if (closed[k] == 1 && std::find(opens.begin(), opens.end(), slots[k]) == opens.end())
+    {
+      if (++shut <= 8)
+        shutText += core::fmt(" %08X", notOn[k]);
+      --f.wanted;
+      continue;
+    }
+    f.missing.push_back(notOn[k]);
+    f.closed.push_back(closed[k]);
+  }
+  if (sets || shut)
+    f.leftOut = core::fmt(" (not counted, the game leaves them off too: %d set(s) of parts, %d part(s) for a "
+                          "closed slot the list doesn't open%s%s)",
+                          sets, shut, shut ? ":" : "", shutText.c_str());
+  for (uint32_t p : on)
+    if (std::find(look.whole.begin(), look.whole.end(), p) == look.whole.end())
+      ++f.others;
+  for (size_t k = 0; k < f.missing.size() && k < 24; ++k)
+    f.text += core::fmt(" %08X", f.missing[k]);
+  return f;
 }
+
+// The paint a car ends up with, by the game's own colour of the part in its first paint slot (from the car's part list:
+// the slot natives say a painted slot is empty). LISTED: it's the list's.
+std::string paintOf(const Look& look, const std::vector<uint32_t>& on, bool* listed = nullptr)
+{
+  if (listed)
+    *listed = false;
+  for (uint32_t p : on)
+    if (slotOf(p) == kPrimaryPaintSlot)
+    {
+      int rgb[3] = {-1, -1, -1};
+      paintRgb(p, rgb);
+      const bool ours = std::find(look.whole.begin(), look.whole.end(), p) != look.whole.end();
+      if (listed)
+        *listed = ours;
+      return core::fmt("; paint %08X (%d,%d,%d)%s", p, rgb[0], rgb[1], rgb[2], ours ? ", the list's" : ", NOT the list's");
+    }
+  return "; no paint part in its first paint slot";
+}
+
+// Nothing on an undercover car may give it away: the parts it has besides the list's, and whether its lights are there.
+void logUnlisted(const Vehicle& v, const char* name, const Look& look, const std::vector<uint32_t>& on)
+{
+  std::string more;
+  int n = 0;
+  for (uint32_t p : on)
+    if (std::find(look.whole.begin(), look.whole.end(), p) == look.whole.end() && ++n <= 12)
+      more += core::fmt(" %08X[%08X]", p, slotOf(p));
+  core::log("fleet: undercover %s: livery slot %08X, light patterns %s, not on the list:%s", name, liveryOf(v),
+            elights::lightBar(v) == 1 ? "there" : "NOT there", more.empty() ? " nothing" : more.c_str());
+}
+
+// The first car in g_byParts, one step. One car at a time: the next one waits its turn (out of sight, as they all are
+// while they're built), and so does this one for a saved look going on.
+void partsStep(double now)
+{
+  while (!g_byParts.empty() && !game::exists(g_byParts.front().v))
+    g_byParts.erase(g_byParts.begin());
+  if (g_byParts.empty() || !g_jobs.empty() || !g_recheck.empty())
+    return;
+  PartsBuild& b = g_byParts.front();
+  if (now < b.at)
+    return;
+  if (b.since == 0)
+    b.since = now;
+  const std::vector<uint32_t> on = vparts::list(b.v);
+  // A car just made can't be read for a moment, and the game's parts are still being looked up right after a start.
+  if ((on.empty() || !vparts::ready()) && now - b.since < 6.0)
+  {
+    b.at = now + 0.1;
+    return;
+  }
+  const Fit f = fitOf(b.v, b.look, on);
+  if (b.rounds == 0)
+    b.first = f.missing.size();
+  // (A car just made can refuse everything for a moment: rounds that got nothing on at all aren't counted as stuck.)
+  else
+    b.same = f.missing == b.missing && f.missing.size() < b.first ? b.same + 1 : 0;
+  b.missing = f.missing;
+  const bool stuck = on.empty() || b.same >= 3 || b.rounds >= 12;
+  // What the game rolled for the car can still be going on when the first round takes it off.
+  std::vector<uint32_t> things;
+  for (uint32_t p : on)
+    if (std::find(b.look.whole.begin(), b.look.whole.end(), p) == b.look.whole.end() && ownersThing(slotOf(p)))
+      things.push_back(p);
+  if (b.rounds && ((f.missing.empty() && (things.empty() || b.rounds >= 4)) || stuck))
+  {
+    if (!stuck && now - b.putAt < 1.0) // whole: looked at once more when the game has had a second to show it
+    {
+      b.at = b.putAt + 1.0;
+      return;
+    }
+    bool painted = false;
+    const std::string paint = paintOf(b.look, on, &painted);
+    // (Vans may have no paint on their list.)
+    painted = painted || std::none_of(b.look.whole.begin(), b.look.whole.end(),
+                                      [](uint32_t p) { return slotOf(p) == kPrimaryPaintSlot; });
+    const bool good = f.liveryOn && painted && f.missing.size() * 8 <= b.look.whole.size();
+    core::log("fleet: %s for %s part by part, %d round(s) in %.1f s: %d of %d parts on, livery %08X %s, %d other parts%s%s%s%s",
+              b.model.name, b.dept.c_str(), b.rounds, now - b.since, f.wanted - int(f.missing.size()), f.wanted, f.livery,
+              f.liveryOn ? "on" : "NOT on", f.others, paint.c_str(), f.leftOut.c_str(),
+              f.missing.empty() ? "" : "; left out:", f.text.c_str());
+    if (b.look.plain)
+      logUnlisted(b.v, b.model.name, b.look, on);
+    const PartsBuild done = b;
+    g_byParts.erase(g_byParts.begin());
+    if (good)
+      return noteLivery(liveryOf(done.v));
+    core::log("fleet: that isn't their car: the same list as a preset instead (it may stop and go when an officer drives it)");
+    if (dressPreset(done.v, done.model, done.look, done.dept, done.uniform))
+      return;
+    if (done.look.plain)
+      dressPlain(done.v, done.model, done.look);
+    else
+      dressOld(done.v, done.model, &done.look, done.dept, done.uniform);
+    return;
+  }
+  // A round, all of it in one frame, as a preset does it: the game rebuilds the car once for all the changes in a frame.
+  // First what isn't on the list comes off (whatever the game rolled for a car somebody owns: trim, stickers, a dealer's
+  // banner). In later rounds only stickers and the like: by then the parts a set of the list puts on are there too, and
+  // those aren't on the list themselves.
+  const bool remove = game::has(kRemoveModItem);
+  int off = 0, put = 0;
+  if (b.rounds == 0)
+  {
+    b.putAt = now;
+    for (uint32_t p : on)
+      if (remove && std::find(b.look.whole.begin(), b.look.whole.end(), p) == b.look.whole.end())
+        vh::invoke<void>(kRemoveModItem, b.v, uint64_t(p)), ++off;
+  }
+  else if (remove)
+    for (uint32_t p : things)
+      vh::invoke<void>(kRemoveModItem, b.v, uint64_t(p)), ++off;
+  std::string slots;
+  const int reopened = vparts::openSlots(b.v, b.look.whole, &slots);
+  // Then the list: the parts that open a slot first, the paint last. The sets once (the game puts their parts on).
+  std::vector<uint32_t> todo = f.missing;
+  if (b.rounds == 0)
+    for (uint32_t p : b.look.whole)
+      if (vparts::isSet(p))
+        todo.push_back(p);
+  auto order = [](uint32_t p) {
+    return !vparts::opened({p}).empty() ? 0 : isPaintSlot(slotOf(p)) ? 2 : 1;
+  };
+  std::vector<std::pair<int, uint32_t>> sorted;
+  for (uint32_t p : todo)
+    sorted.push_back({order(p), p});
+  std::stable_sort(sorted.begin(), sorted.end(), [](const auto& x, const auto& y) { return x.first < y.first; });
+  for (const auto& o : sorted)
+  {
+    const uint32_t p = o.second, slot = slotOf(p);
+    uint32_t cur = 0;
+    if (b.rounds && slot && !vparts::slotItem(b.v, slot, &cur))
+      cur = partIn(b.v, slot);
+    if (cur && cur != p && remove)
+      vh::invoke<void>(kRemoveModItem, b.v, uint64_t(cur));
+    // The game's own add doesn't wait for the part's model; the fit native can, so it only gets the few that are left,
+    // every other round.
+    if (!((b.rounds % 2 == 0 || sorted.size() > 12) && vparts::add(b.v, p)) && game::has(kAddModItem))
+      fitItem(b.v, p);
+    ++put;
+  }
+  core::log("fleet: %s for %s, round %d: %d part(s) off, %d on; %d closed slot(s) opened%s", b.model.name, b.dept.c_str(),
+            b.rounds + 1, off, put, std::max(0, reopened), slots.c_str());
+  ++b.rounds;
+  b.at = now + 0.4;
+}
+} // namespace
 
 void upkeep(double now)
 {
@@ -1655,6 +1909,7 @@ void upkeep(double now)
   rollTick(now);
   keysTick(now);
   previewTick();
+  partsStep(now);
   // Cars given a whole part list as one preset: is it on? The car's own part list says (the game's list, else the
   // native's). The livery tells the department's car from the model's default (what the preset native falls back
   // to when it doesn't know a number).
@@ -1682,67 +1937,14 @@ void upkeep(double now)
       ++i;
       continue;
     }
-    uint32_t livery = 0;
-    for (const auto& sp : w.look.parts)
-      if (sp.first == kLiverySlot)
-        livery = sp.second;
-    // A part is on when the car's part list has it or the game's own slot reader finds it in its slot (paint isn't
-    // always in the list). Two kinds of part the game leaves off its own cars too aren't missing: a part that is
-    // only a set of other parts (the game puts those on, never the set), and a part whose slot is closed with
-    // nothing on the list to open it.
-    std::vector<uint32_t> missing, notOn, notOnSlots;
-    std::vector<int> missingClosed; // each missing part's slot: 1 closed, 0 open, -1 can't be read
-    const std::vector<uint32_t> opens = vparts::opened(w.look.whole);
-    int sets = 0, shut = 0, wanted = 0;
-    std::string shutText;
-    for (uint32_t p : w.look.whole)
-    {
-      if (vparts::isSet(p))
-      {
-        ++sets;
-        continue;
-      }
-      ++wanted;
-      if (std::find(on.begin(), on.end(), p) != on.end())
-        continue;
-      const uint32_t slot = slotOf(p);
-      uint32_t cur = 0;
-      if (slot && vparts::slotItem(w.v, slot, &cur) && cur == p)
-        continue;
-      notOn.push_back(p);
-      notOnSlots.push_back(slot);
-    }
-    const std::vector<int> closed = vparts::slotsClosed(w.v, notOnSlots);
-    for (size_t k = 0; k < notOn.size(); ++k)
-    {
-      if (closed[k] == 1 && std::find(opens.begin(), opens.end(), notOnSlots[k]) == opens.end())
-      {
-        if (++shut <= 8)
-          shutText += core::fmt(" %08X", notOn[k]);
-        --wanted;
-        continue;
-      }
-      missing.push_back(notOn[k]);
-      missingClosed.push_back(closed[k]);
-    }
-    const std::string leftOut =
-        sets || shut ? core::fmt(" (not counted, the game leaves them off too: %d set(s) of parts, %d part(s) for a "
-                                 "closed slot the list doesn't open%s%s)",
-                                 sets, shut, shut ? ":" : "", shutText.c_str())
-                     : std::string();
-    int others = 0;
-    for (uint32_t p : on)
-      if (std::find(w.look.whole.begin(), w.look.whole.end(), p) == w.look.whole.end())
-        ++others;
-    std::string text;
-    for (size_t k = 0; k < missing.size() && k < 24; ++k)
-    {
-      char b[16];
-      std::snprintf(b, sizeof b, " %08X", missing[k]);
-      text += b;
-    }
+    const Fit fit = fitOf(w.v, w.look, on);
+    const uint32_t livery = fit.livery;
+    const std::vector<uint32_t>& missing = fit.missing;
+    const std::vector<int>& missingClosed = fit.closed; // each missing part's slot: 1 closed, 0 open, -1 can't be read
+    const int wanted = fit.wanted, others = fit.others;
+    const std::string &leftOut = fit.leftOut, &text = fit.text;
     // (An undercover car has none: the parts alone say whether the game took the list.)
-    const bool liveryOn = w.look.plain || (livery && std::find(on.begin(), on.end(), livery) != on.end());
+    const bool liveryOn = fit.liveryOn;
     if (on.empty())
     {
       core::log("fleet: %s for %s: its parts can't be read; left as the game dressed it", w.model.name, w.dept.c_str());
@@ -1813,34 +2015,13 @@ void upkeep(double now)
     }
     else
     {
-      // The paint the car ends up with, by the game's own colour of the part in its first paint slot (from the
-      // car's part list: the slot natives say a painted slot is empty).
-      std::string paintText = "; no paint part in its first paint slot";
-      for (uint32_t p : on)
-        if (slotOf(p) == kPrimaryPaintSlot)
-        {
-          int rgb[3] = {-1, -1, -1};
-          paintRgb(p, rgb);
-          const bool listed = std::find(w.look.whole.begin(), w.look.whole.end(), p) != w.look.whole.end();
-          paintText = core::fmt("; paint %08X (%d,%d,%d)%s", p, rgb[0], rgb[1], rgb[2],
-                                listed ? ", the list's" : ", NOT the list's");
-          break;
-        }
+      const std::string paintText = paintOf(w.look, on);
       core::log("fleet: %s for %s is the game's own build after %d round(s): %d of %d parts on, livery %08X on, %d other "
                 "parts%s%s%s%s",
                 w.model.name, w.dept.c_str(), w.rounds, wanted - int(missing.size()), wanted, livery, others,
                 paintText.c_str(), leftOut.c_str(), missing.empty() ? "" : "; still left out:", text.c_str());
       if (w.look.plain)
-      {
-        // Nothing on it may give it away: the parts it has besides the list's, and whether its lights are there.
-        std::string more;
-        int n = 0;
-        for (uint32_t p : on)
-          if (std::find(w.look.whole.begin(), w.look.whole.end(), p) == w.look.whole.end() && ++n <= 12)
-            more += core::fmt(" %08X[%08X]", p, slotOf(p));
-        core::log("fleet: undercover %s: livery slot %08X, light patterns %s, not on the list:%s", w.model.name,
-                  liveryOf(w.v), elights::lightBar(w.v) == 1 ? "there" : "NOT there", more.empty() ? " nothing" : more.c_str());
-      }
+        logUnlisted(w.v, w.model.name, w.look, on);
       // What's in the slot of each part that never went on, whether its slot is closed, and both colours for a paint.
       for (size_t k = 0; k < missing.size(); ++k)
       {
@@ -2615,6 +2796,29 @@ bool footSpot(Vector3 around, Vector3* out)
   return false;
 }
 
+// A place on foot 15-30 m behind you (or round a corner) that isn't on screen: a partner put there walks up
+// rather than appearing at your side. FALSE when none of a few tries is out of view.
+bool hiddenSpot(Vector3* out)
+{
+  const Ped self = game::me();
+  for (int k = 0; k < 10; ++k)
+  {
+    const float side = core::randFloat(-1.f, 1.f) * 14.f, back = -core::randFloat(15.f, 30.f);
+    Vector3 spot;
+    if (!footSpot(game::offset(self, side, back, 0.f), &spot))
+      continue;
+    float sx = 0, sy = 0;
+    const bool seen = game::screenPos(game::vec(spot.x, spot.y, spot.z + 1.f), &sx, &sy) && sx > 0.f && sx < 1.f &&
+                      sy > 0.f && sy < 1.f;
+    if (!seen && game::dist2d(spot, game::pos(self)) > 10.f)
+    {
+      *out = spot;
+      return true;
+    }
+  }
+  return false;
+}
+
 bool onHighway(Vector3 node)
 {
   // The road's own speed limit (each road node carries one: _GET_ROAD_NODE_SPEED_LIMIT, VISE): 55 mph and up is a
@@ -2823,16 +3027,9 @@ void dressPlain(const Vehicle& car, const Model& m, const Look& look)
 // car to the police spec, takes off every part the list doesn't have (the stickers and trim it rolled when it made the
 // car among them) and adds the rest itself, as it does with a preset of its own. upkeep looks at the car a moment later
 // and dresses it the older way if the game didn't take the list. FALSE: no such list, or the game made no preset of it.
-// lpdfr.ini whole_car_presets = 0 turns it off (straight to the older way), should the game ever object to it.
-bool dressWhole(const Vehicle& car, const Model& m, const Look& look, const std::string& dept, const std::string& uniform)
+bool dressPreset(const Vehicle& car, const Model& m, const Look& look, const std::string& dept, const std::string& uniform)
 {
-  if (g_wholePresets < 0)
-  {
-    core::Ini ini;
-    ini.load(core::iniPath());
-    g_wholePresets = ini.geti("whole_car_presets", 1) != 0 ? 1 : 0;
-  }
-  if (!g_wholePresets || !look.spec || look.whole.empty())
+  if (!look.spec || look.whole.empty())
     return false;
   const uint32_t own = game::makePreset(look.spec, look.whole);
   if (!own)
@@ -2853,6 +3050,33 @@ bool dressWhole(const Vehicle& car, const Model& m, const Look& look, const std:
                                   .c_str(),
             slots.c_str());
   g_whole.push_back({car, m, look, dept, uniform, core::now() + 1.0, own});
+  return true;
+}
+
+// A whole part list onto a car, the way lpdfr.ini's whole_car_presets says: 0 part by part (PartsBuild has why; the
+// preset is there if a car doesn't come out right), 1 as a preset, 2 the older way. FALSE: the older way it is.
+bool dressWhole(const Vehicle& car, const Model& m, const Look& look, const std::string& dept, const std::string& uniform,
+                Dress how = Dress::AsSet)
+{
+  if (g_wholePresets < 0)
+  {
+    core::Ini ini;
+    ini.load(core::iniPath());
+    g_wholePresets = std::max(0, std::min(2, ini.geti("whole_car_presets", 0)));
+  }
+  if (how == Dress::AsSet)
+    how = g_wholePresets == 1 ? Dress::Preset : g_wholePresets == 2 ? Dress::Slots : Dress::Parts;
+  if (how == Dress::Preset)
+    return dressPreset(car, m, look, dept, uniform);
+  if (how != Dress::Parts || look.whole.empty())
+    return false;
+  PartsBuild b;
+  b.v = car, b.model = m, b.look = look, b.dept = dept, b.uniform = uniform;
+  b.at = core::now() + 0.1;
+  g_byParts.push_back(b);
+  vparts::ready(); // (asks for the game's parts to be looked up, if they aren't yet)
+  core::log("fleet: %s for %s part by part (%d parts, %d car(s) before it)", m.name, dept.c_str(), int(look.whole.size()),
+            int(g_byParts.size()) - 1);
   return true;
 }
 
@@ -2935,7 +3159,7 @@ Vehicle spawnUndercover(int i, int paint, Vector3 at, float heading)
 }
 
 Vehicle spawnVehicle(const std::vector<Model>& models, Vector3 at, float heading, const std::string& presetKey,
-                     const std::string& uniform)
+                     const std::string& uniform, Dress how)
 {
   Vehicle car;
   for (const Model& m : models)
@@ -2987,11 +3211,16 @@ Vehicle spawnVehicle(const std::vector<Model>& models, Vector3 at, float heading
       core::log("fleet: built from %s %d of %d for %s (%d parts, %d others)",
                 agencyBuild ? "the agency's own build" : "saved car", int(pickIndex) + 1, int(mine.size()),
                 presetKey.c_str(), int(pick->parts.size()), int(pick->extra.size()));
-    // A game recipe's whole car, as one preset.
-    if (!agencyBuild || !pick || !dressWhole(car, m, *pick, presetKey, uniform))
+    if (how == Dress::None)
+    {
+      core::log("fleet: %s left as the game made it", m.name);
+      return car;
+    }
+    // A game recipe's whole car.
+    if (!agencyBuild || !pick || !dressWhole(car, m, *pick, presetKey, uniform, how))
     {
       if (agencyBuild && pick && !pick->whole.empty())
-        core::log("fleet: the game made no preset of %s's part list (spec %08X): the model's preset and its slots", m.name,
+        core::log("fleet: %s's part list isn't put on as one (spec %08X): the model's preset and its slots", m.name,
                   pick->spec);
       dressOld(car, m, pick, presetKey, uniform);
     }
@@ -3002,6 +3231,23 @@ Vehicle spawnVehicle(const std::vector<Model>& models, Vector3 at, float heading
     return car;
   }
   return Vehicle{};
+}
+
+uint32_t partOn(const Vehicle& v, uint32_t slot)
+{
+  return game::exists(v) ? partIn(v, slot) : 0u;
+}
+
+bool fitPart(const Vehicle& v, uint32_t part, bool hard)
+{
+  if (!game::exists(v))
+    return false;
+  if (hard && vparts::ready() && vparts::add(v, part))
+    return true;
+  if (!game::has(kAddModItem))
+    return false;
+  fitItem(v, part);
+  return true;
 }
 
 Ped spawnPed(const std::vector<std::string>& models, Vector3 at, float heading)
@@ -3060,6 +3306,8 @@ struct Roller
   Vector3 at{}, way{};
   bool real = false;       // told to keep the real physics, not the cheap far-away one
   bool pushed = false;     // its speed was given back this frame (for the frame by frame line)
+  bool countOnly = false;  // the drive test: its speed isn't given back, only how often it was gone is counted
+  int gone = 0;
   int said = 0;
   double saidAt = -100;
 };
@@ -3110,11 +3358,13 @@ void rollTick(double now)
   }
   g_rollers.erase(std::remove_if(g_rollers.begin(), g_rollers.end(), [](const Roller& r) { return !game::exists(r.v); }),
                   g_rollers.end());
-  if (!g_keepRolling || !game::has(kForward))
+  if (!game::has(kForward))
     return;
   static int s_said = 0;
   for (Roller& r : g_rollers)
   {
+    if (!g_keepRolling && !r.countOnly)
+      continue;
     r.pushed = false;
     const Ped driver = game::driverOf(r.v);
     if (!game::exists(driver) || driver == game::me() || game::isPlayer(driver) || game::dead(driver) || held(r.v) ||
@@ -3159,6 +3409,12 @@ void rollTick(double now)
       continue;
     if ((game::has(kHalted) && (vh::invoke<uint64_t>(kHalted, r.v) & 0xFF) != 0) || inFrontOf(r.v, at, r.way))
     {
+      rolling::leave(r.s);
+      continue;
+    }
+    if (r.countOnly)
+    {
+      ++r.gone;
       rolling::leave(r.s);
       continue;
     }
@@ -3287,6 +3543,19 @@ void keepRolling(const Vehicle& v)
 {
   if (game::exists(v) && !rollerOf(v))
     g_rollers.push_back({v});
+}
+
+void countOnly(const Vehicle& v)
+{
+  keepRolling(v);
+  if (Roller* r = rollerOf(v))
+    r->countOnly = true, r->gone = 0;
+}
+
+int timesGone(const Vehicle& v)
+{
+  const Roller* r = rollerOf(v);
+  return r ? r->gone : 0;
 }
 
 bool driveStraight(const Ped& driver, const Vehicle& car, Vector3 at, float speed)

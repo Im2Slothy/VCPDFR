@@ -10,9 +10,9 @@
 # Run ./build-mingw.sh first.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VH_VERSION=0.27.1
-VH_ZIP_SHA=37d386ba9ffe739c5cccdfa72eb494ab686b62d46a0b8bbb6450a3e4cd57e15d
-VH_DLL_SHA=a14609433e11a1ed94643b05dbdca4d6532ffb1a6c8bb3133f79d75ada842acf
+VH_VERSION=0.36.0
+VH_ZIP_SHA=327f61c78a29b6a2cea4ffe23f5f874ee2fd238bcc43ca085907a323a97c41f0
+VH_DLL_SHA=89f57942e101234732946901a0f1a494d11836335d24a78bf91e06b7d124819a
 VERSION=$(sed -n 's/^#define MOD_VERSION "\(.*\)"/\1/p' src/core.h)
 OUT=build/package
 CACHE=build/vicehook-$VH_VERSION

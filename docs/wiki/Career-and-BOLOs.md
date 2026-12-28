@@ -37,6 +37,7 @@ your career. Criminals, BOLOs and other units work either way.
   | Plate reader | 10 stops |
   | Roadblocks | 10 pursuits |
   | K9 unit | 10 arrests |
+  | K9 partner | 15 arrests |
   | Air support | 15 pursuits |
   | SWAT | 20 calls |
 

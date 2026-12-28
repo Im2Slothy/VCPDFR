@@ -54,6 +54,11 @@ LPDFR is licensed under **GPL-3.0-or-later** (see `LICENSE`). It builds on the w
   GPL-3.0): the police modules every patrol car carries (siren speaker, scanner, radio, light set), as found in
   game, used with the roof light bar to build a police car of a model the game has no police build for (Watson
   Bay's Bison 900).
+- **Wraith ARS 2X** by WolfKnight ([WolfKnight98/wk_wars2x](https://github.com/WolfKnight98/wk_wars2x), MIT,
+  `licenses/WraithARS2X-LICENSE.txt`): the second look of the radar and the plate reader. Its layout, colours, panel
+  pictures and sounds are the original's, drawn by LPDFR's own code (`src/wraithart.h`). The letters come from **Heebo**,
+  **Segment7** and **Barlow Condensed** (SIL Open Font License 1.1, `licenses/Fonts-OFL.txt`). The plates are LPDFR's own
+  drawing of a Leonida plate.
 - Kerosene's wardrobe research and Viper's NPC list: the Highway Patrol's state troopers, two models the game has
   no name for (CA1803977EEBCB17, B647837703BBC0BB).
 - Station positions: the community map at [map.gtadb.org](https://map.gtadb.org) (CC BY 4.0).

@@ -4,6 +4,7 @@
 #include "ui.h"
 #include "careerrules.h"
 #include "chargelist.h"
+#include "sobrietyrules.h"
 
 namespace persona
 {
@@ -87,6 +88,11 @@ struct Conduct
   std::vector<std::string> found; // what you found on them or in their car
   std::string call;               // what the call they were part of was about, as a charge
   bool driver = false, hurtSomeone = false, killedSomeone = false, hurtOfficer = false;
+  // The field sobriety test, and what came of it. (On file as a DUI when they were driving and failed it, unless the
+  // breathalyzer said otherwise.)
+  sobrietyrules::Result fieldTest = sobrietyrules::Result::None;
+  bool failedDriving = false, breathUnder = false;
+  bool drunkDriving() const { return dui || (failedDriving && !breathUnder); }
 };
 Conduct& conduct(const Ped& p);
 // What happened put on file, without what you added (empty: nothing).
@@ -160,8 +166,9 @@ std::string charge(const Ped& p);
 int grounds(const Ped& p, std::string* why);
 void dealt(const Ped& p, Deal d);
 void left(const Ped& p); // they've gone: nobody to talk to any more
-// The suspects are dealt with, but there's a statement to take or a scene to look over and you're still there.
+// The suspects are dealt with, but there's someone to question or a scene to look over, and you haven't left (caserules.h).
 bool unfinished(double now);
+bool wayBack(Vector3* at); // there's more to do at the scene: where that is
 bool worked(); // you've taken a statement
 void debrief();
 void clear();
@@ -322,6 +329,10 @@ void runOnScreen(const Ped& p);
 std::vector<Ped> custodyOnFoot();
 // Those sitting in your vehicle.
 std::vector<Ped> custodyInCar();
+// Those nobody has in hand: waiting on foot (you neither hold them by the arm nor told them to follow), or sitting in the
+// car you got out of.
+std::vector<Ped> leftBehind();
+void waitHere(const Ped& p); // a prisoner stands and waits, without a word
 void bookAll();
 Ped interactionTarget();
 // On foot beside the car of someone you stopped or arrested (and out of it): that person (car set), else none.
@@ -340,6 +351,8 @@ struct ContextAction
   std::function<void()> run;
 };
 std::vector<ContextAction> contextActions(const Ped& p);
+// Someone running from you, with your weapon on them: the Context button orders them to give up (they have no panel).
+void offerSurrender(const Ped& p);
 // What an officer would do next with this person, from what you know so far (up to three, best first),
 // each with why: "Arrest: active warrant", "Run the plate", "Breathalyzer (smells of alcohol)"...
 struct Suggestion
@@ -408,6 +421,7 @@ std::vector<Person> people();
 bool demandSurrender(const Ped& p);
 void addRows(ui::Items& items);
 std::string hudLine(uint32_t* color);
+bool wrappingUp(); // the suspects are dealt with, the case is still open
 // The call for the status bar: 0 none, 1 waiting for you, 2 en route, 3 on scene; its title, how far, where, Code 3.
 int status(std::string* title, float* distance, std::string* where, bool* code3);
 int definitionCount();
@@ -459,6 +473,8 @@ void requestUnits();
 bool demandSurrender(const Ped& p);
 // Brought down (a K9 caught them): they give up now.
 bool forceSurrender(const Ped& p);
+// A dog has them on the ground (dogs.cpp): they give up there. FALSE: they weren't running from you any more.
+bool broughtDown(const Ped& by, const Ped& p);
 // OFFICER (you, too) brings a runner down, who gives up there and is cuffed on the ground (arrestscene.cpp). FALSE: not
 // from here. Ends in contacts::arrest, which is for the caller to see to.
 bool tackle(const Ped& officer, const Ped& p);
@@ -533,6 +549,9 @@ void book(const Ped& p, const char* how); // booked without riding in its car
 bool escort(const Vehicle& ambulance, const std::vector<Ped>& patients); // follow this ambulance to hospital
 // TRUE for someone the transport unit has taken over (contacts leaves them alone).
 bool carrying(const Ped& p);
+bool loading(const Ped& p); // ...and is walking to its car this moment, or getting in
+// The unit that stays with this prisoner takes them to jail, now that you've gone.
+void takeIn(const Ped& prisoner);
 void tick(double now);
 void clear();
 std::string hudLine();
@@ -615,11 +634,14 @@ void lock();
 bool on();
 // The car the radar is locked on (an empty handle when none).
 Vehicle locked();
+// Another size was chosen in the menu (wraith::size): kept, and both panels show for a moment.
+void sizeChanged();
 void clear();
 void reload();
 } // namespace radar
 
 // The automatic plate reader, on with the radar (platereader.cpp).
+struct Sized; // panelsize.h
 namespace platereader
 {
 extern bool enabled; // lpdfr.ini plate_reader
@@ -628,7 +650,7 @@ void start(); // the radar comes on, and goes off
 void stop();
 bool on();
 void scan(const Vehicle& mine, const std::vector<Vehicle>& around, double now); // the cars the radar has around you
-void draw(float x, float bottom, float w);
+void draw(const Sized& z, float x, float bottom, float w, bool sizing);
 void tick(double now); // the cars it had a hit on, marked until they're dealt with or gone
 bool marked(const Vehicle& v);
 // What it read off this car this shift. FALSE: it hasn't.
@@ -755,16 +777,16 @@ namespace records
 {
 void addPerson(const Ped& p);
 void addVehicle(const Vehicle& v, const Ped& driver);
-// The record exactly as dispatch read it out. Kept per car: by PLATE when given, else by the vehicle handle.
+// The record exactly as dispatch read it out. Kept per car (two cars can carry the same plate), else per PLATE.
 void addVehicleRecord(const persona::VehicleRecord& r, const Vehicle& v = Vehicle{}, const std::string& plate = std::string());
 void open();
 // What's typed is in the name, letter for letter or word by word (nothing typed: always).
 bool matches(const std::string& name, const std::string& typed);
 // The people or the cars run this shift that match, under a heading. Returns how many.
 int rows(ui::Items& items, const std::string& heading, const std::string& typed, bool people);
-// What came back for someone or a plate. FALSE: not run yet.
+// What came back for someone or a car. FALSE: not run yet.
 bool person(const Ped& p, std::string* value, std::string* detail, bool* flagged);
-bool plate(const std::string& plate, std::string* value, std::string* detail, bool* flagged);
+bool car(const Vehicle& v, std::string* value, std::string* detail, bool* flagged);
 }
 
 namespace uniform
@@ -827,6 +849,7 @@ void dismissUnit(const Ped& p);
 // A medic for this person in particular (dead, hurt or not). A prisoner then goes to hospital with a police escort.
 void medic(const Ped& p);
 bool medicHas(const Ped& p);     // your prisoner, on the way to hospital with the ambulance
+bool medicsWith(const Ped& p);   // anyone: a medic is seeing to them, or has them aboard
 bool medicWaiting(const Ped& p); // asked for, not seen to yet
 bool pronounced(const Ped& p);   // the medics couldn't bring them back: it's the coroner's now
 std::vector<Ped> medicPrisoners(); // your prisoners still waiting for, or with, the medics
@@ -849,6 +872,10 @@ int requestPursuit(int cars);
 bool requestAirSearch();
 // Where your air unit is (FALSE when none is up and working).
 bool airPosition(Vector3* out);
+bool airUnit(Vehicle* heli); // the helicopter itself (FALSE: none is with you)
+bool trouble();              // somebody runs, shoots or fights
+// Four fingers up (codefour.cpp): the air unit goes home and the police units still on the way turn round. How many did.
+int codeFour();
 // TRUE when your air unit sees this person: within RANGE m of the helicopter and nothing in between.
 bool airSees(const Ped& p, float range);
 // TRUE when one of your police units on the ground sees this person: close by, or further off with nothing in between.
@@ -864,7 +891,8 @@ int emsCount();
 std::vector<Ped> officers();
 // A police unit on scene takes your prisoners instead of a transport car: its car, an officer to drive and escort,
 // and the rest of its crew. The unit leaves backup duty (the transport looks after them from now on).
-bool lendForTransport(Vehicle* car, Ped* driver, std::vector<Ped>* partners);
+// with: only the unit that stays with this prisoner.
+bool lendForTransport(Vehicle* car, Ped* driver, std::vector<Ped>* partners, const Ped& with = Ped{});
 // A backup officer who caught a runner cuffs them (the game's arrest move): they're then in your custody.
 void takeIntoCustody(const Ped& officer, const Ped& suspect);
 // Someone gave up with nobody at them: the nearest officer within RANGE m goes and cuffs them, and brings them to you.
@@ -872,6 +900,9 @@ void takeIntoCustody(const Ped& officer, const Ped& suspect);
 bool cuffFor(const Ped& suspect, float range);
 bool seeingTo(const Ped& p);  // an officer is on the way to them, cuffing them or walking them back to you
 bool escorting(const Ped& p); // the last of those
+// A prisoner you walk away from: one of your units stays with them (backup_guard = 1).
+bool canWatch(const Ped& p); // a unit is there that could
+bool watching(const Ped& p); // one does
 // Your car standing by the road with you near it: units pull up in a line behind it (none: an empty handle).
 Vehicle parkedCar();
 // How far behind it (middle to middle) the first place in that line is for CAR.
@@ -905,10 +936,35 @@ void track();
 void dismiss();
 bool onScene();
 bool busy();
+Vehicle carHere(); // the car of someone you stopped, close by: the one a dog would sniff
 void addRows(ui::Items& items);
 void tick(double now);
 void clear();
 } // namespace k9
+
+namespace k9partner
+{
+// Your own police dog (k9partner.cpp): it comes along every shift, rides in the back of your car, walks at your side,
+// sniffs cars and people and brings runners down. Unlocked in career mode.
+extern bool enabled; // it joins you at the start of every shift
+void load();
+void saveSettings();
+bool present();
+Ped ped();
+std::string name();
+void bring();
+void sendHome();
+// What you tell it (the menu, the prompt and the voice commands).
+void sendAfter(); // the runner, or whoever is fighting you
+void sniff();     // the car you stopped, or the person
+void stay();
+void heel();
+void pet();
+void addRows(ui::Items& items);
+void settingsRows(ui::Items& items);
+void tick(double now);
+void clear();
+} // namespace k9partner
 
 namespace tactics
 {

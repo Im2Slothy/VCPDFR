@@ -780,16 +780,22 @@ void open()
               if (g_unlocks)
               {
                 items.push_back(ui::section("Equipment and units"));
-                for (int i = 0; i < int(Kit::Count); ++i)
-                {
-                  if (Kit(i) == Kit::Undercover)
-                    items.push_back(ui::section("Undercover cars"));
-                  const careerrules::Issue& k = careerrules::issue(Kit(i));
-                  if (unlocked(Kit(i)))
+                const auto kit = [&](Kit one) {
+                  const careerrules::Issue& k = careerrules::issue(one);
+                  if (unlocked(one))
                     text(k.name, "Unlocked", k.gives, ui::kGreen);
                   else
-                    lockedRows(items, {Kit(i)});
+                    lockedRows(items, {one});
+                };
+                for (int i = 0; i < int(Kit::Undercover); ++i)
+                {
+                  kit(Kit(i));
+                  if (Kit(i) == Kit::K9)
+                    kit(Kit::K9Partner);
                 }
+                items.push_back(ui::section("Undercover cars"));
+                for (int i = 0; i < careerrules::kUndercover; ++i)
+                  kit(careerrules::undercover(i));
               }
               items.push_back(ui::section("Certifications"));
               for (int i = 0; i < int(Cert::Count); ++i)

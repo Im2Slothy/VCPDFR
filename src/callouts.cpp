@@ -204,7 +204,7 @@ event=arrive -> radio:All units, shots fired in {district}. Use caution.
 [drunk]
 title=Drunk and disorderly
 details=An intoxicated person is shouting at passers-by.
-on_scene=Check how drunk they are: a breathalyzer test is in the Talk menu.
+on_scene=Check how drunk they are: a field sobriety test and a breathalyzer are in the Talk menu.
 kind=single
 comply=60
 flee=15
@@ -898,6 +898,7 @@ struct Suspect
   const char* outcome = nullptr;
   double farSince = 0, nextAim = 0;
   bool yields = false; // still driving, and will pull over for your lights or your signal
+  double nextWait = 0; // told to go on waiting for you
   double behindSince = 0;
 };
 
@@ -923,6 +924,7 @@ struct Call
   Vector3 scene{};
   float sceneHeading = 0.f;
   int sceneBlip = 0;
+  bool routedBack = false; // the way back to the scene was put on the map
   std::vector<uint64_t> pedModels, carModels; // what people and cars look like around here
   // Their models are asked for on the way there, so making them doesn't hold up LPDFR's script (and the HUD it draws).
   bool castChosen = false, castLoaded = false;
@@ -1263,6 +1265,9 @@ Vector3 focus()
       return game::pos(s.ped);
   if (g.atScene && (!g.spawned || def().kind == Kind::Script))
     return g.scene;
+  Vector3 back;
+  if (cases::wayBack(&back)) // everyone's dealt with, and there's more to do there
+    return back;
   return game::pos(game::me());
 }
 
@@ -1371,6 +1376,8 @@ void releaseAll()
   if (game::exists(g.victim) && !contacts::known(g.victim))
   {
     game::ignoreWorld(g.victim, false);
+    if (!game::dead(g.victim) && !game::inVehicle(g.victim) && !game::ragdoll(g.victim) && !backup::medicsWith(g.victim))
+      game::wander(g.victim); // (no longer waiting for you)
     game::release(g.victim);
   }
   g = Call{};
@@ -2119,8 +2126,10 @@ void act(Suspect& s, Act a)
     else
     {
       game::clearTasks(s.ped, false);
+      game::ignoreWorld(s.ped, true); // (nothing in the street sends them off before you've talked to them)
       game::turnToFace(s.ped, self);
       game::standStill(s.ped, 30000);
+      s.nextWait = core::now() + 20.0;
     }
     break;
   case Act::Flee:
@@ -2167,6 +2176,32 @@ void resolve(Suspect& s, const char* outcome)
   core::log("callout suspect %s: %s", game::ref(s.ped).c_str(), outcome);
   emit("lpdfr.callout.suspect", core::fmt("{\"id\":%s,\"outcome\":%s}", jsonText(def().id).c_str(),
                                           jsonText(outcome).c_str()));
+}
+
+// Everyone's dealt with, and there's more to do where it happened: marked while you're away from it, with a route once.
+void showWayBack()
+{
+  Vector3 at;
+  const bool back = cases::wayBack(&at);
+  const float d = back ? game::dist2d(at, game::pos(game::me())) : 0.f;
+  if (back && d > 45.f && !g.sceneBlip)
+  {
+    g.sceneBlip = game::blipAdd(at, "blip_style_friendly", "blip_npc_target");
+    game::blipColour(g.sceneBlip, {"color_green"});
+    if (d > 120.f && !g.routedBack && !game::exists(game::myVehicle()))
+    {
+      g.routedBack = g_waypoint = true;
+      g_waypointAt = at;
+      game::setWaypoint(at);
+    }
+    core::log("callout: the scene is %.0f m off: marked", d);
+  }
+  else if (!back || d < 18.f)
+  {
+    game::blipRemove(g.sceneBlip);
+    if (g.routedBack)
+      dropWaypoint();
+  }
 }
 
 void complete()
@@ -3220,6 +3255,13 @@ void tick(double now)
     // Stopped (by you, at gunpoint, after a chase): no longer fighting or running, whoever stopped them.
     if ((s.act == Act::Fight || s.act == Act::Flee) && contacts::isStopped(s.ped))
       s.act = Act::Comply;
+    // Waiting for you: they go on waiting until you've got to them (they used to walk off after half a minute).
+    if (s.act == Act::Comply && g.state == State::OnScene && now >= s.nextWait && !contacts::isStopped(s.ped) &&
+        !game::inVehicle(s.ped) && !game::ragdoll(s.ped))
+    {
+      s.nextWait = now + 20.0;
+      game::standStill(s.ped, 30000);
+    }
     if (!s.blip)
       s.blip = game::blipAdd(game::pos(s.ped), "blip_style_heat_vehicle",
                              game::inVehicle(s.ped) ? "blip_car" : "blip_npc_target"); // back after a chase ended
@@ -3227,7 +3269,9 @@ void tick(double now)
     const float d = game::dist(at, here);
     game::blipMove(s.blip, at);
 
-    if (g.state == State::OnScene && d > 320.f && !contacts::isStopped(s.ped))
+    // (Someone told to wait stays put while you're after another: they aren't getting away.)
+    const float gone = s.act == Act::Comply && !game::inVehicle(s.ped) ? 700.f : 320.f;
+    if (g.state == State::OnScene && d > gone && !contacts::isStopped(s.ped))
     {
       if (s.farSince == 0)
         s.farSince = now;
@@ -3296,11 +3340,17 @@ void tick(double now)
   }
 
   // Over before you got there (every suspect dead, gone or caught): you were never on scene.
-  if (g.state == State::EnRoute && def().kind != Kind::Script && def().kind != Kind::Fire && !g.suspects.empty() &&
-      std::all_of(g.suspects.begin(), g.suspects.end(), [](const Suspect& s) { return s.resolved; }))
-    return complete();
+  // (Not with someone or something there that can still tell you what it was about.)
+  const bool dealtWith = !g.suspects.empty() &&
+                         std::all_of(g.suspects.begin(), g.suspects.end(), [](const Suspect& s) { return s.resolved; });
+  if (g.state == State::EnRoute && def().kind != Kind::Script && def().kind != Kind::Fire && dealtWith)
+  {
+    if (!cases::unfinished(now))
+      return complete();
+    showWayBack();
+  }
   // Accepted long ago, the people are there, and you went somewhere else: another unit takes it.
-  if (g.state == State::EnRoute && g.acceptedAt > 0 && now - g.acceptedAt > 600.0 && focusDistance() > 320.f &&
+  if (g.state == State::EnRoute && !dealtWith && g.acceptedAt > 0 && now - g.acceptedAt > 600.0 && focusDistance() > 320.f &&
       std::none_of(g.suspects.begin(), g.suspects.end(),
                    [](const Suspect& s) { return pursuit::involves(s.ped) || contacts::isStopped(s.ped); }))
   {
@@ -3324,7 +3374,9 @@ void tick(double now)
     }
   }
   const float sceneRange = drivers(def().kind) && !g.parked ? 60.f : 35.f;
-  if (g.state == State::EnRoute && focusDistance() < sceneRange)
+  // (The suspects caught on the way there: only the scene itself is left to arrive at.)
+  Vector3 toScene;
+  if (g.state == State::EnRoute && focusDistance() < sceneRange && (!dealtWith || cases::wayBack(&toScene)))
   {
     g.state = State::OnScene;
     g.onSceneAt = now;
@@ -3338,7 +3390,7 @@ void tick(double now)
                                                jsonText(def().id).c_str(), jsonText(g.title).c_str(), at.x, at.y, at.z,
                                                int(g.suspects.size())));
     }
-    if (!g.onScene.empty())
+    if (!g.onScene.empty() && !dealtWith)
       core::notify("%s", g.onScene.c_str());
     if (def().kind == Kind::Script)
     {
@@ -3357,7 +3409,7 @@ void tick(double now)
       core::notify("They're still driving. Get behind them with your lights on, or signal them to pull over.");
     if (game::exists(g.victim) && !game::isCop(g.victim))
     {
-      game::ignoreWorld(g.victim, false);
+      game::ignoreWorld(g.victim, cases::active()); // (they wait for you to talk to them)
       game::clearTasks(g.victim, false);
     }
   }
@@ -3383,7 +3435,11 @@ void tick(double now)
   bool all = true;
   for (const Suspect& s : g.suspects)
     all = all && s.resolved;
-  if (all && !cases::unfinished(now))
+  if (!all)
+    return;
+  if (cases::unfinished(now))
+    showWayBack();
+  else
     complete();
 }
 
@@ -3403,6 +3459,13 @@ bool pending()
 bool active()
 {
   return g.state == State::EnRoute || g.state == State::OnScene;
+}
+
+// Every suspect is dealt with and the call is still open: there's a case to finish (cases::unfinished).
+bool wrappingUp()
+{
+  return active() && def().kind != Kind::Script && def().kind != Kind::Fire && !g.suspects.empty() &&
+         std::all_of(g.suspects.begin(), g.suspects.end(), [](const Suspect& s) { return s.resolved; });
 }
 
 void request()
@@ -4171,7 +4234,7 @@ void finish(const char* how)
     radio::say(core::fmt("%s, disregard, that call is closed.", radio::callsignSpoken().c_str()));
   if (counted && strcmp(how, "Code 4") != 0)
     duty::countCallout();
-  if (counted && g.state == State::OnScene)
+  if (counted && (g.state == State::OnScene || cases::worked()))
     cases::debrief();
   releaseAll();
   scheduleNext(core::now());
@@ -4354,7 +4417,11 @@ void addRows(ui::Items& items)
     items.push_back(ui::info(
         g.title,
         [] {
-          return core::fmt("%s  %s", g.state == State::OnScene ? "on scene" : "en route", core::distance(focusDistance()).c_str());
+          return core::fmt("%s  %s",
+                           wrappingUp()                 ? "case still open"
+                           : g.state == State::OnScene ? "on scene"
+                                                       : "en route",
+                           core::distance(focusDistance()).c_str());
         },
         g.details));
     cases::addRows(items);

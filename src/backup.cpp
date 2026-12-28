@@ -2,7 +2,10 @@
 // Code 3), a SWAT team, an air unit and EMS. Ground units follow you, fight hostile suspects, run down
 // runners, get back in their car and follow you when you drive off, and chase in pursuits. Released units
 // drive away and are taken out of the world once out of sight.
+#include "airlight.h"
+#include "codefour.h"
 #include "bringin.h"
+#include "escort.h"
 #include "api.h"
 #include "arrestscene.h"
 #include "police.h"
@@ -43,6 +46,8 @@ struct Member
   double arrestSince = 0;
   Ped escorting;        // police: someone they cuffed away from you, on the way back to you with them
   bringin::Walk walk;
+  bool noArm = false;   // ...without a hand on their arm: that didn't work here
+  int armTries = 0;
   double workUntil = 0; // EMS: treatment done at
   double walkSince = 0; // EMS: walking to the patient since
   bool working = false;
@@ -128,6 +133,7 @@ struct Unit
   double lagSince = 0, nextPush = 0; // left behind since; its next helping push
   // Air: where it is searching (orbiting the last sighting, wider as time goes on).
   float sweepAngle = 0.f;
+  bool inView = false; // it hangs where you see each other (codefour.cpp)
   // EMS: who needs them, and what each medic is doing
   std::vector<Ped> patients, treated;
   double nextScan = 0, idleSince = 0;
@@ -154,6 +160,9 @@ struct Unit
   standdown::Why clearWhy = standdown::Why::JobOver;
   bool released = false;
   bool reported = false; // its first officer out has had a word with you
+  // Staying with a prisoner you walked away from: who, since when, and since when you're a long way off.
+  Ped guarding;
+  double guardAt = 0, farSince = 0, nextWord = 0;
 };
 std::vector<Unit> g_units;
 std::vector<Ped> g_wanted;     // you asked for a medic for them in particular
@@ -373,6 +382,8 @@ void liftHalt(Unit& u, const Ped& driver)
 // instead, and go their own way. A car that is yours now is only let go.
 void removeUnit(Unit& u)
 {
+  if (u.type == Type::Air)
+    airlight::off();
   game::blipRemove(u.blip);
   const bool carThere = game::exists(u.car), mine = yours(u.car);
   const bool carSeen = carThere && game::distTo(u.car) < 350.f && carOnScreen(u.car);
@@ -501,6 +512,7 @@ bool g_chaseManners = true, g_holdBuilt = false, g_settingsRead = false;
 // (backup_stop_lights).
 bool g_yourRoad = true, g_stopLights = true;
 // backup_dynamic: officers get out one by one, check in, spread out to keep watch, and units clear one at a time.
+bool g_guard = true;   // backup_guard: one unit stays with a prisoner you walk away from
 bool g_dynamic = true;
 // Someone to fight or chase at the last tick; there was since the extra units last stood down; and calm since.
 bool g_trouble = false, g_hot = false;
@@ -535,6 +547,7 @@ void readSettings()
   g_yourRoad = ini.geti("backup_your_road", 1) != 0;
   g_stopLights = ini.geti("backup_stop_lights", 1) != 0;
   g_dynamic = ini.geti("backup_dynamic", 1) != 0;
+  g_guard = ini.geti("backup_guard", 1) != 0;
   g_emsAnim = ini.geti("ems_animations", 1) != 0;
   g_emsBag = ini.geti("ems_bag", 1) != 0;
   g_emsTransport = ini.geti("ems_transport", 1) != 0;
@@ -1270,9 +1283,8 @@ void bagDown(Unit& u)
 // Where it comes from and what it's made of are worked out at once, on the main script (no waiting). The car and
 // its crew are then made on the builder fiber (fleet::inBackground): making them waits a few frames each, and while
 // the main script waited the HUD wasn't drawn (it blinked off for a third of a second with every unit).
-// The car is built as your patrol car is, by the same function: fleet::spawnVehicle puts the agency's whole car on
-// as one preset of the game's own records (lpdfr.ini whole_car_presets = 0: the older way, slot by slot), and
-// fleet::upkeep opens the slots the change of spec closed.
+// The car is built as your patrol car is, by the same function: fleet::spawnVehicle, and fleet::upkeep puts the
+// agency's parts on it (never as a ready-made look: a car that wears one loses its speed twice a second).
 struct Plan
 {
   Type type = Type::Patrol3;
@@ -1344,6 +1356,8 @@ void build(const Plan& p)
     return;
   }
   game::keep(u.car);
+  if (p.type == Type::Air)
+    airlight::fit(u.car);
   // lpdfr.ini backup_hold_until_built = 1: hidden and still where it was made until every part is on, as your patrol
   // car is. Off unless asked for: the whole-car preset has nearly every part on in the frame the car is made (128 of
   // 130 in the log, the last two a second or two later), the car is 70 m+ away and out of sight, and a car held in
@@ -1363,6 +1377,20 @@ void build(const Plan& p)
       removeUnit(u);
       finished();
       return;
+    }
+    if (!game::exists(ped) && police(p.type) && p.type != Type::Air)
+    {
+      // Never one officer alone in a car: anyone else of the department instead.
+      core::log("backup: officer %d of the crew couldn't be made: another one instead", int(i) + 1);
+      ped = fleet::spawnPed(duty::streetOfficers(p.code, false), game::offset(u.car, -3.f, float(i), 0.f), p.heading);
+      if (p.gen != genOf(p.type) || !game::exists(u.car))
+      {
+        if (game::exists(ped))
+          game::removePed(ped);
+        removeUnit(u);
+        finished();
+        return;
+      }
     }
     if (!game::exists(ped))
       continue;
@@ -1605,7 +1633,14 @@ void startLeaving(Unit& u, double now)
       m.arresting = Ped{};
     }
   for (Member& m : u.crew)
+  {
+    if (m.escorting.valid() && escort::by(m.escorting) == m.ped)
+      escort::letGo(m.escorting, "the unit leaves");
     m.escorting = Ped{};
+  }
+  u.guarding = Ped{};
+  if (u.type == Type::Air)
+    airlight::off();
   u.stage = Stage::Leaving;
   u.leaveAt = now;
   u.clearAt = 0;
@@ -1677,6 +1712,11 @@ int standDown(standdown::Why why, int keep, double now)
     const Unit& u = g_units[i];
     if (u.type == Type::Ems || u.stage == Stage::Leaving || u.released)
       continue;
+    if (why != standdown::Why::Released && u.guarding.valid())
+    {
+      keep = std::max(0, keep - 1); // with your prisoner: it's the one that stays
+      continue;
+    }
     // (One you asked for after it calmed down stays.)
     if (why == standdown::Why::Surplus && u.dispatchedAt > g_coolSince)
       continue;
@@ -1726,6 +1766,10 @@ bool clearUnit(Unit& u, double now)
   for (const Member& m : u.crew)
     if (m.arresting.valid() || m.escorting.valid())
       return false;
+  if (u.guarding.valid())
+    return false; // not from someone you left with them
+  if (u.type == Type::Air && (codefour::on() || (!u.released && codefour::waits())))
+    return false; // it's watching your hand, or waits a moment for you to raise it
   const char* line;
   if (u.type == Type::Air)
     line = oneOf({"Air one, breaking off.", "Air one, nothing more from up here. Returning to base."});
@@ -1922,6 +1966,9 @@ bool arrestStep(Member& m, double now)
     {
       m.escorting = s;
       m.walk = bringin::Walk{};
+      m.noArm = false;
+      m.armTries = 0;
+      m.nextTask = 0;
       core::log("backup: officer %s walks %s back to you, %.0f m", game::ref(m.ped).c_str(), game::ref(s).c_str(), away);
     }
     return false;
@@ -1959,6 +2006,8 @@ bool escortStep(Member& m, double now)
   // Gone, or someone else has them: nothing to say.
   if (!game::exists(s) || game::dead(s) || !contacts::inCustody(s) || game::inVehicle(s) || transport::carrying(s) || medicHas(s))
   {
+    if (escort::by(s) == m.ped)
+      escort::letGo(s, "someone else has them");
     m.escorting = Ped{};
     m.nextTask = 0;
     return false;
@@ -1969,21 +2018,32 @@ bool escortStep(Member& m, double now)
       game::leaveVehicle(m.ped), m.nextTask = now + 2.0;
     return true;
   }
+  const bool arm = escort::by(s) == m.ped;
+  if (escort::held(s) && !arm) // you took them over
+  {
+    m.escorting = Ped{};
+    m.nextTask = 0;
+    return false;
+  }
   const float d = game::distTo(s), apart = game::dist(game::pos(m.ped), game::pos(s));
   const bool seen = (onScreen(s) && d < 250.f) || (onScreen(m.ped) && game::distTo(m.ped) < 250.f);
   const bool driving = game::inVehicle(game::me()) && game::speed(game::myVehicle()) > 3.f;
-  switch (bringin::step(m.walk, d, seen, driving, now))
+  switch (bringin::step(m.walk, d, seen, driving, now, m.noArm ? bringin::kWithYou : bringin::kAtYourSide))
   {
   case bringin::Do::Handed:
     core::log("backup: %s is back with you after %.0f s", game::ref(s).c_str(), now - m.walk.since);
     radio::pedSay(m.ped, oneOf({"Here's your runner.", "This one's yours. Nearly got away from us.",
                                 "Got them. Not going anywhere now."}));
+    escort::letGo(s, "handed over");
+    if (!m.noArm && g_guard)
+      contacts::waitHere(s); // beside you, with the officers there, until you take them along
     m.escorting = Ped{};
     m.nextTask = now + 3.0;
     return false;
   case bringin::Do::GiveUp:
     core::log("backup: %s still %.0f m from you after %.0f s: they go on to you alone", game::ref(s).c_str(), d,
               now - m.walk.since);
+    escort::letGo(s, "can't get to you");
     m.escorting = Ped{};
     m.nextTask = 0;
     return false;
@@ -1992,9 +2052,14 @@ bool escortStep(Member& m, double now)
     Vector3 at;
     if (!spotNearYou(&at))
       break;
-    game::teleport(s, at);
-    game::teleport(m.ped, game::offset(s, 0.7f, -1.f, 0.f));
-    bringin::moved(m.walk, game::distTo(s), now);
+    if (arm)
+      game::teleport(m.ped, at); // (whoever is on their arm comes with them)
+    else
+    {
+      game::teleport(s, at);
+      game::teleport(m.ped, game::offset(s, 0.7f, -1.f, 0.f));
+    }
+    bringin::moved(m.walk, game::distTo(m.ped), now);
     m.nextTask = 0;
     core::log("backup: %s and the officer brought closer out of your sight, from %.0f to %.0f m", game::ref(s).c_str(), d,
               game::distTo(s));
@@ -2002,10 +2067,213 @@ bool escortStep(Member& m, double now)
   }
   case bringin::Do::Walk: break;
   }
+  if (arm)
+  {
+    if (escort::settled(s) && now >= m.nextTask)
+    {
+      game::follow(m.ped, game::me(), game::vec(-0.9f, -1.2f, 0.f), d > 30.f ? 2.f : 1.f);
+      m.nextTask = now + 3.0;
+    }
+    return true;
+  }
+  if (!m.noArm)
+  {
+    // Up to them and a hand on their arm (again, when it had to let go on the way).
+    contacts::hold(s, 2.0);
+    if (now < m.nextTask)
+      return true;
+    m.nextTask = now + 1.0;
+    if (apart > 2.3f)
+    {
+      game::goTo(m.ped, s, 1.2f, apart > 8.f ? 2.f : 1.f);
+      m.nextTask = now + 2.0;
+    }
+    else if (arrestscene::busy(s))
+      ; // (getting up off the ground)
+    else if (++m.armTries > 6 || !escort::take(m.ped, s))
+      m.noArm = true;
+    else
+      game::clearTasks(m.ped, false);
+    return true;
+  }
   if (now >= m.nextTask)
   {
     game::follow(m.ped, s, game::vec(0.7f, -1.f, 0.f), apart > 6.f ? 3.f : 2.f);
     m.nextTask = now + 3.0;
+  }
+  return true;
+}
+
+// ---- With your prisoner ----
+// You walk away from someone in your custody (not on your arm, not told to come along): one unit stays with them, both
+// officers, until you're back for them. Drive a long way off and that unit takes them to jail for you.
+constexpr float kLeftBehind = 7.f, kGuardFrom = 60.f, kLongGone = 200.f;
+
+bool canGuard(const Unit& u)
+{
+  if (!police(u.type) || u.stage != Stage::OnScene || u.mounted || u.crew.empty())
+    return false;
+  for (const Member& m : u.crew)
+    if (m.arresting.valid() || m.escorting.valid())
+      return false;
+  return true;
+}
+
+float nearestOf(const Unit& u, Vector3 at)
+{
+  float d = 1e9f;
+  for (const Member& m : u.crew)
+    if (game::exists(m.ped))
+      d = std::min(d, game::dist(game::pos(m.ped), at));
+  return d;
+}
+
+void endGuard(Unit& u, const char* why)
+{
+  if (!u.guarding.valid())
+    return;
+  core::log("backup: %s no longer stays with %s after %.0f s: %s", kNames[int(u.type)], game::ref(u.guarding).c_str(),
+            core::now() - u.guardAt, why);
+  u.guarding = Ped{};
+  u.farSince = 0;
+  for (Member& m : u.crew)
+    m.nextTask = 0;
+}
+
+void guardTick(double now)
+{
+  static double s_next = 0;
+  if (now < s_next)
+    return;
+  s_next = now + 0.5;
+  const std::vector<Ped> left = g_guard ? contacts::leftBehind() : std::vector<Ped>{};
+  auto is = [&](const Ped& p) { return std::find(left.begin(), left.end(), p) != left.end(); };
+  for (Unit& u : g_units)
+  {
+    if (!u.guarding.valid())
+      continue;
+    if (!police(u.type) || u.stage != Stage::OnScene || u.mounted || u.crew.empty())
+    {
+      endGuard(u, "the unit is needed elsewhere");
+      continue;
+    }
+    if (is(u.guarding))
+      continue;
+    // That one is taken care of: another one here?
+    const Vector3 at = game::pos(driverOf(u));
+    const auto next = std::find_if(left.begin(), left.end(), [&](const Ped& p) { return game::dist(game::pos(p), at) < 15.f; });
+    if (next != left.end())
+      u.guarding = *next;
+    else
+      endGuard(u, "you have them");
+  }
+  const bool driving = game::inVehicle(game::me());
+  for (const Ped& p : left)
+  {
+    const Vector3 at = game::pos(p);
+    Unit* with = nullptr;
+    for (Unit& u : g_units)
+      if (u.guarding.valid() && game::exists(u.guarding) && game::dist(game::pos(u.guarding), at) < 15.f)
+        with = &u;
+    const float d = game::distTo(p);
+    if (!with && d > kLeftBehind)
+    {
+      float best = kGuardFrom;
+      for (Unit& u : g_units)
+      {
+        const float n = canGuard(u) && !u.guarding.valid() && !u.released ? nearestOf(u, at) + (u.type == Type::Swat ? 30.f : 0.f) : 1e9f;
+        if (n < best)
+          best = n, with = &u;
+      }
+      if (!with)
+        continue;
+      with->guarding = p;
+      with->guardAt = now;
+      with->farSince = 0;
+      with->nextWord = now + core::randFloat(25.f, 45.f);
+      for (Member& m : with->crew)
+      {
+        m.nextTask = 0;
+        m.posting = m.posted = m.busyPlaying = false;
+        m.busyWith = Ped{};
+        m.busyUntil = 0;
+      }
+      core::log("backup: %s stays with %s (%.0f m from you, %.0f m from them, crew of %d%s)", kNames[int(with->type)], game::ref(p).c_str(), d,
+                best, int(with->crew.size()), game::inVehicle(p) ? ", in your car" : "");
+      core::notify("Your backup stays with %s.", persona::name(p).c_str());
+      if (d < 25.f)
+        radio::pedSay(driverOf(*with), oneOf({"We've got them. Do what you need to.", "Go ahead, we'll stay with your prisoner.",
+                                              "Not going anywhere. We're watching them."}));
+      continue;
+    }
+    // You've gone: they take them in for you.
+    if (!with || !(with->guarding == p) || game::inVehicle(p))
+      continue;
+    if (d < kLongGone || !driving)
+      with->farSince = 0;
+    else if (with->farSince == 0)
+      with->farSince = now;
+    else if (now - with->farSince > 12.0 && !transport::busy())
+    {
+      core::log("backup: you're %.0f m from %s: the unit with them takes them in", d, game::ref(p).c_str());
+      transport::takeIn(p); // (the unit is the transport's from here: the list has changed)
+      return;
+    }
+  }
+}
+
+// One of the two (or four) with your prisoner: to their place, and an eye on them.
+bool guardStep(Unit& u, Member& m, double now, bool runners)
+{
+  const Ped p = u.guarding;
+  if (!p.valid() || !game::exists(p))
+    return false;
+  const size_t i = size_t(&m - u.crew.data());
+  if (runners && i > 0)
+  {
+    // Someone runs, and there's no other unit: one officer stays, the others go after them.
+    bool others = false;
+    for (const Unit& o : g_units)
+      others = others || (&o != &u && canGuard(o) && !o.guarding.valid());
+    if (!others)
+      return false;
+  }
+  if (now < m.nextTask)
+    return true;
+  if (game::inVehicle(m.ped))
+  {
+    game::leaveVehicle(m.ped);
+    m.nextTask = now + 3.0;
+    return true;
+  }
+  const bool seated = game::inVehicle(p);
+  Vector3 spot;
+  if (seated)
+  {
+    const Vehicle car = game::vehicleOf(p);
+    Vector3 mn = game::vec(-1.f, -2.4f, 0.f), mx = game::vec(1.f, 2.4f, 0.f);
+    game::modelBox(car, &mn, &mx);
+    const float at[4][2] = {{mx.x + 0.7f, -0.9f}, {0.4f, mn.y - 0.9f}, {mx.x + 0.8f, 1.2f}, {mn.x - 0.8f, -1.f}};
+    spot = game::offset(car, at[i % 4][0], at[i % 4][1], 0.f);
+  }
+  else
+  {
+    constexpr float at[4][2] = {{0.95f, -0.25f}, {-0.85f, 1.25f}, {1.4f, 1.6f}, {-1.4f, -0.9f}};
+    spot = game::offset(p, at[i % 4][0], at[i % 4][1], 0.f);
+  }
+  const float off = game::dist2d(game::pos(m.ped), spot);
+  if (off > 4.f || (off > 0.9f && now - u.guardAt < 20.0))
+  {
+    game::moveTo(m.ped, spot, off > 9.f ? 2.f : 1.f);
+    m.nextTask = now + 2.5;
+    return true;
+  }
+  game::turnToFace(m.ped, p);
+  m.nextTask = now + core::randFloat(4.f, 7.f);
+  if (i == 0 && now >= u.nextWord && game::distTo(p) < 30.f)
+  {
+    u.nextWord = now + core::randFloat(50.f, 90.f);
+    radio::pedSay(m.ped, oneOf({"Stand still for me.", "Just stay right there.", "Your ride's coming. Relax.", "Don't even think about it."}));
   }
   return true;
 }
@@ -2235,7 +2503,7 @@ int healthPct(const Ped& p)
 
 bool down(const Ped& p)
 {
-  return game::dead(p) || game::ragdoll(p);
+  return game::dead(p) || game::ragdoll(p) || game::knockedOut(p);
 }
 
 // The dead and the hurt around you, every three seconds: you (on foot, under 80 %), anyone dead, and anyone alive
@@ -2400,7 +2668,7 @@ void emsOutcome(Unit& u, Member& m, double now)
     ++u.revived;
     radio::unit("Medic unit", "Medic unit, we got a pulse back. Patient is stable.");
   }
-  else if (game::ragdoll(p))
+  else if (game::ragdoll(p) || game::knockedOut(p))
     game::reviveOnFeet(p); // healed and helped to their feet
   else
     ENTITY::SET_ENTITY_HEALTH(p, ENTITY::GET_ENTITY_MAX_HEALTH(p, FALSE), Entity{}, FALSE, FALSE); // on their feet already
@@ -3048,6 +3316,8 @@ void onSceneMember(Unit& u, Member& m, double now, const std::vector<Ped>& threa
     m.exitTries = 0;
   if (best.valid())
   {
+    if (m.escorting.valid() && escort::by(m.escorting) == m.ped)
+      escort::letGo(m.escorting, "there's a fight");
     // Out of the car first, then the fight (after a few tries they fight from where they sit).
     if (game::inVehicle(m.ped) && m.exitTries < 4)
     {
@@ -3099,7 +3369,7 @@ void onSceneMember(Unit& u, Member& m, double now, const std::vector<Ped>& threa
     }
     return;
   }
-  if (escortStep(m, now))
+  if (escortStep(m, now) || guardStep(u, m, now, !runners.empty()))
     return;
   // A runner on foot nearby: run them down flat out (no shooting); the pursuit has them give up when an
   // officer reaches them, and the officer then cuffs them.
@@ -3400,13 +3670,19 @@ void tickUnit(Unit& u, double now, const std::vector<Ped>& threats, const std::v
       startLeaving(u, now);
       return;
     }
-    if (now >= u.nextTask && game::exists(driver) && game::has(kHeliChase))
+    // The runner nearest the helicopter, however far from you.
+    const Ped target = nearestRunner(game::pos(u.car), 8000.f);
+    Vector3 seen{};
+    double looking = 0;
+    const bool searching = target.valid() && pursuit::airSearchFor(target, &seen, &looking);
+    Vector3 spot{};
+    const bool inView = !target.valid() && codefour::hover(&spot);
+    if (inView != u.inView)
+      u.nextTask = std::min(u.nextTask, now);
+    u.inView = inView;
+    if (now >= u.nextTask && game::has(kHeliChase))
     {
-      // The runner nearest the helicopter, however far from you.
-      const Ped target = nearestRunner(game::exists(u.car) ? game::pos(u.car) : game::pos(self), 8000.f);
-      Vector3 seen;
-      double looking = 0;
-      if (target.valid() && pursuit::airSearchFor(target, &seen, &looking))
+      if (searching)
       {
         // Not spotted yet: it doesn't know where they are. It circles where they were last seen, wider as the
         // search goes on (40 m, out to 250 m). The chase task follows an entity, so it's given on you with the
@@ -3420,11 +3696,15 @@ void tickUnit(Unit& u, double now, const std::vector<Ped>& threats, const std::v
       }
       else
       {
-        TASK::TASK_HELI_CHASE(driver, target.valid() ? target : self, game::vec(0.f, 0.f, 45.f));
+        // Over a suspect it stays a little to one side, as in the game's missions: its light then falls on them at a
+        // slant, and you can see it coming down.
+        TASK::TASK_HELI_CHASE(driver, target.valid() ? target : self,
+                              target.valid() ? game::vec(-18.f, -14.f, 42.f) : inView ? spot : game::vec(0.f, 0.f, 45.f));
         u.nextTask = now + 6.0;
       }
       u.stage = Stage::OnScene;
     }
+    airlight::tick(u.car, driver, target, searching, seen, now); // (after the chase, which forgets the light's target)
     return;
   }
 
@@ -3931,13 +4211,13 @@ void tickUnit(Unit& u, double now, const std::vector<Ped>& threats, const std::v
   const bool youMove = youDrive && game::speed(game::myVehicle()) > 5.f;
   const bool carOk = carUsable(u);
   const float carD = game::exists(u.car) ? game::distTo(u.car) : 1e9f;
-  if (!carOk && youDrive && game::distTo(driverOf(u)) > 120.f)
+  if (!carOk && youDrive && !u.guarding.valid() && game::distTo(driverOf(u)) > 120.f)
   {
     core::log("backup: %s has no car to follow you in: released", kNames[int(u.type)]);
     startLeaving(u, now);
     return;
   }
-  bool busy = false; // an officer chasing or cuffing someone doesn't go back to the car
+  bool busy = u.guarding.valid(); // with your prisoner, or an officer chasing or cuffing someone: not back to the car
   for (const Member& m : u.crew)
     busy = busy || m.arresting.valid() || m.escorting.valid();
   // Another suspect still driving, and nothing left to do here: back in the car and after them, whatever you do.
@@ -4057,20 +4337,21 @@ void tickUnit(Unit& u, double now, const std::vector<Ped>& threats, const std::v
 }
 }
 
-bool lendForTransport(Vehicle* car, Ped* driver, std::vector<Ped>* partners)
+bool lendForTransport(Vehicle* car, Ped* driver, std::vector<Ped>* partners, const Ped& with)
 {
   Unit* best = nullptr;
   float bestD = 150.f;
   for (Unit& u : g_units)
   {
     if (!police(u.type) || u.type == Type::Swat || u.stage == Stage::Leaving || !carUsable(u) || yours(u.car) ||
-        u.crew.empty())
+        u.crew.empty() || (with.valid() && !(u.guarding == with)))
       continue;
     bool busy = false;
     for (const Member& m : u.crew)
       busy = busy || m.arresting.valid() || (m.escorting.valid() && game::distTo(m.escorting) > 40.f) ||
              !game::exists(m.ped) || game::dead(m.ped);
-    const float d = game::distTo(u.car);
+    // (The one that's with them already, when there is one.)
+    const float d = with.valid() ? game::dist(game::pos(u.car), game::pos(with)) : u.guarding.valid() ? 0.5f : game::distTo(u.car);
     if (!busy && d < bestD)
       bestD = d, best = &u;
   }
@@ -4084,6 +4365,8 @@ bool lendForTransport(Vehicle* car, Ped* driver, std::vector<Ped>* partners)
     partners->push_back(u.crew[i].ped);
   for (Member& m : u.crew)
   {
+    if (m.escorting.valid() && escort::by(m.escorting) == m.ped)
+      escort::letGo(m.escorting, "the unit takes them");
     game::clearTasks(m.ped, false);
     m.target = Ped{};
   }
@@ -4302,6 +4585,20 @@ bool medicHas(const Ped& p)
   return listed(g_toHospital, p);
 }
 
+bool medicsWith(const Ped& p)
+{
+  for (const Unit& u : g_units)
+    if (u.type == Type::Ems && (listed(u.aboard, p) || listed(u.patients, p)))
+    {
+      if (listed(u.aboard, p))
+        return true;
+      for (const Member& m : u.crew)
+        if (game::exists(m.ped) && !game::inVehicle(m.ped) && game::dist(game::pos(m.ped), game::pos(p)) < 12.f)
+          return true;
+    }
+  return false;
+}
+
 bool pronounced(const Ped& p)
 {
   return game::dead(p) && listed(g_pronounced, p);
@@ -4321,6 +4618,41 @@ bool airPosition(Vector3* out)
       return true;
     }
   return false;
+}
+
+bool airUnit(Vehicle* heli)
+{
+  for (const Unit& u : g_units)
+    if (u.type == Type::Air && u.stage != Stage::Leaving && game::exists(u.car) && !game::dead(u.car))
+    {
+      *heli = u.car;
+      return true;
+    }
+  return false;
+}
+
+bool trouble()
+{
+  return g_trouble;
+}
+
+int codeFour()
+{
+  const double now = core::now();
+  int n = 0;
+  for (Unit& u : g_units)
+    if (u.stage == Stage::Leaving)
+      continue;
+    else if (u.type == Type::Air)
+      startLeaving(u, now);
+    else if (police(u.type) && u.stage == Stage::Responding && !u.released)
+    {
+      u.released = true;
+      u.clearWhy = standdown::Why::Released;
+      u.clearAt = now + core::randFloat(1.5f, 5.f);
+      ++n;
+    }
+  return n;
 }
 
 bool airSees(const Ped& p, float range)
@@ -4454,10 +4786,19 @@ void dismiss(bool keepEms)
   const bool inTurn = g_dynamic && !g_trouble;
   if (inTurn)
     standDown(standdown::Why::Released, 0, now);
+  bool stays = false;
   for (Unit& u : g_units)
-    if (u.stage != Stage::Leaving && !(inTurn && u.type != Type::Ems) && !(keepEms && u.type == Type::Ems))
+    if (u.guarding.valid() && u.stage != Stage::Leaving) // (it goes once you have your prisoner)
+    {
+      stays = u.released = true;
+      u.clearWhy = standdown::Why::Released;
+      u.clearAt = now;
+    }
+    else if (u.stage != Stage::Leaving && !(inTurn && u.type != Type::Ems) && !(keepEms && u.type == Type::Ems) &&
+             !(u.type == Type::Air && codefour::on()))
       startLeaving(u, now);
-  core::notify("Units released back to patrol.");
+  core::notify(stays ? "Units released back to patrol. One stays with your prisoner until you're back for them."
+                     : "Units released back to patrol.");
   radio::say(core::fmt("Copy %s, units back in service.", radio::callsignSpoken().c_str()));
 }
 
@@ -4522,7 +4863,7 @@ void findEscort(double now)
     if (!police(u.type) || u.type == Type::Air || u.stage == Stage::Leaving || !carUsable(u) || yours(u.car) ||
         fleet::held(u.car))
       continue;
-    bool busy = false;
+    bool busy = u.guarding.valid();
     for (const Member& m : u.crew)
       busy = busy || m.arresting.valid();
     const float d = game::dist(game::pos(u.car), game::pos(g_needEscort));
@@ -4558,6 +4899,7 @@ bool cuffFor(const Ped& suspect, float range)
     for (Member& m : u.crew)
     {
       if (!game::exists(m.ped) || game::dead(m.ped) || m.arresting.valid() || m.escorting.valid() ||
+          (u.guarding.valid() && &m == &u.crew.front()) || // (stays with your prisoner)
           (game::inVehicle(m.ped) && game::speed(m.ped) > 2.f))
         continue;
       const float d = game::dist(game::pos(m.ped), at);
@@ -4578,6 +4920,24 @@ bool cuffFor(const Ped& suspect, float range)
             game::ref(best->ped).c_str(), game::ref(suspect).c_str(), bestD, game::distTo(suspect));
   core::notify("A backup officer is taking %s into custody.", persona::name(suspect).c_str());
   return true;
+}
+
+bool canWatch(const Ped& p)
+{
+  if (!g_guard || !game::exists(p))
+    return false;
+  const Vector3 at = game::pos(p);
+  return std::any_of(g_units.begin(), g_units.end(), [&](const Unit& u) {
+    return !u.released && canGuard(u) && nearestOf(u, at) < 30.f;
+  });
+}
+
+bool watching(const Ped& p)
+{
+  return p.valid() && std::any_of(g_units.begin(), g_units.end(), [&](const Unit& u) {
+    return u.guarding.valid() && (u.guarding == p || (game::exists(p) && game::exists(u.guarding) &&
+                                                      game::dist(game::pos(u.guarding), game::pos(p)) < 15.f));
+  });
 }
 
 bool escorting(const Ped& p)
@@ -4745,6 +5105,7 @@ void tick(double now)
   }
   if (g_needEscort.valid())
     findEscort(now);
+  guardTick(now);
   g_wanted.erase(std::remove_if(g_wanted.begin(), g_wanted.end(), [](const Ped& p) { return !game::exists(p); }),
                  g_wanted.end());
   if (emsUnits() == 0)
