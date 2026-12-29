@@ -2,9 +2,17 @@
 
 All of this happens while you're on duty, career mode or not.
 
-- **Neighbourhood memory.** People whose call you handled, who reported something to you, or who you let go
-  remember you. Come back near the spot later and they may be there: the ones you helped walk over to you,
-  the ones you ticketed have something to say.
+- **People remember you.** Help someone, let them off, write them up, hold them at gunpoint, cuff them for nothing
+  or hurt them, and they may come up to you later. Lock up or kill someone, and it may be their family. A card tells
+  you what it was, where and when.
+  - Some **thank you**, and may tell you where trouble is.
+  - Others want to **have it out**: *Hear them out*, *Explain yourself*, *Tell them to back off*, or walk away. Ignore
+    an angry one and they may swing at you. Some follow you around with their phone out and film you:
+    aim at one of them and they [send it in](Career-and-BOLOs.md#discipline).
+  - Very rarely someone comes with a **gun**, over blood only. When they stop and put a hand in their jacket you have
+    a few seconds: talk to them, order them to give up at gunpoint, or get to cover.
+  - Nobody comes while you're on a stop, a call or a chase, or have someone in custody.
+  - `grudges` in `lpdfr.ini` sets how far it goes: `2` everything, `1` nobody brings a gun, `0` words only.
 - **Police presence.** Speeding drivers lift off when they see your police car. Two people dealing on a
   corner break up when you roll in; one of them is holding something, if you can stop them.
 - **Priority patrol areas.** Calls, chases and shootings build up in an area. Enough of them make it a

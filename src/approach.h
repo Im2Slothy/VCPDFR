@@ -44,6 +44,8 @@ const std::vector<pathdrive::Point>& road(Vehicle* car);
 // drive it): it has to be driven another way.
 bool drive(Ride& r, const char* who, const Ped& driver, const Vehicle& car, const Vehicle& anchor, float gap, float top,
            bool pass, double now);
+// CAR stopped short of its place, out on the road (a fight): the others pull out round it like round any car.
+void stoodShort(const Vehicle& car);
 // It stands behind another of LPDFR's cars, short of its place: it won't get any nearer.
 bool queued(const Ride& r, double now);
 // "149 m of your road in 14 s without a stop".

@@ -1,9 +1,13 @@
+#include "affairs.h"
 #include "airlight.h"
 #include "codefour.h"
 #include "drivetest.h"
 #include "escort.h"
+#include "onfoot.h"
 #include "arrestscene.h"
 #include "mdt.h"
+#include "mimic.h"
+#include "meeting.h"
 #include "panelrules.h"
 #include "police.h"
 #include "hud.h"
@@ -11,12 +15,14 @@
 #include "repair.h"
 #include "shiftscreen.h"
 #include "sobriety.h"
+#include "booking.h"
 #include "fleet.h"
 #include "clearway.h"
 #include "lang.h"
 #include "offroad.h"
 #include "api.h"
 #include "outside.h"
+#include "witness.h"
 #include "wraith.h"
 
 HMODULE g_module = nullptr;
@@ -70,6 +76,7 @@ void shutdownWorld()
   pursuit::clear();
   transport::clear();
   escort::clear();
+  onfoot::clear();
   sobriety::clear();
   codefour::clear();
   arrestscene::clear();
@@ -77,6 +84,7 @@ void shutdownWorld()
   fire::clear();
   tow::clear();
   shouldermic::clear();
+  witness::clear();
   holster::clear();
   weaponparts::clear();
   radar::clear();
@@ -731,7 +739,12 @@ void openRadio()
                                            "Comes on with the radar. Cameras front and back read the plates around you, and a tone "
                                            "tells you about a stolen car or a wanted owner.",
                                            [] { platereader::saveSettings(); }));
-              else
+              if (career::unlocked(careerrules::Kit::PlateReader) && platereader::enabled)
+                items.push_back(ui::toggle("Show the car it read", &platereader::tags,
+                                           "The plate and what came back for it, over the car: in the radar's marker, or for a "
+                                           "moment by itself. A stolen car or a wanted owner is always marked.",
+                                           [] { platereader::saveSettings(); }));
+              if (!career::unlocked(careerrules::Kit::PlateReader))
                 career::lockedRows(items, {careerrules::Kit::PlateReader});
               items.push_back(ui::action("Radar look", "How the traffic radar and the plate reader look and sound: LPDFR's own "
                                        "panels, or a Wraith ARS 2X, the radar known from FiveM.",
@@ -771,7 +784,7 @@ void openRadio()
                                            [] {
                                              tow::openPicker();
                                            }));
-              if (contacts::custodyCount() > 0 && !transport::busy())
+              if (contacts::custodyCount() > 0 && !transport::allTaken())
                 items.push_back(ui::action("Request a transport unit",
                                            "Another unit takes everyone in custody to jail.", [] {
                                              transport::request();
@@ -811,7 +824,7 @@ void setMdtTabs()
                              addUnitRows(items);
                              k9::addRows(items);
                              k9partner::addRows(items);
-                             if (contacts::custodyCount() > 0 && !transport::busy())
+                             if (contacts::custodyCount() > 0 && !transport::allTaken())
                                items.push_back(ui::action("Request a transport unit",
                                                           "Another unit takes everyone in custody to jail.",
                                                           [] { transport::request(); }));
@@ -843,6 +856,7 @@ void setMdtTabs()
                },
                [] { return contacts::custodyCount(); }});
   t.push_back({"Court", [] { court::open(); }, nullptr});
+  t.push_back({"Discipline", [] { affairs::open(); }, [] { return affairs::badge(); }});
   t.push_back({"My shift",
                [] {
                  ui::push({"My shift", [](ui::Items& items) {
@@ -1029,7 +1043,10 @@ void handleKeys()
     else
       core::notify("Nobody to talk to: face a person, aim at them, or drive behind a car.");
   }
-  if (input::pressed(input::Action::Traffic))
+  // (copying first: asking for a press uses it up, and the pull-over below would never see it.)
+  if (Ped copies; contacts::copying(&copies) && input::pressed(input::Action::Traffic))
+    contacts::stopThere(copies);
+  else if (input::pressed(input::Action::Traffic))
   {
     const Ped target = contacts::interactionTarget();
     const Ped driver = contacts::stoppedDriverNear(game::inVehicle(self) ? 80.f : 25.f);
@@ -1240,7 +1257,11 @@ void findPlates()
     return;
   const bool driving = game::inVehicle(game::me());
   const Ped t = driving ? Ped{} : contacts::interactionTarget();
-  const std::vector<callouts::Person> people = callouts::people();
+  std::vector<callouts::Person> people = callouts::people();
+  for (const callouts::Person& who : meeting::people()) // (someone who remembers you)
+    people.push_back(who);
+  for (const callouts::Person& who : witness::people()) // (somebody who saw what you did)
+    people.push_back(who);
 
   auto plateFor = [&](const Ped& p, const callouts::Person* cp) {
     ui::Plate pl;
@@ -1429,7 +1450,9 @@ void findHints()
   const Ped driver = contacts::stoppedDriverNear(25.f);
   bool moving = false;
   const Ped loud = contacts::loudspeakerTarget(&moving);
-  if (!trafficHint && game::inVehicle(self) && loud.valid())
+  if (contacts::copying())
+    hint(input::Action::Traffic, "Stop right there");
+  else if (!trafficHint && game::inVehicle(self) && loud.valid())
     hint(input::Action::Traffic, moving ? "Traffic stop: tell them to stop there" : "Traffic stop: loudspeaker");
   else if (!trafficHint && driver.valid() && driver != target)
     hint(input::Action::Traffic, "Traffic stop");
@@ -1487,7 +1510,9 @@ void findStatus()
   bool code3 = false;
   const int call = callouts::status(&title, &dist, &where, &code3);
   std::string chaseTitle, chaseDetail;
-  if (!chase.empty() && pursuit::status(&chaseTitle, &chaseDetail))
+  if (affairs::statusLine(&s.title, &s.where))
+    s.state = hud::State::Busy;
+  else if (!chase.empty() && pursuit::status(&chaseTitle, &chaseDetail))
   {
     s.state = hud::State::Pursuit;
     s.title = chaseTitle + "  \xC2\xB7  " + radio::district(here);
@@ -1541,7 +1566,7 @@ void findStatus()
     }
     s.where = radio::district(here) + "  \xC2\xB7  calls held";
   }
-  else if (contacts::custodyCount() > 0 && !transport::busy())
+  else if (contacts::custodyCount() > 0 && !transport::allTaken())
   {
     // 10-15: prisoners in custody (the hint line says where to book them).
     s.state = hud::State::Custody;
@@ -1562,14 +1587,16 @@ void findStatus()
     s.where = "Available for calls";
   }
   const std::string signing = codefour::hudLine();
-  const std::string testing = signing.empty() ? sobriety::hudLine() : signing;
+  const std::string testing = !signing.empty() ? signing : mimic::active() ? mimic::hudLine() : sobriety::hudLine();
   const std::string trans = transport::hudLine(), towing = tow::hudLine(),
                     coronerLine = coroner::hudLine(), fireLine = fire::hudLine();
   if (!testing.empty())
     s.hint = testing, s.hintColor = ui::kAmber;
-  else if (s.custody && !transport::busy())
+  else if (s.custody && !transport::allTaken())
   {
-    s.hint = duty::canBook() ? core::fmt("At the station: book your suspects in the menu (%s)",
+    const std::string coming = booking::hudLine();
+    s.hint = !coming.empty() ? coming
+             : duty::canBook() ? core::fmt("At the station: book your suspects in the menu (%s)",
                                          input::prompt(input::Action::Menu).c_str())
                              : core::fmt("Take your suspects to %s (%s) or call a transport",
                                          duty::stationName().c_str(), duty::stationDistance().c_str());
@@ -1724,6 +1751,7 @@ void reloadSettings()
   shouldermic::reload();
   mdt::reload();
   shiftscreen::reload();
+  booking::reload();
   scene::reload();
   wash::reload();
   fleet::reload();
@@ -1896,6 +1924,7 @@ void scriptMain()
       PERF("uniform", uniform::tick(now));
       PERF("duty", duty::tick(now));
       PERF("motorpool", motorpool::tick(now));
+      PERF("on foot", onfoot::tick(now));
       PERF("escort", escort::tick(now)); // (before the arrests: whoever is held is let go of when one begins)
       PERF("arrest", arrestscene::tick(now));
       PERF("sobriety", sobriety::tick(now));
@@ -1927,6 +1956,7 @@ void scriptMain()
       PERF("criminals", criminals::tick(now));
       PERF("dispatch", dispatch::tick(now));
       PERF("career", career::tick(now));
+      PERF("witness", witness::tick(now));
       PERF("town", town::tick(now));
       PERF("street", street::tick(now));
       PERF("ambient", ambient::tick(now));

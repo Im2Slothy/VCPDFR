@@ -1,5 +1,6 @@
 #pragma once
 
+#include "carbuild.h"
 #include "safespot.h"
 
 // Units that come to you: police cars, a SWAT van, an ambulance and a helicopter, made out of sight on a
@@ -77,6 +78,19 @@ std::vector<std::string> undercoverPaints(); // the paints the game gives them, 
 // Made here, still taking its parts (buildHidden it). Invalid when it couldn't be.
 Vehicle spawnUndercover(int i, int paint, Vector3 at, float heading);
 bool undercover(const Vehicle& v); // one of those
+
+// ---- Your own picks ----
+// The pieces you want on this car (carbuild.h): built with them when it hasn't begun yet, else changed where it stands, a
+// second or so. DEPT: whose light set a roof bar flashes with. FALSE: nothing on this model can be changed.
+bool customize(const Vehicle& v, const carbuild::Setup& s, const std::string& dept);
+bool customizing(const Vehicle& v);          // still going on
+uint32_t customRefused(const Vehicle& v);    // the kinds the game wouldn't change, a bit each
+const std::vector<uint32_t>& customBase(const Vehicle& v); // the list it was made from, before your picks ({}: not known yet)
+bool roofBar(const Vehicle& v);              // it has a roof light bar by your picks
+
+// What LPDFR would build this car from: UNDER an undercover car (-1: none), else the agency's MODEL. {}: from a car you
+// saved, or not known: customBase has it once the car stands there.
+std::vector<uint32_t> buildList(int under, const std::string& dept, uint64_t model);
 
 // One part by itself: what's in a slot (0: nothing, or it can't be told), and a part put on, by the mod shop's way or (HARD)
 // with the game's own add. It's on a few frames later.

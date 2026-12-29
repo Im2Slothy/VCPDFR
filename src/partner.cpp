@@ -163,7 +163,8 @@ enum Topic
   kBackup,
   kStation,
   kCrime,
-  kChat
+  kChat,
+  kEdgy
 };
 std::vector<std::pair<int, Entity>> g_told;
 double g_nextTell = 0, g_nextChat = 0, g_stopSeen = 0, g_nextMedic = 0, g_nextBackupCall = 0, g_nextStation = 0;
@@ -315,6 +316,12 @@ void informTick(double now)
            now, true);
       return;
     }
+    // Their feet are already going: said at once.
+    if (contacts::aboutToRun(who) &&
+        tell(kEdgy, who, pick({"Watch them, they're about to do something!", "Heads up, they're getting ready to run!",
+                               "I don't like this. Stay close to them!"}),
+             now, true))
+      return;
     // Runs the plate for you a few seconds into a traffic stop.
     if (inCar && now - g_stopSeen > 5.0 && !contacts::plateRun(who) && !told(kPlate, who))
     {
@@ -372,7 +379,7 @@ void informTick(double now)
   }
 
   // A prisoner aboard: where to take them.
-  if (contacts::custodyCount() > 0 && !duty::canBook() && !transport::busy() && now >= g_nextStation)
+  if (contacts::custodyCount() > 0 && !duty::canBook() && !transport::allTaken() && now >= g_nextStation)
   {
     g_nextStation = now + 240.0;
     g_told.erase(std::remove_if(g_told.begin(), g_told.end(), [](const std::pair<int, Entity>& t) { return t.first == kStation; }),
@@ -583,6 +590,7 @@ void tick(double now)
       g_toldDown = true;
       g_downAt = now;
       game::blipRemove(g_blip);
+      backup::officerDown(g_p);
       core::notify("Officer down! Your partner has been hit.");
       // Medics are asked for when none are out already (those on scene see to your partner too).
       const bool ems = on && backup::emsCount() == 0;
@@ -592,12 +600,15 @@ void tick(double now)
         backup::request(backup::Type::Ems);
     }
     // A minute on, once the body is out of sight (or after three minutes regardless), it's let go for the game to
-    // clean up, and dispatch sends another officer if you have the Partner setting on.
-    if (g_downAt > 0 && now - g_downAt > 60.0 && (!game::inSight(g_p) || now - g_downAt > 180.0))
+    // clean up, and dispatch sends another officer if you have the Partner setting on. Not while medics are out who may
+    // still bring them back.
+    if (g_downAt > 0 && now - g_downAt > 60.0 && (!game::inSight(g_p) || now - g_downAt > 180.0) &&
+        (now - g_downAt > 480.0 || !backup::medicsFor(g_p)))
     {
       core::log("partner: the fallen partner's body is let go");
       game::unclaim(g_p);
-      game::release(g_p);
+      if (!(backup::pronounced(g_p) && coroner::enabled())) // (else it stays for the coroner)
+        game::release(g_p);
       g_p = Ped{};
       g_downAt = 0;
       if (on && enabled)

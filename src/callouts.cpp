@@ -5,11 +5,17 @@
 // they're stopped). Definitions come from, in order (a later one with the same [id] replaces an earlier one):
 // LPDFR's built-in calls, mods\lpdfr\callouts.ini, every .ini in mods\lpdfr\callouts\ (callout packs), and
 // other mods through ViceHook's event bus (docs/CALLOUTS.md).
+#include "affairs.h"
 #include "police.h"
 #include "radio.h"
 #include "fleet.h"
 #include "places.inc"
 #include "api.h"
+#include "carlook.h"
+#include "lookwords.h"
+#include "pedlook.h"
+#include "plates.h"
+#include "searcharea.h"
 
 #include <cctype>
 #include <cstring>
@@ -951,6 +957,11 @@ struct Call
   bool injuredSeen = false, roadShut = false, saidOut = false;
   Vehicle fireCar;
   std::vector<Entity> cones;
+  // Someone wanted, on foot or in a car: a circle on the map to look for them in, by their description.
+  searcharea::Area area;
+  int areaBlip = 0;
+  bool found = false, described = false;
+  double nextLook = 0, spawnedAt = 0;
 };
 // Officers made for "officer needs assistance" calls that ended: they walk off and are taken away once out of sight
 // (not left wandering the streets with the call's guns).
@@ -1256,10 +1267,18 @@ bool candidate(const Ped& p)
          !contacts::known(p) && !pursuit::involves(p) && !pursuit::lost(p) && !game::claimed(p);
 }
 
+// They haven't been found yet: nothing shows exactly where they are.
+bool searching()
+{
+  return g.area.on && !g.found;
+}
+
 Vector3 focus()
 {
   if (g.state != State::None && def().kind == Kind::Fire)
     return g.scene; // the fire, not whoever is by it
+  if (searching())
+    return game::vec(g.area.x, g.area.y, g.area.z);
   for (const Suspect& s : g.suspects)
     if (!s.resolved && game::exists(s.ped))
       return game::pos(s.ped);
@@ -1317,6 +1336,7 @@ void releaseAll()
   g_endHow.clear();
   dropWaypoint();
   game::blipRemove(g.sceneBlip);
+  game::blipRemove(g.areaBlip);
   if (game::exists(g.witness) && !contacts::known(g.witness))
   {
     game::ignoreWorld(g.witness, false);
@@ -1907,7 +1927,7 @@ std::string fill(std::string text)
   const Vector3 at = focus();
   std::string desc = "no description yet";
   if (!g.suspects.empty() && game::exists(g.suspects[0].ped))
-    desc = radio::describe(g.suspects[0].ped, persona::of(g.suspects[0].ped).age);
+    desc = lookwords::withArticle(pedlook::brief(g.suspects[0].ped));
   const std::pair<const char*, std::string> keys[] = {
       {"{district}", radio::district(at)},
       {"{direction}", compass(game::pos(game::me()), at)},
@@ -1960,6 +1980,109 @@ void saveRecent()
   ini.save(core::iniPath());
 }
 
+// The car a wanted driver is in, as the caller gives it: the owner of a stolen one knows the plate, a witness its start.
+std::string carWanted(const Ped& p, bool spoken)
+{
+  const Vehicle v = game::inVehicle(p) ? game::vehicleOf(p) : Vehicle{};
+  if (!game::exists(v))
+    return {};
+  const std::string look = lookwords::carWords(carlook::describe(v)), plate = plates::of(v), part = lookwords::partPlate(plate);
+  if (look.empty() || part.empty())
+    return look;
+  if (def().id == "getaway" || def().id == "driveoff")
+    return core::fmt("%s, plate starting with %s", look.c_str(), spoken ? radio::phonetic(part).c_str() : part.c_str());
+  return core::fmt("%s, plate %s", look.c_str(), spoken ? radio::phonetic(plate).c_str() : plate.c_str());
+}
+
+// What to look for, off the person (and the car) themselves.
+std::string lookFor(const Ped& p, bool spoken)
+{
+  const std::string who = spoken ? pedlook::brief(p) : pedlook::full(p), car = carWanted(p, spoken);
+  return car.empty() ? who : core::fmt("%s. Driver: %s", car.c_str(), who.c_str());
+}
+
+// Calls about someone wanted, or a car that is: you get a circle to search.
+bool toSearch(const Def& d)
+{
+  return pedlook::searchAreas() && (d.kind == Kind::Single || d.kind == Kind::Driver) && (d.warrant || d.stolen);
+}
+
+void showArea()
+{
+  game::blipRemove(g.areaBlip);
+  g.areaBlip = game::blipArea(game::vec(g.area.x, g.area.y, g.area.z), g.area.radius);
+  if (!g.areaBlip)
+    g.area.on = false; // no circles here: marked as on any other call
+  core::log("callout: search area %.0f m wide round %.0f %.0f, report %d%s", g.area.radius * 2.f, g.area.x, g.area.y,
+            g.area.reports, g.area.on ? "" : ": no circle can be made, they are marked instead");
+}
+
+void reportAt(Vector3 at)
+{
+  searcharea::report(g.area, at.x, at.y, at.z, drivers(def().kind), core::now(), core::randFloat(0.f, 1.f),
+                     core::randFloat(0.f, 1.f));
+}
+
+// You've got eyes on them, or a caller stays with them: from here on they're marked like any suspect.
+void foundThem(const Ped& p, bool byYou)
+{
+  g.found = true;
+  game::blipRemove(g.areaBlip);
+  if (byYou)
+    ui::toast("Matches the description", {lookFor(p, false) + "."}, 8.0);
+  else
+    core::notify("Dispatch: a caller is staying with the suspect. They're on your map now.");
+  core::log("callout: %s found %s after %d report(s), %.0f m from you", game::ref(p).c_str(), byYou ? "by you" : "by a caller",
+            g.area.reports, game::distTo(p));
+}
+
+// While you look for them: the description as soon as they can be described, new sightings, and whether you've found them.
+void searchTick(double now)
+{
+  if (!searching() || !active() || now < g.nextLook)
+    return;
+  g.nextLook = now + 0.4;
+  const Suspect* s = nullptr;
+  for (const Suspect& x : g.suspects)
+    if (!s && !x.resolved && game::exists(x.ped))
+      s = &x;
+  if (!s)
+  {
+    if (!g.suspects.empty()) // dealt with, or gone, before you found them
+      g.found = true, game::blipRemove(g.areaBlip);
+    return;
+  }
+  const Ped p = s->ped;
+  const bool car = game::inVehicle(p);
+  // Made a moment ago (a call away from you): the caller can say what they look like now.
+  if (!g.described && (pedlook::ready(p) || now - g.spawnedAt > 4.0))
+  {
+    g.described = true;
+    const std::string words = lookFor(p, false);
+    g.details += core::fmt(" Look for: %s.", words.c_str());
+    core::notify("Dispatch: look for %s.", lookwords::withArticle(words).c_str());
+    radio::say(core::fmt("%s, the caller describes %s.", radio::callsignSpoken().c_str(),
+                         lookwords::withArticle(lookFor(p, true)).c_str()));
+  }
+  if (contacts::isStopped(p) || contacts::inCustody(p) || pursuit::involves(p) || game::dead(p) || s->act == Act::Fight ||
+      s->act == Act::Flee || (game::distTo(p) < searcharea::foundAt(car) && game::clearLos(game::me(), p)))
+    return foundThem(p, true);
+  const Vector3 at = game::pos(p);
+  if (!searcharea::due(g.area, at.x, at.y, now))
+    return;
+  if (g.area.reports >= searcharea::kReports)
+    return foundThem(p, false);
+  const searcharea::Area before = g.area;
+  reportAt(at);
+  showArea();
+  const std::string where = radio::district(at);
+  if (searcharea::moved(before, at.x, at.y))
+    radio::say(core::fmt(car ? "Update: the vehicle was last seen heading %s in %s." : "Update: the suspect was last seen heading %s in %s.",
+                         compass(game::vec(before.seenX, before.seenY, at.z), at), where.c_str()));
+  else
+    radio::say(core::fmt("Update: the suspect is still in the same area in %s.", where.c_str()));
+}
+
 bool offerIndex(int index)
 {
   if (index < 0 || index >= int(g_defs.size()) || !build(index))
@@ -1971,6 +2094,12 @@ bool offerIndex(int index)
   g.title = fill(variant(title));
   g.details = fill(variant(details));
   g.onScene = d.onScene.empty() ? std::string() : variant(d.onScene);
+  if (toSearch(d))
+    reportAt(focus()); // (where they are, or the scene they'll be made at)
+  const bool seen = !g.suspects.empty() && (drivers(d.kind) || d.kind == Kind::Single || d.kind == Kind::Assault);
+  if (seen)
+    g.details += core::fmt(" Look for: %s.", lookFor(g.suspects[0].ped, false).c_str());
+  g.described = seen;
   g.fired.assign(d.events.size(), 0);
   const Vector3 at = focus();
   const std::string where = radio::district(at);
@@ -1992,9 +2121,14 @@ bool offerIndex(int index)
   {
     const Ped s0 = g.suspects[0].ped;
     if (drivers(d.kind))
-      spoken += " Driver is " + radio::describe(s0, persona::of(s0).age) + ".";
+    {
+      const std::string car = carWanted(s0, true);
+      if (!car.empty())
+        spoken += " Vehicle is " + lookwords::withArticle(car) + ".";
+      spoken += " Driver is " + lookwords::withArticle(pedlook::brief(s0)) + ".";
+    }
     else if (d.kind != Kind::Group)
-      spoken += " Suspect described as " + radio::describe(s0, persona::of(s0).age) + ".";
+      spoken += " Suspect described as " + lookwords::withArticle(pedlook::brief(s0)) + ".";
   }
   if (d.armed >= 50)
     spoken += " Suspect may be armed.";
@@ -3262,7 +3396,7 @@ void tick(double now)
       s.nextWait = now + 20.0;
       game::standStill(s.ped, 30000);
     }
-    if (!s.blip)
+    if (!s.blip && !searching())
       s.blip = game::blipAdd(game::pos(s.ped), "blip_style_heat_vehicle",
                              game::inVehicle(s.ped) ? "blip_car" : "blip_npc_target"); // back after a chase ended
     const Vector3 at = game::pos(s.ped);
@@ -3339,6 +3473,8 @@ void tick(double now)
     }
   }
 
+  searchTick(now);
+
   // Over before you got there (every suspect dead, gone or caught): you were never on scene.
   // (Not with someone or something there that can still tell you what it was about.)
   const bool dealtWith = !g.suspects.empty() &&
@@ -3376,7 +3512,7 @@ void tick(double now)
   const float sceneRange = drivers(def().kind) && !g.parked ? 60.f : 35.f;
   // (The suspects caught on the way there: only the scene itself is left to arrive at.)
   Vector3 toScene;
-  if (g.state == State::EnRoute && focusDistance() < sceneRange && (!dealtWith || cases::wayBack(&toScene)))
+  if (g.state == State::EnRoute && !searching() && focusDistance() < sceneRange && (!dealtWith || cases::wayBack(&toScene)))
   {
     g.state = State::OnScene;
     g.onSceneAt = now;
@@ -3535,8 +3671,9 @@ void startScene()
   for (size_t i = 0; i < g.suspects.size(); ++i)
   {
     Suspect& s = g.suspects[i];
-    s.blip = game::blipAdd(game::pos(s.ped), "blip_style_heat_vehicle",
-                           game::inVehicle(s.ped) ? "blip_car" : "blip_npc_target");
+    if (!searching())
+      s.blip = game::blipAdd(game::pos(s.ped), "blip_style_heat_vehicle",
+                             game::inVehicle(s.ped) ? "blip_car" : "blip_npc_target");
     contacts::addSuspect(s.ped);
     if (g.parked && game::exists(s.car))
       contacts::setCar(s.ped, s.car);
@@ -4130,6 +4267,7 @@ bool spawnActors()
   if (d.kind == Kind::Assault && game::exists(g.victim) && !g.suspects.empty())
     game::turnToFace(g.victim, g.suspects[0].ped);
   g.spawned = true;
+  g.spawnedAt = core::now();
   game::blipRemove(g.sceneBlip);
   if (g.suspects.empty())
     return false;
@@ -4178,9 +4316,11 @@ void accept()
     if (!g.atScene)
       giveStory(drivers(d.kind));
   }
-  if (g.atScene)
+  if (searching())
+    showArea();
+  if (g.atScene && !searching())
     g.sceneBlip = game::blipAdd(g.scene, "blip_style_heat_vehicle", "blip_npc_target");
-  else
+  else if (!g.atScene)
     startScene();
   core::notify("Responding%s: %s. %s", d.code == 3 ? " Code 3" : "", g.title.c_str(), g.details.c_str());
   g_waypointAt = focus();
@@ -4279,7 +4419,7 @@ std::vector<Person> people()
   const bool officerCall = def().kind == Kind::Officer;
   for (const Suspect& s : g.suspects)
   {
-    if (s.resolved || !game::exists(s.ped) || game::dead(s.ped) || contacts::inCustody(s.ped))
+    if (s.resolved || searching() || !game::exists(s.ped) || game::dead(s.ped) || contacts::inCustody(s.ped))
       continue;
     Person p{s.ped, "SUSPECT", contacts::known(s.ped) ? contacts::status(s.ped) : "Talk to them", ui::kAmber};
     if (s.act == Act::Fight)
@@ -4307,6 +4447,15 @@ std::vector<Person> people()
                                                   : "Talk to them",
                    ui::kGreen});
   return out;
+}
+
+int suspectsLeft()
+{
+  int n = 0;
+  if (active())
+    for (const Suspect& s : g.suspects)
+      n += !s.resolved && game::exists(s.ped) && !game::dead(s.ped) && !contacts::inCustody(s.ped) ? 1 : 0;
+  return n;
 }
 
 std::vector<Ped> hostiles()
@@ -4363,7 +4512,7 @@ bool in1099()
 // Free for something new: 10-8, nothing on your hands for a minute (calls and crimes on patrol both wait for this).
 bool available()
 {
-  return duty::on() && !g_busy && !g_1099 && !engaged() && core::now() - g_clearAt >= 60.0;
+  return duty::on() && !g_busy && !g_1099 && !engaged() && !affairs::hearing() && !affairs::relieved() && core::now() - g_clearAt >= 60.0;
 }
 
 // Back 10-8 after a 10-99 (yours to say: the shooting may not be over when the shooter is down).
@@ -4514,6 +4663,9 @@ std::string hudLine(uint32_t* color)
     *color = g.state == State::OnScene ? ui::kRed : ui::kWhite;
     if (g.state == State::OnScene && def().kind == Kind::Fire)
       return g.title + "  -  " + fireObjective();
+    const Vector3 here = game::pos(game::me());
+    if (searching() && searcharea::inside(g.area, here.x, here.y))
+      return core::fmt("%s  SEARCH THE AREA", g.title.c_str());
     return core::fmt("%s%s  %s  %s", def().code == 3 ? "CODE 3  " : "", g.title.c_str(),
                      g.state == State::OnScene ? "ON SCENE" : "EN ROUTE", core::distance(focusDistance()).c_str());
   }

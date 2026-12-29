@@ -44,7 +44,8 @@ sheriffs, or the Leonida Highway Patrol. You wear their uniform, and your patrol
 are their cars, built the way the game builds them (their livery, light bar, light pattern and siren). You get
 your gear (K17 with a weapon light, taser, baton, flashlight), see your officer beside the car while you pick both, and
 start at that agency's own station or right where you are. Or go undercover: eight unmarked cars with hidden lights, which you unlock
-one by one in career mode. Everything is in one police menu: **M** on keyboard, **LT + D-pad →** on
+one by one in career mode. You can also put parts on your car or take them off: light bar, ram bar, visor lights and more.
+Everything is in one police menu: **M** on keyboard, **LT + D-pad →** on
 a controller. It also repairs your car and refills your ammo and health.
 
 <p align="center">
@@ -105,8 +106,8 @@ Front and rear antennas clock the cars ahead and behind, next to your road's spe
 flashes red with how far over they are, an alert sounds, and a marker shows you which car it is. Lock
 it, light them up and pull them over. **J** turns the radar on, **L** locks.
 
-The **plate reader** comes on with it: cameras front and back run every plate they see, and a tone and a red marker point
-out a stolen car or a wanted owner. In career mode you unlock it, like the K9, the helicopter and SWAT. The plates are the
+The **plate reader** comes on with it: cameras front and back run every plate they see. For a stolen car or a wanted owner
+you get a tone, its colour and model, a red marker over it, and an arrow to it when it's out of view. In career mode you unlock it, like the K9, the helicopter and SWAT. The plates are the
 ones on the cars: what you read on the bumper is what the reader shows and what dispatch runs.
 
 <p align="center">

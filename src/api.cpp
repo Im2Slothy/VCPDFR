@@ -144,7 +144,7 @@ int status()
       return LPDFR_STATUS_FELONY_STOP;
     return traffic ? LPDFR_STATUS_TRAFFIC_STOP : LPDFR_STATUS_DETAINED;
   }
-  if (contacts::custodyCount() > 0 && !transport::busy())
+  if (contacts::custodyCount() > 0 && !transport::allTaken())
     return LPDFR_STATUS_CUSTODY;
   if (callouts::busy())
     return LPDFR_STATUS_BUSY;

@@ -23,7 +23,7 @@ SECTIONS = [
                             "fleet.cpp", "undercover_cars.inc", "agencies.inc", "agencies.cpp", "uniform.cpp", "uniforms.cpp",
                             "shiftscreen.cpp", "shiftpanel.cpp", "repair.cpp"]),
     ("On the screen: status bar, cards, radar, plate reader", ["hud.cpp", "radar.cpp", "platereader.cpp", "core.cpp", "tow.cpp",
-                                                              "street.cpp", "clearway.cpp"]),
+                                                              "street.cpp", "clearway.cpp", "carlooks.inc"]),
     ("The laptop (MDT)", ["mdt.cpp", "mdtpages.cpp", "mdtcam.h"]),
     ("Charges and court", ["chargelist.h", "charges.cpp", "charges.h", "court.cpp", "judge.cpp", "chargerules.h"]),
     ("People: stops, arrests, searches", ["contacts.cpp", "persona.cpp", "arrestscene.cpp", "cuffing.h"]),
@@ -51,7 +51,7 @@ ONLY = {"voice.cpp": {"notify", "say", "pick"}}
 KEEP = set("""ahead behind left right front rear north south east west northwest northeast southwest southeast select close done pointer
 tabs search type back male female heavy light mph vehicle patients running heading searching""".split())
 # Tables of people's names, streets and the like: names stay as they are.
-SKIP_TABLES = re.compile(r"^(kLog\w*|kFirst\w*|kLast\w*|kStreets?|kCities|kPhonetic|kUnits|kChatterUnits|kBoard|letters)$")
+SKIP_TABLES = re.compile(r"^(kLog\w*|kFirst\w*|kLast\w*|kStreets?|kCities|kPhonetic|kUnits|kChatterUnits|kBoard|kCarNames|letters)$")
 # The radio's alphabet, in callsigns (3 Adam 12): names, the same in every language.
 PHONETIC = set("""Adam Boy Charles David Edward Frank George Henry Ida John King Lincoln Mary Nora Ocean Paul Queen Robert Sam Tom Union
 Victor William X-ray Young Zebra""".split())

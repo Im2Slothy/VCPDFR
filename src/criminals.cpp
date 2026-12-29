@@ -2,10 +2,17 @@
 // in real time; once out (or while still wanted) they can turn up again, on foot, looking the same. You recognise them,
 // they remember you, and a wanted one may bolt. lpdfr.ini: criminals=0 turns reappearances off, criminal_minutes=N how
 // often one may turn up (default 8), bolo_delay_minutes=N the soonest a suspect who got away is seen again (15).
+// A BOLO says what they look like (pedlook.cpp), and the map has a circle to look for them in (searcharea.h), not a mark
+// on the person: search_areas=0 for the mark where they were reported.
 #include "police.h"
+#include "carlook.h"
 #include "fleet.h"
+#include "lookwords.h"
+#include "pedlook.h"
+#include "plates.h"
 #include "radio.h"
 #include "rapsheet.h"
+#include "searcharea.h"
 
 #include <ctime>
 
@@ -29,7 +36,13 @@ struct Out // the one brought back into the world
   int blip = 0;
   bool spotted = false, greeted = false;
   double since = 0;
+  bool told = false; // the sighting went out over the radio
+  bool lost = false; // they got away from you a moment ago, and are still about
+  searcharea::Area area;
 } g_out;
+Ped g_away; // got away just now: looked for from the next tick (the chase is still letting go of them)
+uint32_t g_awayId = 0;
+double g_awayAt = 0;
 bool g_making = false;
 int g_gen = 0;
 double g_next = 0;
@@ -116,6 +129,16 @@ std::string label(const Person& p)
   return p.named ? p.first + " " + p.last : "Unknown " + p.desc;
 }
 
+// "white Buffalo, plate AH3 76Y": the car they're in, "" on foot.
+std::string carOf(const Ped& ped)
+{
+  const Vehicle v = game::inVehicle(ped) ? game::vehicleOf(ped) : Vehicle{};
+  if (!game::exists(v))
+    return {};
+  const std::string look = lookwords::carWords(carlook::describe(v)), plate = plates::of(v);
+  return look.empty() || plate.empty() ? look : core::fmt("%s, plate %s", look.c_str(), plate.c_str());
+}
+
 // Who this ped is now, as a new file would have it.
 Person describe(const Ped& ped)
 {
@@ -123,9 +146,7 @@ Person describe(const Ped& ped)
   Person p;
   p.model = game::model(ped);
   p.first = r.first, p.last = r.last, p.license = r.license, p.warrant = r.warrant;
-  p.desc = radio::describe(ped, r.age);
-  if (p.desc.rfind("a ", 0) == 0)
-    p.desc = p.desc.substr(2);
+  p.desc = pedlook::who(ped);
   p.age = r.age, p.day = r.day, p.month = r.month, p.trait = r.trait, p.nerve = r.nerve, p.attitude = r.attitude;
   p.armed = r.armed;
   p.priors = r.priorArrests;
@@ -168,9 +189,53 @@ const Person* running(const Ped& ped)
 
 void forgetRunner(const Ped& ped)
 {
+  for (auto& r : g_running)
+    if (r.first == ped)
+      pedlook::dropOutfit(r.second.outfit);
   g_running.erase(std::remove_if(g_running.begin(), g_running.end(),
                                  [&](const std::pair<Ped, Person>& r) { return r.first == ped; }),
                   g_running.end());
+}
+
+// The circle (or, where there can't be one, a mark where they were reported).
+void showArea()
+{
+  game::blipRemove(g_out.blip);
+  const searcharea::Area& a = g_out.area;
+  if (pedlook::searchAreas())
+    g_out.blip = game::blipArea(game::vec(a.x, a.y, a.z), a.radius);
+  if (!g_out.blip)
+    g_out.blip = game::blipAdd(game::vec(a.seenX, a.seenY, a.z), "blip_style_objective_minor", "blip_npc_target");
+  core::log("criminals: search area %.0f m wide round %.0f %.0f, report %d%s", a.radius * 2.f, a.x, a.y, a.reports,
+            g_out.lost ? " (just got away)" : "");
+}
+
+void reportAt(const Ped& ped)
+{
+  const Vector3 at = game::pos(ped);
+  searcharea::report(g_out.area, at.x, at.y, at.z, game::inVehicle(ped), core::now(), core::randFloat(0.f, 1.f),
+                     core::randFloat(0.f, 1.f));
+  showArea();
+}
+
+// Someone reported them: who to look for, as they look now, and where.
+void announce(Person& p)
+{
+  const Ped ped = g_out.ped;
+  g_out.told = true;
+  p.look = pedlook::full(ped);
+  p.desc = pedlook::who(ped);
+  reportAt(ped);
+  const std::string brief = pedlook::brief(ped), where = radio::district(game::pos(ped));
+  if (p.named)
+    radio::say(core::fmt("All units, possible sighting of BOLO suspect %s %s in %s. Look for %s.", p.first.c_str(), p.last.c_str(),
+                         where.c_str(), lookwords::withArticle(brief).c_str()));
+  else
+    radio::say(core::fmt("All units, possible sighting of a BOLO suspect in %s. Look for %s.", where.c_str(),
+                         lookwords::withArticle(brief).c_str()));
+  core::notify("BOLO sighting: %s, wanted for %s. Look for: %s. The area is on your map.", label(p).c_str(),
+               p.warrant.empty() ? "evading police" : p.warrant.c_str(), p.look.c_str());
+  save();
 }
 
 void dropOut()
@@ -201,6 +266,11 @@ void build(uint32_t id, Vector3 at, float heading, int gen)
   }
   const Person who = *p; // (making a ped waits: the list may change meanwhile)
   Ped ped = fleet::spawnPed({core::fmt("0x%llX", (unsigned long long)who.model)}, at, heading);
+  if (who.outfit && game::exists(ped))
+  {
+    game::keep(ped);
+    pedlook::wearOutfit(ped, who.outfit); // in what they had on when they got away (this waits a moment)
+  }
   if (gen != g_gen || !byId(id))
   {
     if (game::exists(ped))
@@ -235,14 +305,7 @@ void build(uint32_t id, Vector3 at, float heading, int gen)
   g_out.ped = ped;
   g_out.since = core::now();
   game::wander(ped);
-  if (who.status == Status::Wanted)
-  {
-    // A sighting to go on: the mark stays where they were reported, not on them.
-    g_out.blip = game::blipAdd(at, "blip_style_objective_minor", "blip_npc_target");
-    radio::say(core::fmt("All units, possible sighting of BOLO suspect %s in %s.",
-                         (who.named ? who.first + " " + who.last : "a " + who.desc).c_str(), radio::district(at).c_str()));
-    core::notify("BOLO sighting reported: %s.", label(who).c_str());
-  }
+  // (A wanted one's sighting goes out from tickOut, once the game has dressed them and they can be described.)
   core::log("criminals: %s is out and about, %.0f m from you", label(who).c_str(), game::distTo(ped));
 }
 
@@ -286,7 +349,7 @@ void spotted(Person& p)
     g_out.blip = game::blipAdd(game::pos(g_out.ped), "blip_style_enemy", "blip_npc_target");
     ui::toast("BOLO match: " + label(p),
               {"Wanted: " + (p.warrant.empty() ? std::string("evading police") : p.warrant) + ".",
-               "Last lost in " + p.district + ". Stop them."},
+               p.look.empty() ? "Last lost in " + p.district + ". Stop them." : core::fmt("They match: %s.", p.look.c_str())},
               10.0);
     radio::call("I've got eyes on a BOLO suspect.", nullptr, true);
     radio::say(core::fmt("Copy %s, BOLO suspect. Use caution.", radio::callsignSpoken().c_str()));
@@ -318,12 +381,40 @@ void tickOut()
   if (engaged)
   {
     game::blipRemove(g_out.blip); // the stop or the chase marks them
+    g_out.area.on = false;
     return;
   }
+  if (g_out.lost && !game::kept(ped))
+    game::keep(ped); // (a call they were part of lets go of them when it ends)
   const float d = game::distTo(ped);
+  const double now = core::now();
+  if (p->status == Status::Wanted && !g_out.told && !g_out.spotted && (pedlook::ready(ped) || now - g_out.since > 4.0))
+    announce(*p);
+  const Vector3 at = game::pos(ped);
+  if (!g_out.spotted && searcharea::due(g_out.area, at.x, at.y, now))
+  {
+    // Seen again: a smaller circle. The first few go out over the radio, later ones only when they've left it.
+    const searcharea::Area before = g_out.area;
+    if (before.reports < searcharea::kReports || !searcharea::inside(before, at.x, at.y))
+      reportAt(ped);
+    else
+      g_out.area.at = now;
+    if (before.reports < searcharea::kReports)
+      radio::say(searcharea::moved(before, at.x, at.y)
+                     ? core::fmt("Update on the BOLO suspect: last seen heading %s in %s.",
+                                 radio::headingWord(std::atan2(before.seenX - at.x, at.y - before.seenY) * 57.29578f),
+                                 radio::district(at).c_str())
+                     : core::fmt("Update on the BOLO suspect: still in the same area in %s.", radio::district(at).c_str()));
+  }
+  if (g_out.lost && !g_out.spotted && g_out.area.on && now - g_out.since > 300.0)
+  {
+    game::blipRemove(g_out.blip);
+    g_out.area.on = false;
+    core::notify("%s wasn't found. The BOLO stays out.", label(*p).c_str());
+  }
   if (g_out.blip && g_out.spotted)
     game::blipMove(g_out.blip, game::pos(ped));
-  if (!g_out.spotted && d < 28.f && game::clearLos(game::me(), ped))
+  if (!g_out.spotted && d < searcharea::foundAt(game::inVehicle(ped)) && game::clearLos(game::me(), ped))
     spotted(*p);
   if (g_out.spotted && !g_out.greeted && d < 9.f && !game::inVehicle(game::me()))
   {
@@ -334,9 +425,11 @@ void tickOut()
       pursuit::start(ped, "BOLO: wanted suspect");
     return;
   }
-  if ((d > 300.f || (core::now() - g_out.since > 900.0 && d > 90.f)) && !game::inSight(ped))
+  const bool over = g_out.lost ? d > 700.f || (now - g_out.since > 300.0 && d > 90.f)
+                               : d > 300.f || (now - g_out.since > 900.0 && d > 90.f);
+  if (over && !game::inSight(ped))
   {
-    p->until = wall() + core::randInt(10, 30) * 60;
+    p->until = std::max(p->until, wall() + core::randInt(10, 30) * 60);
     unbind(ped);
     Ped gone = ped;
     game::release(gone);
@@ -344,6 +437,27 @@ void tickOut()
     dropOut();
     save();
   }
+}
+
+// They got away a moment ago and are still about: they walk or drive on, and you can look for them.
+void lookFor()
+{
+  const Ped ped = g_away;
+  g_away = Ped{};
+  if (!byId(g_awayId) || g_out.ped.valid() || g_making || !game::exists(ped) || game::dead(ped) || contacts::known(ped) ||
+      pursuit::involves(ped))
+    return;
+  game::keep(ped);
+  g_bound.push_back({ped, g_awayId});
+  g_out = Out{};
+  g_out.id = g_awayId, g_out.ped = ped, g_out.since = core::now();
+  g_out.lost = g_out.told = true;
+  g_out.area.wide = 1.7f;
+  if (game::inVehicle(ped))
+    game::driveWander(ped, game::vehicleOf(ped), 14.f, game::drive::kNormal);
+  else
+    game::wander(ped);
+  reportAt(ped);
 }
 } // namespace
 
@@ -356,7 +470,10 @@ void fled(const Ped& ped)
   if (const Person* on = bound(ped))
     p.named = p.named || on->named;
   p.severity = court::severity(persona::charges(ped));
+  p.look = pedlook::full(ped);
+  p.car = carOf(ped);
   forgetRunner(ped);
+  p.outfit = pedlook::keepOutfit(ped);
   g_running.push_back({ped, p});
 }
 
@@ -367,8 +484,17 @@ void escaped(const Ped& ped)
   if (!snap)
     return;
   Person now = *snap;
+  for (auto& r : g_running)
+    if (r.first == ped)
+      r.second.outfit = 0; // (theirs from here on)
   forgetRunner(ped);
+  const uint32_t outfit = now.outfit;
+  now.outfit = 0;
   Person& p = file(ped, now);
+  pedlook::dropOutfit(p.outfit);
+  p.outfit = outfit;
+  p.look = now.look, p.desc = now.desc;
+  p.car = game::exists(ped) ? carOf(ped) : now.car; // (what they're in now: they may have left the first one)
   const std::string district = radio::district(game::pos(game::me()));
   if (p.warrant.empty())
     p.warrant = now.warrant.empty() ? std::string("Evading police") : now.warrant;
@@ -377,9 +503,19 @@ void escaped(const Ped& ped)
   unbind(ped);
   if (g_out.ped == ped)
     dropOut();
-  radio::say(core::fmt("All units, be on the lookout: %s, wanted for %s, last seen in %s.",
-                       (p.named ? p.first + " " + p.last : "a " + p.desc).c_str(), p.warrant.c_str(), district.c_str()));
-  core::notify("BOLO issued: %s. They stay wanted until someone brings them in.", label(p).c_str());
+  const bool about = game::exists(ped) && !game::dead(ped) && !g_out.ped.valid() && !g_making;
+  if (about)
+    g_away = ped, g_awayId = p.id, g_awayAt = core::now();
+  // Spoken: the car without its plate, the clothes without the shoes.
+  const std::string brief = game::exists(ped) ? pedlook::brief(ped) : p.look;
+  const std::string car = p.car.substr(0, p.car.find(','));
+  radio::say(core::fmt("All units, be on the lookout: %s, wanted for %s, last seen in %s%s.",
+                       p.named ? (p.first + " " + p.last + ", " + brief).c_str() : lookwords::withArticle(brief).c_str(),
+                       p.warrant.c_str(), district.c_str(),
+                       car.empty() ? "" : core::fmt(" in %s", lookwords::withArticle(car).c_str()).c_str()));
+  core::notify("BOLO issued: %s, wanted for %s. Look for: %s%s. %s", label(p).c_str(), p.warrant.c_str(), p.look.c_str(),
+               p.car.empty() ? "" : core::fmt(", in %s", lookwords::withArticle(p.car).c_str()).c_str(),
+               about ? "Where they were last seen is on your map." : "They stay wanted until someone brings them in.");
   save();
 }
 
@@ -414,6 +550,8 @@ void booked(const Ped& ped, const std::vector<std::string>& charges)
       real.push_back(charges[i]);
   const int severity = court::severity(real);
   rapsheet::arrested(p, wall(), severity, rapsheet::jailSeconds(severity, core::randFloat(0.f, 1.f)), list);
+  pedlook::dropOutfit(p.outfit); // (they'll have something else on when they're out)
+  p.look.clear(), p.car.clear();
   if (wasWanted)
     career::boloArrest(p.first + " " + p.last);
   unbind(ped);
@@ -449,6 +587,7 @@ void died(const Ped& ped)
   if (!p)
     return;
   p->status = Status::Dead;
+  pedlook::dropOutfit(p->outfit);
   rapsheet::note(*p, wall(), "Deceased");
   unbind(ped);
   save();
@@ -471,6 +610,8 @@ void tick(double now)
                   g_bound.end());
   }
   tickOut();
+  if (g_away.valid() && now - g_awayAt > 2.0)
+    lookFor();
   if (!g_enabled || g_out.ped.valid() || g_making)
     return;
   if (g_next == 0)
@@ -498,7 +639,10 @@ void clear()
   }
   game::blipRemove(g_out.blip);
   g_out = Out{};
+  g_away = Ped{};
   g_bound.clear();
+  for (auto& r : g_running)
+    pedlook::dropOutfit(r.second.outfit);
   g_running.clear();
   g_next = 0;
 }
@@ -515,7 +659,11 @@ void addRow(ui::Items& items, const Person& p)
                              : p.status == Status::Dead   ? "Deceased"
                                                           : "At large, no warrant";
   items.push_back(ui::colored(ui::info(label(p), [status] { return status; },
-                                       core::fmt("Age %d. Arrests %d, got away %d. ", p.age, p.arrests, p.escapes) + history),
+                                       (p.status == Status::Wanted && !p.look.empty()
+                                            ? core::fmt("Look for: %s. Last seen in %s%s. ", p.look.c_str(), p.district.c_str(),
+                                                        p.car.empty() ? "" : core::fmt(" in %s", lookwords::withArticle(p.car).c_str()).c_str())
+                                            : std::string()) +
+                                           core::fmt("Age %d. Arrests %d, got away %d. ", p.age, p.arrests, p.escapes) + history),
                               p.status == Status::Wanted ? ui::kRed : 0u));
 }
 } // namespace

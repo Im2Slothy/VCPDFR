@@ -24,10 +24,12 @@ with them). `--check` compares each recipe with the game's own police presets fo
 `--real <garagepolice.py>` (Save Garage's `engine/garagepolice.py`) with the part lists of cars the game itself put on
 the street.
 
-`src/undercover_cars.inc` is made from the same XML: the game's unmarked police cars and their paints.
+`src/undercover_cars.inc` is made from the same XML: the game's unmarked police cars and their paints. So is
+`src/car_parts.inc`, the parts you can put on each car or take off it (it reads the other two, so make it last).
 
 ```
 python tools/gen_undercover.py <xml> > src/undercover_cars.inc
+python tools/gen_car_parts.py <xml> > src/car_parts.inc
 ```
 
 `src/wraith_art.inc` holds what the Wraith ARS 2X look is drawn from: the pictures and sounds of the original, and the
@@ -51,13 +53,31 @@ pinned official ViceHook (downloaded once and checked against the release's SHA-
 | `parking.cpp`, `roomrules.h` | Finds a curb near you with room for a car: nobody and nothing in the way. |
 | `shiftpanel.cpp`, `shiftstage.h` | How that screen looks, and where everything stands and what its cameras see. |
 | `repair.cpp` | "You and your car" in the menu: the car repaired behind a dark screen, ammo and health refilled. |
-| `armory.cpp`, `weaponparts.cpp`, `holster.cpp` | Duty weapons, the K17's weapon light, holster animations. |
+| `armory.cpp`, `weaponparts.cpp`, `holster.cpp`, `holsterrules.h` | Duty weapons, the K17's weapon light, holster animations, and the gun kept in the holster until you draw it. |
 | `contacts.cpp`, `persona.cpp`, `questions.cpp`, `records.cpp` | Stops, people, questions, records, arrests and booking. |
 | `callouts.cpp` | Calls and the callouts API. |
 | `cases.cpp`, `stories.inc` | Investigations: what really happened on a call, who says what, what there is to find. |
 | `api.cpp` | The plugin API (`sdk/lpdfr/lpdfr.h`, [SDK](../SDK.md)): the function table, events, plugins' menu rows and callouts. |
 | `pursuit.cpp` | Pursuits. |
 | `backup.cpp`, `transport.cpp`, `tow.cpp`, `coroner.cpp` | Units. |
+| `crewload.h` | Which officer takes which prisoner to which door, how many cars that takes and when the car is fetched first; nothing of the game in it (used by `transport.cpp`). |
+| `onfoot.cpp` | Whoever is sent somewhere on foot stays on foot: stopped when they go for a car to get there. |
+| `recruit.h` | Which police car already on patrol joins you, and when one is made instead; nothing of the game in it (used by `backup.cpp`). |
+| `triage.h` | Who the medics see to first, and when one is called away to an officer; nothing of the game in it (used by `backup.cpp`). |
+| `carranks.h` | The rank each of a department's marked cars takes in career mode; nothing of the game in it (used by `career.cpp`). |
+| `outofit.h` | Somebody lying on the ground is no threat until they get up (used by `scene.cpp` and `backup.cpp`). |
+| `booking.cpp`, `bookrules.h` | Officers who come out of the station and walk your prisoners in. |
+| `runrules.h` | How likely somebody you stopped is to run or fight, and how; nothing of the game in it (used by `contacts.cpp`). |
+| `carbuild.h` | Your picks on the Customize page: a car's part list with pieces put on or taken off, and what changes on a finished car (used by `carsetup.cpp`, `fleet.cpp` and `shiftscreen.cpp`). |
+| `seatrules.h` | Which police car a prisoner is put in, and which back seat (used by `contacts.cpp`). |
+| `pullover.cpp`, `pullride.h`, `pullrules.h` | Where a stopped driver pulls in, the way there, and a look at how the car stands afterwards. |
+| `mimic.cpp`, `mimicrules.h` | *Copy my car*: a stopped driver does what your patrol car does. |
+| `affairs.cpp`, `iarules.h` | Internal Affairs in career mode: complaints, the hearing on the MDT and what the board takes from you; `iarules.h` has how good evidence is and what each answer costs. |
+| `witness.cpp`, `witnessrules.h` | The people who see you hurt someone: who films, who calls it in, and what talking to them does. |
+| `phone.cpp` | A phone in somebody's hand with the game's own clips: filming, looking at it, calling. |
+| `meeting.cpp`, `meetrules.h` | People who remember you: how they come over, what they say and what they do. |
+| `pedlook.cpp`, `lookwords.h`, `pedlooks.inc` | What someone looks like in words, read off the clothes they wear (the table is written by `tools/gen_pedlooks.py`). |
+| `searcharea.h` | The circle on the map to look for someone in; nothing of the game in it. |
 | `approach.cpp`, `pathdrive.h` | How units drive in along the road you came by, to their place behind your car. |
 | `rolling.h` | When a unit's speed was taken off its car from one frame to the next, and is to be given back (used by `fleet.cpp`). |
 | `safespot.h` | Follows the road ahead and finds a better place for a stopped driver: a side street, a lot, else further on; nothing of the game in it. |
@@ -78,6 +98,7 @@ pinned official ViceHook (downloaded once and checked against the release's SHA-
 | `radar.cpp`, `platereader.cpp` | The traffic radar and the plate reader that comes on with it. |
 | `wraith.cpp`, `wraithart.h`, `wraithstate.h` | The Wraith ARS 2X look: puts the two panels on the screen and plays their sounds; `wraithart.h` draws them into a picture, `wraithstate.h` is what they show, nothing of the game in either. |
 | `panelsize.h` | Draws a panel at another size (the radar and the plate reader). |
+| `carlook.cpp`, `carlooks.inc` | A car in words ("White Buffalo"): the game's name for it, and its paint. |
 | `plates.cpp`, `platetext.h` | What's on a car's license plate, read off the car through ViceHook. |
 | `platerules.h` | Which plates the reader's cameras can see and what its windows show; nothing of the game in it. |
 | `fleet.cpp`, `vparts.cpp`, `elights.cpp`, `lightbar.cpp` | Police vehicles: models, looks, parts, lights. |

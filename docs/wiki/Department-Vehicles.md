@@ -79,6 +79,24 @@ it's whole.
   (`lightbar`, `lightbar_quick_off`, `lightbar_off_key`, `lightbar_stick_blip`, `lightbar_police_only`.)
 - Your lights stay on when you get out.
 
+## Customize your car
+On the start of shift screen, under **Car**, open **Customize**. Each row is a piece of the car you're looking at: left and
+right change it, it goes on or comes off right there, and the camera goes round to it. While you're on a row with lights,
+they run without a sound, so you see what you've put on.
+
+- **Roof light bar** (three styles, one also tinted), and two **extra roof lights** that go with it.
+- **Ram bar:** the police one, and the other ones the game has for that model.
+- **Visor lights:** the ones behind the windscreen, with the ones in the rear window.
+- **Grille, front bumper, rear bumper, side and body lights**, on the models that have them.
+- **Spotlight**, **plate reader cameras** and **aerials.** The plate reader works the same without its cameras.
+- **Undo** puts everything back to how the car comes.
+
+What a model can have is what the game itself puts on it as a police car, so the rows differ from car to car. The Riot, the
+Blast and the Bison 900 come as they are. An unmarked Buffalo with a ram bar: pick the undercover Buffalo, then its ram bar.
+
+Your picks are kept for each agency's car and for each unmarked one, in `lpdfr.ini` (`car_parts_...`), and your car has them
+each shift, also when it's brought to you later. Backup keeps the agency's own cars.
+
 ## Undercover cars
 Eight unmarked cars, whatever agency you work for: the Stanier, Lowline, Montagne, Buffalo, Landstalker, Granger,
 Bison 1800 and Gauntlet. No livery, numbers, roof bar, push bar, searchlight or police aerials. The lights are behind
@@ -89,8 +107,9 @@ the windscreen and the rear window, and on most of them in the grille and bumper
   starts your shift in it. **A marked car** goes back to your department's own. Your pick is remembered.
 - **Colour:** black, graphite, grey, silver, white, slate blue, navy or dark red, the paints the game gives its own
   unmarked police cars. Pick the colour, then the car.
-- In career mode [each one opens with your record](Career-and-BOLOs.md#career). With career mode off, or
+- In career mode [each one opens with your rank](Career-and-BOLOs.md#career), as the marked cars do. With career mode off, or
   `career_unlocks=0`, they're all there from the start.
+- [Customize](#customize-your-car) puts other parts on it. With a roof light bar it isn't unmarked any more.
 - **With your lights off nobody can tell you're the police.** Speeders don't slow down when they see you, a corner deal
   goes on until you're right beside it, and nobody waves you down. Lights on, and you're a police car like any other.
 - Backup and the other units still come in marked cars.

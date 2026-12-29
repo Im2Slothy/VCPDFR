@@ -57,6 +57,8 @@ bool takeControl(const Ped& p);
 
 void keep(const Entity& e);
 void release(const Entity& e);
+// Somebody keeps it already: LPDFR, the story or another mod. (TRUE too where the game can't say.)
+bool kept(const Entity& e);
 
 bool isHuman(const Ped& p);
 // The story's own people: Lucia and Jason (the protagonist models, player_story000_00 / _01, wherever they are) and
@@ -101,7 +103,7 @@ void fleeFrom(const Ped& p, Vector3 from);
 void sprint(const Ped& p, float pace = 3.f); // 3 flat out, 2 a jog
 // Run (flat out) to a point, by the game's route (TASK_GO_TO_COORD_ANY_MEANS). FALSE when the task is missing.
 bool runTo(const Ped& p, Vector3 at);
-// The same task at a pace of your choosing (1 walk, 2 jog, 3 run): on foot to a point.
+// The same task at a pace of your choosing (1 walk, 2 jog, 3 run), and never by car (onfoot.h): on foot to a point.
 bool moveTo(const Ped& p, Vector3 at, float pace);
 // TRUE while the ped is a ragdoll (knocked down, lying hurt). FALSE when the game can't say.
 bool ragdoll(const Ped& p);
@@ -156,6 +158,8 @@ bool attached(const Entity& e);
 // (Empty for a few seconds after a teleport, while the place fills up. ATONCE: whoever is there already.)
 std::vector<Ped> nearbyPeds(float radius, int max, bool atOnce = false);
 std::vector<Vehicle> nearbyVehicles(float radius, int max, bool atOnce = false);
+// The vehicles about 60 m round somebody else (a driver further down the road), as the game keeps them for that person.
+std::vector<Vehicle> vehiclesRound(const Ped& whose);
 
 void neverWanted(bool on);
 void storyPaused(bool on);
@@ -163,6 +167,7 @@ void storyPaused(bool on);
 void blipRegistry(volatile LONG* slots, int count);
 void removeLeftoverBlips();
 int blipAdd(Vector3 at, const char* style, const char* icon);
+int blipArea(Vector3 at, float radius); // a circle on the map to search in, as the story's own missions show it. 0: it can't
 void blipMove(int blip, Vector3 at);
 bool blipExists(int blip);
 void blipRemove(int& blip);

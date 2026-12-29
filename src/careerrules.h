@@ -79,7 +79,8 @@ inline bool eligible(Cert c, const Sheet& s, int r)
 }
 
 // ---- Equipment and units you're given as you go ----
-// Each opens once your record has enough of one thing, and is yours for good: no hearing takes it back.
+// Each opens once your record has enough of one thing, and is yours for good; a hearing can withhold it for a while. The
+// undercover cars go by your rank, as the marked ones do (carranks.h): lose the rank and they're gone.
 enum class Kit
 {
   PlateReader,
@@ -111,6 +112,7 @@ struct Issue
   int Sheet::* stat;
   int need;
   const char* unit; // what is counted, more than one of them
+  int rank = -1;    // the undercover cars: open to this rank and up, whatever the record says
 };
 inline const Issue& issue(Kit k)
 {
@@ -124,23 +126,25 @@ inline const Issue& issue(Kit k)
       {"Air support", "A police helicopter when you ask for one. Dispatch still sends it by itself to look for a suspect who got out of sight.",
        &Sheet::pursuits, 15, "pursuits"},
       {"SWAT", "A van of four armed tactical officers when you ask for them.", &Sheet::callouts, 20, "calls"},
-      {"Undercover Stanier", "An unmarked sedan, its lights behind the glass.", &Sheet::arrests, 5, "arrests"},
-      {"Undercover Lowline", "An unmarked sedan with lights in the grille and the rear bumper.", &Sheet::stops, 20, "stops"},
-      {"Undercover Montagne", "An unmarked SUV with lights in the grille.", &Sheet::callouts, 12, "calls"},
-      {"Undercover Buffalo", "A quick unmarked sedan with lights in the grille and the rear bumper.", &Sheet::pursuits, 8, "pursuits"},
-      {"Undercover Landstalker", "A big unmarked SUV with lights in the grille and the bumper.", &Sheet::arrests, 25, "arrests"},
-      {"Undercover Granger", "A big unmarked SUV with lights in the grille and down its sides.", &Sheet::callouts, 30, "calls"},
-      {"Undercover Bison 1800", "An unmarked pickup truck with lights all round.", &Sheet::bolo, 3, "BOLO arrests"},
-      {"Undercover Gauntlet", "An unmarked muscle car with lights all round: the fastest of them.", &Sheet::pursuits, 25, "pursuits"},
+      {"Undercover Stanier", "An unmarked sedan, its lights behind the glass.", &Sheet::shifts, 0, "shifts", 1},
+      {"Undercover Lowline", "An unmarked sedan with lights in the grille and the rear bumper.", &Sheet::shifts, 0, "shifts", 2},
+      {"Undercover Montagne", "An unmarked SUV with lights in the grille.", &Sheet::shifts, 0, "shifts", 2},
+      {"Undercover Buffalo", "A quick unmarked sedan with lights in the grille and the rear bumper.", &Sheet::shifts, 0, "shifts", 3},
+      {"Undercover Landstalker", "A big unmarked SUV with lights in the grille and the bumper.", &Sheet::shifts, 0, "shifts", 3},
+      {"Undercover Granger", "A big unmarked SUV with lights in the grille and down its sides.", &Sheet::shifts, 0, "shifts", 4},
+      {"Undercover Bison 1800", "An unmarked pickup truck with lights all round.", &Sheet::shifts, 0, "shifts", 4},
+      {"Undercover Gauntlet", "An unmarked muscle car with lights all round: the fastest of them.", &Sheet::shifts, 0, "shifts", 5},
       {"K9 partner", "Your own police dog: it rides with you, sniffs out drugs and brings runners down. Turn it on in Settings, or ask "
                      "for it on the radio page.",
        &Sheet::arrests, 15, "arrests"}};
   static_assert(sizeof(kList) / sizeof(kList[0]) == size_t(Kit::Count), "one row for each kit");
   return kList[int(k) % int(Kit::Count)];
 }
-inline bool reached(Kit k, const Sheet& s)
+inline bool reached(Kit k, const Sheet& s, int rankNow)
 {
   const Issue& i = issue(k);
+  if (i.rank >= 0)
+    return rankNow >= i.rank;
   return s.*(i.stat) >= i.need;
 }
 
@@ -170,19 +174,6 @@ inline const Award& award(int i)
 // ---- Discipline ----
 constexpr int kHearingAt = 3; // this many points of misconduct and there's a hearing
 
-// Does what you did get reported to Internal Affairs? It takes somebody: people who film it nearly always send it in,
-// people who only saw it sometimes call. With nobody there an injury goes nowhere; a death is still looked into and
-// now and then traced to you. r in 0..1.
-inline float reportChance(bool death, int witnesses, int filming)
-{
-  if (filming > 0)
-    return std::min(0.95f, (death ? 0.85f : 0.65f) + 0.1f * float(filming - 1));
-  if (witnesses <= 0)
-    return death ? 0.2f : 0.f;
-  const float each = death ? 0.2f : 0.08f;
-  return std::min(death ? 0.75f : 0.5f, (death ? 0.2f : 0.f) + each * float(witnesses));
-}
-
 // Someone you hurt or killed: does it count against you? level: what's been dealt with already (1 an injury, 2 a death).
 // justified: hostile or armed just now. involved: a suspect, or someone you're dealing with. hurtFor: seconds since the
 // injury was first seen.
@@ -203,31 +194,6 @@ inline Finding judge(bool dead, int level, bool justified, bool involved, double
   if (justified || involved)
     return Finding::Settled;
   return hurtFor < kLookAgain ? Finding::Wait : Finding::Report;
-}
-
-enum class Plea
-{
-  NoStatement,
-  OwnUp,  // fewer of the worst outcomes, but rarely cleared
-  StandBy // may clear you, or go worse
-};
-enum class Verdict
-{
-  Cleared,
-  Reprimand,
-  Suspension,
-  Demotion
-};
-// points: the misconduct; past: reprimands already on file; r in 0..1.
-inline Verdict hearing(int points, int past, Plea plea, float r)
-{
-  float score = float(points) + 1.0f * float(std::min(past, 4)) + r * 4.f;
-  if (plea == Plea::OwnUp)
-    score = std::max(r < 0.1f ? 3.f : 4.f, score - 1.5f); // (cleared one time in ten at best)
-  else if (plea == Plea::StandBy)
-    score += r < 0.35f ? -4.f : 1.f;
-  return score < 4.f ? Verdict::Cleared : score < 7.f ? Verdict::Reprimand : score < 9.5f ? Verdict::Suspension
-                                                                                          : Verdict::Demotion;
 }
 
 // A transfer is approved, r in 0..1: a clean record almost always, reprimands count against you.

@@ -35,7 +35,6 @@ constexpr uint64_t kCanRagdoll = 0xA95AB1D54ED7C88Full; // SET_PED_CAN_RAGDOLL
 constexpr uint64_t kTurnTo = 0x6780E0C26C46C5C8ull;     // TASK_ACHIEVE_HEADING
 constexpr uint64_t kBoneIndex = 0x3893EDB145357016ull;  // GET_ENTITY_BONE_INDEX_BY_NAME
 constexpr uint64_t kDrunk = 0xA4FB052CBF9330AAull;      // _SET_PED_DRUNKNESS (the game's missions use it on anyone)
-constexpr uint32_t kBareHands = 0xA2719263u;
 // Both sit in the game's own place for a thing in the right hand, as the clip has the breathalyzer; the pen upright
 // against the fingers.
 constexpr const char* kPropBone = "ph_r_hand";
@@ -299,7 +298,7 @@ void takeHold()
   g.from = seenFrom(g.who, self);
   g.fromZ = game::pos(self).z - game::pos(g.who).z;
   if (game::armed(self))
-    WEAPON::SET_CURRENT_PED_WEAPON(self, kBareHands, TRUE, 0, FALSE, FALSE, 0);
+    holster::emptyHands(self);
   game::clearTasks(self, false);
   stiffen(self, g.stiff, true);
   g.held = true;

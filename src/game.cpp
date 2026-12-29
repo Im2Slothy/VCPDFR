@@ -1,4 +1,5 @@
 #include "game.h"
+#include "onfoot.h"
 #include <cstdlib>
 
 namespace game
@@ -412,6 +413,7 @@ void keep(const Entity& e)
 
 void release(const Entity& e)
 {
+  onfoot::forget(e);
   if (!exists(e))
     return;
   alignas(16) Entity cell = e;
@@ -419,6 +421,12 @@ void release(const Entity& e)
     ENTITY::SET_PED_AS_NO_LONGER_NEEDED(reinterpret_cast<Any>(&cell));
   else
     ENTITY::SET_ENTITY_AS_NO_LONGER_NEEDED(reinterpret_cast<Any>(&cell));
+}
+
+bool kept(const Entity& e)
+{
+  constexpr uint64_t kIsMission = 0xB24B442EEC7E6F09ull;
+  return !has(kIsMission) || (exists(e) && ENTITY::IS_ENTITY_A_MISSION_ENTITY(e));
 }
 
 bool isHuman(const Ped& p)
@@ -478,6 +486,7 @@ bool seatFree(const Vehicle& v, int seat)
 
 bool seatIn(const Ped& p, const Vehicle& v, int seat)
 {
+  onfoot::forget(p);
   PED::SET_PED_INTO_VEHICLE(p, v, seat);
   return VEHICLE::GET_PED_IN_VEHICLE_SEAT(v, seat) == p;
 }
@@ -500,6 +509,7 @@ void ignoreWorld(const Ped& p, bool on)
 
 void clearTasks(const Ped& p, bool immediately)
 {
+  onfoot::forget(p);
   if (immediately)
     TASK::CLEAR_PED_TASKS_IMMEDIATELY(p, FALSE, FALSE);
   else
@@ -532,26 +542,31 @@ bool inScenario(const Ped& p)
 
 void standStill(const Ped& p, int ms)
 {
+  onfoot::forget(p);
   TASK::TASK_STAND_STILL(p, ms);
 }
 
 void fight(const Ped& p, const Ped& target)
 {
+  onfoot::forget(p);
   TASK::TASK_COMBAT_PED(p, target, 0, 16, 0, 0); // 16: the standard threat response (VISE's and GTA V's)
 }
 
 void follow(const Ped& p, const Ped& leader, Vector3 off, float pace)
 {
+  onfoot::forget(p);
   TASK::TASK_FOLLOW_TO_OFFSET_OF_ENTITY(p, leader, off, pace, -1, 0.75f, TRUE, FALSE, FALSE, FALSE, FALSE);
 }
 
 void leaveVehicle(const Ped& p)
 {
+  onfoot::forget(p);
   TASK::TASK_LEAVE_ANY_VEHICLE(p, 0, 0);
 }
 
 void flee(const Ped& p, const Ped& from)
 {
+  onfoot::forget(p);
   // This build's layout is (ped, from, flee style, 64-bit flags): style 0 and no flags (as VISE and Kerosene's
   // tested calls). It used to be given 1000 and -1 (GTA V's distance and time), read as a style and every flag.
   TASK::TASK_FLEE_PED(p, from, 0, 0);
@@ -559,6 +574,7 @@ void flee(const Ped& p, const Ped& from)
 
 void fleeFrom(const Ped& p, Vector3 from)
 {
+  onfoot::forget(p);
   constexpr uint64_t kFleeCoord = 0x40B49B1BA7BD7DB7ull;
   if (has(kFleeCoord))
     TASK::TASK_FLEE_COORD(p, from, 0, 0);
@@ -571,17 +587,14 @@ bool runTo(const Ped& p, Vector3 at)
   constexpr uint64_t kGoToAnyMeans = 0x8705C177A43BB734ull;
   if (!exists(p) || !has(kGoToAnyMeans))
     return false;
+  onfoot::forget(p);
   TASK::TASK_GO_TO_COORD_ANY_MEANS(p, at, 3.0f, Entity{}, FALSE, 0, -1.0f);
   return true;
 }
 
 bool moveTo(const Ped& p, Vector3 at, float pace)
 {
-  constexpr uint64_t kGoToAnyMeans = 0x8705C177A43BB734ull;
-  if (!exists(p) || !has(kGoToAnyMeans))
-    return false;
-  TASK::TASK_GO_TO_COORD_ANY_MEANS(p, at, std::max(1.f, std::min(3.f, pace)), Entity{}, FALSE, 0, -1.0f);
-  return true;
+  return onfoot::go(p, at, std::max(1.f, std::min(3.f, pace)));
 }
 
 bool ragdoll(const Ped& p)
@@ -1020,6 +1033,17 @@ std::vector<Vehicle> nearbyVehicles(float radius, int max, bool atOnce)
   return out;
 }
 
+std::vector<Vehicle> vehiclesRound(const Ped& whose)
+{
+  std::vector<Vehicle> out;
+  if (justTeleported() || !nativeExists(kGetPedNearbyVehicles) || !exists(whose) || dead(whose))
+    return out;
+  for (const Entity& e : readEntityArray([&](Any buf) { PED::GET_PED_NEARBY_VEHICLES(whose, buf); }))
+    if (isVehicle(e))
+      out.push_back(e);
+  return out;
+}
+
 void neverWanted(bool on)
 {
   static int saved = -1;
@@ -1090,6 +1114,15 @@ int blipAdd(Vector3 at, const char* style, const char* icon)
   const int b = MAP::BLIP_ADD_FOR_COORDS(core::joaat(style), at);
   if (b && icon)
     HUD::SET_BLIP_SPRITE(b, core::joaat(icon), FALSE);
+  trackBlip(b, true);
+  return b;
+}
+
+int blipArea(Vector3 at, float radius)
+{
+  // (The game's scripts pass this style and 0 for "Search the sea floor for the plane".)
+  constexpr uint64_t kAddForRadius = 0x15C345EFBC2ED6F4ull;
+  const int b = has(kAddForRadius) ? MAP::BLIP_ADD_FOR_RADIUS(core::joaat("blip_style_objective"), at, radius, FALSE) : 0;
   trackBlip(b, true);
   return b;
 }
@@ -1259,6 +1292,7 @@ void noteCasualty(const Ped& p)
 
 void wander(const Ped& p)
 {
+  onfoot::forget(p);
   if (exists(p) && !dead(p))
     TASK::TASK_WANDER_STANDARD(p, 10.f, 10);
 }
@@ -1626,6 +1660,7 @@ bool goTo(const Ped& p, const Entity& target, float stopDistance, float pace)
 {
   if (!exists(p) || !exists(target) || !has(kTaskGoToEntity))
     return false;
+  onfoot::forget(p);
   TASK::TASK_GO_TO_ENTITY(p, target, -1, stopDistance, pace);
   return true;
 }
@@ -1634,6 +1669,7 @@ bool enterVehicle(const Ped& p, const Vehicle& v, int seat, float pace)
 {
   if (!exists(p) || !exists(v) || !has(kTaskEnterVehicle))
     return false;
+  onfoot::forget(p);
   TASK::TASK_ENTER_VEHICLE(p, v, 20000, seat, pace, 1);
   return true;
 }

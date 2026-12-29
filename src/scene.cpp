@@ -10,6 +10,7 @@
 //  - Traffic control: from the radio page, stop all traffic within a radius of where you stand (shown on the
 //    map); drivers wait until you open the road again or walk well away.
 #include "api.h"
+#include "outofit.h"
 #include "police.h"
 #include "radio.h"
 
@@ -202,6 +203,8 @@ void attackersTick(double now)
   g_attackers.erase(std::remove_if(g_attackers.begin(), g_attackers.end(),
                                    [now](const Attacker& a) {
                                      return !game::exists(a.ped) || game::dead(a.ped) || contacts::inCustody(a.ped) ||
+                                            // On the ground, and not shooting from there.
+                                            (outOfIt(a.ped, now) && now - a.lastShot > 1.5) ||
                                             // Stopped: no longer one a second after they last fired or fought
                                             // (a gun still on them doesn't count: they gave up).
                                             (contacts::isStopped(a.ped) && (!game::armed(a.ped) || now - a.seen > 1.0)) ||
@@ -242,7 +245,7 @@ void attackersTick(double now)
       for (size_t i = 0; !attacking && i < officers.size(); ++i)
         attacking = yesB(vh::invoke<uint64_t>(kInCombatWith, p, officers[i]));
     }
-    if (!attacking)
+    if (!attacking || (!shooting && outOfIt(p, now))) // (the game may still call it a fight while they lie there)
       continue;
     auto it = std::find_if(g_attackers.begin(), g_attackers.end(), [&](const Attacker& a) { return a.ped == p; });
     if (shooting)

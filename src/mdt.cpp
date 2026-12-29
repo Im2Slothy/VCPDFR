@@ -15,6 +15,7 @@
 
 #include "mdt.h"
 
+#include "affairs.h"
 #include "fleet.h"
 #include "hud.h"
 #include "lang.h"
@@ -1558,8 +1559,20 @@ void open()
   begin(now);
   if (callouts::pending())
     g_tab = 0;
+  else
+    for (int i = 0; i < int(g_tabs.size()); ++i) // (your hearing is on)
+      if (affairs::badge() && g_tabs[size_t(i)].name == "Discipline")
+        g_tab = i;
   showTab(g_tab);
   radio::sfx(radio::Sfx::Open);
+}
+
+void openAt(const std::string& tab)
+{
+  open();
+  for (int i = 0; i < int(g_tabs.size()); ++i)
+    if (up() && g_tabs[size_t(i)].name == tab && g_tab != i)
+      g_wantTab = i;
 }
 
 void close()

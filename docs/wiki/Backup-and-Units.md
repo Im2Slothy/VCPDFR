@@ -16,7 +16,12 @@ Call for help from the radio page (**T** / **LT + D-pad ↓**), or say it: "I ne
 Up to six units at a time.
 
 ## How they get to you
-Units are made out of sight and drive in; how depends on what you're doing.
+**A police car that's near already comes first.** Call for a patrol unit and dispatch looks for one of the game's own police
+cars on patrol near you. If it can be there about as fast, it attaches to you: you're told how far away it is, and its
+agency if it isn't yours. It works like any other unit and goes back to patrol afterwards. In a pursuit, cars near the
+suspect join first. If none is close, or it gets stuck, a unit is sent. `backup_local_units = 0` in `lpdfr.ini` turns this off.
+
+Every other unit is made out of sight and drives in; how depends on what you're doing.
 
 - **On a traffic stop** the cover unit comes up your road from behind and **parks right behind your patrol car**,
   in your lane and facing your way, a car's length back, lights on. One officer covers the passenger side of the
@@ -83,9 +88,14 @@ Units are never dropped right on top of you. `lpdfr.log` says how each unit came
   when your backup is released. They walk everywhere: one is only placed beside a patient when they can't get
   there and you can't see it.
 
+**Officers first.** An officer who's down (your partner, a unit that came, one escorting your prisoner) is seen to before
+anybody else, also before the one you asked for. A medic who's still on the way to someone else turns round for them; one
+who's already treating somebody finishes. Two ambulances share the people out between them, and an officer's body stays where
+it is until a medic has been.
+
 ## A medic for one person
 Look at someone, hold LT (or the right mouse button) and pick **Call medic** (also in the full menu, and on a
-body). They are seen to first. Someone who has just died may be brought back: the sooner the medic gets there the
+body). They are seen to first, after any officer who's down. Someone who has just died may be brought back: the sooner the medic gets there the
 better, and after about five minutes nobody is. Someone pronounced dead is left for the coroner. While a medic unit is on its way or on scene,
 calling a medic for another person adds them to the same unit.
 
@@ -105,11 +115,15 @@ If a car has no lights of its own, LPDFR flashes red and blue light on it instea
 
 ## Transport
 Call it when you have someone in custody. **If a backup unit is already on scene**, it takes the job: the
-officers walk your prisoners to their car, seat them and drive them to jail, with no extra car needed.
+officers walk your prisoners to their car, seat them and drive them to jail, with no extra car needed. When their car
+stands further off, the driver goes and gets it while the other officer stays with your prisoners.
 Otherwise a transport car comes: it drives in Code 3, parks at the curb beside you, opens the rear
-door, walks each suspect over and seats them, then signals and pulls away to jail.
-The officer takes each of them by the arm for the walk to the car (`escort_by_arm`).
-Prisoners sitting in your car are fine too: stay parked, and the officer gets them out of it. Drive off and you keep them.
+doors, and once everyone is in it signals and pulls away to jail.
+
+A unit has **two officers**. With two prisoners each officer takes one by the arm, and they walk them to the car side by
+side, one to each back door (`escort_by_arm`). A car holds two: with **three or more prisoners** another unit comes for
+the rest by itself, and they wait where they are until it's there.
+Prisoners sitting in your car are fine too: stay parked, and the officers get them out of it. Drive off and you keep them.
 
 ## Tow truck
 On foot, choose **Call a tow truck...** on the radio page and pick the vehicle: the cars around you are listed
@@ -164,8 +178,8 @@ and traffic waits until you open the road again or go 100 m past the edge of the
 - Officers get out one after another, the first checks in with you, and some walk out to keep watch or hold back onlookers.
 - **Walk away from a prisoner and one unit stays with them**: an officer goes over and watches them until you're back,
   also when the other units leave. Leave the area altogether and that unit takes them to jail for you (`backup_guard`).
-- Once a fight or chase has been over for a while and the job goes on (a prisoner, a scene), extra units clear and one stays
-  (two with three or more prisoners).
+- Once a fight or chase has been over for a while and the job goes on (a prisoner, a scene), extra units clear. One unit
+  stays for every two people there: those in custody and the suspects you still have to deal with.
 - When the job is done, units clear one at a time with their own radio call. Units still on the way turn back.
 - **Release** also sends them off one at a time, a few seconds apart; in the middle of a fight or chase they go at once.
 - Trouble starting again keeps anyone who hasn't left yet with you.

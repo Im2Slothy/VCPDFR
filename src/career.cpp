@@ -1,11 +1,17 @@
 // Career: rank from your record, specialist certifications with real effects, commendations, disciplinary hearings for
 // misconduct, and transfers between departments. Kept in mods\lpdfr\career.ini. Career mode is chosen when going on
 // duty: with it off there are no ranks, perks, hearings or transfers, and the shift doesn't count toward your career.
-// Equipment and special units (the plate reader, spikes, the K9...) open up with your record: careerrules.h has the list.
+// Equipment and special units (the plate reader, spikes, the K9...) open up with your record, cars with your rank:
+// careerrules.h and carranks.h have the lists.
 // lpdfr.ini: career_discipline=0 turns misconduct and hearings off, career_unlocks=0 opens everything from the start.
+// What's held against you and what the board does about it is affairs.cpp's; who saw it and films it, witness.cpp's.
+#include "affairs.h"
+#include "carranks.h"
+#include "fleet.h"
 #include "police.h"
 #include "radio.h"
 #include "careerrules.h"
+#include "witness.h"
 
 #include <ctime>
 
@@ -15,31 +21,21 @@ namespace
 {
 using careerrules::Cert;
 using careerrules::Kit;
-using careerrules::Plea;
-using careerrules::Verdict;
 
 struct State
 {
-  int bolo = 0, assists = 0, bonus = 0, penalty = 0, reprimands = 0, points = 0, rankSeen = -1;
+  int bolo = 0, assists = 0, bonus = 0, penalty = 0, rankSeen = -1;
   int certs = 0, awards = 0; // bits
   int kit = -1;              // bits: what's been unlocked (-1: a career from before there was anything to unlock)
-  int lastInfractionShift = 0, transferShift = -100;
-  long long hearingAt = 0, transferAt = 0, suspendedUntil = 0;
+  int transferShift = -100;
+  long long transferAt = 0;
   duty::Stats casual; // done on shifts with career mode off: left out of the career
-  std::string department, transferTo, log;
+  std::string department, transferTo;
 } g;
-bool g_loaded = false, g_discipline = true, g_unlocks = true, g_hearingTold = false;
+bool g_loaded = false, g_unlocks = true;
 bool g_mode = true;       // career mode: your choice when going on duty
 
-struct Complaint // reported, on its way to Internal Affairs
-{
-  long long due = 0;
-  int points = 0;
-  std::string what;
-};
-std::vector<Complaint> g_complaints;
 duty::Stats g_counted;    // of this casual shift, what's been put in g.casual
-long long g_toldAt = 0;   // when you were told the hearing is ready
 std::vector<std::pair<Ped, double>> g_threats; // hostile or armed lately: force against them is justified
 std::vector<std::pair<Ped, int>> g_judged;     // 1 injury counted, 2 death counted
 std::vector<Ped> g_clean;                        // seen unhurt on this shift
@@ -72,37 +68,21 @@ void load()
   g_loaded = true;
   core::Ini ini;
   ini.load(core::iniPath());
-  g_discipline = ini.geti("career_discipline", 1) != 0;
   g_unlocks = ini.geti("career_unlocks", 1) != 0;
   core::Ini c;
   c.load(path());
   g.bolo = c.geti("bolo", 0), g.assists = c.geti("assists", 0);
   g.bonus = c.geti("bonus", 0), g.penalty = c.geti("penalty", 0);
-  g.reprimands = c.geti("reprimands", 0), g.points = c.geti("points", 0);
   g.rankSeen = c.geti("rank_seen", -1);
   g.certs = c.geti("certs", 0), g.awards = c.geti("awards", 0);
   g.kit = c.geti("unlocked", -1);
-  g.lastInfractionShift = c.geti("infraction_shift", 0), g.transferShift = c.geti("transfer_shift", -100);
-  g.hearingAt = std::atoll(c.get("hearing_at", "0").c_str());
+  g.transferShift = c.geti("transfer_shift", -100);
   g.transferAt = std::atoll(c.get("transfer_at", "0").c_str());
-  g.suspendedUntil = std::atoll(c.get("suspended_until", "0").c_str());
-  g.department = c.get("department"), g.transferTo = c.get("transfer_to"), g.log = c.get("log");
+  g.department = c.get("department"), g.transferTo = c.get("transfer_to");
   g_mode = c.geti("mode", 1) != 0;
   for (const Figure& f : kFigures)
     g.casual.*(f.stat) = c.geti(f.key, 0);
-  // "due,points,what|due,points,what": kept, so quitting doesn't lose a complaint.
-  const std::string all = c.get("complaints");
-  for (size_t at = 0; at < all.size();)
-  {
-    size_t end = all.find('|', at);
-    if (end == std::string::npos)
-      end = all.size();
-    const std::string one = all.substr(at, end - at);
-    const size_t a = one.find(','), b = a == std::string::npos ? a : one.find(',', a + 1);
-    if (b != std::string::npos)
-      g_complaints.push_back({std::atoll(one.c_str()), std::atoi(one.c_str() + a + 1), one.substr(b + 1)});
-    at = end + 1;
-  }
+  affairs::load(ini, c);
 }
 
 void save()
@@ -111,21 +91,15 @@ void save()
   c.load(path());
   c.seti("bolo", g.bolo), c.seti("assists", g.assists);
   c.seti("bonus", g.bonus), c.seti("penalty", g.penalty);
-  c.seti("reprimands", g.reprimands), c.seti("points", g.points);
   c.seti("rank_seen", g.rankSeen);
   c.seti("certs", g.certs), c.seti("awards", g.awards), c.seti("unlocked", g.kit);
-  c.seti("infraction_shift", g.lastInfractionShift), c.seti("transfer_shift", g.transferShift);
-  c.set("hearing_at", std::to_string(g.hearingAt));
+  c.seti("transfer_shift", g.transferShift);
   c.set("transfer_at", std::to_string(g.transferAt));
-  c.set("suspended_until", std::to_string(g.suspendedUntil));
-  c.set("department", g.department), c.set("transfer_to", g.transferTo), c.set("log", g.log);
+  c.set("department", g.department), c.set("transfer_to", g.transferTo);
   c.seti("mode", g_mode ? 1 : 0);
   for (const Figure& f : kFigures)
     c.seti(f.key, g.casual.*(f.stat));
-  std::string complaints;
-  for (const Complaint& one : g_complaints)
-    complaints += std::to_string(one.due) + "," + std::to_string(one.points) + "," + one.what + "|";
-  c.set("complaints", complaints);
+  affairs::save(c);
   c.save(path());
 }
 
@@ -153,7 +127,40 @@ careerrules::Sheet sheet()
 int rankNow()
 {
   const careerrules::Sheet s = sheet();
-  return careerrules::rankFor(careerrules::xp(s), s.shifts);
+  return std::min(careerrules::rankFor(careerrules::xp(s), s.shifts), affairs::topRank());
+}
+
+struct RankedCar
+{
+  std::string name;
+  int rank;
+};
+// The marked cars of a department (its key) and the rank each takes.
+std::vector<RankedCar> carsOf(const std::string& key)
+{
+  std::vector<std::string> names;
+  for (const fleet::Model& m : fleet::agencyModels(key))
+    names.push_back(m.name);
+  const std::vector<int> need = carranks::needed(names);
+  std::vector<RankedCar> out;
+  for (size_t i = 0; i < names.size(); ++i)
+    out.push_back({names[i], need[i]});
+  return out;
+}
+
+// What opens with the ranks FROM to TO: your department's cars and the undercover ones.
+std::string carsFrom(int from, int to)
+{
+  std::string out;
+  const auto add = [&](const std::string& name, int rank) {
+    if (rank >= from && rank <= to)
+      out += (out.empty() ? "" : ", ") + name;
+  };
+  for (const RankedCar& c : carsOf(duty::departmentKey()))
+    add(c.name, c.rank);
+  for (int i = 0; i < careerrules::kUndercover; ++i)
+    add(careerrules::issue(careerrules::undercover(i)).name, careerrules::issue(careerrules::undercover(i)).rank);
+  return out;
 }
 
 void foldCasual()
@@ -194,8 +201,8 @@ void progress()
   std::string gives;
   for (int i = 0; i < int(Kit::Count); ++i)
   {
-    if ((g.kit >> i) & 1 || !careerrules::reached(Kit(i), s))
-      continue;
+    if (careerrules::isUndercover(Kit(i)) || (g.kit >> i) & 1 || !careerrules::reached(Kit(i), s, 0))
+      continue; // (cars go by your rank: below)
     g.kit |= 1 << i;
     changed = true;
     const careerrules::Issue& k = careerrules::issue(Kit(i));
@@ -204,8 +211,6 @@ void progress()
       continue;
     opened.push_back(k.name);
     gives = k.gives;
-    if (careerrules::isUndercover(Kit(i)))
-      gives += " Pick it under Undercover cars in the police menu.";
   }
   if (opened.size() == 1)
   {
@@ -222,124 +227,16 @@ void progress()
     g.rankSeen = r, changed = true;
   else if (r > g.rankSeen)
   {
+    std::vector<std::string> lines = {std::string("You've made ") + careerrules::rank(r).name + "."};
+    if (const std::string cars = carsFrom(g.rankSeen + 1, r); g_unlocks && !cars.empty())
+      lines.push_back(core::fmt("You can now drive: %s.", cars.c_str()));
     g.rankSeen = r;
     changed = true;
-    ui::toast("Promotion", {std::string("You've made ") + careerrules::rank(r).name + "."}, 10.0);
+    ui::toast("Promotion", lines, 10.0);
     radio::say(core::fmt("%s, congratulations on making %s.", radio::callsignSpoken().c_str(), careerrules::rank(r).name));
-  }
-  // A clean stretch: an old reprimand comes off the file.
-  if (g.reprimands > 0 && s.shifts - g.lastInfractionShift >= 5)
-  {
-    --g.reprimands;
-    g.lastInfractionShift = s.shifts;
-    changed = true;
-    core::notify("A reprimand has been removed from your file.");
   }
   if (changed)
     save();
-}
-
-void infraction(int points, const char* what)
-{
-  if (!g_discipline)
-    return;
-  g.points += points;
-  g.lastInfractionShift = sheet().shifts;
-  g.log = g.log.empty() ? std::string(what) : std::string(what) + "; " + g.log;
-  if (g.log.size() > 240)
-    g.log.resize(240);
-  core::notify("Internal Affairs: %s.", what);
-  if (g.points >= careerrules::kHearingAt && g.hearingAt == 0)
-  {
-    g.hearingAt = wall() + core::randInt(120, 240);
-    g_hearingTold = false;
-    core::notify("Internal Affairs has opened a case on you. A disciplinary hearing will follow.");
-  }
-  save();
-}
-
-void decide(Plea plea)
-{
-  if (g.hearingAt == 0)
-    return;
-  const careerrules::Sheet s = sheet();
-  const int r = rankNow();
-  const Verdict v = careerrules::hearing(g.points, g.reprimands, plea, core::randFloat(0.f, 1.f));
-  std::string result;
-  switch (v)
-  {
-  case Verdict::Cleared:
-    result = "Cleared. No action is taken.";
-    break;
-  case Verdict::Reprimand:
-    ++g.reprimands;
-    g.penalty += 50;
-    result = "Written reprimand. 50 points off your record.";
-    break;
-  case Verdict::Suspension:
-    ++g.reprimands;
-    g.penalty += 200;
-    g.suspendedUntil = wall() + 10 * 60;
-    result = "Suspended: no new shift for ten minutes, 200 points off.";
-    break;
-  case Verdict::Demotion:
-    ++g.reprimands;
-    g.penalty += std::max(200, careerrules::demotion(s, r));
-    result = "Demoted.";
-    break;
-  }
-  g.points = 0;
-  g.hearingAt = 0;
-  g.log.clear();
-  g.rankSeen = rankNow();
-  ui::toast("Disciplinary hearing", {result}, 12.0);
-  core::log("career: hearing: %s", result.c_str());
-  save();
-}
-
-// Something that could be complained about just happened to `victim`: who saw it, who's filming, does it get reported.
-void witnessed(const Ped& victim, bool death, int points, const char* what)
-{
-  if (!g_discipline)
-    return;
-  int witnesses = 0, filming = 0;
-  for (const Ped& p : game::nearbyPeds(70.f, 48))
-  {
-    if (p == victim || !game::exists(p) || game::dead(p) || game::isPlayer(p) || !game::isHuman(p) || game::isCop(p) ||
-        game::dist(game::pos(p), game::pos(victim)) > 35.f || !game::clearLos(p, victim))
-      continue;
-    ++witnesses;
-    if (filming < 3 && !game::inVehicle(p) && !game::claimed(p) && !contacts::known(p) && !pursuit::involves(p) &&
-        core::chance(death ? 0.3f : 0.2f))
-    {
-      ++filming;
-      game::turnToFace(p, victim);
-      game::scenario(p, 0xF7356024u); // holding the phone up (backup.cpp's photo scenario)
-    }
-  }
-  const bool reported = core::chance(careerrules::reportChance(death, witnesses, filming));
-  core::log("career: %s (%d saw it, %d filming): %s", what, witnesses, filming, reported ? "reported" : "not reported");
-  if (filming > 0)
-    core::notify("Somebody is filming you.");
-  if (!reported || g_complaints.size() >= 8)
-    return;
-  g_complaints.push_back({wall() + core::randInt(60, 200), points, what});
-  save();
-}
-
-// The reports arrive a little later.
-void complaintsArrive()
-{
-  for (size_t i = 0; i < g_complaints.size(); ++i)
-    if (wall() >= g_complaints[i].due)
-    {
-      const Complaint one = g_complaints[i];
-      g_complaints.erase(g_complaints.begin() + long(i));
-      core::notify("A complaint has been filed against you.");
-      infraction(one.points, one.what.c_str());
-      save();
-      return;
-    }
 }
 
 bool threat(const Ped& p)
@@ -406,7 +303,8 @@ void watchForce(double now)
     const bool custody = contacts::inCustody(p);
     const bool justified = !custody && threat(p);
     const bool involved =
-        contacts::known(p) || pursuit::involves(p) || pursuit::lost(p) || !callouts::reasonFor(p).empty();
+        !witness::saw(p) && // (somebody who saw it and stayed isn't one of your suspects)
+        (contacts::known(p) || pursuit::involves(p) || pursuit::lost(p) || !callouts::reasonFor(p).empty());
     double hurtFor = 0;
     if (!dead && !(judged && *judged >= level))
     {
@@ -435,12 +333,8 @@ void watchForce(double now)
     // (The mark of your car or your blows stays on someone: one first seen already marked was hurt before.)
     if (priming || std::find(g_clean.begin(), g_clean.end(), p) == g_clean.end())
       continue;
-    if (dead)
-      witnessed(p, true, 3, custody ? "a prisoner in your custody was killed"
-                            : byCar ? "someone was run down and killed with your car"
-                                    : "you killed someone who was no threat");
-    else
-      witnessed(p, false, 1, byCar ? "a bystander was struck by your car" : "a bystander was hurt by you");
+    using iarules::Kind;
+    witness::happened(p, dead ? custody ? Kind::Prisoner : byCar ? Kind::RunOver : Kind::Killed : byCar ? Kind::Struck : Kind::Hurt);
   }
 }
 
@@ -450,8 +344,10 @@ void requestTransfer(const std::string& to)
     return core::notify("A transfer request is already being looked at.");
   if (rankNow() < 1)
     return core::notify("Probationary officers can't transfer yet. Make Officer first.");
-  if (g.hearingAt != 0)
+  if (affairs::caseOpen())
     return core::notify("Not while a disciplinary case is open.");
+  if (affairs::probation() > 0)
+    return core::notify("Not while you're on probation.");
   if (sheet().shifts - g.transferShift < 2)
     return core::notify("Serve two shifts before asking to move again.");
   if (to == g.department)
@@ -477,30 +373,19 @@ void tick(double now)
       s_fold = now + 3.0, foldCasual();
     return;
   }
-  if (g_discipline)
+  if (affairs::on())
     watchForce(now);
+  affairs::tick(now);
   if (now < s_slow)
     return;
   s_slow = now + 3.0;
-  if (g.department.empty())
+  if (g.department.empty() && !affairs::relieved()) // (they've just let you go: the next one takes you on)
     g.department = duty::department(), save();
   progress();
-  complaintsArrive();
-  if (g.hearingAt != 0 && wall() >= g.hearingAt && !pursuit::active())
-  {
-    if (!g_hearingTold)
-    {
-      g_hearingTold = true;
-      g_toldAt = wall();
-      core::notify("Your disciplinary hearing is ready. Police menu > Career to give your account (5 minutes).");
-    }
-    if (wall() >= g_toldAt + 300) // five minutes from when you were told, not from when it was set
-      decide(Plea::NoStatement);
-  }
   if (g.transferAt != 0 && wall() >= g.transferAt)
   {
     g.transferAt = 0;
-    if (careerrules::transferApproved(rankNow(), g.reprimands, core::randFloat(0.f, 1.f)))
+    if (careerrules::transferApproved(rankNow(), affairs::reprimands(), core::randFloat(0.f, 1.f)))
     {
       g.department = g.transferTo;
       g.transferShift = sheet().shifts;
@@ -535,15 +420,9 @@ void modeRow(ui::Items& items, std::function<void()> changed)
 void shiftStarted()
 {
   load();
-  g_hearingTold = false;
   g_counted = duty::Stats{};
-  // A new shift starts clean: reports still on their way from before it are dropped, and who is hurt is looked at afresh.
-  if (!g_complaints.empty())
-  {
-    core::log("career: %d report(s) from before this shift dropped", int(g_complaints.size()));
-    g_complaints.clear();
-    save();
-  }
+  affairs::shiftStarted();
+  // (Who is hurt is looked at afresh. What's been reported stays reported.)
   g_judged.clear();
   g_clean.clear();
   g_fresh.clear();
@@ -559,6 +438,7 @@ void shiftEnded()
   load();
   if (!g_mode)
     foldCasual();
+  affairs::shiftEnded();
 }
 
 std::string shiftLine()
@@ -586,49 +466,80 @@ void assisted(const std::string& unit)
   save();
 }
 
-void booked(const std::vector<std::string>& charges)
+void booked(const std::vector<std::string>& charges, const std::string& who)
 {
-  load();
   // They may or may not complain about it.
-  if (g_mode && g_discipline && g_complaints.size() < 8 &&
-      (charges.empty() || charges.front().rfind("No charges", 0) == 0) && core::chance(0.4f))
-  {
-    g_complaints.push_back({wall() + core::randInt(60, 200), 1, "you booked someone with nothing to charge them with"});
-    save();
-  }
+  if (affairs::on() && (charges.empty() || charges.front().rfind("No charges", 0) == 0) && core::chance(0.5f))
+    affairs::file(affairs::make(iarules::Kind::NoCharges, game::pos(game::me()), who), core::randFloat(60.f, 200.f));
 }
 
 void bogusCharges(const std::string& what, bool serious)
 {
-  load();
-  if (!g_mode || !g_discipline)
+  if (!affairs::on())
     return;
-  const bool reported = g_complaints.size() < 8 && (serious || core::chance(0.4f));
+  const bool reported = serious || core::chance(0.4f);
   core::log("career: charged someone with %s with nothing behind it: %s", what.c_str(), reported ? "reported" : "not reported");
   if (!reported)
     return;
-  g_complaints.push_back({wall() + core::randInt(60, 200), serious ? 2 : 1,
-                          "a judge found nothing behind your charge of " + what});
-  save();
+  iarules::Allegation a = affairs::make(iarules::Kind::Bogus, game::pos(game::me()), "the judge", "a judge found nothing behind your charge of " + what);
+  a.evidence = iarules::Evidence::Judge;
+  a.points = serious ? 2 : 1;
+  a.where.clear();
+  affairs::file(a, core::randFloat(60.f, 200.f));
 }
 
 bool unlocked(Kit k)
 {
   load();
+  if (g_mode && affairs::withheld(k) > 0)
+    return false;
   if (!g_mode || !g_unlocks)
     return true;
-  return (g.kit >= 0 && ((g.kit >> int(k)) & 1)) || careerrules::reached(k, sheet());
+  if (careerrules::isUndercover(k))
+    return careerrules::reached(k, sheet(), rankNow());
+  return (g.kit >= 0 && ((g.kit >> int(k)) & 1)) || careerrules::reached(k, sheet(), 0);
+}
+
+int carRank(const std::string& key, const std::string& name)
+{
+  for (const RankedCar& c : carsOf(key))
+    if (c.name == name)
+      return c.rank;
+  return 0;
+}
+
+bool holdsRank(int need)
+{
+  load();
+  return need <= 0 || !g_mode || !g_unlocks || rankNow() >= need;
+}
+
+bool mayDrive(uint64_t model)
+{
+  const std::string key = duty::departmentKey();
+  for (const fleet::Model& m : fleet::agencyModels(key))
+    if (m.key == model)
+      return holdsRank(carRank(key, m.name));
+  return true;
 }
 
 std::string unlockText(Kit k)
 {
+  if (const int left = affairs::withheld(k))
+    return left == 1 ? std::string("withheld by the board for one more shift.") : core::fmt("withheld by the board for %d more shifts.", left);
   const careerrules::Issue& i = careerrules::issue(k);
+  if (i.rank >= 0)
+    return core::fmt("that car takes the rank of %s.", careerrules::rank(i.rank).name);
   return core::fmt("unlocks at %d %s, you have %d.", i.need, i.unit, sheet().*(i.stat));
 }
 
 std::string progress(Kit k)
 {
+  if (affairs::withheld(k) > 0)
+    return "Withheld";
   const careerrules::Issue& i = careerrules::issue(k);
+  if (i.rank >= 0)
+    return careerrules::rank(i.rank).name;
   return core::fmt("%d of %d %s", sheet().*(i.stat), i.need, i.unit);
 }
 
@@ -642,6 +553,12 @@ bool standing(std::string* rank, std::string* next, float* part)
   *rank = careerrules::rank(r).name;
   *part = 1.f;
   *next = "The top rank";
+  if (affairs::hold() > 0)
+  {
+    *next = affairs::hold() == 1 ? std::string("No promotion for 1 more shift") : core::fmt("No promotion for %d more shifts", affairs::hold());
+    *part = 0.f;
+    return true;
+  }
   if (r + 1 >= careerrules::kRanks)
     return true;
   const careerrules::Rank &from = careerrules::rank(r), &to = careerrules::rank(r + 1);
@@ -659,6 +576,16 @@ bool standing(std::string* rank, std::string* next, float* part)
   return true;
 }
 
+namespace
+{
+std::string upperFirst(std::string s)
+{
+  if (!s.empty())
+    s[0] = char(toupper(static_cast<unsigned char>(s[0])));
+  return s;
+}
+} // namespace
+
 void lockedRows(ui::Items& items, std::initializer_list<Kit> kits)
 {
   for (Kit k : kits)
@@ -666,6 +593,20 @@ void lockedRows(ui::Items& items, std::initializer_list<Kit> kits)
     if (unlocked(k))
       continue;
     const careerrules::Issue& i = careerrules::issue(k);
+    if (affairs::withheld(k) > 0)
+    {
+      items.push_back(ui::colored(ui::info(i.name, [] { return std::string("Withheld"); },
+                                           upperFirst(unlockText(k)) + " Your file is under Discipline on the MDT."),
+                                  ui::kRed));
+      continue;
+    }
+    if (i.rank >= 0)
+    {
+      items.push_back(ui::colored(ui::info(i.name, [i] { return std::string(careerrules::rank(i.rank).name); },
+                                           core::fmt("Locked in career mode until you make %s. ", careerrules::rank(i.rank).name) + i.gives),
+                                  ui::kGrey));
+      continue;
+    }
     const std::string value = core::fmt("%d of %d %s", sheet().*(i.stat), i.need, i.unit);
     items.push_back(ui::colored(ui::info(i.name, [value] { return value; },
                                          core::fmt("Locked in career mode until you have %d %s on your record. ", i.need, i.unit) + i.gives),
@@ -694,7 +635,7 @@ void recovered()
 bool has(Cert c)
 {
   load();
-  return g_mode && ((g.certs >> int(c)) & 1);
+  return g_mode && ((g.certs >> int(c)) & 1) && affairs::withheld(c) == 0;
 }
 
 int pursuitUnits()
@@ -732,17 +673,69 @@ std::string homeDepartment()
 int suspendedSeconds()
 {
   load();
-  return g_mode ? int(std::max(0ll, g.suspendedUntil - wall())) : 0;
+  return g_mode ? affairs::suspendedSeconds() : 0;
+}
+
+// ---- What the board does (affairs.h) ----
+void store()
+{
+  if (g_loaded) // (not while it's being read)
+    save();
+}
+
+int rankIndex()
+{
+  return rankNow();
+}
+
+int shiftsDone()
+{
+  return sheet().shifts;
+}
+
+bool earned(Kit k)
+{
+  if (careerrules::isUndercover(k))
+    return !g_unlocks || careerrules::reached(k, sheet(), rankNow());
+  return !g_unlocks || (g.kit >= 0 && ((g.kit >> int(k)) & 1));
+}
+
+bool certified(Cert c)
+{
+  return (g.certs >> int(c)) & 1;
+}
+
+void sanctioned(int points, bool dropRank)
+{
+  const int before = rankNow();
+  g.penalty += dropRank ? std::max(points, careerrules::demotion(sheet(), before)) : points;
+  g.rankSeen = rankNow();
+  core::log("career: %d points off, rank %d, was %d", points, g.rankSeen, before);
+}
+
+// It starts over with what you've done so far left out of it. (The file as it was is kept beside it.)
+void dismissed()
+{
+  const std::wstring kept = core::dataDir() + L"career-" + std::to_wstring(wall()) + L".ini";
+  const bool copied = CopyFileW(path().c_str(), kept.c_str(), FALSE) != 0;
+  core::log("career: dismissed: it starts over (the old file is %s)", copied ? "kept as career-<time>.ini" : "not kept: it couldn't be copied");
+  State fresh;
+  fresh.casual = duty::career();
+  fresh.kit = 0;
+  fresh.rankSeen = 0;
+  g = fresh;
 }
 
 void open()
 {
   load();
   ui::push({"Career", [](ui::Items& items) {
+              if (!duty::on())
+                modeRow(items, {});
               if (!g_mode)
               {
                 if (!duty::on())
-                  return modeRow(items, {});
+                  return;
                 items.push_back(ui::info("Career mode is off", [] { return std::string(); },
                                          "You can turn it on the next time you go on duty."));
                 return;
@@ -762,27 +755,14 @@ void open()
               text("Department", g.department.empty() ? std::string("-") : duty::shortName(g.department),
                    "Where the go-on-duty page starts you.", 0u);
               text("Record", core::fmt("%d points", points),
-                   core::fmt("BOLO arrests %d. Assists %d. Reprimands %d.", s.bolo, s.assists, g.reprimands), 0u);
-              if (g.hearingAt != 0)
-              {
-                items.push_back(ui::section("Disciplinary hearing"));
-                text("On file", core::fmt("%d points", g.points), g.log, ui::kRed);
-                if (wall() >= g.hearingAt)
-                {
-                  items.push_back(ui::action("Own up to it", "Rarely cleared, but the worst outcomes are less likely.",
-                                             [] { decide(Plea::OwnUp); }));
-                  items.push_back(ui::action("Stand by your actions", "You may be cleared outright, or it goes worse.",
-                                             [] { decide(Plea::StandBy); }));
-                }
-                else
-                  text("Not convened yet", "", "You'll be told when it sits.", ui::kAmber);
-              }
+                   core::fmt("BOLO arrests %d. Assists %d. Reprimands %d.", s.bolo, s.assists, affairs::reprimands()), 0u);
+              affairs::rows(items);
               if (g_unlocks)
               {
                 items.push_back(ui::section("Equipment and units"));
                 const auto kit = [&](Kit one) {
                   const careerrules::Issue& k = careerrules::issue(one);
-                  if (unlocked(one))
+                  if (unlocked(one)) // (withheld ones too: lockedRows says so)
                     text(k.name, "Unlocked", k.gives, ui::kGreen);
                   else
                     lockedRows(items, {one});
@@ -793,6 +773,16 @@ void open()
                   if (Kit(i) == Kit::K9)
                     kit(Kit::K9Partner);
                 }
+                if (const std::vector<RankedCar> cars = carsOf(duty::keyFor(g.department)); !g.department.empty() && !cars.empty())
+                {
+                  items.push_back(ui::section("Department cars"));
+                  for (const RankedCar& c : cars)
+                    if (r >= c.rank)
+                      text(c.name, "Unlocked", "Pick it when you go on duty.", ui::kGreen);
+                    else
+                      text(c.name, careerrules::rank(c.rank).name,
+                           core::fmt("Locked in career mode until you make %s.", careerrules::rank(c.rank).name), ui::kGrey);
+                }
                 items.push_back(ui::section("Undercover cars"));
                 for (int i = 0; i < careerrules::kUndercover; ++i)
                   kit(careerrules::undercover(i));
@@ -802,7 +792,7 @@ void open()
               {
                 const careerrules::Course& c = careerrules::course(Cert(i));
                 if ((g.certs >> i) & 1)
-                  text(c.name, "Certified", c.gives, ui::kGreen);
+                  text(c.name, has(Cert(i)) ? "Certified" : "Withheld", c.gives, has(Cert(i)) ? ui::kGreen : ui::kRed);
                 else if (careerrules::eligible(Cert(i), s, r))
                   items.push_back(ui::action(std::string("Take the course: ") + c.name, c.gives, [i] {
                     g.certs |= 1 << i;

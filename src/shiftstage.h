@@ -22,6 +22,7 @@ constexpr float kForward = 1.05f;    // and ahead of it
 constexpr float kOfficerFov = 35.f, kCarFov = 44.f;
 constexpr float kOfficerAway = 3.75f;
 constexpr float kOrbit = 50.f;       // degrees either way round the car
+constexpr float kRound = 120.f;      // the same while you pick its parts: round to the back
 
 struct Stage
 {
@@ -112,14 +113,22 @@ inline void box(const Stage& s, const Size& z, V out[8])
     out[i + 4] = out[i] + up;
 }
 
-// The whole car and the officer beside it: as close as shows all of both. ORBIT: degrees round the car.
-inline Pose carView(const Stage& s, const Size& z, float aspect, float orbit = 0.f)
+// How far round the car the camera goes to look at it from FROMNOSE degrees off its nose, + on the officer's side.
+constexpr float kFirst = 36.87f; // (where it looks from to begin with)
+inline float orbitFor(const Stage& s, float fromNose)
+{
+  return (kFirst - fromNose) * float(s.side);
+}
+
+// The whole car and the officer beside it: as close as shows all of both. ORBIT: degrees round the car. ALONE: only the
+// car has to be in the picture.
+inline Pose carView(const Stage& s, const Size& z, float aspect, float orbit = 0.f, bool alone = false)
 {
   const V way = turned(mdtcam::unit(ahead(s) * 0.80f + right(s) * (0.60f * float(s.side))), orbit);
   const V o = officer(s);
   V seen[10];
   box(s, z, seen);
-  seen[8] = o, seen[9] = o + V{0.f, 0.f, 1.9f};
+  seen[8] = alone ? s.car : o, seen[9] = alone ? s.car : o + V{0.f, 0.f, 1.9f};
   const V target = s.car + V{0.f, 0.f, 0.80f};
   const float left = panel(aspect) + 0.030f, end = 0.968f;
   auto from = [&](float d, float x) {

@@ -11,6 +11,7 @@
 // goes off with it, and its panel stands on this one. lpdfr.ini: units (imperial or metric, Settings > Units),
 // radar_alert (the alert speed, in those units; 0: no alert), radar_range (m). It has two looks: LPDFR's own, drawn here,
 // and a Wraith ARS 2X (radar_look, wraith.cpp).
+#include "carlook.h"
 #include "lang.h"
 #include "mdt.h"
 #include "police.h"
@@ -118,8 +119,8 @@ Vector3 facing(const Entity& e)
 // A target the beam can read: a car someone is driving, moving (a moving radar reads movement, not parked cars).
 bool readable(const Vehicle& v, const Vehicle& mine)
 {
-  return v != mine && game::exists(v) && game::isVehicle(v) && game::speed(v) >= 0.9f &&
-         game::exists(game::driverOf(v));
+  return v != mine && game::exists(v) && game::isVehicle(v) && game::speed(v) >= 0.9f && game::exists(game::driverOf(v)) &&
+         carlook::road(v);
 }
 
 // ---- The beam: a swept sphere along each antenna that hits vehicles only, as a radar's beam returns off the
@@ -430,6 +431,9 @@ void draw()
   s.text(lang::tr(what).c_str(), tx, ly + 0.008f, 0.0135f, frontLocked ? 0xFFC43DFF : 0xFFFFFFFF, 0);
 }
 
+std::vector<std::pair<Vehicle, double>> g_marking; // the cars it had a marker over lately, and when it was last drawn
+double g_markedAt = -1000;                         // over any car
+
 // Markers over cars: the one the front antenna reads (or the locked one), and any target that's speeding, with a
 // blinking red SPEEDING tag and its speed against the limit.
 void markCar(const Vehicle& v, float speed, float limit, bool locked)
@@ -439,6 +443,10 @@ void markCar(const Vehicle& v, float speed, float limit, bool locked)
   float sx = 0, sy = 0;
   if (!game::screenPos(game::offset(v, 0.f, 0.f, 1.6f), &sx, &sy))
     return;
+  const double now = g_markedAt = core::now();
+  g_marking.erase(std::remove_if(g_marking.begin(), g_marking.end(), [&](const auto& m) { return m.first == v || now - m.second > 10.0; }),
+                  g_marking.end());
+  g_marking.push_back({v, now});
   const bool speeding = (limit > 0.f && speed > limit + g_tolerance) || (g_alert > 0.f && speed >= g_alert);
   const bool blink = std::fmod(core::now(), 0.5) < 0.25;
   ui::Plate pl;
@@ -458,6 +466,10 @@ void markCar(const Vehicle& v, float speed, float limit, bool locked)
     pl.sub = limit > 0.f ? core::fmt("limit %.0f", limit) : std::string();
     pl.accent = locked ? ui::kAmber : ui::kBlue;
   }
+  // The plate reader's part, for as long as it's this car: one marker with both.
+  const std::string plate = platereader::plateOf(v);
+  if (!plate.empty())
+    pl.sub = plate + (pl.sub.empty() ? std::string() : "  \xC2\xB7  " + pl.sub);
   ui::nameplate(sx, sy, pl);
 }
 
@@ -575,6 +587,17 @@ void tick(double now)
   markTargets();
 }
 
+bool marking(const Vehicle& v)
+{
+  const double now = core::now();
+  if (now - g_markedAt < 1.0)
+    return true;
+  for (const auto& m : g_marking)
+    if (m.first == v && now - m.second < 10.0)
+      return true;
+  return false;
+}
+
 void sizeChanged()
 {
   wraith::saveSize();
@@ -587,6 +610,7 @@ void clear()
   g_locked = Vehicle{};
   g_front = g_rear = Reading{};
   g_alerted.clear();
+  g_marking.clear();
   platereader::clear();
 }
 

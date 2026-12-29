@@ -30,23 +30,30 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `fire_truck_model` | | A fire truck model name to try first, if the usual ones aren't in your game. |
 | `pursuit_auto_backup` | `1` | Two Code 3 units join every pursuit. |
 | `backup_dynamic` | `1` | Officers get out one by one, check in, spread out to keep watch, and units clear one at a time. `0`: the old behaviour. |
+| `backup_local_units` | `1` | A police car already on patrol near you joins before a unit is made. `0`: units are always made. |
 | `criminals` | `1` | People you arrested, cited or lost can turn up again. |
 | `criminal_minutes` | `8` | About how often one of them may turn up. |
 | `bolo_delay_minutes` | `15` | The soonest a suspect who got away is seen again (up to three times this). |
 | `dispatch_incidents` | `1` | Other units' incidents on the radio, some of which you can join. `0`: the old radio chatter. |
 | `dispatch_minutes` | `4` | About how often a new incident starts. |
-| `career_discipline` | `1` | Misconduct that gets reported goes on your file and leads to hearings. |
-| `career_unlocks` | `1` | In career mode, equipment, special units and undercover cars open up with your record. `0`: everything from the start. |
+| `career_discipline` | `1` | In career mode, people who see you hurt someone for nothing film you or report you, and it leads to hearings. `0`: nobody does. |
+| `career_dismissal` | `1` | On a final warning the board can end your career, and it starts over. `0`: you're demoted at worst. |
+| `career_unlocks` | `1` | In career mode, equipment and special units open up with your record, cars with your rank. `0`: everything from the start. |
 | `smart_traffic` | `1` | Pulled-over drivers avoid other cars; traffic slows at your stops. |
 | `police_presence` | `1` | Speeders slow for your car; corner deals break up. Not for an undercover car with its lights off. |
 | `rolling_backup_chance` | `30` | Percent of traffic stops another car checks on. `0`: never. |
+| `suspects_run` | `1` | Stopped people with a warrant, a stolen car and the like sometimes run, drive off or fight. `0`: they go along with it. |
+| `smart_pull_over` | `1` | Drivers look for a place off the lanes to stop, and move over again when they're still in one. `0`: the old way, at the game's own side of the road. |
+| `copy_my_car` | `1` | *Copy my car*: a stopped driver does what your patrol car does. `0`: not in the menus. |
 | `flagdowns` | `1` | People flag you down. |
 | `flagdown_minutes` | `6` | About how often. |
 | `accidents` | `1` | Real collisions near you, with 911 calls. |
 | `accident_minutes` | `12` | About how often one is tried. |
 | `neighbourhood_memory` | `1` | People remember you. |
 | `memory_after_minutes` | `20` | How long before they can turn up again. |
+| `grudges` | `2` | What people who hold something against you may do: `2` everything, `1` nobody brings a gun, `0` words only. |
 | `hotspots` | `1` | Priority patrol areas. |
+| `search_areas` | `1` | A circle on the map to look for a wanted person or car in, by their description. `0`: a mark where they were reported. |
 | `crime_scenes` | `1` | Scenes to go back to after a shooting. |
 | `scene_after_minutes` | `30` | How long before there is a scene to go back to. |
 | `pursuit_air_search` | `1` | An air unit searches when you lose sight of a suspect. |
@@ -64,9 +71,11 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `duty_weapon_light` | `1` | Fit the weapon light on the duty K17. |
 | `aim_light` | `1` | The K17's light comes on while you aim. |
 | `duty_holster` | `1` | Police holster animations for your sidearm. |
+| `holster_keep` | `1` | Your sidearm stays in its holster until you draw it, after a car ride too. `0` leaves it to the game. |
 | `radio_animation` | `2` | Your hand goes to your shoulder microphone while you talk on the radio. `1`: on foot only. `0`: never. |
 | `patrol_car` | `1` | A patrol car of your own at the start of a shift. |
 | `start_screen` | `1` | The start of shift screen, with your officer beside the car. `0`: a page in the police menu instead. |
+| `car_parts_<agency>_<model>` | | What you've put on that car or taken off it on the [Customize](Department-Vehicles.md#customize-your-car) page (`car_parts_undercover_<model>` for an unmarked one). Take the line out for the car as it comes. |
 | `start_here` | `0` | `1`: the shift starts where you are, not at the station (the screen's *Start* row). |
 | `undercover_car` | (empty) | The undercover car you drive instead of a marked one, by name (`Stanier`, `Bison 1800`...). Empty: a marked car. |
 | `undercover_paint` | `Black` | Its colour, by the name in the menu. |
@@ -91,6 +100,7 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `radar_look` | `lpdfr` | How the radar and the plate reader look and sound: `lpdfr` or `wraith`, a Wraith ARS 2X (also *Settings > Radar look*). |
 | `radar_size` | `100` | How big the radar and the plate reader are, in percent (40 to 160), in either look (also *Settings > Radar size*). |
 | `plate_reader` | `1` | The plate reader comes on with the radar. `0`: never (also *Radio > Plate reader*). |
+| `plate_reader_tags` | `1` | The plate and what came back for it over the car, in the radar's marker or for a moment by itself. `0`: not shown; a stolen car or a wanted owner is always marked (also *Radio > Show the car it read*). |
 
 ## Backup on scene
 | Setting | Default | What it does |
@@ -131,6 +141,7 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `k9_breed` | `0` | `0`: Belgian Malinois. `1`: German shepherd. |
 | `k9_dog_rides` | `1` | The K9 rides in the back of the handler's car and gets out with them. `0`: it appears beside the car on arrival, as before. |
 | `booking_walk_in` | `1` | Someone you book at a station gets out of your car and walks in. `0`: they're taken away at once, as before. |
+| `booking_escort` | `1` | Officers come out of the station and walk your prisoners in. `0`: you book them from the menu and they walk in alone. |
 
 ## Lights and siren
 | Setting | Default | What it does |

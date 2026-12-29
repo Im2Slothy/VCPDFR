@@ -25,7 +25,7 @@ With your [K9 partner](Backup-and-Units.md#your-own-k9-partner) there, it listen
 "get them", "sniff the car", "stay", "heel".
 
 From your police car, over its **loudspeaker**, to a driver you've stopped (up to 80 m): "move to a safer place", "pull into
-the next parking lot", "you can't stop here", "pull a little further ahead", and once they're moving "stop right there".
+the next parking lot", "you can't stop here", "pull a little further ahead", "follow my directions" (they copy your car), and once they're moving "stop right there".
 
 Any of these can start with "dispatch", "control", "sir", "ma'am" or "hey" and end with "please", "over" or
 "right now". Well over a thousand wordings are understood.

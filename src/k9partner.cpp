@@ -35,7 +35,6 @@ constexpr uint64_t kDoors = 0x187C68171888220Cull;    // GET_NUMBER_OF_VEHICLE_D
 constexpr uint64_t kDoorOpen = 0x5B98DBEDAAF31C6Dull; // SET_VEHICLE_DOOR_OPEN
 constexpr uint64_t kDoorShut = 0xE02F15F695C3DB46ull; // SET_VEHICLE_DOOR_SHUT
 constexpr uint64_t kIsMale = 0x8B7745B99260A055ull;   // IS_PED_MALE
-constexpr uint32_t kBareHands = 0xA2719263u;
 constexpr float kPersonHigh = 1.f; // a person's own point is this far over the ground
 
 const char* const kNames[] = {"Rex", "Kilo", "Ranger", "Bruno", "Ares", "Nova", "Athena", "Zeus", "Shadow", "Bolt"};
@@ -827,7 +826,7 @@ void petting(const Ped& me, double now)
     if (game::distTo(g_dog) < 2.2f && loaded && game::speed(me) < 0.3f)
     {
       if (game::armed(me))
-        WEAPON::SET_CURRENT_PED_WEAPON(me, kBareHands, TRUE, 0, FALSE, FALSE, 0);
+        holster::emptyHands(me);
       game::clearTasks(g_dog, false);
       g_petFrom = seenFrom(me, game::pos(g_dog), game::heading(g_dog));
       g_petting = 1, g_petAt = now;

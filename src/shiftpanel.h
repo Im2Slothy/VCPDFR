@@ -18,7 +18,9 @@ struct Info
   bool canLook = false;   // the picture is there: the stick or the mouse turns it
 };
 // A page of choices. Its first row is the agency, set as the headline; its last one the button that starts the shift. A
-// row's hint is a tag beside its value ("Locked"). SHADE: 0..1, how far the picture behind it is still covered.
+// row's hint is a tag beside its value ("Locked"). On a page behind that one the first row is only a headline and the
+// button goes back; its rows are closer together when there are many. SHADE: 0..1, how far the picture behind it is still
+// covered.
 void draw(const ui::View& view, const Info& info, float shade, double now);
 
 // The whole window dark, with where you're going.

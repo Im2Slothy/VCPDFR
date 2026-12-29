@@ -312,6 +312,8 @@ int custodyCount();
 std::vector<Ped> gaveUpAway(float from);
 // A suspect who gave up in a car after a chase: a high-risk stop (not a traffic stop).
 bool highRisk(const Ped& p);
+// Somebody you've stopped is about to run or swing, and it shows (to your partner).
+bool aboutToRun(const Ped& p);
 // TRUE once the plate of the car this person was stopped in has been run.
 bool plateRun(const Ped& p);
 // The person you stopped in this car (none: an empty handle).
@@ -376,6 +378,9 @@ Ped loudspeakerTarget(bool* moving = nullptr);
 // Tell them to go somewhere safer (a side street or a lot a little way on), or just a bit further up the road.
 void moveAlong(const Ped& p, bool safer);
 void stopThere(const Ped& p); // on the way: that'll do, stop
+// Copy my car: the driver does what your patrol car does, until you tell them it's enough (copyCar again, stopThere).
+void copyCar(const Ped& p);
+bool copying(Ped* who = nullptr);
 void tick(double now);
 void clearAll();
 }
@@ -417,6 +422,7 @@ struct Person
   uint32_t accent;
 };
 std::vector<Person> people();
+int suspectsLeft(); // suspects of the call you're on who aren't dealt with yet
 // You order a fighting suspect to give up at gunpoint. TRUE when they do.
 bool demandSurrender(const Ped& p);
 void addRows(ui::Items& items);
@@ -550,6 +556,7 @@ bool escort(const Vehicle& ambulance, const std::vector<Ped>& patients); // foll
 // TRUE for someone the transport unit has taken over (contacts leaves them alone).
 bool carrying(const Ped& p);
 bool loading(const Ped& p); // ...and is walking to its car this moment, or getting in
+bool allTaken();            // every one of your prisoners is in, or waits for, a transport car
 // The unit that stays with this prisoner takes them to jail, now that you've gone.
 void takeIn(const Ped& prisoner);
 void tick(double now);
@@ -622,6 +629,8 @@ std::vector<int> slotsClosed(const Vehicle& v, const std::vector<uint32_t>& slot
 // Opens every slot these parts open that is closed on the car, with the game's own opener. How many it opened (which
 // gets them), -1 when the car's slots can't be read here.
 int openSlots(const Vehicle& v, const std::vector<uint32_t>& parts, std::string* which = nullptr);
+// The same for these very slots.
+int openThese(const Vehicle& v, const std::vector<uint32_t>& slots, std::string* which = nullptr);
 } // namespace vparts
 
 // Traffic radar while you drive on duty (radar.cpp): front and rear antennas, patrol speed, lock, speed alert.
@@ -634,6 +643,8 @@ void lock();
 bool on();
 // The car the radar is locked on (an empty handle when none).
 Vehicle locked();
+// It has a marker over a car now, or had one over this car a moment ago.
+bool marking(const Vehicle& v);
 // Another size was chosen in the menu (wraith::size): kept, and both panels show for a moment.
 void sizeChanged();
 void clear();
@@ -645,6 +656,7 @@ struct Sized; // panelsize.h
 namespace platereader
 {
 extern bool enabled; // lpdfr.ini plate_reader
+extern bool tags;    // lpdfr.ini plate_reader_tags: the plate over the car it has just read
 void saveSettings();
 void start(); // the radar comes on, and goes off
 void stop();
@@ -652,7 +664,9 @@ bool on();
 void scan(const Vehicle& mine, const std::vector<Vehicle>& around, double now); // the cars the radar has around you
 void draw(const Sized& z, float x, float bottom, float w, bool sizing);
 void tick(double now); // the cars it had a hit on, marked until they're dealt with or gone
-bool marked(const Vehicle& v);
+bool marked(const Vehicle& v); // (its own marker is over it)
+// For the radar's marker over a car: its plate and what came back for it ("" when it hasn't been read, or that's not shown).
+std::string plateOf(const Vehicle& v);
 // What it read off this car this shift. FALSE: it hasn't.
 bool known(const Vehicle& v, std::string* value = nullptr, std::string* about = nullptr, bool* flagged = nullptr);
 // The latest plates with something wrong that `wanted` picks (the MDT). Returns how many.
@@ -745,6 +759,8 @@ void tick(double now);
 void clear();
 void reload();
 bool busy(); // your gun is being drawn or put away right now
+// The hands free for an animation: whatever P holds is put away, your gun into its holster, where it's seen.
+void emptyHands(const Ped& p);
 } // namespace holster
 
 // Your left hand goes to your shoulder microphone while you talk on the radio (shouldermic.cpp).
@@ -851,6 +867,9 @@ void medic(const Ped& p);
 bool medicHas(const Ped& p);     // your prisoner, on the way to hospital with the ambulance
 bool medicsWith(const Ped& p);   // anyone: a medic is seeing to them, or has them aboard
 bool medicWaiting(const Ped& p); // asked for, not seen to yet
+// An officer went down: the medics see to them before anybody else. KEEP: the body is let go here, not by you.
+void officerDown(const Ped& p, bool keep = false);
+bool medicsFor(const Ped& p); // medics are out who may still bring this officer back
 bool pronounced(const Ped& p);   // the medics couldn't bring them back: it's the coroner's now
 std::vector<Ped> medicPrisoners(); // your prisoners still waiting for, or with, the medics
 bool hospitalRun();                // a prisoner is in an ambulance
@@ -893,6 +912,12 @@ std::vector<Ped> officers();
 // and the rest of its crew. The unit leaves backup duty (the transport looks after them from now on).
 // with: only the unit that stays with this prisoner.
 bool lendForTransport(Vehicle* car, Ped* driver, std::vector<Ped>* partners, const Ped& with = Ped{});
+// This car is one of the game's own that joined as backup (also once it was lent for transport): it and its officers are
+// only ever let go, never taken out of the world.
+bool localUnit(const Vehicle& car);
+// The game's own cars with a police officer at the wheel within WITHIN m of you: further than nearbyVehicles reaches
+// (about 60 m). For when a unit is called, not for every tick. Whether they are free to come is not looked at.
+std::vector<Vehicle> policeCars(float within);
 // A backup officer who caught a runner cuffs them (the game's arrest move): they're then in your custody.
 void takeIntoCustody(const Ped& officer, const Ped& suspect);
 // Someone gave up with nobody at them: the nearest officer within RANGE m goes and cuffs them, and brings them to you.
@@ -1074,7 +1099,7 @@ void shiftEnded();
 std::string shiftLine(); // for the end of watch summary
 void boloArrest(const std::string& name);
 void assisted(const std::string& unit);
-void booked(const std::vector<std::string>& charges);
+void booked(const std::vector<std::string>& charges, const std::string& who = "");
 // A judge found charges with nothing behind them: `serious` ones are always reported, others now and then.
 void bogusCharges(const std::string& what, bool serious);
 bool has(careerrules::Cert c);
@@ -1083,6 +1108,11 @@ bool unlocked(careerrules::Kit k);
 std::string unlockText(careerrules::Kit k); // "unlocks at 10 stops, you have 9."
 void lockedRows(ui::Items& items, std::initializer_list<careerrules::Kit> kits); // a grey row for each still locked
 bool refused(careerrules::Kit k); // locked: TRUE, and you're told so
+// The rank a marked car of an agency (its key) takes, by the car's name; and whether you hold that rank (always with career
+// mode or its unlocks off).
+int carRank(const std::string& key, const std::string& name);
+bool holdsRank(int need);
+bool mayDrive(uint64_t model); // ...for a police car of the department you're working for
 void recovered();                 // a stolen car you found went back to its owner
 int pursuitUnits();
 float surrenderBonus();

@@ -1,11 +1,16 @@
 // The automatic plate reader (ALPR) on your patrol car: it comes on with the traffic radar. Two cameras, front and back,
 // read the plates of the cars around you, driven or parked, and check each one: stolen, the owner wanted, registration
-// or insurance out of order. A stolen car or a wanted owner sounds a tone, marks the car on your screen and your map,
-// and goes on the police computer; the rest only shows in the panel, and on the MDT. What it reads is what dispatch
-// would tell you: a car you stop after it was read has had its plate run.
+// or insurance out of order. A stolen car or a wanted owner sounds a tone, says what the car looks like, and marks it
+// on your screen (at its edge when the car's out of view) and on your map, and it goes on the police computer; the
+// rest only shows in the panel, and on the MDT. What it reads is what dispatch would tell you: a car you stop after it
+// was read has had its plate run.
+//
+// Cars carry their plate at the back, so one coming towards you is read once it has passed: by then it's behind you and
+// driving away. So a marked car is kept from being cleared away by the game until it's dealt with or lost.
 //
 // In career mode it is something you're given once you've made enough stops (career.cpp). lpdfr.ini: plate_reader=0
-// leaves it off.
+// leaves it off, plate_reader_tags=0 leaves out the plate over a car that was just read.
+#include "carlook.h"
 #include "fleet.h"
 #include "hud.h"
 #include "lang.h"
@@ -23,14 +28,13 @@
 namespace platereader
 {
 bool enabled = true;
+bool tags = true;
 
 namespace
 {
 using platerules::Hit;
 
 constexpr double kReadAgain = 180.0;  // s before a car that was read is read again
-constexpr double kMarkFor = 90.0;     // s a hit stays marked
-constexpr float kMarkRange = 260.f;   // m, or until it's this far away
 constexpr double kSpeakAgain = 120.0; // s before the next hit gets the tone, the card and dispatch: until then it's marked only
 constexpr size_t kKept = 300;         // plates remembered
 
@@ -38,8 +42,10 @@ struct Read
 {
   Vehicle car;
   std::string plate, status, about;
+  std::string look; // "White Buffalo" (only when something is wrong with it)
   Hit hit = Hit::Clear;
   bool parked = false, told = false, recovered = false;
+  bool waiting = false; // a hit you haven't been told about: you were busy
   double at = 0;
 };
 std::deque<Read> g_reads; // the newest last
@@ -48,6 +54,7 @@ int g_count = 0, g_hits = 0;
 struct Shown // what a camera's window shows
 {
   platerules::Window w;
+  Vehicle car;
   std::string plate, status;
   hud::PlateCard card; // (its stickers)
 } g_shown[2];
@@ -55,13 +62,18 @@ struct Shown // what a camera's window shows
 struct Mark
 {
   Vehicle car;
-  std::string plate, tag;
-  double until = 0;
+  Ped driver;
+  std::string plate, tag, look;
+  double since = 0, until = 0;
   int blip = 0;
+  bool shown = true;                        // near enough to be on the screen
+  bool keptCar = false, keptDriver = false; // kept from being cleared away, by the mark
+  double check = 0;                         // when to look whether it still drives, at the pace it had:
+  float pace = 0.f;
 };
 std::vector<Mark> g_marks;
 
-// Cars with no plate to read, or that aren't anyone's business: police cars, boats, trains, bicycles.
+// What has no plate to read, or isn't anyone's business: police cars, trailers, boats, trains, bicycles.
 std::deque<Vehicle> g_skip;
 // Out of sight behind something: looked at again a moment later.
 std::vector<std::pair<Vehicle, double>> g_hidden;
@@ -70,6 +82,7 @@ bool g_noSight = false; // the game's line-of-sight test never sees a car: left 
 
 bool g_loaded = false, g_on = false, g_toldLocked = false;
 double g_spokenAt = -1000;
+bool g_busy = false; // as it was a moment ago
 
 void load()
 {
@@ -77,6 +90,7 @@ void load()
   core::Ini ini;
   ini.load(core::iniPath());
   enabled = ini.geti("plate_reader", 1) != 0;
+  tags = ini.geti("plate_reader_tags", 1) != 0;
 }
 
 Read* find(const Vehicle& v)
@@ -101,12 +115,8 @@ platerules::V flat(Vector3 v)
 
 bool hasPlate(const Vehicle& v)
 {
-  constexpr uint64_t kBoat = 0xA48BC4EA86630383ull, kTrain = 0x3E120E8B03F73707ull; // IS_THIS_MODEL_A_BOAT / _TRAIN
-  if (lightbar::policeCar(v) || v == duty::patrolCar() || fleet::madeHere(v))
-    return false;
-  const uint64_t m = game::model(v);
-  if ((game::has(kBoat) && (vh::invoke<uint64_t>(kBoat, m) & 0xFF)) || (game::has(kTrain) && (vh::invoke<uint64_t>(kTrain, m) & 0xFF)))
-    return false;
+  if (!carlook::road(v) || lightbar::policeCar(v) || v == duty::patrolCar() || fleet::madeHere(v))
+    return false; // (a stolen trailer: nobody to stop, and no tow truck takes it)
   return game::halfLength(v, 2.3f) >= 0.97f; // (a bicycle is shorter than any motorcycle)
 }
 
@@ -132,10 +142,122 @@ std::string whereIs(const Vehicle& v)
   return core::distance(game::distTo(v)) + " " + way;
 }
 
-void unmark(size_t i)
+// Driving the way you came from: you'll have to turn round for it.
+bool otherWay(const Vehicle& v)
 {
-  game::blipRemove(g_marks[i].blip);
+  const Vector3 a = level(game::me()), b = level(v);
+  return game::speed(v) > 3.f && a.x * b.x + a.y * b.y < -0.5f;
+}
+
+// Whoever is at its wheel, alive.
+Ped driverIn(const Vehicle& v)
+{
+  const Ped d = game::driverOf(v);
+  return game::exists(d) && !game::dead(d) ? d : Ped{};
+}
+
+// Stopped, chased or on its way with the tow truck: that has its own marker, and looks after the car itself.
+bool takenOver(const Vehicle& car, const Ped& driver)
+{
+  return contacts::ownerOf(car).valid() || (tow::busy() && tow::target() == car) ||
+         (driver.valid() && (contacts::known(driver) || pursuit::involves(driver)));
+}
+
+// The game clears a car away moments after it's out of sight. One that's marked stays, with its driver.
+void hold(Mark& m)
+{
+  if (game::kept(m.car))
+    return; // (somebody else's: theirs to keep and to let go)
+  game::keep(m.car);
+  m.keptCar = true;
+  if (m.driver.valid() && !game::kept(m.driver))
+  {
+    game::keep(m.driver);
+    m.keptDriver = true;
+  }
+  m.pace = game::speed(m.car);
+  m.check = core::now() + 4.0;
+}
+
+// Why a mark went, for the log.
+enum Why
+{
+  kThreeMore,
+  kGone,
+  kTime,
+  kFar,
+  kInIt,
+  kRecovered,
+  kShiftOver
+};
+const char* const kLogWhy[] = {"three others came after it", "the game took it away", "time's up", "too far away", "you're in it", "recovered",
+                               "end of the shift"};
+
+void unmark(size_t i, Why why)
+{
+  Mark& m = g_marks[i];
+  game::blipRemove(m.blip);
+  const bool theirs = takenOver(m.car, m.driver) || takenOver(m.car, driverIn(m.car));
+  if (!theirs && m.keptDriver)
+    game::release(m.driver);
+  if (!theirs && m.keptCar)
+    game::release(m.car);
+  core::log("plate reader: %s not marked any more after %.0f s: %s", m.plate.c_str(), core::now() - m.since, theirs ? "it's being dealt with" : kLogWhy[why]);
   g_marks.erase(g_marks.begin() + long(i));
+}
+
+void mark(const Read& r)
+{
+  if (g_marks.size() >= 3)
+    unmark(0, kThreeMore);
+  Mark m;
+  m.car = r.car;
+  m.driver = driverIn(r.car);
+  m.plate = r.plate;
+  m.tag = r.status;
+  m.look = r.look;
+  m.since = core::now();
+  m.until = m.since + platerules::kMarkFor;
+  // (The kind that shows from far off, in the colour of the one for someone you're after.)
+  m.blip = game::blipAdd(game::pos(r.car), "blip_style_objective_minor", "blip_car");
+  game::blipColour(m.blip, {"color_red"});
+  hold(m);
+  g_marks.push_back(m);
+}
+
+// You're told, and the car is marked.
+void announce(Read& r)
+{
+  r.waiting = false;
+  mark(r);
+  if (core::now() - g_spokenAt < kSpeakAgain)
+    return;
+  g_spokenAt = core::now();
+  if (wraith::on())
+    wraith::soundHit();
+  else
+    radio::sfx(radio::Sfx::Plate);
+  const bool stolen = r.hit == Hit::Stolen;
+  // What to look for and where, first: it may be gone in a moment.
+  std::vector<std::string> lines;
+  lines.push_back(r.look.empty() ? core::fmt("Plate %s.", r.plate.c_str()) : core::fmt("%s, plate %s.", r.look.c_str(), r.plate.c_str()));
+  lines.push_back(otherWay(r.car) ? core::fmt("%s, driving the other way.", whereIs(r.car).c_str()) : whereIs(r.car) + ".");
+  lines.push_back(r.about);
+  lines.push_back(r.parked ? (stolen ? "Nobody is in it. Get out and call a tow truck to recover it." : "Nobody is in it.")
+                  : stolen ? "Pull it over, and expect trouble: this is a felony stop."
+                           : "Pull it over and check who is driving.");
+  hud::report(stolen ? "Plate reader: Stolen car" : "Plate reader: Wanted owner", lines, 10.0, 0xFF5A4AFF);
+  // Dispatch confirms it, as they have to before you may act on a reader.
+  const std::string plate = r.plate, look = r.look;
+  const Vehicle car = r.car;
+  radio::later(3.0, [plate, look, car, stolen] {
+    if (!duty::on() || !game::exists(car) || busy())
+      return;
+    const std::string what = radio::phonetic(plate), wrong = stolen ? "reported stolen. Use caution" : "the registered owner is wanted";
+    radio::say(look.empty() ? core::fmt("%s, your plate reader hit is confirmed. %s, %s.", radio::callsignSpoken().c_str(), what.c_str(), wrong.c_str())
+                            : core::fmt("%s, your plate reader hit is confirmed. %s, plate %s, %s.", radio::callsignSpoken().c_str(), look.c_str(),
+                                        what.c_str(), wrong.c_str()));
+  });
 }
 
 void alert(Read& r, const persona::VehicleRecord& rec)
@@ -143,47 +265,20 @@ void alert(Read& r, const persona::VehicleRecord& rec)
   r.told = true;
   ++g_hits;
   records::addVehicleRecord(rec, r.car, r.plate);
-  const bool quiet = busy(), stolen = r.hit == Hit::Stolen, soon = core::now() - g_spokenAt < kSpeakAgain;
-  core::log("plate reader: HIT %s: %s (%s%s)%s", r.plate.c_str(), r.about.c_str(), game::ref(r.car).c_str(),
-            r.parked ? ", parked" : "", quiet ? ", noted without a word: you're busy" : soon ? ", marked without a word: right after another" : "");
+  const bool quiet = busy(), soon = core::now() - g_spokenAt < kSpeakAgain;
+  core::log("plate reader: HIT %s: %s, %s. %s (%s%s)%s", r.plate.c_str(), r.look.empty() ? "?" : r.look.c_str(), whereIs(r.car).c_str(), r.about.c_str(),
+            game::ref(r.car).c_str(), r.parked ? ", parked" : "",
+            quiet ? ", noted without a word: you're busy" : soon ? ", marked without a word: right after another" : "");
   if (quiet)
-    return;
-  if (g_marks.size() >= 3)
-    unmark(0);
-  Mark m;
-  m.car = r.car;
-  m.plate = r.plate;
-  m.tag = r.status;
-  m.until = core::now() + kMarkFor;
-  m.blip = game::blipAdd(game::pos(r.car), "blip_style_enemy", "blip_car");
-  g_marks.push_back(m);
-  if (soon)
-    return;
-  g_spokenAt = core::now();
-  if (wraith::on())
-    wraith::soundHit();
+    r.waiting = true; // (marked once you're free, if it's still about)
   else
-    radio::sfx(radio::Sfx::Plate);
-  std::vector<std::string> lines = {r.plate + ", " + whereIs(r.car) + ".", r.about};
-  lines.push_back(r.parked ? (stolen ? "Nobody is in it. Get out and call a tow truck to recover it." : "Nobody is in it.")
-                  : stolen ? "Pull it over, and expect trouble: this is a felony stop."
-                           : "Pull it over and check who is driving.");
-  hud::report(stolen ? "Plate reader: Stolen car" : "Plate reader: Wanted owner", lines, 9.0, 0xFF5A4AFF);
-  // Dispatch confirms it, as they have to before you may act on a reader.
-  const std::string plate = r.plate;
-  const Vehicle car = r.car;
-  radio::later(3.0, [plate, car, stolen] {
-    if (!duty::on() || !game::exists(car) || busy())
-      return;
-    radio::say(core::fmt("%s, your plate reader hit is confirmed. %s, %s.", radio::callsignSpoken().c_str(), radio::phonetic(plate).c_str(),
-                         stolen ? "reported stolen. Use caution" : "the registered owner is wanted"));
-  });
+    announce(r);
 }
 
 void read(const Vehicle& v, int side, double now)
 {
   const Ped driver = game::driverOf(v);
-  const bool driven = game::exists(driver) && !game::dead(driver);
+  const bool driven = driverIn(v).valid();
   const persona::VehicleRecord rec = persona::vehicle(v, driver);
   persona::vehicleRead(v, driver);
   Read fresh;
@@ -213,8 +308,11 @@ void read(const Vehicle& v, int side, double now)
   r->about = r->hit == Hit::Stolen   ? "Reported stolen. Registered to " + rec.owner + "."
              : r->hit == Hit::Wanted ? "Registered to " + rec.owner + ", wanted: " + rec.ownerWanted + "."
                                      : "Registered to " + rec.owner + ". Registration: " + rec.registration + ". " + rec.insurance + ".";
+  if (r->hit != Hit::Clear && r->look.empty())
+    r->look = carlook::describe(v);
   if (platerules::takes(g_shown[side].w, r->hit, now))
   {
+    g_shown[side].car = v;
     g_shown[side].w.hit = r->hit;
     g_shown[side].w.at = now;
     g_shown[side].plate = r->plate;
@@ -225,6 +323,14 @@ void read(const Vehicle& v, int side, double now)
   const bool known = contacts::ownerOf(v).valid() || (driven && (contacts::known(driver) || pursuit::involves(driver)));
   if (platerules::serious(r->hit) && !r->told && !known)
     alert(*r, rec);
+}
+
+// A car that's out of view: the way to it, at the edge of the screen.
+void pointTo(const Vehicle& v, const ui::Plate& pl)
+{
+  const Vector3 cam = game::camPos(), f = game::camForward(), at = game::pos(v);
+  const float dx = at.x - cam.x, dy = at.y - cam.y;
+  ui::edgeMarker(-std::atan2(f.x * dy - f.y * dx, f.x * dx + f.y * dy), pl); // (clockwise from ahead)
 }
 
 bool inSight(const Vehicle& v, double now)
@@ -286,6 +392,7 @@ void saveSettings()
   core::Ini ini;
   ini.load(core::iniPath());
   ini.seti("plate_reader", enabled ? 1 : 0);
+  ini.seti("plate_reader_tags", tags ? 1 : 0);
   ini.save(core::iniPath());
   if (!enabled)
     stop();
@@ -459,44 +566,103 @@ void tick(double now)
         career::recovered();
         for (size_t i = g_marks.size(); i-- > 0;)
           if (g_marks[i].car == towed)
-            unmark(i);
+            unmark(i, kRecovered);
       }
   }
   static double s_nextBlip = 0;
-  const bool move = now >= s_nextBlip;
-  if (move)
+  const bool look = now >= s_nextBlip; // (four times a second)
+  if (look)
+  {
     s_nextBlip = now + 0.25;
+    g_busy = busy();
+    // Hits from while you were busy: marked now, if they're still about.
+    for (Read& r : g_reads)
+    {
+      if (!r.waiting || (g_busy && now - r.at < platerules::kWaits))
+        continue;
+      if (g_busy || !game::exists(r.car) || !platerules::stillAbout(now - r.at, game::distTo(r.car)) || takenOver(r.car, driverIn(r.car)))
+        r.waiting = false;
+      else
+      {
+        core::log("plate reader: %s from %.0f s ago is still about: marked now", r.plate.c_str(), now - r.at);
+        announce(r);
+      }
+    }
+  }
+  const bool hidden = mdt::up() || ui::isOpen();
   for (size_t i = g_marks.size(); i-- > 0;)
   {
     Mark& m = g_marks[i];
-    const bool gone = !game::exists(m.car) || now > m.until || game::distTo(m.car) > kMarkRange || game::myVehicle() == m.car;
-    const Ped driver = gone ? Ped{} : game::driverOf(m.car);
-    // Stopped, chased or on its way with the tow truck: that has its own marker.
-    if (gone || contacts::ownerOf(m.car).valid() || (driver.valid() && (contacts::known(driver) || pursuit::involves(driver))))
+    const bool there = game::exists(m.car);
+    const float far_ = there ? game::distTo(m.car) : 0.f;
+    if (there)
+      m.until = platerules::markUntil(m.until, m.since, now, far_);
+    const bool late = now > m.until, off = far_ > platerules::kMarkRange, inIt = game::myVehicle() == m.car;
+    if (!there || late || off || inIt || takenOver(m.car, driverIn(m.car)))
     {
-      unmark(i);
+      unmark(i, !there ? kGone : late ? kTime : off ? kFar : kInIt);
       continue;
     }
-    if (move && m.blip)
+    if (look && m.blip)
       game::blipMove(m.blip, game::pos(m.car));
-    float x = 0, y = 0;
-    if (mdt::up() || ui::isOpen() || !game::screenPos(game::offset(m.car, 0.f, 0.f, 1.6f), &x, &y))
+    if (m.check > 0 && now >= m.check)
+    {
+      m.check = 0;
+      const float v = game::speed(m.car);
+      const bool stalled = m.pace > 5.f && v < 0.5f && m.driver.valid() && driverIn(m.car) == m.driver;
+      core::log("plate reader: %s kept on the road: %.0f m/s then, %.0f now%s", m.plate.c_str(), m.pace, v, stalled ? ": told to drive on" : "");
+      if (stalled)
+        game::resumeDriving(m.driver, m.car);
+    }
+    m.shown = far_ <= platerules::kShowRange;
+    if (hidden || !m.shown) // (further off, only the map has it)
       continue;
     ui::Plate pl;
-    pl.name = m.plate;
-    pl.tag = m.tag;
-    pl.distance = game::distTo(m.car);
-    pl.sub = core::distance(pl.distance);
+    pl.distance = far_;
     pl.accent = ui::kRed;
     pl.focus = true;
+    float x = 0, y = 0;
+    if (game::screenPos(game::offset(m.car, 0.f, 0.f, 1.6f), &x, &y))
+    {
+      pl.name = m.look.empty() ? m.plate : m.look;
+      pl.tag = m.tag;
+      pl.sub = m.look.empty() ? core::distance(far_) : m.plate + "  \xC2\xB7  " + core::distance(far_);
+      ui::nameplate(x, y, pl);
+    }
+    else if (!g_busy)
+    {
+      pl.name = m.look.empty() ? m.tag : m.tag + "  \xC2\xB7  " + m.look;
+      pointTo(m.car, pl);
+    }
+  }
+  // The car behind each window's plate, for a moment, while the radar marks none: its marker has the plate of its car in it,
+  // and there's one kind of marker at a time.
+  for (int side = 0; side < 2 && tags && g_on && !g_busy && !hidden; ++side)
+  {
+    const Shown& s = g_shown[side];
+    float x = 0, y = 0;
+    if (s.plate.empty() || !platerules::tagged(s.w, now) || (side == 1 && s.car == g_shown[0].car && platerules::tagged(g_shown[0].w, now)) || marked(s.car) || radar::marking(s.car) || !game::exists(s.car) ||
+        !game::screenPos(game::offset(s.car, 0.f, 0.f, 1.6f), &x, &y))
+      continue;
+    ui::Plate pl;
+    pl.name = s.plate;
+    pl.tag = s.status;
+    pl.distance = game::distTo(s.car);
+    pl.accent = s.w.hit == Hit::Clear ? ui::kGreen : s.w.hit == Hit::Minor ? ui::kAmber : ui::kRed;
     ui::nameplate(x, y, pl);
   }
+}
+
+std::string plateOf(const Vehicle& v)
+{
+  const Read* r = tags && g_on ? find(v) : nullptr;
+  return r ? r->plate + "  \xC2\xB7  " + r->status : std::string();
 }
 
 bool marked(const Vehicle& v)
 {
   for (const Mark& m : g_marks)
-    if (m.car == v)
+    if (m.car == v && m.shown)
       return true;
   return false;
 }
@@ -534,7 +700,7 @@ int rows(ui::Items& items, const std::function<bool(const std::string&)>& wanted
     const Vehicle v = it->car;
     const std::string status = it->status;
     const double at = it->at;
-    ui::Item row = ui::action(it->plate, it->about + (game::exists(v) ? " Select it to run the plate yourself." : " It has gone."), [v] {
+    ui::Item row = ui::action(it->plate, (it->look.empty() ? it->about : it->look + ". " + it->about) + (game::exists(v) ? " Select it to run the plate yourself." : " It has gone."), [v] {
       if (game::exists(v))
         contacts::runPlateOnScreen(v);
       else
@@ -553,13 +719,13 @@ int rows(ui::Items& items, const std::function<bool(const std::string&)>& wanted
 void clear()
 {
   while (!g_marks.empty())
-    unmark(g_marks.size() - 1);
+    unmark(g_marks.size() - 1, kShiftOver);
   g_reads.clear();
   g_skip.clear();
   g_hidden.clear();
   g_shown[0] = g_shown[1] = Shown{};
   g_count = g_hits = 0;
-  g_on = g_toldLocked = false;
+  g_on = g_toldLocked = g_busy = false;
   g_spokenAt = -1000;
 }
 

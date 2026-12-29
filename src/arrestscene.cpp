@@ -42,7 +42,6 @@ constexpr uint64_t kGettingUp = 0x0D0FF113D58B1E2Aull;  // IS_PED_GETTING_UP
 constexpr uint64_t kExactPlace = 0x53E25C7ADC65CCAEull; // SET_ENTITY_COORDS_NO_OFFSET
 constexpr uint64_t kTurnTo = 0x6780E0C26C46C5C8ull;     // TASK_ACHIEVE_HEADING
 constexpr uint64_t kIsMale = 0x8B7745B99260A055ull;      // IS_PED_MALE
-constexpr uint32_t kBareHands = 0xA2719263u;
 constexpr float kHigh = 1.f;       // a person's own point is this far over the ground
 constexpr float kCloseBehind = 1.2f; // for the wrists and the pat down
 
@@ -446,7 +445,7 @@ void takeHold(Scene& s)
   s.faced = game::heading(s.suspect);
   // Both hands free: the gun goes away first.
   if (game::armed(s.officer))
-    WEAPON::SET_CURRENT_PED_WEAPON(s.officer, kBareHands, TRUE, 0, FALSE, FALSE, 0);
+    holster::emptyHands(s.officer);
   game::clearTasks(s.officer, false);
 }
 
@@ -637,7 +636,7 @@ void rolling(Scene& s, double now, float dt)
     return finish(s, now, clips ? "the officer didn't get to them" : "the clips didn't load");
   if (off >= 0.7f && now >= s.nextWalk)
   {
-    TASK::TASK_GO_TO_COORD_ANY_MEANS(s.officer, spot, d > 5.f ? 3.f : 1.5f, Entity{}, FALSE, 0, -1.f);
+    game::moveTo(s.officer, spot, d > 5.f ? 3.f : 1.5f); // (on foot, never by car)
     s.nextWalk = now + 1.5;
   }
 }

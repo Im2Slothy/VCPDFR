@@ -366,6 +366,9 @@ const std::vector<PersonCmd>& personCmds()
         "move up a little", "move up a bit", "move the car up", "move forward a bit", "drive on a little",
         "a little further", "keep going a little", "go a bit further"},
        {"Pull a little further ahead"}},
+      {{"follow my directions", "copy my car", "move when i move", "do what my car does", "move your vehicle the way i move mine",
+        "drive the way i drive"},
+       {"Copy my car"}},
       {{"follow me", "come with me", "walk with me", "this way", "come this way", "let's go", "let's walk",
         "come along", "follow behind me", "stay with me", "you're coming with me now"},
        {"Follow me"}},
@@ -380,7 +383,7 @@ const std::vector<PersonCmd>& personCmds()
       {{"get in the car", "get in the back", "get in the back of the car", "get in the vehicle",
         "get in the cruiser", "get in the patrol car", "in the car", "in you go", "watch your head",
         "mind your head", "into the car", "step into the car", "put him in the car", "put her in the car"},
-       {"Place in your vehicle", "Put in the nearest vehicle"}},
+       {"Put in the police car", "Put in vehicle"}},
       {{"get out of the patrol car", "out of the cruiser", "step out of the cruiser", "take him out",
         "take her out"},
        {"Take out of your vehicle"}},
@@ -1178,7 +1181,7 @@ void buildGrammar(bool log = true)
     {
       const auto& labels = personCmds()[i].labels;
       auto does = [&](const char* l) { return std::find(labels.begin(), labels.end(), std::string(l)) != labels.end(); };
-      if (g_loudMoving ? does("Stop right there") : (does("Move to a safer place") || does("Pull a little further ahead")))
+      if (g_loudMoving ? does("Stop right there") : (does("Move to a safer place") || does("Pull a little further ahead") || does("Copy my car")))
         for (const char* p : personCmds()[i].phrases)
           add(p, int(kPersonBase + i), 1);
     }

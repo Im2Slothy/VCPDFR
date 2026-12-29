@@ -6,7 +6,10 @@
 #include "bringin.h"
 #include "api.h"
 #include "arrestscene.h"
+#include "carlook.h"
 #include "chaseroute.h"
+#include "lookwords.h"
+#include "pedlook.h"
 #include "police.h"
 #include "radio.h"
 #include "fleet.h"
@@ -463,9 +466,14 @@ void start(const Ped& suspect, const char* reason, bool autoUnits)
   const Vector3 at = game::pos(suspect);
   if (fresh) // (two racers taking off at once: you call it in once, dispatch puts out both)
     radio::call(r.onFoot ? "I've got a runner! In foot pursuit!" : "vehicle's failing to yield, I'm in pursuit!", nullptr, true);
+  // (What they look like, and the car's colour and model: so that other units know who they're after.)
+  const std::string look = lookwords::withArticle(pedlook::brief(suspect));
+  const std::string car = r.onFoot ? std::string() : lookwords::carWords(carlook::describe(r.vehicle));
   radio::say(core::fmt("All units, %s in pursuit of %s %s, heading %s in %s.", radio::callsignSpoken().c_str(),
-                       r.onFoot ? "a suspect on foot," : "a vehicle,",
-                       radio::describe(suspect, persona::of(suspect).age).c_str(),
+                       r.onFoot      ? "a suspect on foot,"
+                       : car.empty() ? "a vehicle,"
+                                     : (lookwords::withArticle(car) + ", driver is").c_str(),
+                       look.c_str(),
                        radio::headingWord(game::heading(r.onFoot ? Entity(suspect) : Entity(r.vehicle))),
                        radio::district(at).c_str()));
   // A new pursuit: Code 3 units are sent at once (after dispatch's broadcast). pursuit_auto_backup = 0 in

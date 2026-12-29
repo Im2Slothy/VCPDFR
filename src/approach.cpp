@@ -57,12 +57,22 @@ bool route(const Vehicle& anchor, float gap, std::vector<pathdrive::Point>* road
 }
 
 // LPDFR's, yours or a mission's: followed, never overtaken.
+std::vector<Vehicle> g_short; // stopped on the road short of their place
+
 bool ours(const Vehicle& v)
 {
+  if (game::speed(v) < 0.5f && std::find(g_short.begin(), g_short.end(), v) != g_short.end())
+    return false;
   return v == game::myVehicle() || v == contacts::lastVehicle() || fleet::madeHere(v) || game::claimed(v) ||
          contacts::ownerOf(v).valid() || ENTITY::IS_ENTITY_A_MISSION_ENTITY(v);
 }
 } // namespace
+
+void stoodShort(const Vehicle& car)
+{
+  g_short.erase(std::remove_if(g_short.begin(), g_short.end(), [&](const Vehicle& v) { return v == car || !game::exists(v); }), g_short.end());
+  g_short.push_back(car);
+}
 
 void tick(double now)
 {

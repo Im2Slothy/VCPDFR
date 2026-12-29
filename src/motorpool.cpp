@@ -152,7 +152,7 @@ void issueCar()
     bool known = false;
     for (const Pattern& p : g_models)
       known = known || p.model == m;
-    if (!known)
+    if (!known || !career::mayDrive(m)) // (in career mode, only what your rank opens)
       continue;
     const float d = game::dist(game::pos(v), g_clerkAt);
     if (d < bestD)

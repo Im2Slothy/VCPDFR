@@ -1,4 +1,5 @@
 #include "fleet.h"
+#include "carsetup.h"
 #include "parking.h"
 #include "slots.inc"
 #include "paints.inc"
@@ -42,6 +43,8 @@ struct Look
   uint32_t spec = 0;
   std::vector<uint32_t> whole;
   bool plain = false; // an undercover car: no livery on it, and none of the model's police presets in its place
+  // Your own picks (customize): the parts they put on, and what comes off each time the game brings it along again.
+  std::vector<uint32_t> picked, never;
 };
 
 // The game's list of the parts on a car (_GET_MOD_ITEMS_ON_VEHICLE, as Kerosene reads it: a pointer to the
@@ -1786,6 +1789,14 @@ void logUnlisted(const Vehicle& v, const char* name, const Look& look, const std
             elights::lightBar(v) == 1 ? "there" : "NOT there", more.empty() ? " nothing" : more.c_str());
 }
 
+std::vector<uint32_t> slotsOf(const std::vector<uint32_t>& parts)
+{
+  std::vector<uint32_t> out;
+  for (uint32_t p : parts)
+    out.push_back(slotOf(p));
+  return out;
+}
+
 // The first car in g_byParts, one step. One car at a time: the next one waits its turn (out of sight, as they all are
 // while they're built), and so does this one for a saved look going on.
 void partsStep(double now)
@@ -1806,6 +1817,8 @@ void partsStep(double now)
     b.at = now + 0.1;
     return;
   }
+  if (!b.look.picked.empty())
+    vparts::openThese(b.v, slotsOf(b.look.picked));
   const Fit f = fitOf(b.v, b.look, on);
   if (b.rounds == 0)
     b.first = f.missing.size();
@@ -1817,7 +1830,8 @@ void partsStep(double now)
   // What the game rolled for the car can still be going on when the first round takes it off.
   std::vector<uint32_t> things;
   for (uint32_t p : on)
-    if (std::find(b.look.whole.begin(), b.look.whole.end(), p) == b.look.whole.end() && ownersThing(slotOf(p)))
+    if (std::find(b.look.whole.begin(), b.look.whole.end(), p) == b.look.whole.end() &&
+        (ownersThing(slotOf(p)) || std::find(b.look.never.begin(), b.look.never.end(), p) != b.look.never.end()))
       things.push_back(p);
   if (b.rounds && ((f.missing.empty() && (things.empty() || b.rounds >= 4)) || stuck))
   {
@@ -1901,7 +1915,215 @@ void partsStep(double now)
   ++b.rounds;
   b.at = now + 0.4;
 }
+
+// ---- Your own picks (carbuild.h) ----
+// A car still waiting to be built gets them in its list. One that stands there finished is changed in place, only the
+// parts that differ and in view: a round is all in one frame, as when it's built, so a push bar is swapped for another
+// without the car ever being without one.
+struct Custom
+{
+  Vehicle v;
+  std::string model, dept;
+  std::vector<uint32_t> built;  // what it was made from; {}: read off it once it's finished
+  carbuild::Setup is, want;     // IS: what's on it, or going on
+  carbuild::Change change;
+  bool busy = false;
+  int rounds = 0, calm = 0;
+  double at = 0, since = 0;
+  uint32_t refused = 0; // kinds the game wouldn't change, a bit each
+};
+std::vector<Custom> g_custom;
+
+// The agency's own light set, for a car that comes with the one that leaves a roof bar dark.
+uint32_t lightSetOf(const std::string& dept)
+{
+  const uint32_t dark = carsetup::table().noBarLights;
+  for (const AgencyRecipe& r : kAgencyRecipes)
+    if (dept == r.dept)
+      for (int i = 0; i < r.count; ++i)
+        if (r.pairs[2 * i] == kLightSetSlot && r.pairs[2 * i + 1] != dark)
+          return r.pairs[2 * i + 1];
+  return 0;
+}
+
+// The parts your picks put on, of those on the car.
+std::vector<uint32_t> pickedParts(const Custom& c, const std::vector<uint32_t>& all)
+{
+  std::vector<uint32_t> out;
+  for (uint32_t p : all)
+  {
+    const int k = carbuild::kindOf(carsetup::table(), c.model, p);
+    if (k >= 0 && c.want.pick[k] != carbuild::kAsBuilt)
+      out.push_back(p);
+  }
+  return out;
+}
+
+void customStep(Custom& c, double now)
+{
+  const carbuild::Table& t = carsetup::table();
+  if (std::memcmp(c.is.pick, c.want.pick, sizeof c.is.pick) != 0)
+  {
+    const uint32_t lights = lightSetOf(c.dept);
+    for (PartsBuild& b : g_byParts)
+      if (b.v == c.v && b.rounds == 0)
+      {
+        // Not begun yet: it's built with them, and looked at once more when it's done.
+        c.change = carbuild::between(t, c.model, c.built, {}, c.want, lights);
+        b.look.whole = carbuild::apply(t, c.model, c.built, c.want, lights, &b.look.never);
+        b.look.picked = pickedParts(c, b.look.whole);
+        c.is = c.want, c.busy = true, c.rounds = c.calm = 0, c.since = 0, c.refused = 0;
+        core::log("your car: the %s is built with your picks (%s): %d part(s) more, %d fewer", c.model.c_str(),
+                  carbuild::text(c.want).c_str(), int(c.change.on.size()), int(c.change.off.size()));
+        return;
+      }
+    if (stillBuilding(c.v))
+      return;
+    if (c.built.empty() && (c.built = vparts::list(c.v)).empty())
+      return;
+    const carbuild::Change next = carbuild::between(t, c.model, c.built, c.is, c.want, lights);
+    if (c.busy)
+      carbuild::then(&c.change, next);
+    else
+      c.change = next;
+    c.is = c.want, c.busy = true, c.rounds = c.calm = 0, c.at = now, c.since = 0, c.refused = 0;
+  }
+  if (!c.busy || now < c.at || stillBuilding(c.v))
+    return;
+  if (c.since == 0)
+    c.since = now;
+  const std::vector<uint32_t> on = vparts::list(c.v);
+  if ((on.empty() || !vparts::ready()) && now - c.since < 4.0)
+  {
+    c.at = now + 0.1;
+    return;
+  }
+  std::vector<uint32_t> missing, extra;
+  for (uint32_t p : c.change.on)
+  {
+    uint32_t cur = 0;
+    if (!vparts::isSet(p) && std::find(on.begin(), on.end(), p) == on.end() &&
+        !(slotOf(p) && vparts::slotItem(c.v, slotOf(p), &cur) && cur == p))
+      missing.push_back(p);
+  }
+  for (uint32_t p : on)
+    if (std::find(c.change.off.begin(), c.change.off.end(), p) != c.change.off.end() ||
+        std::find(c.change.never.begin(), c.change.never.end(), p) != c.change.never.end())
+      extra.push_back(p);
+  const bool there = missing.empty() && extra.empty();
+  if ((there && ++c.calm >= 2) || c.rounds >= 7)
+  {
+    std::string text;
+    for (uint32_t p : missing)
+      text += core::fmt(" %08X won't go on", p);
+    for (uint32_t p : extra)
+      text += core::fmt(" %08X won't come off", p);
+    for (const std::vector<uint32_t>* l : {&missing, &extra})
+      for (uint32_t p : *l)
+        if (const int k = carbuild::kindOf(t, c.model, p); k >= 0)
+          c.refused |= 1u << k;
+    core::log("your car: the %s as you want it (%s), %d round(s) in %.1f s:%s", c.model.c_str(), carbuild::text(c.is).c_str(),
+              c.rounds, now - c.since, text.empty() ? " all of it" : text.c_str());
+    c.busy = false;
+    elights::watch(c.v);
+    return;
+  }
+  if (there) // once more in a moment: the game may bring something back with another part
+  {
+    c.at = now + 0.4;
+    return;
+  }
+  c.calm = 0;
+  if (game::has(kRemoveModItem))
+    for (uint32_t p : extra)
+      vh::invoke<void>(kRemoveModItem, c.v, uint64_t(p));
+  vparts::openSlots(c.v, c.change.all);
+  vparts::openThese(c.v, slotsOf(missing));
+  std::stable_sort(missing.begin(), missing.end(), [](uint32_t a, uint32_t b) {
+    return !vparts::opened({a}).empty() && vparts::opened({b}).empty(); // (what makes room for another first)
+  });
+  for (uint32_t p : missing)
+  {
+    // (Something else of the game's own in its place, a set of lights say.)
+    const uint32_t slot = slotOf(p);
+    uint32_t cur = 0;
+    if (c.rounds && slot && vparts::slotItem(c.v, slot, &cur) && cur && cur != p && game::has(kRemoveModItem))
+      vh::invoke<void>(kRemoveModItem, c.v, uint64_t(cur));
+    if (!(c.rounds % 3 != 2 && vparts::add(c.v, p)) && game::has(kAddModItem))
+      fitItem(c.v, p);
+  }
+  core::log("your car: the %s, round %d: %d part(s) off, %d on", c.model.c_str(), c.rounds + 1, int(extra.size()),
+            int(missing.size()));
+  ++c.rounds;
+  c.at = now + 0.35;
+}
+
+void customTick(double now)
+{
+  g_custom.erase(std::remove_if(g_custom.begin(), g_custom.end(), [](const Custom& c) { return !game::exists(c.v); }),
+                 g_custom.end());
+  for (Custom& c : g_custom)
+    customStep(c, now);
+}
+
+Custom* customOf(const Vehicle& v)
+{
+  for (Custom& c : g_custom)
+    if (c.v == v)
+      return &c;
+  return nullptr;
+}
 } // namespace
+
+bool customize(const Vehicle& v, const carbuild::Setup& s, const std::string& dept)
+{
+  if (!game::exists(v))
+    return false;
+  Custom* c = customOf(v);
+  if (!c)
+  {
+    const std::string model = carsetup::model(game::model(v));
+    if (model.empty())
+      return false;
+    Custom n;
+    n.v = v, n.model = model, n.dept = dept;
+    for (const PartsBuild& b : g_byParts)
+      if (b.v == v)
+        n.built = b.look.whole;
+    for (const WholeBuild& w : g_whole)
+      if (w.v == v)
+        n.built = w.look.whole;
+    g_custom.push_back(n);
+    c = &g_custom.back();
+  }
+  c->want = s;
+  return true;
+}
+
+bool customizing(const Vehicle& v)
+{
+  const Custom* c = customOf(v);
+  return c && (c->busy || std::memcmp(c->is.pick, c->want.pick, sizeof c->is.pick) != 0);
+}
+
+uint32_t customRefused(const Vehicle& v)
+{
+  const Custom* c = customOf(v);
+  return c && !c->busy ? c->refused : 0u;
+}
+
+const std::vector<uint32_t>& customBase(const Vehicle& v)
+{
+  static const std::vector<uint32_t> none;
+  const Custom* c = customOf(v);
+  return c ? c->built : none;
+}
+
+bool roofBar(const Vehicle& v)
+{
+  const Custom* c = customOf(v);
+  return c && !c->built.empty() && carbuild::now(carsetup::table(), c->model, carbuild::Bar, c->built, c->is) != 0;
+}
 
 void upkeep(double now)
 {
@@ -1909,6 +2131,7 @@ void upkeep(double now)
   rollTick(now);
   keysTick(now);
   previewTick();
+  customTick(now); // (before the building: a car that hasn't begun yet gets your picks in its list)
   partsStep(now);
   // Cars given a whole part list as one preset: is it on? The car's own part list says (the game's list, else the
   // native's). The livery tells the department's car from the model's default (what the preset native falls back
@@ -3082,6 +3305,22 @@ bool dressWhole(const Vehicle& car, const Model& m, const Look& look, const std:
 
 std::vector<Vehicle> g_undercover; // the undercover cars made
 } // namespace
+
+std::vector<uint32_t> buildList(int under, const std::string& dept, uint64_t model)
+{
+  if (under >= 0)
+  {
+    const UndercoverCar& u = kUndercoverCars[std::min(careerrules::kUndercover - 1, under)];
+    return {u.parts, u.parts + u.count};
+  }
+  for (const Look& l : g_saved)
+    if (l.code == dept && l.model == model)
+      return {};
+  for (const AgencyRecipe& r : kAgencyRecipes)
+    if (r.whole > 0 && dept == r.dept && game::modelKey(r.model) == model)
+      return {r.parts, r.parts + r.whole};
+  return {};
+}
 
 const char* undercoverName(int i)
 {

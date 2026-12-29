@@ -63,4 +63,24 @@ inline bool takes(const Window& w, Hit h, double now)
 {
   return h > w.hit || now - w.at >= holds(w.hit);
 }
+// The plate also shows over the car it was read off, for less long: it says which car that was.
+inline bool tagged(const Window& w, double now)
+{
+  return now - w.at < (w.hit == Hit::Clear ? 2.0 : 6.0);
+}
+
+// A hit is marked for two minutes: longer while you're near it, five minutes at most. Or until it's kMarkRange away. The
+// marker and the arrow on the screen show up to a tenth of a mile; further off, only the map has it.
+constexpr double kMarkFor = 120.0, kMarkNear = 30.0, kMarkMost = 300.0;    // s
+constexpr float kMarkRange = 500.f, kNear = 150.f, kShowRange = 160.9344f; // m
+inline double markUntil(double until, double since, double now, float distance)
+{
+  return distance > kNear ? until : std::fmax(until, std::fmin(now + kMarkNear, since + kMarkMost));
+}
+// One from while you were busy is worth a word when you're free again, not long after and not far off.
+constexpr double kWaits = 90.0;
+inline bool stillAbout(double ago, float distance)
+{
+  return ago < kWaits && distance < 200.f;
+}
 } // namespace platerules

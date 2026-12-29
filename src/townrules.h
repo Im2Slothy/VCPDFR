@@ -17,7 +17,22 @@ enum class Memory
   Helped,  // you answered their call, took their report
   Warned,  // let off with a warning
   Cited,   // wrote them up
+  Kept,    // held them a long while, and there was nothing
+  Gunpoint, // had your gun on them, and let them go
+  Cuffed,  // cuffed them, and let them go
+  Hurt,    // hit, tased, shot or ran them over
+  KinJailed, // you locked up someone close to them
+  KinKilled, // you killed someone close to them
 };
+constexpr int kMemories = 9;
+inline bool good(Memory m)
+{
+  return m == Memory::Helped || m == Memory::Warned;
+}
+inline bool kin(Memory m) // (they are somebody else than the one it happened to)
+{
+  return m == Memory::KinJailed || m == Memory::KinKilled;
+}
 
 struct Resident
 {
@@ -26,7 +41,31 @@ struct Resident
   std::string first, last;
   float x = 0, y = 0, z = 0;
   long long when = 0, seen = 0; // when it happened; when they last greeted you
+  bool deserved = false;        // they'd run from you or fought you
+  int times = 0;                // how often they've come at you over it
+  std::string about;            // the one it happened to (kin)
+  bool aboutMale = true;
 };
+
+// Their own for good: how hot they run, 0..99 (from the name, so it needs no room in the file; family's first name is only
+// known once they've been there).
+inline int temper(const Resident& r)
+{
+  uint32_t h = 2166136261u;
+  for (const std::string& s : {kin(r.kind) ? std::string() : r.first, r.last, r.about})
+    for (char c : s)
+      h = (h ^ uint8_t(c)) * 16777619u;
+  h ^= h >> 15;
+  return int(h % 100);
+}
+
+// "just now", "earlier today", "yesterday", "3 days ago".
+inline std::string ago(long long seconds)
+{
+  const long long days = seconds / 86400;
+  return seconds < 7200 ? "not long ago" : days < 1 ? "earlier today" : days < 2 ? "yesterday" : days < 14 ? std::to_string(days) + " days ago"
+                                                                                                    : "a few weeks ago";
+}
 
 struct Cell
 {
@@ -94,12 +133,27 @@ inline float heatAt(const Town& t, float x, float y, long long now)
 inline void remember(Town& t, const Resident& r)
 {
   for (Resident& o : t.residents)
-    if (o.model == r.model && o.first == r.first && o.last == r.last)
+    if (o.model == r.model && o.first == r.first && o.last == r.last && (o.about == r.about || !r.first.empty()))
     {
+      if (kin(o.kind) && !kin(r.kind)) // (what you did to their family weighs more)
+      {
+        o.seen = r.seen;
+        return;
+      }
+      const int times = kin(o.kind) == kin(r.kind) && !good(r.kind) ? o.times : 0;
       o = r;
+      o.times = times;
       return;
     }
   t.residents.push_back(r);
+}
+
+// They're out of the way (locked up, or it has been settled): no longer someone who comes over.
+inline void forget(Town& t, uint64_t model, const std::string& first, const std::string& last)
+{
+  t.residents.erase(std::remove_if(t.residents.begin(), t.residents.end(),
+                                   [&](const Resident& r) { return r.model == model && r.first == first && r.last == last; }),
+                    t.residents.end());
 }
 
 inline bool ready(const Resident& r, long long now, long long after)
@@ -146,11 +200,12 @@ inline std::string clean(std::string s)
 inline std::string serialize(const Town& t)
 {
   std::string out;
-  char buf[256];
+  char buf[320];
   for (const Resident& r : t.residents)
   {
-    snprintf(buf, sizeof(buf), "M|%d|%llu|%s|%s|%.1f|%.1f|%.1f|%lld|%lld\n", int(r.kind), (unsigned long long)r.model,
-             clean(r.first).substr(0, 40).c_str(), clean(r.last).substr(0, 40).c_str(), r.x, r.y, r.z, r.when, r.seen);
+    snprintf(buf, sizeof(buf), "M|%d|%llu|%s|%s|%.1f|%.1f|%.1f|%lld|%lld|%d|%d|%s|%d\n", int(r.kind), (unsigned long long)r.model,
+             clean(r.first).substr(0, 40).c_str(), clean(r.last).substr(0, 40).c_str(), r.x, r.y, r.z, r.when, r.seen,
+             r.deserved ? 1 : 0, r.times, clean(r.about).substr(0, 40).c_str(), r.aboutMale ? 1 : 0);
     out += buf;
   }
   for (const Cell& c : t.cells)
@@ -186,13 +241,15 @@ inline Town parse(const std::string& text)
     at = end + 1;
     auto num = [&f](size_t i) { return std::strtoll(f[i].c_str(), nullptr, 10); };
     auto real = [&f](size_t i) { return float(std::atof(f[i].c_str())); };
-    if (f[0] == "M" && f.size() == 10)
+    if (f[0] == "M" && (f.size() == 10 || f.size() == 14)) // (10: written before 0.9.11)
     {
       Resident r;
-      r.kind = Memory(std::max(0ll, std::min(2ll, num(1))));
+      r.kind = Memory(std::max(0ll, std::min((long long)kMemories - 1, num(1))));
       r.model = std::strtoull(f[2].c_str(), nullptr, 10);
       r.first = f[3], r.last = f[4];
       r.x = real(5), r.y = real(6), r.z = real(7), r.when = num(8), r.seen = num(9);
+      if (f.size() == 14)
+        r.deserved = num(10) != 0, r.times = int(std::max(0ll, std::min(99ll, num(11)))), r.about = f[12], r.aboutMale = num(13) != 0;
       t.residents.push_back(r);
     }
     else if (f[0] == "H" && f.size() == 5)

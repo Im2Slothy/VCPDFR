@@ -11,9 +11,11 @@ the car. **B** / **Backspace** leaves without starting, back where you stood.
 - **Uniform:** that agency's officer, motorcycle, tactical or air unit, or your own clothes. Highway Patrol troopers
   wear the state trooper uniform with the campaign hat.
 - **Officer** and **Face:** a man or a woman, and somebody else in the same uniform until you see the one you want.
-- **Car:** any of the agency's cars, or an unmarked one with a **Colour** of your choice. In career mode the unmarked
-  ones open with your record: you can look at a locked one, but not start in it. See
+- **Car:** any of the agency's cars, or an unmarked one with a **Colour** of your choice. In career mode cars
+  open [with your rank](Career-and-BOLOs.md#career): you can look at a locked one, but not start in it. See
   [Undercover cars](Department-Vehicles.md#undercover-cars). Or none, and take one from the station's lot.
+- **Customize:** put parts on the car you see or take them off, one by one: the roof light bar, a ram bar, the visor and
+  grille lights and more. See [Customize your car](Department-Vehicles.md#customize-your-car).
 - **Start:** at their station (the Highway Patrol's is its headquarters in the north, Vice-Dale's and Key Lento's are at
   their own buildings), or right here at the curb you see.
 - The car is only put where it fits: no people, cars, walls or trees in the way. In a crowded place that can be a curb
@@ -27,7 +29,8 @@ the car. **B** / **Backspace** leaves without starting, back where you stood.
   K9 unit, roadblocks and transport come in that agency's cars too. **Settings > Department vehicles > Show their
   car** parks each of their cars in front of you in turn. See [Department vehicles](Department-Vehicles.md).
 - On duty, other police leave you alone and your wanted level stays at zero.
-- Drawing and holstering your sidearm uses the police right-hip holster animations.
+- Drawing and holstering your sidearm uses the police right-hip holster animations, and it stays in the holster until
+  you draw it.
 
 ## 2. Calls
 Dispatch sends a call every few minutes, some distance away from you (**Settings → Callout distance**:
@@ -86,7 +89,9 @@ called in, made from the people and cars already around: a **speeder**, a **drun
 it up or chase them as you would anyone. Settings: **Crimes on patrol** and how often.
 
 ## 3. Traffic stops
-Drive behind a car and press **B** (**LT + D-pad ←**). The driver signals and pulls over somewhere safe.
+Drive behind a car and press **B** (**LT + D-pad ←**). The driver signals and looks
+for a place where the whole car is off the road: a shoulder, a parking strip, a quiet side street, or tight against the curb
+where there's no room beside the lanes. Still in the lane once they've stopped? They move over again by themselves.
 Walk up and talk to them (**Y** / **LT + D-pad ↑**, or hold LT for the command panel). You can:
 - check their ID (you don't know who they are until you do), run the plate, ask questions, use the
   breathalyzer, order them out, pat them down or search the car (people carry everything from sunscreen and
@@ -107,9 +112,17 @@ breathalyzer still works. With no room for the walk, you do the other two. **Sto
 
 **A safer place to stop.** They stopped on a highway, in a tunnel or at a junction? From your police car (or beside it)
 open the traffic stop (**B** / **LT + D-pad ←**) and pick **Move to a safer place**: you say it over the car's
-**loudspeaker**, and they drive on to a side street or a lot near by, else further along the road. Their car is on your map
+**loudspeaker**, and they drive on to somewhere better than where they stand (if there's nothing better, you're told). Their car is on your map
 while it moves; follow them and pull in behind. **Pull a little further ahead** moves them just a bit, and **Stop right
 there** stops them on the way. On foot within 20 m it's in the **LT** panel too, and you simply say it. One who was thinking of running may take the chance.
+
+**Copy my car.** Want them in one exact spot? From the wheel of your patrol car pick **Copy my car** (the traffic stop, the
+**LT** panel, or say "follow my directions"). Park behind them, facing their way: they pull out in front of you and line up
+with your car first. From then on their car makes every move yours makes, in the same moment and just as fast: gas, brakes,
+turns, slides, reverse. After a corner they steer back in front of you once you drive straight. Their front wheels turn when you turn yours, even standing still, and they copy
+your handbrake, spinning wheels, headlights and high beams. They only stop for a person, a car or a wall in the way, then
+copy on from there.
+Press the traffic stop button (**B** / **LT + D-pad ←**) when they stand right. `copy_my_car = 0` turns it off.
 
 <img src="../ui/radar.svg" alt="The traffic radar" width="100%">
 
@@ -142,18 +155,34 @@ ARS 2X**, the radar of WolfKnight's FiveM script:
 read the plates around you, moving or parked, and check each one. It shows what is really on the plate, and so do dispatch
 and the MDT when you run it (ViceHook 0.21 or newer; an older one can't read plates, and LPDFR makes one up for each car). Leonida's plates are on the back of the car only: one
 coming towards you is read once it has passed, and one right behind you isn't.
-- **Stolen car** or **wanted owner**: a tone, a red marker over the car and on your map, and dispatch confirms it. Pull it
-  over. One that's parked with nobody in it can go on a tow truck, and gets back to its owner. Another hit within two
-  minutes is only marked, without the tone.
+- **Which car did it read?** The radar's marker over the car ahead also has its plate and what came back for it ("ABC 123,
+  CLEAR"). A car the radar isn't on, a parked one say, gets its plate over it for a moment. *Radio > Show the car it read*
+  turns both off: then the marker is only the radar's.
+- Trailers, boats, trains, aircraft, bicycles and machines aren't read, by the plate reader or the radar.
+- **Stolen car** or **wanted owner**: a tone, and a card with the car's colour and model, where it is and whether it's
+  driving the other way ("White Buffalo, plate ABC 123. 60 ft behind you, driving the other way."). Dispatch confirms it.
+  Pull it over. One that's parked with nobody in it can go on a tow truck, and gets back to its owner. Another hit within
+  two minutes is only marked, without the tone.
+- **Finding it again:** the car has a red marker over it, and when it's out of view an arrow at the edge of the screen
+  points the way to it, with the distance. Both go away once it's more than a tenth of a mile (160 m) off, and come back when
+  you close in. Your map keeps its marker for two minutes, longer while you're near it, or until it's 500 m away.
 - **Registration or insurance** out of order: amber in the panel, without a sound.
-- In a chase, on a stop or at a scene it doesn't interrupt you. Hits are on the police computer, and the MDT's **Plates**
-  page lists the latest ones.
+- In a chase, on a stop or at a scene it doesn't interrupt you: you're told once you're free, if the car is still about.
+  Hits are on the police computer, and the MDT's **Plates** page lists the latest ones.
 - A car it has read has had its plate run: pull it over and you know already.
 
 In [career mode](Career-and-BOLOs.md#career) you unlock it with 10 stops.
 
-Drivers with a warrant, drugs, drink or a stolen car may floor it. Some forget to signal or stop dead,
-hostile ones may refuse to get out, and someone who went along with it may bolt when you walk back to your car.
+Drivers with a warrant, drugs, drink or a stolen car may floor it. Some forget to signal or stop dead, and
+hostile ones may refuse to get out.
+
+**People with something to lose.** Somebody with a serious warrant or a stolen car may drive off, run or fight when they
+hear dispatch's answer, when you ask them out, search them or reach for the cuffs; somebody with nothing to hide almost
+never will.
+- **Watch for the signs:** a nervous line, eyes on the street, both hands on the wheel, or a warning from your partner.
+- **Head it off:** have backup there, get the engine off, talk to them first, order their hands up, and don't turn your back.
+- Walk back to your car before dispatch answers and they won't hear about the warrant.
+- `suspects_run = 0` in `lpdfr.ini` turns it off.
 
 **Questions** fit the situation (a traffic stop, a stop on foot, someone in custody, the call that brought
 you there). Answers depend on the person's record, car, mood and what they did: someone with something to
@@ -211,11 +240,17 @@ Cuff the suspect. Someone standing is cuffed on their feet; someone lying there 
 cuffed on the ground, then gets up. A **pat down** takes a few seconds, and what you find comes up when you're done.
 
 Then:
-- **take them by the arm** and walk them where you want, have them **follow** you or **stay** put, and **put them in** any car;
-- with someone in custody sitting in your car, the waypoint goes to the nearest station for booking: booked there,
-  they get out and walk in;
-- or call a **transport unit** from the radio: it drives in Code 3, parks beside you, seats your prisoners
-  and drives off to jail (they can be standing with you or sitting in your car).
+- **take them by the arm** and walk them where you want, have them **follow** you or **stay** put, and **put them in** the back of the police
+  car you're standing next to (yours or a unit's; never anybody else's car);
+- with someone in custody sitting in your car, the waypoint goes to the nearest station for booking (below);
+- or call a **transport unit** from the radio: it drives in Code 3, parks beside you, its two officers seat your
+  prisoners and drive off to jail (they can be standing with you or sitting in your car). More than two prisoners: more
+  units come.
+
+**Booking at a station.** Park at a station with someone in custody and officers of that department come out for them, up
+to two at a time. They have a word with you, take your prisoner by the arm (out of your car first, if they're in it) and
+walk them in. The arrest counts the moment they take them. Want to add charges? Do it before the officer gets to you, or
+keep the menu open and they'll wait a little. **Book suspect** in the menu still works anywhere at the station.
 
 Charges come from what happened: warrants, DUI, contraband, evading, assaulting an officer. **Add your own** under
 **Charges** in the suspect's menu, before or after you arrest them: violence, theft, weapons, drugs, driving and public

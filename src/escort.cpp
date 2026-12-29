@@ -32,7 +32,6 @@ constexpr uint64_t kMaxPace = 0xBD882D146BFE0D2Dull;     // SET_PED_MAX_MOVE_BLE
 constexpr uint64_t kAnyPace = 0x213B0A1D34B279B2ull;     // (takes that off again)
 constexpr uint64_t kFreeAiming = 0xB41E31626C906982ull;  // IS_PLAYER_FREE_AIMING(player)
 constexpr uint64_t kAimCam = 0x46F61F889670BA90ull;      // IS_AIM_CAM_ACTIVE()
-constexpr uint32_t kBareHands = 0xA2719263u;
 constexpr int kSolid = 1 | 2 | 16; // the map, vehicles and objects
 constexpr float kHigh = 1.f;       // a person's own point is this far over the ground
 constexpr float kJog = 1.7f;       // no faster than this with someone at your side (1 walks, 2 runs, 3 sprints)
@@ -449,7 +448,7 @@ void begin(Hold& h, double now)
   h.was = p;
   h.since = h.gaitAt = now;
   if (game::armed(h.officer)) // (a free hand)
-    WEAPON::SET_CURRENT_PED_WEAPON(h.officer, kBareHands, TRUE, 0, FALSE, FALSE, 0);
+    holster::emptyHands(h.officer);
   game::clearTasks(h.prisoner, false);
   stiffen(h, true);
   core::log("escort %s: %s take%s them by the arm from %.1f m off (%.1f right, %.1f ahead, turned %.0f degrees)", game::ref(h.prisoner).c_str(),

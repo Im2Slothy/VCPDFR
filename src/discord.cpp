@@ -5,6 +5,7 @@
 //
 // lpdfr.ini: discord_presence=0 turns it off, discord_off_duty=0 hides it while off duty, discord_app_id= the
 // Discord application whose name shows ("Playing LPDFR"); its pictures come from the repo by URL.
+#include "affairs.h"
 #include "police.h"
 #include "radio.h"
 
@@ -364,7 +365,13 @@ void tick(double now)
     const Ped talk = contacts::voiceTarget();
     const std::string towing = tow::hudLine();
     const int custody = contacts::custodyCount();
-    if (!chase.empty())
+    if (std::string what, there; affairs::statusLine(&what, &there))
+    {
+      a.details = what;
+      a.state = there;
+      a.small = art("badge"), a.smallText = "Off the street";
+    }
+    else if (!chase.empty())
     {
       const int units = pursuit::unitCount();
       const std::string with = units > 0 ? " \xC2\xB7 " + plural(units, "unit") : std::string();

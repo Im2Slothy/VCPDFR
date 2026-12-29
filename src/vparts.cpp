@@ -566,13 +566,18 @@ std::vector<int> slotsClosed(const Vehicle& v, const std::vector<uint32_t>& slot
 
 int openSlots(const Vehicle& v, const std::vector<uint32_t>& parts, std::string* which)
 {
+  return openThese(v, opened(parts), which);
+}
+
+int openThese(const Vehicle& v, const std::vector<uint32_t>& slots, std::string* which)
+{
   const uint64_t comp = compOf(v);
   if (!comp || !slotBitsRead() || !slotBitsAgree(comp))
     return -1;
   int n = 0;
-  for (uint32_t slot : opened(parts))
+  for (uint32_t slot : slots)
   {
-    if (closedOn(comp, slot) != 1)
+    if (!slot || closedOn(comp, slot) != 1)
       continue;
     // The game's own opener, as fitting the part would have called it: once for each closing of the slot (a part
     // taken off while the slot was closed counts as one more), at most 8.

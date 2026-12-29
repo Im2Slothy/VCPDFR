@@ -3,6 +3,7 @@
 // a record (a wanted person, a drunk driver, a stolen car) and every contact keeps a conduct record
 // (fled, fought, contraband found) that becomes the list of charges at booking.
 #include "chargelist.h"
+#include "pedlook.h"
 #include "police.h"
 
 #include <deque>
@@ -129,7 +130,7 @@ Record of(const Ped& p)
   Record r;
   r.first = isMale(p) ? pick(kFirstMale, s) : pick(kFirstFemale, s);
   r.last = pick(kLast, s);
-  r.age = 18 + roll(s, 50);
+  r.age = pedlook::fitAge(p, 18 + roll(s, 50)); // an ID that goes with the face
   r.year = 2026 - r.age;
   r.month = 1 + roll(s, 12);
   r.day = 1 + roll(s, 28);

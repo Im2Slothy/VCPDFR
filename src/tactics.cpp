@@ -169,7 +169,7 @@ void officerTick(Made& m, double now, const std::vector<Ped>& threats, const std
     if (!m.down)
     {
       m.down = true;
-      game::noteCasualty(me);
+      backup::officerDown(me);
       core::notify("Officer down!");
       core::log("tactics: officer %s is down", game::ref(me).c_str());
     }

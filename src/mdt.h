@@ -27,6 +27,7 @@ struct Header
 void setHeader(const Header& h);
 
 void open();
+void openAt(const std::string& tab); // on this tab
 void close();
 bool up();     // open, or its camera is on its way there or back (not while it's out of the way of your gun)
 bool usable(); // parked at the wheel of a police car, and closed

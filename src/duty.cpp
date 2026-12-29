@@ -1,11 +1,14 @@
+#include "affairs.h"
 #include "arrestscene.h"
 #include "sobriety.h"
 #include "escort.h"
+#include "carsetup.h"
 #include "police.h"
 #include "parking.h"
 #include "shiftscreen.h"
 #include "radio.h"
 #include "fleet.h"
+#include "witness.h"
 
 namespace duty
 {
@@ -210,6 +213,13 @@ bool spawnPatrolCar()
         if (m.key == g_startCar)
           models.insert(models.begin(), m);
   }
+  // In career mode only what your rank opens.
+  const auto open = [&](const fleet::Model& m) { return career::holdsRank(career::carRank(code, m.name)); };
+  if (std::none_of(models.begin(), models.end(), open))
+    for (const fleet::Model& m : fleet::agencyModels(code))
+      models.push_back(m);
+  if (std::any_of(models.begin(), models.end(), open))
+    models.erase(std::remove_if(models.begin(), models.end(), [&](const fleet::Model& m) { return !open(m); }), models.end());
   Vehicle made;
   if (under >= 0)
     made = fleet::spawnUndercover(under, g_undercoverPaint, at, heading);
@@ -223,6 +233,8 @@ bool spawnPatrolCar()
     core::log("patrol car: none could be made");
     return false;
   }
+  // With what you put on it or took off on the go-on-duty screen.
+  fleet::customize(made, carsetup::load(unmarked ? std::string() : code, game::model(made)), code);
   // Built like the backup cars (the real car's look, light bar, sirens), out of sight until it's whole.
   fleet::buildHidden(made);
   yourCar(made);
@@ -756,6 +768,7 @@ void set(bool want)
     dispatch::clear();
     criminals::clear();
     town::clear();
+    witness::clear();
     street::clear();
     pursuit::clear();
     transport::clear();
@@ -777,15 +790,21 @@ void set(bool want)
       game::neverWanted(false);
       g_wantedSuppressed = false;
     }
-    if (atStation())
+    if (atStation() && !affairs::relieved())
       core::notify("Sergeant: Good work today. Get some rest.");
     g_department.clear();
     g_pendingDept.clear();
     g_startCar = 0;
     g_carOwed = false;
+    const bool sentHome = affairs::relieved();
     career::shiftEnded();
-    radio::call("ten seven, end of watch.");
-    radio::say(core::fmt("Copy %s, ten seven. Good work today.", radio::callsignSpoken().c_str()));
+    if (sentHome)
+      radio::say(core::fmt("%s, you're ten seven. Your badge and your gun stay here.", radio::callsignSpoken().c_str()), true);
+    else
+    {
+      radio::call("ten seven, end of watch.");
+      radio::say(core::fmt("Copy %s, ten seven. Good work today.", radio::callsignSpoken().c_str()));
+    }
     ui::toast("End of watch: " + radio::callsign(),
               {core::fmt("Time on duty: %d:%02d", int(core::now() - g_shiftStart) / 3600,
                          (int(core::now() - g_shiftStart) / 60) % 60),
@@ -1050,7 +1069,7 @@ std::string undercoverChoice()
 bool lowProfile()
 {
   const Vehicle v = game::myVehicle();
-  return game::exists(v) && fleet::undercover(v) && !game::sirenOn(v) && lightbar::stage() == 0;
+  return game::exists(v) && fleet::undercover(v) && !fleet::roofBar(v) && !game::sirenOn(v) && lightbar::stage() == 0;
 }
 
 void openUndercover()
@@ -1687,7 +1706,12 @@ void openClockIn()
               if (givePatrolCar)
               {
                 // Which of their cars: any (a different one each shift), or one you pick.
-                const std::vector<fleet::Model> cars = fleet::agencyModels(keyOf(dept));
+                std::vector<fleet::Model> cars = fleet::agencyModels(keyOf(dept));
+                const size_t all = cars.size();
+                cars.erase(std::remove_if(cars.begin(), cars.end(), [&](const fleet::Model& m) {
+                             return !career::holdsRank(career::carRank(keyOf(dept), m.name));
+                           }), cars.end());
+                const bool more = cars.size() < all;
                 std::vector<std::string> carNames = {"Any of theirs"};
                 for (const fleet::Model& m : cars)
                   carNames.push_back(m.name);
@@ -1699,7 +1723,8 @@ void openClockIn()
                 g_startCar = s_car > 0 ? cars[size_t(s_car - 1)].key : 0;
                 if (undercoverNow() < 0) // (an undercover car takes its place)
                   items.push_back(ui::choice("Patrol car", carNames, &s_car,
-                                           "The car you start with: one of " + sname + "'s, in their livery.",
+                                           "The car you start with: one of " + sname + "'s, in their livery." +
+                                               (more ? " The others open with your rank in career mode." : ""),
                                            [cars](int i) { g_startCar = i > 0 ? cars[size_t(i - 1)].key : 0; }));
                 items.push_back(ui::link("Undercover car",
                                          "Start in an unmarked car instead: no livery, no roof bar, the lights hidden.",

@@ -39,6 +39,9 @@ struct Person
   long long lastSeen = 0;
   long long until = 0; // jailed: out then; otherwise they aren't seen again before this
   long long wantedSince = 0;
+  std::string look; // what they wore and looked like when last seen, in words
+  std::string car;  // what they got away in ("White Buffalo, plate AH3 76Y")
+  uint32_t outfit = 0; // the same clothes, kept by the game while it runs (not in the file)
   std::vector<Entry> history;
 };
 
@@ -197,6 +200,8 @@ inline std::string serialize(const std::vector<Person>& people)
                   p.month, p.trait, p.nerve, p.attitude, p.armed ? 1 : 0, p.named ? 1 : 0, int(p.status), p.arrests,
                   p.priors, p.escapes, p.meetings, p.severity, p.lastSeen, p.until, p.wantedSince);
     out += buf;
+    if (!p.look.empty() || !p.car.empty()) // (a line of its own: older versions skip it)
+      out += "L|" + clean(p.look) + "|" + clean(p.car) + "\n";
     for (const Entry& e : p.history)
     {
       std::snprintf(buf, sizeof(buf), "H|%lld|", e.when);
@@ -243,6 +248,8 @@ inline std::vector<Person> parse(const std::string& text)
       p.severity = int(num(22)), p.lastSeen = num(23), p.until = num(24), p.wantedSince = num(25);
       out.push_back(p);
     }
+    else if (f[0] == "L" && f.size() >= 3 && open)
+      out.back().look = f[1], out.back().car = f[2];
     else if (f[0] == "H" && f.size() >= 3 && open)
       out.back().history.push_back({num(1), f[2]});
   }

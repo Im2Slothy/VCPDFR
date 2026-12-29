@@ -36,7 +36,6 @@ using namespace fourrules;
 constexpr uint64_t kTurnTo = 0x6780E0C26C46C5C8ull;     // TASK_ACHIEVE_HEADING
 constexpr uint64_t kLook = 0xCBD44B3A990614BBull;       // _INVERSE_KINEMATICS_REQUEST_LOOK_AT(ped, block)
 constexpr uint64_t kLookAway = 0x4E646976F07FB0E2ull;   // TASK_CLEAR_LOOK_AT
-constexpr uint32_t kBareHands = 0xA2719263u;
 constexpr uint64_t kControlNormal = 0xACD84A9C13C36472ull; // GET_CONTROL_NORMAL
 const uint32_t kRightThumb = core::joaat("rightthumb_and_helpers_filter");
 const anim::Clip kArm{core::joaat("gameplay@gestures@amb@male@street@shover@standing"),
@@ -461,7 +460,7 @@ bool begin(bool asked)
   g.plain = g_plain;
   g.armed = game::armed(self);
   if (g.armed) // (the hand that goes up is empty)
-    WEAPON::SET_CURRENT_PED_WEAPON(self, kBareHands, TRUE, 0, FALSE, FALSE, 0);
+    holster::emptyHands(self);
   const Vector3 a = game::pos(self), b = game::pos(g.heli);
   const float off = cuffing::turn(facing(g.heli) - game::heading(self));
   if (game::dist2d(a, b) > 8.f && std::fabs(off) > 25.f && game::has(kTurnTo))

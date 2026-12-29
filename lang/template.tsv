@@ -192,6 +192,8 @@ Lock the front target
 Freezes the speed of the car ahead in the beam (keyboard: %s).	
 Plate reader	
 Comes on with the radar. Cameras front and back read the plates around you, and a tone tells you about a stolen car or a wanted owner.	
+Show the car it read	
+The plate and what came back for it, over the car: in the radar's marker, or for a moment by itself. A stolen car or a wanted owner is always marked.	
 Traffic control	
 Open the road (%s held)	
 Let the stopped traffic drive on.	
@@ -222,6 +224,7 @@ Their charges, and everything else you can do with them.
 Book all suspects (%d)	
 Hand everyone in custody over at the station.	
 Court	
+Discipline	
 My shift	
 Arrests, citations, calls and pursuits.	
 Rank, certifications, commendations and transfers.	
@@ -290,6 +293,7 @@ Talk  ·  %s
 Pursuit units	
 Pull over %s	
 Commands: %s	
+Stop right there	
 Traffic stop: tell them to stop there	
 Traffic stop: loudspeaker	
 Traffic stop	
@@ -428,7 +432,6 @@ Undercover Granger
 A big unmarked SUV with lights in the grille and down its sides.	
 Undercover Bison 1800	
 An unmarked pickup truck with lights all round.	
-BOLO arrests	
 Undercover Gauntlet	
 An unmarked muscle car with lights all round: the fastest of them.	
 Your own police dog: it rides with you, sniffs out drugs and brings runners down. Turn it on in Settings, or ask for it on the radio page.	
@@ -443,31 +446,21 @@ Backed a Brother Officer
 Meritorious Service: 10 Assists	
 20 Shifts Served	
 Commendation	
-Pick it under Undercover cars in the police menu.	
 Unlocked: %s.	
 Unlocked: %s	
 Your record unlocked %d things: see Career in the police menu.	
 Unlocked	
-Promotion	
 You've made %s.	
+You can now drive: %s.	
+Promotion	
 %s, congratulations on making %s.	
-A reprimand has been removed from your file.	
-Internal Affairs: %s.	
-Internal Affairs has opened a case on you. A disciplinary hearing will follow.	
-Cleared. No action is taken.	
-Written reprimand. 50 points off your record.	
-Suspended: no new shift for ten minutes, 200 points off.	
-Demoted.	
-Disciplinary hearing	
-Somebody is filming you.	
-A complaint has been filed against you.	
 A transfer request is already being looked at.	
 Probationary officers can't transfer yet. Make Officer first.	
 Not while a disciplinary case is open.	
+Not while you're on probation.	
 Serve two shifts before asking to move again.	
 That's your department already.	
 Transfer request to %s filed.	
-Your disciplinary hearing is ready. Police menu > Career to give your account (5 minutes).	
 Transfer approved	
 From your next shift you're with %s.	
 Transfer refused	
@@ -479,9 +472,14 @@ Career mode off
 BOLO closed: %s is in custody.	
 BOLO closed: %s is in custody. Good work.	
 Assist logged: you backed up %s.	
+Withheld	
 The top rank	
+No promotion for 1 more shift	
+No promotion for %d more shifts	
 %d of %d points to %s	
 %d of %d shifts to %s	
+%s Your file is under Discipline on the MDT.	
+Locked in career mode until you make %s. %s	
 Locked in career mode until you have %d %s on your record. %s	
 %s, negative. You're not cleared to call for that yet.	
 Career mode is off	
@@ -493,14 +491,10 @@ Department
 Where the go-on-duty page starts you.	
 Record	
 BOLO arrests %d. Assists %d. Reprimands %d.	
-On file	
-Own up to it	
-Rarely cleared, but the worst outcomes are less likely.	
-Stand by your actions	
-You may be cleared outright, or it goes worse.	
-Not convened yet	
-You'll be told when it sits.	
 Equipment and units	
+Department cars	
+Pick it when you go on duty.	
+Locked in career mode until you make %s.	
 Certifications	
 Certified	
 Take the course: %s	
@@ -562,6 +556,7 @@ Copy %s, ten eight, in service in %s.
 No duty weapons could be issued (see lpdfr.log).	
 %s opens the police menu. %s talks to people, %s pulls cars over, %s is your radio.	
 Sergeant: Good work today. Get some rest.	
+%s, you're ten seven. Your badge and your gun stay here.	
 Copy %s, ten seven. Good work today.	
 End of watch: %s	
 Time on duty: %d:%02d	
@@ -623,7 +618,8 @@ Park a patrol car for me
 On: a %s car is parked near you when the shift starts, built as the game builds their cars (their livery, lights and siren). Off: take one yourself.	
 Any of theirs	
 Patrol car	
-The car you start with: one of %s's, in their livery.	
+The others open with your rank in career mode.	
+The car you start with: one of %s's, in their livery.%s	
 Undercover car	
 Start in an unmarked car instead: no livery, no roof bar, the lights hidden.	
 Start shift: %s	
@@ -709,8 +705,23 @@ Go on duty as you are.
 Uniforms	
 Change into this uniform and go on duty.	
 Start of shift	
+Customize your car	
 Your own clothes	
 None: I'll take one from the lot	
+None	
+Parts	
+When the car is there	
+It's still being built.	
+The game won't put this on this car. Try another one.	
+The game won't take this off this car.	
+The car comes without.	
+The car comes with them.	
+The car comes with: %s.	
+Undo	
+Everything back to how the car comes.	
+Back to how it comes	
+Done	
+Your picks are kept: this car has them each shift.	
 Who you work for this shift. Their uniform, their cars, their backup.	
 You go on duty as you are, with a badge and a duty weapon.	
 What you wear on this shift.	
@@ -724,6 +735,10 @@ The car you see is the one you drive, in the colours of %s.
 You start on foot. Get into any police car you find: it's yours for the shift.	
 There's no room for it here: it's parked at the nearest free curb when you start. %s	
 The colours the game gives its own unmarked police cars.	
+Customize	
+Its light bar, ram bar, visor and grille lights and the rest: put them on or take them off, one by one.	
+As it comes	
+1 change	
 Start	
 Right here	
 At the %s station	
@@ -735,8 +750,10 @@ You start your shift on foot.
 You start your shift on foot: your car is parked near you.	
 You start your shift at the wheel.	
 Pick a car you've unlocked first.	
+Suspended	
 Your officer is getting dressed	
 Bringing the car round	
+Fitting the parts	
 Getting your gear	
 On your way to the %s station	
 Get out of your vehicle first, then go on duty.	
@@ -828,6 +845,8 @@ Radar and plate reader on.
 Radar on.	
 The radar is off.	
 Radar: no target ahead to lock.	
+Plate %s.	
+%s, driving the other way.	
 Nobody is in it. Get out and call a tow truck to recover it.	
 Nobody is in it.	
 Pull it over, and expect trouble: this is a felony stop.	
@@ -835,6 +854,7 @@ Pull it over and check who is driving.
 Plate reader: Stolen car	
 Plate reader: Wanted owner	
 %s, your plate reader hit is confirmed. %s, %s.	
+%s, your plate reader hit is confirmed. %s, plate %s, %s.	
 STOLEN	
 WANTED OWNER	
 EXPIRED	
@@ -913,6 +933,26 @@ All units, we're getting 911 calls: two-vehicle collision in %s.
 911: collision in %s.	
 Copy %s, code four on that collision.	
 %d car(s) of traffic taken out of the way; %d in the way left alone (%d kept by LPDFR, a mission or you, %d emergency, %d long or towing, %d with nobody driving, %d with somebody's aboard, %d off the road)%s	
+Black %s	
+Dark gray %s	
+Gray %s	
+Silver %s	
+White %s	
+Dark red %s	
+Red %s	
+Pink %s	
+Orange %s	
+Brown %s	
+Beige %s	
+Yellow %s	
+Dark green %s	
+Green %s	
+Light green %s	
+Teal %s	
+Dark blue %s	
+Blue %s	
+Light blue %s	
+Purple %s	
 
 # ---- The laptop (MDT) ----
 Go on duty first to use the MDT.	
@@ -937,6 +977,7 @@ With you now
 Run them and see what's on file: their license, warrants and arrests. Everything else you can do with them is under Commands.	
 You don't know who this is yet: ask for their ID.	
 They're gone	
+On file	
 Run their name	
 License, warrants and prior arrests, from the state's files, without the radio.	
 Commands	
@@ -1072,6 +1113,7 @@ In custody (in your car)
 Suspect	
 Felony stop: in the car	
 Felony stop: hands up	
+Copying your car	
 Driving on to a better place to stop	
 Pulling over	
 Pulled over	
@@ -1167,13 +1209,37 @@ You haven't run their name for warrants yet. You can add a charge below.
 You added this. Select it to take it off.%s	
 On file from what happened.	
 Add a charge	
-No vehicle with a free back seat next to %s.	
+There's no free back seat in the police car next to you.	
+Stand next to a police car to put %s in the back.	
 You take %s by the arm.	
 %s waits here.	
 %s follows you.	
 You take the cuffs off %s. They're still detained.	
 The cuffs are still going on.	
 Can I see some ID, please?	
+They keep looking down the street.	
+They're looking past you, not at you.	
+They shift from foot to foot.	
+Yeah... yeah, hold on. One second.	
+Okay, officer. Just let me... one second.	
+Sure. Give me a second here.	
+Okay... okay. What's this about?	
+Sure. Yeah. No problem.	
+I've really got to be somewhere, man.	
+Am I in some kind of trouble?	
+You're making a big mistake.	
+You really want to do this?	
+Don't you touch me.	
+Both hands on the wheel, eyes on the road ahead.	
+Their hand is on the door already.	
+Their fists are clenched.	
+One of their hands stays out of sight.	
+Engine off! Now!	
+%s has a gun!	
+%s is swinging at you!	
+Fled after assaulting an officer	
+The passenger is making a run for it!	
+Passenger ran from a traffic stop	
 I'm not getting out.	
 No. I know my rights.	
 For what? I'm staying right here.	
@@ -1183,6 +1249,7 @@ Do I really have to?
 Can't we just do this here?	
 Why? What did I do?	
 I-I'd rather stay in the car.	
+Can you tell me what this is about first?	
 Firearm in their hand	
 Okay, okay! I'm dropping it!	
 Alright, it's down! Don't shoot!	
@@ -1197,8 +1264,8 @@ Ask for ID
 Ask questions	
 Look them over	
 Stop the test	
-Stop right there	
 Move to a safer place	
+Copy my car	
 Order out	
 Run the plate	
 Walk back to me	
@@ -1272,18 +1339,27 @@ They can't hear you from here: get closer, or use your police car's loudspeaker.
 %s has stopped. Pull in behind them.	
 %s can't pull out: something is in the way.	
 %s is pulling over. Pull in behind them.	
+There's nowhere better near here. Use Copy my car to show them where to stop.	
 There's nowhere better for them to go from here.	
+Driver, pull a little further ahead for me, and stop on the right.	
+Pull a little further ahead for me, and stop on the right.	
 Driver,	
 Listen,	
 %s this isn't a safe place to stop. Drive on slowly, turn off to the %s up ahead, and stop there. I'm right behind you.	
 %s this isn't a safe place to stop. Drive on slowly, and pull over on the right where there's more room. I'm right behind you.	
-Driver, pull a little further ahead for me, and stop on the right.	
-Pull a little further ahead for me, and stop on the right.	
-They can't drive on.	
 %s is driving on to %s. Follow them.	
+%s stays here.	
+They can't drive on.	
+That's good right there. Stop the vehicle.	
 They can't hear you from here.	
 Driver, that's good right there. Stop the vehicle.	
 That's good right there. Stop the car.	
+Driver, pull out in front of me, then do exactly what I do.	
+Pull out in front of me, then do exactly what I do.	
+Driver, copy my car. Do exactly what I do.	
+Copy my car. Do exactly what I do.	
+%s pulls out in front of you. Wait until they're lined up.	
+%s copies your car from where they stand. Park behind them, facing their way, and they line up with you first.	
 You let them go.	
 %s was cited and released, on foot: their car is being towed.	
 %s was released, on foot: their car is being towed.	
@@ -1325,6 +1401,7 @@ Over your loudspeaker: they drive on to a side street or a lot near by, and you 
 They drive on to a side street or a lot near by, and you follow.	
 Pull a little further ahead	
 A bit further up this road, at the side.	
+They do what your patrol car does: drive and they drive, turn and they turn, back up and they back up.	
 Turn off the engine	
 The driver switches the engine off.	
 %s turns off the engine.	
@@ -1357,13 +1434,10 @@ What they'll be booked for. Add your own.
 Hold them by the arm: they walk with you wherever you go.	
 They wait where they are.	
 They follow a few steps behind you.	
-Put in the nearest vehicle	
-Seat them in the back of the car beside them.	
+Put in the police car	
+Seat them in the back of the police car you're standing next to.	
 Take the cuffs off. They stay detained until you let them go.	
 Owner, registration, insurance and stolen check of their car.	
-Place in your vehicle	
-Seat the suspect in the back of your vehicle.	
-No free seat in your vehicle.	
 Take out of your vehicle	
 The suspect gets out and follows you.	
 Hand the suspect over at the station.	
@@ -1524,9 +1598,7 @@ Stolen ATM cash cassette
 Cooler of iguanas (wildlife smuggling)	
 Pallets of counterfeit sneakers	
 Valid	
-Suspended	
 Expired	
-None	
 Unknown male	
 Unknown female	
 Unregistered	
@@ -1549,6 +1621,7 @@ Suspect's been seen to at the hospital. We're booking them in.
 %s was treated at hospital and booked. Arrest counted.	
 Dispatch: the %s can't come after all.	
 Ambulance (version 2)	
+Dispatch: the unit near you can't make it. Another one is on its way.	
 Air one	
 Medic unit	
 Air one, breaking off.	
@@ -1593,6 +1666,7 @@ Don't even think about it.
 Give us some room, please.	
 Keep it moving, folks.	
 Step back for me. Thank you.	
+Officer %s	
 EMS patched you up.	
 EMS couldn't revive %s: pronounced dead at the scene.%s	
 The coroner has been called.	
@@ -1636,6 +1710,12 @@ A backup officer caught %s.
 Dispatch: %d medic unit%s already on the way to you.	
 Dispatch: Air One is already assigned to you.	
 Dispatch: %d units are already assigned to you. Release some first.	
+Dispatch: a unit near you is attaching, %s away.	
+Dispatch: a unit near you is attaching (%s), %s away.	
+Copy %s, there's %s near %s. They're attaching to you, code %s.	
+We're close by, show us attached.	
+Show us with them, we're right around the corner.	
+We'll take that, we're just down the road.	
 Dispatch: no %s available right now.	
 %s, negative, no units available at this time.	
 Dispatch: %s responding to you.	
@@ -1649,6 +1729,8 @@ They're already on their way to hospital.
 %s has been pronounced dead.	
 %s goes to hospital once treated, with a police escort, and is booked there.	
 Medic asked for: %s.	
+Dispatch: a unit near the suspect joins in, %s from them.	
+Dispatch: a unit near the suspect joins in (%s), %s from them.	
 Unit released back to patrol.	
 Copy %s, that unit's back in service.	
 You have no units with you.	
@@ -1675,6 +1757,7 @@ Pursuit over
 Fleeing suspect	
 Pursuit: %s %s! %s opens pursuit options, %s calls for units.	
 I've got a runner! In foot pursuit!	
+%s, driver is	
 All units, %s in pursuit of %s %s, heading %s in %s.	
 There is no pursuit to join.	
 Dispatch: no units available to join. Keep them in sight!	
@@ -1748,6 +1831,9 @@ Driver's on foot!
 Driver! Hands out the window, now!	
 Show me your hands! Don't you move!	
 Engine off, keys out the window!	
+Watch them, they're about to do something!	
+Heads up, they're getting ready to run!	
+I don't like this. Stay close to them!	
 I'll run the plate.	
 Running the plate now.	
 Let me check the registration.	
@@ -1867,22 +1953,13 @@ Transport: %d suspects booked into jail. Arrests counted.
 The transport unit goes back to patrol.	
 The transport unit is leaving with %d suspect%s.	
 Transport unit, en route to county jail with %d.	
-A transport unit is already on its way.	
-Your prisoner is on the way to hospital with a police car already.	
-The cuffs are still going on: call transport again in a moment.	
-Nobody is in custody.	
-Dispatch: no transport unit available right now. Book the suspects yourself.	
-%s, negative, no transport available at this time.	
-The transport car takes %d; call another for the rest.	
-You've left: your backup takes %s to jail for you.	
-We'll take your prisoner in for you.	
-Backup will transport: the officers put your prisoner%s in their car.	
-Copy %s, the unit on scene will transport.	
-Dispatch: a transport unit is responding Code 3, lights and siren, %s away.	
-Copy %s, transport unit responding code three to your location in %s, E T A %d minute%s.	
-I need a transport unit at my location.	
-Transport cancelled: your prisoners stay with you.	
-Copy %s, transport is cancelled.	
+You drove off: %s stays in your car.	
+Stop your car: the transport officer is here for %s.	
+%s couldn't be put in the transport car: they stay with you.	
+%s is in the transport car.	
+The transport unit has arrived.	
+Transport unit on scene.	
+No room for %s in the transport car: they stay with you.	
 You took the transport car.	
 You took the transport car: the prisoners are yours to book.	
 The transport officer is down!	
@@ -1890,17 +1967,34 @@ Dispatch: the transport unit is gone.
 The transport officer is down! Your prisoners are yours again.	
 Dispatch: the transport unit can't make it. Book the suspects yourself.	
 Transport cancelled: nobody left to pick up.	
-The transport unit has arrived.	
-Transport unit on scene.	
-You drove off: %s stays in your car.	
-Stop your car: the transport officer is here for %s.	
-No room for %s in the transport car: they stay with you.	
-%s is in the transport car.	
-%s couldn't be put in the transport car: they stay with you.	
+You've left: your backup takes %s to jail for you.	
+We'll take your prisoner in for you.	
+Backup takes %d of them in now. Another transport unit comes for the other%s.	
+Copy %s, the unit on scene takes %d. Another transport unit is on the way for the rest.	
+Backup will transport: the officers put your prisoner in their car.	
+Backup will transport: the officers put your prisoners in their car%s.	
+Copy %s, the unit on scene will transport.	
+Copy %s, the units on scene will transport.	
+Dispatch: no transport unit available right now. Book the suspects yourself.	
+%s, negative, no transport available at this time.	
+Dispatch: a transport unit is responding Code 3, lights and siren, %s away.	
+A car takes %d: another one comes for the other%s.	
+Copy %s, transport unit responding code three to your location in %s, E T A %d minute%s.	
+Another transport unit is on its way, %s away.	
+No other transport unit is available right now: %s stays with you.	
+No other transport unit is available right now: %d prisoners stay with you.	
+A transport unit is already on its way.	
+Your prisoner is on the way to hospital with a police car already.	
+The cuffs are still going on: call transport again in a moment.	
+Nobody is in custody.	
+I need a transport unit at my location.	
+Transport cancelled: your prisoners stay with you.	
+Copy %s, transport is cancelled.	
 Transport cancelled: %d suspect%s taken back out of the car.	
-Transport unit en route  %s	
+Transport officers loading suspects  %d / %d	
+Transport unit en route	
+Another transport unit is on its way	
 Transport unit leaving	
-Transport officer loading suspects  %d / %d	
 
 # ---- Dispatch and the radio ----
 9 Ocean 2	
@@ -2068,10 +2162,6 @@ A possible drunk driver nearby
 A fight nearby: break it up	
 A bag snatcher running	
 A carjacking nearby	
-Someone who knows you is coming over.	
-Officer! I remember you. Thanks for helping me out.	
-Hey, officer. You let me off with a warning. I've been careful since.	
-You're the one who wrote me that ticket. Great.	
 All units, %s is now a priority patrol area.	
 %s is now a priority patrol area.	
 This is where the shooting was. Investigators and a news crew are still here.	
@@ -2472,8 +2562,19 @@ A person who walked away from a work program was seen at {place}.
 A wanted felon was recognised at {place}.	
 A caller reports a person shouting and talking to themselves outside {place}.	
 Staff at {place} ask for someone to check on a distressed person outside.	
+%s, plate starting with %s	
+%s. Driver: %s	
+Matches the description	
+Dispatch: a caller is staying with the suspect. They're on your map now.	
+Look for: %s.	
+Dispatch: look for %s.	
+%s, the caller describes %s.	
+Update: the vehicle was last seen heading %s in %s.	
+Update: the suspect was last seen heading %s in %s.	
+Update: the suspect is still in the same area in %s.	
 Dispatch: %s %s, %s %s of you%s. %s to respond.	
 %s, %s, report of %s %s %s.	
+Vehicle is %s.	
 Driver is %s.	
 Suspect described as %s.	
 Suspect may be armed.	
@@ -2593,9 +2694,189 @@ You already have a call. End it first (Code 4).
 That call is no longer in the list.	
 Dispatch: no place for that call around here. Try again, or somewhere busier.	
 DISPATCH: %s  %s  (%s to respond)	
+%s  SEARCH THE AREA	
 10-6  BUSY: no calls	
 
 # ---- Everything else ----
+1 shift	
+Video, %s	
+The court's file	
+Worked out afterwards	
+One person's word	
+Somebody is down, and you're there	
+Somebody else gets hurt	
+Your gun is out	
+The ambulance is there	
+You aim at whoever is filming	
+You tell them what happened	
+You give your name and badge number	
+You get into your car	
+You're gone	
+Nobody came forward.	
+Reported by %s.	
+%d people came forward.	
+It was in %s, %s.	
+You owned up to it, and that counted for you.	
+You denied what's there for everyone to see. That made it worse.	
+It was your word against theirs, and they believed you.	
+They didn't believe you.	
+What you did afterwards spoke for you.	
+Nothing in the file backs that up.	
+The evidence was enough by itself.	
+There wasn't enough to go on.	
+You weren't there to answer it.	
+Cleared	
+Written reprimand	
+Demoted	
+Dismissed	
+Certificate: %s	
+Nothing goes on your file.	
+Your career with %s is over.	
+Your rank, your record and everything you unlocked are gone.	
+Another department may take you on in %d minutes, as a Probationary Officer.	
+You're back to %s.	
+%d points off your record.	
+No promotion for %s.	
+The reprimand comes off your file after %d clean shifts.	
+Your shift ends now, and there's no new one for %d minutes.	
+You're on probation for %s: no promotion, no transfer.	
+Withheld until then: %s.	
+This is your final warning: the next serious one costs you your job.	
+This is your final warning.	
+Any complaint while you're on probation goes straight to the board.	
+Captain Ruiz	
+Lieutenant Hale	
+Captain Okafor	
+Commander Brandt	
+This is a disciplinary hearing. There %s before the board. Answer each one for the record.	
+The allegation	
+First	
+Last	
+Next	
+There is video of it.	
+The judge sent us the file.	
+That's what happened. It's on me.	
+Yes. That was me, and it was wrong.	
+I won't argue with that one. I own it.	
+I did what I had to do. Look at what I did right after.	
+There was a reason for it, and it's in the file.	
+Given what I knew right then, I'd do the same again.	
+That's not how it happened.	
+No. That isn't what I did.	
+I don't know what they saw, but it wasn't that.	
+No comment.	
+I'd rather not answer that.	
+I have nothing to say on that one.	
+Noted. Thank you for being straight with us.	
+We'll look at what you did, and what you did after that.	
+Then we go by what's in the file.	
+There's a video. Everybody in this room has seen it.	
+The judge put it in writing.	
+That isn't what we were told. Noted.	
+The board finds no misconduct. You're free to go.	
+The board gives you a written reprimand. It goes on your file. That's all.	
+You're suspended, starting now. Hand in your badge and your gun.	
+The board takes your rank, and this is your final warning. You're suspended, starting now.	
+The board has lost its confidence in you. You're dismissed from the department.	
+You left before it was over: the board decided without you.	
+You didn't turn up: the board decided without you.	
+Hearing: %s	
+%s, the board has decided your case without you. Check your file.	
+The hearing isn't over. Open the MDT again: the board waits %s.	
+That's all of them. Give us a moment.	
+You're relieved of duty. Pull over: your shift ends as soon as you stop.	
+%s, you're relieved of duty. Pull over and hand in your badge.	
+Somebody else has come forward: %s.	
+Complaint against you	
+From %s. %s.	
+Internal Affairs has opened a case on you. You'll be called to a hearing.	
+Your disciplinary hearing is on. Park a police car and attend on the MDT, under Discipline: the board waits %s.	
+%s, Internal Affairs wants you for a hearing. Attend on your computer when you're clear.	
+Your hearing: the board waits another %s. Attend on the MDT of a parked police car.	
+Probation served	
+You're off probation.	
+You have these back: %s.	
+This shift counts toward your probation: %s left.	
+Evidence	
+Reported by	
+Nobody	
+You got them an ambulance	
+It speaks for you.	
+You told the witness what happened	
+You gave your name and badge number	
+You left without getting help	
+It counts against you.	
+You aimed at a witness	
+The hearing is over	
+It's in your file, under Discipline.	
+The board hears you out, then decides. Leave, and they go on without you.	
+Allegation %d of %d	
+Your answer	
+Noted for the record	
+Own up to it	
+It's held against you, but less than anything else would be.	
+Say it was justified	
+They look at what you did afterwards. An ambulance and a word with the witnesses help. Leaving, or aiming at them, doesn't.	
+Deny it	
+It can work when it's one person's word against yours. With a video, or a judge's file, it only makes it worse.	
+No comment	
+They decide on the evidence alone.	
+The board is deciding	
+The board's decision	
+What it means for you is below.	
+Sustained	
+Not sustained	
+What it means	
+Leave the hearing	
+You step out of the car, and your shift is over.	
+Back to work.	
+Disciplinary hearing	
+Back to the hearing	
+The board is waiting.	
+The hearing isn't over	
+Open the MDT again: the board is waiting.	
+The board sits in	
+Dispatch calls you when it does.	
+Hearing	
+Waiting for you	
+You attend it on duty, on the MDT of a police car.	
+Attend the hearing	
+The board reads what's on file, you answer, and they decide. Dispatch holds your calls.	
+Attend on the MDT	
+Park a police car and open the MDT: it's under Discipline. After that the board decides without you.	
+Open the MDT	
+The laptop in this car.	
+Internal Affairs	
+Relieved of duty	
+Pull over: your shift is over	
+Complaints against you, your hearing, and what the board has taken from you.	
+Case open	
+Final warning	
+Probation	
+Reprimand	
+Clean	
+Complaints and hearings are part of career mode.	
+Discipline is off	
+It's switched off in lpdfr.ini (career_discipline).	
+On probation	
+%d on file	
+Reprimands on file: %d. One comes off after %d clean shifts.	
+Nothing on file.	
+Your file	
+A shift counts after ten minutes on duty. Until it's over there's no promotion and no transfer, and any complaint goes straight to the board.	
+You get it back when your probation is over.	
+The case against you	
+Complaints	
+Hurt somebody who's no threat, or book people for nothing, and those who saw it can report you.	
+Complaint	
+Points	
+At that many there's a hearing.	
+Hearings before	
+A reprimand has been removed from your file.	
+%s left. It counts after ten minutes on duty.	
+Withheld: %s.	
+You're on a final warning.	
+You're on probation	
 Pursuit called off	
 %s is on.	
 %s couldn't be turned on: %s.	
@@ -2606,6 +2887,62 @@ By
 %s%s. Select to turn it	
 Didn't load: %s. %s	
 ERROR	
+I'll take them from here.	
+I've got them. Thanks.	
+We'll take it from here.	
+I'll take them from here. What have we got?	
+Hey. What have you got for us?	
+Got one for us? What are they in for?	
+%d for you. This one's in for %s.	
+This one's in for %s.	
+Come on, let's get you processed.	
+This way. Inside.	
+Let's go. Nice and easy.	
+Come on. This way.	
+An officer is coming out for your prisoner	
+Officers are coming out for your prisoners	
+%s, %s and more	
+Style 1	
+Style 2	
+Style 2, tinted	
+Style 3	
+Police	
+Light	
+Two	
+Two, other place	
+Four	
+Police, style 2	
+Police, style 3	
+Heavy	
+Six	
+Police, style 4	
+Bison	
+Blast	
+Riot	
+Roof light bar	
+The light bar on the roof. An unmarked car with one isn't unmarked any more: people see you coming.	
+Extra roof lights	
+Two more lights that go with the roof light bar.	
+Ram bar	
+The bar in front of the grille, for pushing cars out of the way.	
+Visor lights	
+The lights behind the windshield, with the ones in the rear window.	
+Grille lights	
+Lights in the grille.	
+Front bumper lights	
+Lights in the front bumper.	
+Rear bumper lights	
+Lights in the rear bumper.	
+Side lights	
+Lights low along both sides.	
+Body lights	
+Small lights on the bodywork.	
+Spotlight	
+The searchlight beside the windshield.	
+Plate reader cameras	
+The cameras on the car. The plate reader works the same without them.	
+Aerials	
+The radio aerials on the roof and the trunk.	
 Air one, we see four fingers. Copy, code four.	
 Four fingers, code four. Good work down there. Air one is clear.	
 Air one copies your code four. Stay safe down there.	
@@ -2620,27 +2957,35 @@ Air One is too far off to see your hand.
 You need your hands free for that.	
 Stand still for a moment, so they can see it.	
 Unknown %s	
+All units, possible sighting of BOLO suspect %s %s in %s. Look for %s.	
+All units, possible sighting of a BOLO suspect in %s. Look for %s.	
+BOLO sighting: %s, wanted for %s. Look for: %s. The area is on your map.	
 Evading police	
-All units, possible sighting of BOLO suspect %s in %s.	
-BOLO sighting reported: %s.	
 BOLO match: %s	
 Wanted: %s.	
 Last lost in %s. Stop them.	
+They match: %s.	
 I've got eyes on a BOLO suspect.	
 Copy %s, BOLO suspect. Use caution.	
 Familiar face: %s	
 You've dealt with them before.	
 Arrests on your file: %d. Got away: %d.	
+Update on the BOLO suspect: last seen heading %s in %s.	
+Update on the BOLO suspect: still in the same area in %s.	
+%s wasn't found. The BOLO stays out.	
 BOLO: wanted suspect	
-All units, be on the lookout: %s, wanted for %s, last seen in %s.	
-BOLO issued: %s. They stay wanted until someone brings them in.	
+All units, be on the lookout: %s, wanted for %s, last seen in %s%s.	
+BOLO issued: %s, wanted for %s. Look for: %s%s. %s	
+Where they were last seen is on your map.	
+They stay wanted until someone brings them in.	
 You booked them with no charges; released	
 You cited them	
 You let them go	
 Deceased	
 WANTED	
 At large, no warrant	
-Age %d. Arrests %d, got away %d. %s	
+Look for: %s. Last seen in %s%s.	
+%sAge %d. Arrests %d, got away %d. %s	
 Be on the lookout	
 No BOLOs	
 A suspect who gets away from you is listed here until they're brought in.	
@@ -2673,6 +3018,7 @@ Request the fire department
 A fire truck comes to the fire call, or to a fire near you.	
 Fire department en route	
 Fire crew on scene	
+NOT	
 The K9 unit is already with you.	
 Dispatch: no K9 unit can get to you right now.	
 Dispatch: no K9 unit available.	
@@ -2761,6 +3107,146 @@ German shepherd
 From the next time it joins you.	
 %s comes after you.	
 Send %s after them	
+AEIOUaeiou	
+Officer! I hoped I'd run into you. You really helped me that day.	
+Hey, it's you! You came when I called. I never got to say thank you.	
+Officer, remember me? You took my report. It meant a lot that somebody listened.	
+Hey, officer! You let me off with a warning. I've been careful ever since.	
+You're the one who gave me a break. I didn't forget that.	
+Officer! You could have written me up and you didn't. Thank you.	
+You! You wrote me that ticket. You know what that cost me?	
+Well look who it is. The one with the ticket book.	
+I'm still paying off that ticket of yours. Real nice.	
+You kept me standing there forever, and for what? Nothing!	
+Remember me? You held me up half the day and found nothing. Not one thing.	
+I missed work because of you. You had nothing on me and you knew it.	
+You pointed a gun at me! A gun! I hadn't done anything!	
+You remember me? I'm the one you had at gunpoint for no reason.	
+I still see that gun of yours when I close my eyes. You know that?	
+You put me in handcuffs in front of everybody, and then you just let me go!	
+Remember me? Cuffs on, cuffs off, have a nice day. Who does that?	
+My neighbors watched you put me in cuffs. For nothing!	
+You hurt me! I can still barely sleep on that side. You remember that?	
+There you are. You put me on the ground. You think I forgot that?	
+Look at me when I'm talking to you! You did this to me!	
+You locked up {who}! {name} is sitting in a cell because of you!	
+You're the one who took {name} in. That's {who} you put away!	
+Do you know what it's like at home without {name}? You did that!	
+You killed {name}! That was {who}! You killed {who}!	
+You! You remember {name}? You shot {who} down in the street!	
+{name} is dead because of you. That was {who}!	
+I pay your salary, you know that?	
+You people never have to answer for anything.	
+Say something! Don't just stand there!	
+I want your name and your badge number.	
+You ever think about the people you do this to?	
+I told everybody about you.	
+You don't get to just walk around like nothing happened.	
+You ever think about {name}? Even once?	
+What am I supposed to tell the family?	
+{name} had a life. {name} had plans.	
+You go home at night. {name} doesn't.	
+You think that badge is going to help you?	
+Come on then! Do something!	
+I swear, one more word out of you!	
+Get your hand off that belt and look at me!	
+I ought to knock you flat right here.	
+All right. All right. I just needed somebody to hear it.	
+Okay. I said what I had to say. Thanks for listening.	
+Fine. At least you talked to me. That's more than last time.	
+You know what? You're not worth it.	
+Whatever. This isn't over.	
+Forget it. I'm done talking to you.	
+Yeah, walk away. That's what you people do.	
+That's it!	
+You had this coming!	
+I've had enough of you!	
+I'm recording this. Say hi to the camera, officer.	
+Smile. This is going online tonight.	
+Everybody's going to see what you're really like.	
+Don't mind me. Public street, right?	
+Go on, do your job. I'll just be right here filming.	
+Don't come any closer! You stay right there!	
+You're going to listen to me now! You hear me?	
+I've been waiting for this. Every single day!	
+Hey! You! Yeah, you, officer!	
+Hey! I know you!	
+Don't you walk away! I know that face!	
+They've had enough and put their hands up.	
+They've dropped the gun and put their hands up. Cuff them.	
+They give up. There's a gun in their jacket: cuff them.	
+They're coming at you!	
+You talked them down.	
+You took their call	
+You let them off with a warning	
+You wrote them a ticket	
+You held them a long while and found nothing	
+You held them at gunpoint and let them go	
+You cuffed them and let them go	
+You hurt them	
+You locked up %s	
+You killed %s	
+Hear them out, explain, tell them to back off, or walk away.	
+Let them film, or tell them to back off.	
+They remember you: %s	
+Listen, there's been trouble a couple of blocks %s of here. Same people every day. Maybe have a look.	
+The place they mean is on your map.	
+This is the place they meant. Keep your eyes open.	
+Someone you helped is coming over.	
+Someone you let off with a warning is coming over.	
+Someone is coming straight at you. Watch their hands.	
+Someone is coming over, and they say they're filming.	
+Someone is coming over, and they look angry.	
+They have a hand in their jacket! Gun up, talk to them, or get to cover.	
+They're about to swing at you. Talk them down, step away, or get ready.	
+You're pointing a gun at me? It's all on camera! All of it!	
+They have you pointing a weapon at them on video.	
+This is for {name}!	
+This is for what you did to me!	
+Gun!	
+Okay. Tell me. I'm listening.	
+Go on. I want to hear it.	
+I hear you. What else?	
+That's close enough. Back up.	
+Step back. Now.	
+I'm telling you to back off.	
+I wrote that ticket so nobody gets hurt out there. It wasn't personal.	
+I had to be sure before I let you go. I should have told you why it took so long.	
+I didn't know what I was walking into. I'm sorry it had to be like that.	
+The cuffs were on until I knew what was going on. When I knew, they came off.	
+It got out of hand that day. I never wanted you to get hurt.	
+There was a reason for that arrest. A judge gets to hear both sides.	
+I'm sorry for your loss. I mean that. I think about that day too.	
+I was doing my job. I'm sorry it landed on you.	
+You let them film. There's nothing to see, and they know it.	
+I can't. I can't do this. I'm sorry.	
+I just wanted you to know what you did to us.	
+Hear them out	
+Explain yourself	
+Tell them to back off	
+Let them film	
+FILMING	
+ANGRY	
+Coming over	
+KNOWS YOU	
+Has something to say	
+About to swing	
+Getting worse	
+On video: %d:%02d	
+THREAT	
+Hand in their jacket	
+Shooting	
+They're lined up with you: drive and they drive, turn and they turn.	
+They can't get in front of you, something is in the way. They copy you from where they stand.	
+Copy my car is switched off in lpdfr.ini.	
+Get behind the wheel of your police car first: they copy what it does.	
+Pull up closer behind them first.	
+You got out: they stay where they are.	
+You're too far away: they stay where they are.	
+Their car won't drive any further.	
+They can't go on: %s.	
+They pull out in front of you: wait until they're lined up	
+They copy your car. Press %s when they stand right	
 Motor pool: your patrol car is still out.	
 Motor pool: your patrol car is the one parked %s away (marked on the map).	
 Sit in the police car you want first.	
@@ -2770,6 +3256,9 @@ Motor pool: patrol car list cleared.
 Motor pool	
 Go on duty to get a patrol car	
 Get a patrol car	
+Hispanic	
+Asian	
+Middle Eastern	
 VICE-DALE COUNTY	
 LEONARD COUNTY	
 KELLY COUNTY	
@@ -2788,6 +3277,7 @@ OCT
 NOV	
 DEC	
 A backup officer	
+%.1f m %s the lane's edge (%.1f m from the road's line, %s), %.1f m to %s, %.0f degrees to the road	
 Got away from you in %s	
 Arrested: %s	
 Released from custody	
@@ -2828,7 +3318,6 @@ All units, shots fired! %s is ten ninety nine, officer needs assistance in %s!
 Traffic control ended: you left the area. The road is open.	
 Traffic stopped within %s. Open the road from the radio page.	
 I'm holding traffic at my location.	
-Fled after assaulting an officer	
 You left them.	
 They got in a vehicle.	
 They're running.	
@@ -2865,7 +3354,50 @@ Field sobriety test: one-leg stand
 You stopped it.	
 Okay, that's all. Stay right there for me.	
 Cleared away.	
+%s days ago	
 LPDFR %s is out (you have %s). Get it at github.com/LPDFRMOD/LPDFR/releases	
+Oh my God. I'm getting this. I'm getting all of this.	
+I got you on video! I saw that!	
+Did you see that? I'm filming! I'm filming!	
+That was a cop! That cop just did that!	
+This is all on video. All of it.	
+What's your badge number? Say it for the camera.	
+They didn't do anything to you!	
+Everybody's going to see this.	
+I'm not going anywhere. Public street.	
+Yes, hello? I want to report an officer. I just saw it happen.	
+I need to report a police officer. Yes, right now. I'm standing here.	
+Hi, I just watched a cop hurt somebody who wasn't doing anything.	
+There. Let's see what Internal Affairs says.	
+Sent. Good luck explaining that one.	
+It's sent. You can't take that back.	
+Somebody is filming you. Talk to them, or do the right thing in front of them.	
+Somebody is calling Internal Affairs about what they saw.	
+They've stopped filming. They're sending the video to Internal Affairs.	
+They've reported you to Internal Affairs.	
+The video is with Internal Affairs.	
+Listen to me. I know how that looked. The ambulance is on its way, and I'm going to answer for it.	
+Listen to me. I know how that looked, and I'm not going to hide from it.	
+Save it for them. I know what I saw.	
+Okay. Okay. I won't send it. Just look after them.	
+They've put the phone away: they won't report you.	
+My unit is %s. You have every right to report this.	
+Good. I will.	
+You can film. I need you to step back.	
+Fine. I can see you just as well from over here.	
+Walk up to them to take the phone.	
+Give me the phone. That's evidence.	
+That's my phone! You can't do that! I'm going to report you for this!	
+The video is gone. They're going to report that you took their phone.	
+Tell them what happened	
+Give your badge number	
+Ask them to step back	
+Take the phone	
+Saw what you did	
+SENDING VIDEO	
+To Internal Affairs	
+REPORTING YOU	
+On the phone to Internal Affairs	
 WRAITH ARS 2X	
 LPDFR	
 The Wraith ARS 2X radar needs a newer ViceHook.	
@@ -2930,7 +3462,6 @@ I'm sorry, I'm sorry, I'll cooperate.
 My mom is going to kill me.	
 Please, I have a kid at home!	
 This can't be happening.	
-You're making a big mistake.	
 Get your hands off me!	
 I want a lawyer, now.	
 I'll have your badge for this.	
@@ -4558,6 +5089,7 @@ my units can clear. Thanks, guys.
 traffic's moving again.	
 nobody near	
 ·  scene %s	
+on foot	
 k9 partner	
 code four	
 left	
@@ -4571,13 +5103,11 @@ my-language
 %d of %d (%d%%)	
 the translation has a gap (%s) the English hasn't got	
 no tab between the English and the translation	
-a prisoner in your custody was killed	
-someone was run down and killed with your car	
-you killed someone who was no threat	
-a bystander was struck by your car	
-a bystander was hurt by you	
-you booked someone with nothing to charge them with	
+the judge	
 a judge found nothing behind your charge of %s	
+withheld by the board for one more shift.	
+withheld by the board for %d more shifts.	
+that car takes the rank of %s.	
 unlocks at %d %s, you have %d.	
 %d of %d %s	
 %d points	
@@ -4613,6 +5143,7 @@ in sight (nowhere out of sight)
 someone stands where the officer goes	
 the car is too big for this place	
 someone stands where the car goes	
+%d changes	
 you left	
 the police menu was opened	
 your character changed	
@@ -4628,6 +5159,7 @@ ahead of you
 behind you	
 on your right	
 on your left	
+%s, plate %s.	
 reported stolen. Use caution	
 the registered owner is wanted	
 ·  %d HIT%s	
@@ -4774,6 +5306,24 @@ run a car for me. It has no plate on it.
 run a plate for me. %s.	
 (That's not what they said before.)	
 into the vehicle	
+, stolen car	
+, a gun	
+, a weapon	
+, drugs or the like	
+, drunk	
+, units near	
+, engine off	
+, hands up	
+, at gunpoint	
+warrant %s%s%s%s%s, %d priors, attitude %d, nerve %d%s%s%s%s, %d questions	
+you have them now	
+they never got the chance	
+your gun is on them	
+they never got out	
+the engine is off	
+too many police here	
+they're down	
+they've had enough	
 (Order them out again.)	
 , held by the arm	
 , waiting	
@@ -4784,15 +5334,18 @@ in a tunnel
 on a highway	
 at a junction	
 on a fast, busy road	
+no place left: stops there	
 held up: stops there	
+a little further up the road	
 a quieter spot off the road, on the %s	
 a better place further along the road	
-a little further up the road	
 one in custody.	
 that car	
 drive to %s (%s)	
 cancel that transport, I'll take them in.	
+no longer stopped	
 you're in a vehicle	
+all let go	
 pat down	
 the officer is gone	
 the suspect is gone	
@@ -4839,12 +5392,20 @@ on the suspect's road, ahead of them
 on your car's road, behind it	
 a road near you	
 a road near you, out of sight when there is one	
+busy with something else here	
+part of the story	
+not fit to drive	
+on a call of its own	
+not a car with room	
+someone else is in it	
+not kept	
 the unit leaves	
 someone else has them	
 handed over	
 can't get to you	
 the unit is needed elsewhere	
 you have them	
+one of the medics	
 we got one back	
 we got %d back	
 one is coming to hospital with us	
@@ -4860,13 +5421,19 @@ to them
 picked up again	
 patients	
 there's a fight	
+its driver is gone	
+its car is gone	
 under fire: they fight from here	
 taking too long	
+another unit's car is in the way	
 the car can't get any closer	
 driving round without getting closer	
 no way through at all	
+it isn't getting any nearer	
 the unit takes them	
 s are	
+a unit	
+a unit from %s	
 medic, I've got another one here: %s.	
 is running on foot	
 is fleeing in a vehicle	
@@ -4878,7 +5445,6 @@ marked on your map
 running	
 heading	
 still mobile	
-on foot	
 in vehicle	
 ·  %d unit%s with you	
 %s  ·  %.0f s left%s	
@@ -4909,10 +5475,11 @@ seven minutes on the road and still not there
 the crew couldn't get out	
 the crew couldn't get back in	
 the transport is off	
-transport car	
+the transport officer lets go	
 the transport officer takes them	
 at the car	
 out of time on the way to the car	
+transport car	
 %s, %s at %s, %s.	
 suspect caught	
 suspect lost	
@@ -4964,6 +5531,7 @@ only highways at that distance
 no street at that distance	
 no description yet	
 the scene	
+%s, plate %s	
 at %s in %s	
 , Code 3	
 at %s, %s	
@@ -4986,6 +5554,14 @@ on scene
 en route	
 %d calls	
 (Code 3)	
+%d shifts	
+%d witnesses	
+the department	
+is one allegation	
+are %d allegations	
+%s left	
+%d of %d	
+a witness	
 a plugin	
 couldn't copy it (Windows error %lu)	
 needs something that isn't here (Windows error %lu): a newer ViceHook?	
@@ -4994,7 +5570,15 @@ not an LPDFR plugin (no LpdfrPluginLoad)
 turned itself off	
 turned off in the menu	
 off: everything it added and made is removed.	
+inside the station	
+the booking is off	
+no officer for them	
+the station's officer takes them	
+two officers didn't make it	
+nowhere for one to come from	
+%s and %s	
 evading police	
+, in %s	
 as the game made it	
 ready-made look (whole_car_presets = 1)	
 with the ready-made look	
@@ -5019,6 +5603,28 @@ fire truck
 beside them	
 close on the left	
 close on the right	
+nothing LPDFR did	
+an arrest, a search or a tackle	
+taking someone by the arm	
+the four-finger sign	
+a sobriety test	
+a fist fight	
+talking on the radio	
+a vehicle, the ground or a dark screen	
+shown again	
+hung there again	
+drawn and put away again	
+given up	
+you killed someone who was no threat	
+someone was run down and killed with your car	
+a prisoner in your custody was killed	
+a bystander was hurt by you	
+a bystander was struck by your car	
+you pointed your gun at someone who was filming you	
+you took a witness's phone off them	
+you booked someone with nothing to charge them with	
+a judge found nothing behind your charges	
+misconduct on duty	
 a traffic stop	
 a domestic disturbance	
 a shoplifter	
@@ -5034,6 +5640,120 @@ you've something else to do
 it didn't get to you	
 the clip stopped	
 %s: sniff %s	
+no shirt	
+shaved head	
+in %s%s	
+my cousin	
+my brother	
+my sister	
+%s in %s, %s.	
+%s's family	
+the driver isn't at the wheel	
+you left the wheel	
+too far apart	
+their car won't drive	
+on its side	
+a car	
+a wall or a post	
+something behind it	
+something in front of it	
+navy blue	
+suit jacket	
+dress pants	
+track pants	
+dress shirt	
+t-shirt	
+polo shirt	
+buzz cut	
+swim shorts	
+swimsuit bottoms	
+full beard	
+receding hair	
+bucket hat	
+flip-flops	
+tank top	
+fanny pack	
+surgical mask	
+cargo shorts	
+cargo pants	
+tactical pants	
+one-piece swimsuit	
+denim jacket	
+crop top	
+work boots	
+denim shorts	
+sports bra	
+bikini top	
+work pants	
+off-shoulder top	
+life vest	
+neck gaiter	
+sun hat	
+flat cap	
+safety glasses	
+biker jacket	
+tight top	
+board shorts	
+cowboy boots	
+high-visibility vest	
+biker vest	
+cropped shirt	
+hard hat	
+track jacket	
+cowboy hat	
+hot pants	
+straw hat	
+bomber jacket	
+scrubs top	
+sports top	
+diving mask	
+tactical vest	
+gas mask	
+baseball jacket	
+hospital gown	
+off the road	
+in a lot or driveway	
+short of being past	
+worked out	
+nowhere to go	
+a place	
+drove past the place	
+takes too long	
+off the way in	
+held up on the way in	
+still in the lane	
+a drop	
+a kerb	
+a step down	
+a slope	
+something solid	
+a lot or driveway	
+a side street	
+beside the lanes	
+the hard shoulder	
+at the kerb (no room beside the lanes)	
+a junction	
+a bend	
+a tunnel	
+too narrow	
+uneven ground	
+an entrance or a side street there	
+no way in	
+no better	
+in the driving lane	
+partly in the lane of a fast road	
+their name is run	
+more units arrive	
+they hear about the warrant	
+told to step out	
+about to be searched	
+the cuffs	
+goes along with it	
+drives off	
+runs at once	
+waits for a chance to run	
+goes for a gun	
+theft auto	
 knocked down	
 you're down	
 you're on a motorcycle	
@@ -5042,6 +5762,10 @@ you're in a fight
 your hands are on someone	
 you're holding someone by the arm	
 you're aiming	
+not long ago	
+earlier today	
+a few weeks ago	
+you pointed your gun at someone who was reporting you	
 , officer	
 , sir	
 , officer. Thank you	
