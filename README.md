@@ -9,6 +9,7 @@
   <a href="#controls">Controls</a> ·
   <a href="#featured-mod">Featured mod</a> ·
   <a href="docs/wiki/Home.md"><b>📖 Wiki</b></a> ·
+  <a href="https://discord.gg/nenkF5Sz7C"><b>💬 Discord</b></a> ·
   <a href="https://github.com/LPDFRMOD/LPDFR/issues">Report a bug</a>
 </p>
 
@@ -16,6 +17,7 @@
   <img src="https://visitor-badge.laobi.icu/badge?page_id=LPDFRMOD.LPDFR&left_text=visitors" alt="Visitors">
   <a href="https://github.com/LPDFRMOD/LPDFR/releases"><img src="https://img.shields.io/github/downloads/LPDFRMOD/LPDFR/total?label=downloads&color=blue" alt="Downloads"></a>
   <a href="https://lpdfrmod.github.io/LPDFR/"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Flpdfr.warn.wtf%2Fbadge" alt="Playing now"></a>
+  <a href="https://discord.gg/nenkF5Sz7C"><img src="https://img.shields.io/badge/Discord-join%20us-5865F2?logo=discord&logoColor=white" alt="Join the LPDFR Discord"></a>
 </p>
 
 # Be a cop in Vice City
