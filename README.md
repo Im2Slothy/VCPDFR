@@ -70,11 +70,12 @@ goes out to dispatch. No microphone? Every line is in the menus too.
 
 Want real conversations? Add your own free **Google Gemini** key and say anything you like: people answer in their own words,
 remember what was said, lie when they have something to hide, and do what you tell them. It's off until you add a key.
+*New, and still being tested.*
 
 ### Evidence and prints
 After a shooting or a fight, **numbered markers** show what was left behind: casings, a dropped gun, blood. Bag it, take it to
 your laptop and run the analysis. Scan a stranger's **fingerprint** when they won't say who they are, test hands for gunshot
-residue, dust a car's door, and have the car impounded.
+residue, dust a car's door, and have the car impounded. *New, and still being tested.*
 
 ### Lights and sirens: VCLS
 **Vice City Lights & Sirens** is built in: a WAILEN control box on your screen, with lights in stages, siren tones you step
