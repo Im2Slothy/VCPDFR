@@ -93,6 +93,8 @@ residue, dust a car's door, and have the car impounded. *New, and still being te
 
 <p align="center"><img src="docs/shots/evidence.webp" alt="Left: a numbered yellow marker where a shell casing fell. Right: the fingerprint scanner with a match, a name and no warrants" width="92%"></p>
 
+<p align="center"><img src="docs/shots/lab.webp" alt="Fingerprints from a car door on the laptop: the bar fills, a match comes up with a name, and a button opens their page" width="90%"></p>
+
 ### Breathalyzer
 Hold it up to a driver and it comes up on **your** screen, drawn after the yellow one real officers carry. They blow, a bar
 fills, and **you take the sample** at the right moment. Too soon and they blow again. Over 0.08 goes in your evidence.
@@ -113,7 +115,9 @@ A new computer for your patrol car, dark and made for the mouse. Run a name and 
 **CAUTION** or **NO WANTS**. Plates look like the real ones, and evidence like its bag's label. Set your status with one press,
 take calls and send for units.
 
-<p align="center"><img src="docs/shots/mdt.webp" alt="Patrol CAD on the laptop. Left: a person's page with a red WARRANT line, photo, license, arrests and car. Right: an evidence bag shown as its label, with a match" width="90%"></p>
+<p align="center"><img src="docs/shots/mdt.webp" alt="The laptop in the patrol car starts up, then a plate is run: Leonida's orange plate, the owner, and nothing on file" width="90%"></p>
+
+<p align="center"><img src="docs/shots/mdt-pages.webp" alt="Patrol CAD on the laptop. Left: a person's page with a red WARRANT line, photo, license, arrests and car. Right: an evidence bag shown as its label, with a match" width="90%"></p>
 
 ### Take calls
 **59 kinds of call**, and each one can go differently. The people there may lie, confess, run or fight. Question the
@@ -124,7 +128,9 @@ phoned in.
 Tackle runners, lay spike strips, ask for a PIT or call a roadblock. Backup, SWAT, EMS, a K9 and a tow truck come when you
 ask, and Air One keeps its light on whoever you lost.
 
-<p align="center"><img src="docs/shots/pursuit.svg" alt="Screenshot coming: a pursuit with Air One overhead" width="90%"></p>
+<p align="center"><img src="docs/shots/pursuit.webp" alt="A patrol car chases a suspect under a highway bridge, with the police helicopter overhead calling out the way they went" width="90%"></p>
+
+<p align="center"><img src="docs/shots/rights.webp" alt="An officer reads a handcuffed driver their rights, and the driver answers" width="90%"></p>
 
 ### Build a career, or don't
 Turn on career mode to earn ranks, cars, units, the fingerprint scanner and your own crime lab, answer for your mistakes at a hearing, and meet the same criminals again.

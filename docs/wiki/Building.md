@@ -55,7 +55,7 @@ pinned official ViceHook (downloaded once and checked against the release's SHA-
 | `shiftpanel.cpp`, `shiftstage.h` | How that screen looks, and where everything stands and what its cameras see. |
 | `repair.cpp` | Repairs and refills in the menu and the third eye: the car repaired behind a dark screen, ammo and health refilled. |
 | `armory.cpp`, `weaponparts.cpp`, `holster.cpp`, `holsterrules.h` | Duty weapons, the K17's weapon light, holster animations, and the gun kept in the holster until you draw it. |
-| `contacts.cpp`, `persona.cpp`, `questions.cpp`, `records.cpp` | Stops, people, questions, records, arrests and booking. |
+| `contacts.cpp`, `persona.cpp`, `questions.cpp`, `silentrules.h`, `records.cpp` | Stops, people, questions, records, arrests and booking. |
 | `callouts.cpp` | Calls and the callouts API. |
 | `cases.cpp`, `stories.inc` | Investigations: what really happened on a call, who says what, what there is to find. |
 | `api.cpp` | The plugin API (`sdk/lpdfr/lpdfr.h`, [SDK](../SDK.md)): the function table, events, plugins' menu rows and callouts. |
@@ -73,7 +73,7 @@ pinned official ViceHook (downloaded once and checked against the release's SHA-
 | `seatrules.h` | Which police car a prisoner is put in, and which back seat (used by `contacts.cpp`). |
 | `pullover.cpp`, `pullride.h`, `pullrules.h` | Where a stopped driver pulls in, the way there, and a look at how the car stands afterwards. |
 | `mimic.cpp`, `mimicrules.h` | *Copy my car*: a stopped driver does what your patrol car does. |
-| `gates.cpp`, `gaterules.h` | Station gates that open for your police car: the door ahead of you is found, unlocked and opened, and shut behind you. |
+| `gates.cpp`, `gaterules.h`, `doorlist.h` | Station gates that open for your police car: the door ahead of you is found in the game's own list of doors (only read), unlocked and opened, and shut behind you. |
 | `affairs.cpp`, `iarules.h` | Internal Affairs in career mode: complaints, the hearing on the MDT and what the board takes from you; `iarules.h` has how good evidence is and what each answer costs. |
 | `witness.cpp`, `witnessrules.h` | The people who see you hurt someone: who films, who calls it in, and what talking to them does. |
 | `phone.cpp` | A phone in somebody's hand with the game's own clips: filming, looking at it, calling. |

@@ -3,9 +3,11 @@
 // The MDT on your patrol car's laptop (mdt.cpp); its own pages, names and plates, are in mdtpages.cpp.
 
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
+#include "game.h"
 #include "ui.h"
 
 namespace mdt
@@ -53,4 +55,9 @@ void reload();
 void openPeople();
 void openPlates();
 void openPerson(const std::string& name); // their page when they're with you, else what's on file under that name
+void openCar(const Vehicle& v);
+// Somebody who isn't here: what's on file, as a page.
+void openKept(const std::string& name, std::shared_ptr<const Card> card);
+// What the state has on someone right now, to keep (records.cpp).
+std::shared_ptr<const Card> cardNow(const Ped& p);
 } // namespace mdt

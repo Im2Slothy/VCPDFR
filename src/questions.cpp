@@ -4,6 +4,7 @@
 // lie, badly when nervous, flatly when hostile). The facts of a person's story stay the same; how they say
 // it changes each time (deliver), and a nervous liar asked twice may tell a different story.
 #include "police.h"
+#include "silentrules.h"
 
 namespace questions
 {
@@ -139,7 +140,12 @@ std::vector<Question> forPed(const Ped& p, bool stopped, bool custody, const Veh
   if (custody && !c.rightsRead)
   {
     add(kRights,
-        hostile ? one({"Yeah, yeah. I know my rights better than you do.", "I've heard it before. Yes.",
+        staysSilent(p) ? (hostile ? one({"I know my rights. I'm not answering any questions.", "Yeah. I'm not saying a word without my lawyer.",
+                                         "I understand I don't have to talk to you. So I won't."},
+                                        20)
+                          : calm  ? one({"Yes. I'd like a lawyer, please. I won't be answering questions.", "I understand. I'm going to stay silent."}, 20)
+                                  : one({"Yeah... I think I want a lawyer. I'm not answering anything.", "I... I don't want to say anything. Lawyer, please."}, 20))
+        : hostile ? one({"Yeah, yeah. I know my rights better than you do.", "I've heard it before. Yes.",
                        "Yes. Doesn't mean I have to like you."},
                       20)
         : calm ? one({"Yes, I understand.", "Yes. Can I still make a phone call?", "I understand."}, 20)
@@ -332,6 +338,17 @@ std::vector<Question> forPed(const Ped& p, bool stopped, bool custody, const Veh
         one({"My mom. Please call my mom.", "My lawyer.", "No one.", "My girlfriend, she'll be worried.",
              "My boss, I'm gonna miss my shift.", "My sister. She'll know what to do."},
             25));
+    // They asked for a lawyer: only how they are and who to call still gets an answer.
+    if (silent(p))
+      for (size_t i = 0; i + 2 < q.size(); ++i)
+      {
+        q[i].answer = hostile ? one({"I'm not answering that.", "Lawyer.", "I said I'm not answering any questions."}, 60 + int(i))
+                      : calm  ? one({"I'd rather not answer that without a lawyer.", "I'm staying silent, officer."}, 60 + int(i))
+                              : one({"I... I don't want to answer that.", "Not without a lawyer. Sorry."}, 60 + int(i));
+        q[i].alts.clear();
+        q[i].topic = q[i].fact = -1;
+        q[i].refuses = true;
+      }
     return q;
   }
 
@@ -447,6 +464,19 @@ std::vector<Question> forPed(const Ped& p, bool stopped, bool custody, const Veh
   return q;
 }
 
+bool staysSilent(const Ped& p)
+{
+  if (!game::exists(p))
+    return false;
+  const persona::Record r = persona::of(p);
+  return silentrules::keepsQuiet(r.attitude, r.priorArrests, core::mix64(core::mix64(p.a ^ 0x51E27ull) ^ p.b));
+}
+
+bool silent(const Ped& p)
+{
+  return game::exists(p) && persona::conduct(p).rightsRead && staysSilent(p);
+}
+
 std::string deliver(const Ped& p, const Question& q, bool* changed)
 {
   *changed = false;
@@ -456,6 +486,8 @@ std::string deliver(const Ped& p, const Question& q, bool* changed)
   const bool hiding = r.contraband || !r.warrant.empty() || r.armed;
   const int asked = bumpAsked(p, q.text);
   std::string a = q.answer;
+  if (q.refuses)
+    return r.bac >= 0.08f ? slur(a) : a;
 
   if (asked > 1 && q.fact < 1000) // (what you put to them can get another answer the second time)
   {

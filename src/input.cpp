@@ -730,6 +730,19 @@ void shareKey(int vk)
   InterlockedExchange(&g_sharedTaps, 0);
 }
 
+bool keepMenuKeys()
+{
+  if (g_typing || g_capture >= 0)
+    return false;
+  for (int vk : {VK_UP, VK_DOWN, VK_LEFT, VK_RIGHT, VK_RETURN, VK_BACK, VK_ESCAPE, VK_NUMPAD0, VK_NUMPAD2, VK_NUMPAD4, VK_NUMPAD5,
+                 VK_NUMPAD6, VK_NUMPAD8})
+    blockGameKey(vk);
+  for (int vk : g_keys) // (VCPDFR's own: the game would take them for something else)
+    if (vk)
+      blockGameKey(vk);
+  return true;
+}
+
 bool blockHeldMenuKeys()
 {
   const double now = core::now();

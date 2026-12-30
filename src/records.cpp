@@ -1,5 +1,7 @@
 // Police computer: the people and vehicles you ran this session, newest first.
 #include "police.h"
+#include "mdt.h"
+#include "mdtcard.h"
 
 namespace records
 {
@@ -13,6 +15,8 @@ struct Entry
   std::string title, value, detail;
   bool flagged = false;
   double at = 0;
+  Vehicle car{};                         // the car itself, while it's about
+  std::shared_ptr<const mdt::Card> card; // a person: their page as it came back
 };
 std::vector<Entry> g_entries;
 constexpr size_t kMax = 30;
@@ -76,6 +80,9 @@ void addPerson(const Ped& p)
                        r.license.c_str(), r.priorArrests) +
              (r.warrant.empty() ? std::string("No warrants.") : "Warrant: " + r.warrant + ".");
   add(e);
+  for (Entry& kept : g_entries)
+    if (kept.key == e.key)
+      kept.card = mdt::cardNow(p); // (it shows what came back only once that's kept)
 }
 
 void addVehicle(const Vehicle& v, const Ped& driver)
@@ -93,6 +100,7 @@ void addVehicleRecord(const persona::VehicleRecord& r, const Vehicle& v, const s
   e.value = r.stolen ? "STOLEN" : !r.ownerWanted.empty() ? "WANTED OWNER" : r.registration != "Valid" ? r.registration : r.insurance != "Insured" ? "Uninsured" : "Clear";
   e.detail = (plate.empty() ? std::string() : "Plate: " + plate + ". ") + "Owner: " + r.owner + ". Registration: " + r.registration + ". " + r.insurance + "." +
              (r.stolen ? " REPORTED STOLEN." : "") + (r.ownerWanted.empty() ? std::string() : " Owner wanted: " + r.ownerWanted + ".");
+  e.car = v;
   add(e);
 }
 
@@ -129,9 +137,26 @@ int rows(ui::Items& items, const std::string& heading, const std::string& typed,
       items.push_back(ui::section(heading));
     const std::string value = e.value;
     const double at = e.at;
-    items.push_back(ui::colored(ui::info(name, [value, at] { return value + "  " + ago(at); }, e.detail), e.flagged ? ui::kAmber : 0u));
+    ui::Item it = person ? ui::action(name, e.detail, [name, card = e.card] { mdt::openKept(name, card); })
+                         : ui::action(name, e.detail, [car = e.car] { mdt::openCar(car); });
+    it.value = [value, at] { return value + "  " + ago(at); };
+    if (e.card)
+    {
+      auto beside = std::make_shared<mdt::Card>(*e.card);
+      beside->next = "Open";
+      it.card = beside;
+    }
+    items.push_back(ui::colored(it, e.flagged ? ui::kAmber : 0u));
   }
   return n;
+}
+
+bool openPerson(const std::string& name)
+{
+  for (const Entry& e : g_entries)
+    if (e.card && e.title == "Person: " + name)
+      return mdt::openKept(name, e.card), true;
+  return false;
 }
 
 bool person(const Ped& p, std::string* value, std::string* detail, bool* flagged)

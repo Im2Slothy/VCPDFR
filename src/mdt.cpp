@@ -1457,7 +1457,7 @@ float fact(const Card::Fact& f, float x, float y, float w)
 }
 
 // A person, a car or a call over the whole page. Returns where it ends.
-float across(const Card& c, float x, float y, float w, float end)
+float across(const Card& c, float x, float y, float w, float end, const ui::Items* rows = nullptr)
 {
   const float k = g_k;
   y = verdict(c, x, y, w);
@@ -1481,9 +1481,29 @@ float across(const Card& c, float x, float y, float w, float end)
       iy += tall + 0.008f * k, tall = 0.f;
     if (iy + 0.045f * k > end)
       break;
-    tall = std::max(tall, fact(c.facts[i], ix + each * float(i % 3), iy, each - 0.010f));
+    const Card::Fact& f = c.facts[i];
+    const float fx = ix + each * float(i % 3), fh = fact(f, fx, iy, each - 0.010f);
+    tall = std::max(tall, fh);
+    for (int r = 0; rows && !f.opens.empty() && r < int(rows->size()); ++r)
+      if (!(*rows)[size_t(r)].header && (*rows)[size_t(r)].label == f.opens)
+        hit(fx, iy, each - 0.010f, fh, What::Row, r);
   }
-  return std::max(bottom, iy + tall);
+  y = std::max(bottom, iy + tall);
+  if (!c.log.empty() && y + 0.060f * k < end)
+  {
+    y += 0.016f * k;
+    text(lang::upper(lang::tr("History")), x, y, 0.0138f * k, kDim);
+    y += 0.021f * k;
+    for (const std::string& l : c.log)
+    {
+      if (y + 0.0180f * k > end)
+        break;
+      rounded(x, y + 0.0060f * k, 0.0060f * k / windowAspect(), 0.0060f * k, 0.0030f * k, kSoft);
+      text(fit(l, 0.0172f * k, w - 0.012f), x + 0.010f, y, 0.0172f * k, kInk);
+      y += 0.0232f * k;
+    }
+  }
+  return y;
 }
 
 // A bag as its label, how far it is, and what came of it.
@@ -1624,7 +1644,7 @@ void wholePage(const ui::View& v, float x, float w, float top, float room)
   const float line = (kButtonH + 0.008f) * k, by = bottom - line * float(lines) + 0.008f * k, bw = (w - gap * float(across3 - 1)) / float(across3);
   for (int i = 0; i < n; ++i)
     button(items[size_t(buttons[size_t(i)])].label, x + (bw + gap) * float(i % 3), by + line * float(i / 3), bw, buttons[size_t(i)] == v.sel, buttons[size_t(i)]);
-  float y = across(*items.front().card, x, top + 0.012f * k, w, by - 0.010f * k) + 0.014f * k;
+  float y = across(*items.front().card, x, top + 0.012f * k, w, by - 0.010f * k, &items) + 0.014f * k;
   for (int i : strips)
   {
     const ui::Item& it = items[size_t(i)];

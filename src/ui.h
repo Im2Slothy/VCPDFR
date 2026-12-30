@@ -77,7 +77,7 @@ struct Host
   // The keys of this frame, before the page takes them: a mouse may move the highlight and press a row.
   std::function<void(const Items& items, int* sel, input::Nav* in)> input;
   std::function<void(const View& view)> draw;
-  // Every frame it's open: keeps from the game what the pages use. None: the keyboard and the pad's d-pad, A and B.
+  // Every frame it's open: keeps from the game what the pages use. None: the menu's own keys and the pad's d-pad, A and B.
   std::function<void()> block;
 };
 void setHost(const Host* host); // nullptr: the panel on the left again

@@ -43,8 +43,13 @@ Room room(const Spot& s, const Size& z, const Crowd& c, bool solid);
 // Empty cars of the game's standing in MINE are taken away. Not one somebody sits in. One that's kept (the car you came in)
 // stays too, or goes to the nearest free curb when MOVE is on.
 void clear(const roomrules::Box& mine, std::initializer_list<Entity> leaveOut, bool move = false);
+// The same for every empty car of the game's within METRES of MINE: a clear view all round it. One that's kept is only moved
+// when it's right beside it.
+void clearAround(const roomrules::Box& mine, float metres, std::initializer_list<Entity> leaveOut);
 // Something solid between the two: the map or an object. (The game not saying counts as nothing.)
 bool between(Vector3 a, Vector3 b);
+// The object on the line between the two, if one is (not the map).
+bool objectOn(Vector3 a, Vector3 b, Entity* which);
 // Somebody or a car within METRES of a spot on foot.
 bool someoneAt(Vector3 at, float metres, const Crowd& c);
 

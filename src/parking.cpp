@@ -124,6 +124,12 @@ bool between(Vector3 a, Vector3 b)
   return ray(a, b, kSolid);
 }
 
+bool objectOn(Vector3 a, Vector3 b, Entity* which)
+{
+  *which = Entity{};
+  return ray(a, b, 16, which) && game::exists(*which);
+}
+
 bool someoneAt(Vector3 at, float metres, const Crowd& c)
 {
   for (const Crowd::One& o : c.all)
@@ -393,6 +399,33 @@ void clear(const roomrules::Box& mine, std::initializer_list<Entity> leaveOut, b
     core::log("parking: %s stood on the car's spot: taken away", game::ref(v).c_str());
     game::removeVehicle(v);
   }
+}
+
+void clearAround(const roomrules::Box& mine, float metres, std::initializer_list<Entity> leaveOut)
+{
+  constexpr float kBeside = 2.5f;
+  static std::vector<std::pair<Entity, double>> s_moved; // not again and again
+  const double now = core::now();
+  s_moved.erase(std::remove_if(s_moved.begin(), s_moved.end(), [now](const auto& e) { return now >= e.second; }), s_moved.end());
+  int gone = 0;
+  for (const Crowd::One& o : look(leaveOut).all)
+  {
+    if (!o.car || std::fabs(o.box.z - mine.z) > roomrules::kLevel)
+      continue;
+    const float gap = roomrules::gap(o.box, mine);
+    Vehicle v = o.e;
+    if (gap > metres || game::exists(game::driverOf(v)))
+      continue;
+    if (!game::kept(v))
+      game::removeVehicle(v), ++gone;
+    else if (gap < kBeside && std::none_of(s_moved.begin(), s_moved.end(), [&](const auto& e) { return e.first == o.e; }))
+    {
+      s_moved.push_back({o.e, now + 60.0});
+      aside(v, mine);
+    }
+  }
+  if (gone)
+    core::log("parking: %d parked car(s) around the car taken away", gone);
 }
 
 bool find(Vector3 around, const Size& z, std::initializer_list<Entity> leaveOut, bool unseen, Spot* out, double arrived)

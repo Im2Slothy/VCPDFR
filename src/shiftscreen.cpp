@@ -510,6 +510,18 @@ void clearSpot()
   parking::clear(mine, {g_me, g_officer, g_vehicle}, true);
 }
 
+// Nothing parked round it either, to see all of it while you pick its parts. Looked at again every second: a street's parked
+// cars come a while after the street.
+void clearView(double now)
+{
+  static double s_next = 0;
+  if (g_noRoom || noCar() || (now < s_next && s_next < now + 5.0))
+    return;
+  s_next = now + 1.0;
+  const roomrules::Box mine{g_stage.car.x, g_stage.car.y, g_stage.car.z, g_stage.heading, g_need.half, g_need.wide};
+  parking::clearAround(mine, shiftstage::kClear, {g_me, g_officer, g_vehicle});
+}
+
 // The scene at a station (or where you stood), now that it's loaded. HERE: a place on foot there.
 void setStage(const std::string& station, Vector3 here, float facing)
 {
@@ -1601,6 +1613,7 @@ void tick(double now)
   if (!placeTick(now))
     return;
   officerTick(now);
+  clearView(now);
   carTick(now);
   look(now, dt);
   if (g_shownAt < 0 && someoneThere())

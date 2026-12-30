@@ -366,9 +366,8 @@ std::string statusOf(const Ped& p)
 
 // Their Leonida driver license (or state ID when they have no license), with the details a real one carries:
 // the same for the same person every time.
-hud::IdCard leonidaCard(const Ped& p, const persona::Record& r)
+hud::IdCard leonidaCard(uint64_t s, bool male, const persona::Record& r)
 {
-  uint64_t s = core::mix64(core::mix64(p.a) ^ p.b ^ 0x1D0CA2D5ull);
   auto roll = [&](int n) {
     s = core::mix64(s + 0x9E3779B97F4A7C15ull);
     return int(s % uint64_t(n));
@@ -398,8 +397,6 @@ hud::IdCard leonidaCard(const Ped& p, const persona::Record& r)
   const int expYear = 2027 + roll(7);
   c.expires = core::fmt("%02d/%02d/%04d", r.month, r.day, expYear);
   c.issued = core::fmt("%02d/%02d/%04d", 1 + roll(12), 1 + roll(28), expYear - 8);
-  constexpr uint64_t kIsPedMale = 0x8B7745B99260A055ull;
-  const bool male = !game::has(kIsPedMale) || PED::IS_PED_MALE(p) != FALSE;
   c.sex = male ? "M" : "F";
   const int inches = male ? 64 + roll(12) : 60 + roll(10);
   c.height = core::fmt("%d'-%02d\"", inches / 12, inches % 12);
@@ -414,6 +411,11 @@ hud::IdCard leonidaCard(const Ped& p, const persona::Record& r)
   if (from > day)
     c.until21 = core::fmt("%02d/%02d/%04d", r.month, r.day, r.year + 21);
   return c;
+}
+hud::IdCard leonidaCard(const Ped& p, const persona::Record& r)
+{
+  constexpr uint64_t kIsPedMale = 0x8B7745B99260A055ull;
+  return leonidaCard(core::mix64(core::mix64(p.a) ^ p.b ^ 0x1D0CA2D5ull), !game::has(kIsPedMale) || PED::IS_PED_MALE(p) != FALSE, r);
 }
 
 // Hands-on things (cuffs, a pat down, a breath test, their ID) need you on foot and at arm's length (at the car
@@ -854,7 +856,7 @@ void rightsRead(const Ped& p)
 {
   bool& done = persona::conduct(p).rightsRead;
   if (!done)
-    core::log("rights: read to %s (%s)", game::ref(p).c_str(), persona::realName(p).c_str());
+    core::log("rights: read to %s (%s)%s", game::ref(p).c_str(), persona::realName(p).c_str(), questions::staysSilent(p) ? ": they won't talk" : "");
   done = true;
 }
 
@@ -886,7 +888,11 @@ void ask(const Ped& p, const questions::Question& q)
         notes.push_back(after);
     }
     if (q.text == questions::kRights)
+    {
       rightsRead(p);
+      if (questions::silent(p))
+        notes.push_back(questions::kWontTalk);
+    }
     hud::dialogue(persona::name(p), persona::of(p).attitude, said, q.say.empty() ? q.text : questions::kUnderstand, notes);
   };
   // The answer waits behind your question (its speech is fetched while you're talking).
@@ -3415,6 +3421,11 @@ hud::IdCard cardOf(const Ped& p)
   return leonidaCard(p, persona::of(p));
 }
 
+hud::IdCard cardFor(uint64_t seed, bool male, const persona::Record& r)
+{
+  return leonidaCard(seed, male, r);
+}
+
 void runPlateOnScreen(const Vehicle& v)
 {
   if (!game::exists(v))
@@ -3987,6 +3998,8 @@ void voiceHeard(const Ped& p, const std::string& question, const std::string& sa
           rightsRead(p);
         if (q.fact >= 0)
           notes = cases::heard(p, q.fact);
+        if (q.text == questions::kRights && questions::silent(p))
+          notes.push_back(questions::kWontTalk);
         if (q.topic >= 0)
         {
           const std::string after = callouts::questioned(p, q.topic);
@@ -4012,6 +4025,9 @@ std::string voiceWho(const Ped& p)
     s += core::fmt("The officer hasn't read you your rights yet: say nothing about what happened until they have, just ask why you're under arrest or "
                    "whether they're going to read you your rights. When the officer does (the right to remain silent, a lawyer), that is the question \"%s\". ",
                    questions::kRights);
+  if (c && c->role == Role::Custody && questions::staysSilent(p))
+    s += d.rightsRead ? "You asked for a lawyer and won't answer any questions: refuse them all, whatever is asked, except how you are and who to call. "
+                      : "When they are read, you say you understand and that you won't answer any questions without a lawyer. ";
   s += c && c->role == Role::Custody ? "A police officer has arrested you and you're in handcuffs. "
        : c && c->role == Role::Stopped ? (game::inVehicle(p) ? "A police officer has pulled you over; you're sitting in your car. " : "A police officer has stopped you on the street. ")
                                        : (game::inVehicle(p) ? "You're in a car and a police officer talks to you. " : "You're out on the street and a police officer talks to you. ");

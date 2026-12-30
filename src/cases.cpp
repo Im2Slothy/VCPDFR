@@ -182,6 +182,14 @@ bool applies(char where)
   }
 }
 
+// They've had their rights read and won't answer anything: nothing more to ask them. (All of them, when there are several.)
+bool mute(char r)
+{
+  if (r == 'A')
+    return g.a.valid() && questions::silent(g.a);
+  return r == 'B' && !g.bVictim && !g.b.empty() && std::all_of(g.b.begin(), g.b.end(), [](const Ped& p) { return questions::silent(p); });
+}
+
 bool heardAny(char r)
 {
   for (size_t i = 0; i < g.heard.size(); ++i)
@@ -214,7 +222,7 @@ const Press& pressOf(char r)
 // You have something (new) to put to them, and they've given you their side.
 bool canPress(char r)
 {
-  return (r == 'A' || r == 'B') && has(pressOf(r).say) && !admitted(r) && heardAny(r) &&
+  return (r == 'A' || r == 'B') && has(pressOf(r).say) && !admitted(r) && heardAny(r) && !mute(r) &&
          proof(r) > (r == 'A' ? g.refusedA : g.refusedB);
 }
 
@@ -268,6 +276,8 @@ void addClue(int i, const std::string& from)
 // They haven't been asked everything yet.
 bool moreToTell(char r)
 {
+  if (mute(r))
+    return false;
   for (size_t i = 0; i < g.heard.size(); ++i)
     if (!g.heard[i] && g.story->said[i].who == r)
       return true;
@@ -320,7 +330,7 @@ std::vector<std::string> leads(bool wrapping = false)
   {
     if (!applies(r) || !reachable(r))
       continue;
-    if (!heardAny(r))
+    if (!heardAny(r) && !mute(r))
       out.push_back("Get " + named(r) + "'s side of it");
     else if (canPress(r))
       out.push_back("Put what you found to " + named(r));
@@ -789,12 +799,9 @@ bool unfinished(double now)
   case caserules::Turn::Remind:
   {
     std::vector<std::string> lines = leads(true);
-    if (lines.size() > 4)
-      lines.resize(4);
-    for (std::string& s : lines)
-      s = "- " + lang::tr(s); // (things to do: with a ring in front)
-    lines.push_back("Go Code 4 on the radio page, or drive off, when you're done.");
-    hud::report("Investigation: Still open", lines, 12.0, hud::kBrand);
+    if (lines.size() > 3)
+      lines.resize(3);
+    hud::todo("Still open", "Code 4 to close", lines, 12.0);
     core::log("case %s: the suspects are dealt with, still open: people %d, scene %d, suspect %d, %.0f m off", g.call.c_str(), l.people,
               l.scene, l.suspect, off);
     return true;

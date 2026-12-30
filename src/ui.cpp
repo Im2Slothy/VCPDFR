@@ -439,7 +439,8 @@ void keepFromGame()
     g_host->block();
   else
   {
-    blockGameInput(VH_BLOCK_KEYBOARD);
+    if (!input::keepMenuKeys())
+      blockGameInput(VH_BLOCK_KEYBOARD);
     input::keepPad();
   }
 }

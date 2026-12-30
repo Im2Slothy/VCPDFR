@@ -7,7 +7,11 @@
 #include "police.h"
 #include "carlook.h"
 #include "fleet.h"
+#include "evidence.h"
+#include "lang.h"
 #include "lookwords.h"
+#include "mdt.h"
+#include "mdtcard.h"
 #include "pedlook.h"
 #include "plates.h"
 #include "radio.h"
@@ -649,6 +653,56 @@ void clear()
 
 namespace
 {
+// Their file as a page of the MDT. NEXT: beside the list, what pressing the row does.
+std::shared_ptr<const mdt::Card> cardOf(const Person& p, const std::string& next)
+{
+  using mdt::Card;
+  auto c = std::make_shared<Card>();
+  c->kind = Card::Kind::Person, c->title = label(p), c->next = next;
+  c->woman = p.desc.find("woman") != std::string::npos || (p.desc.empty() && persona::womansName(p.first));
+  std::string crime = lang::tr(p.warrant.empty() ? "Evading police" : p.warrant);
+  if (!crime.empty())
+    crime[0] = char(std::toupper(static_cast<unsigned char>(crime[0])));
+  switch (p.status)
+  {
+  case Status::Wanted: c->verdict = Card::Verdict::Stop, c->word = "WANTED", c->why = crime; break;
+  case Status::Jailed: c->verdict = Card::Verdict::Clear, c->word = "IN CUSTODY"; break;
+  case Status::Dead: c->verdict = Card::Verdict::Caution, c->word = "DECEASED"; break;
+  default: c->verdict = Card::Verdict::Clear, c->word = "NO WARRANT"; break;
+  }
+  if (p.named)
+    c->lines.push_back(core::fmt("%s, %d, %s %02d/%02d", lang::tr(c->woman ? "Female" : "Male").c_str(), p.age, lang::tr("born").c_str(), p.month, p.day));
+  else
+    c->lines.push_back(lang::tr("You never found out their name."));
+  if (!p.look.empty())
+    c->lines.push_back(core::fmt(lang::tr("Last seen wearing: %s").c_str(), p.look.c_str()));
+  if (p.named && !p.license.empty())
+    c->facts.push_back({"License", p.license, ""});
+  c->facts.push_back({"Arrests", std::to_string(p.arrests + p.priors), p.arrests ? core::fmt(lang::tr("%d by you").c_str(), p.arrests) : std::string()});
+  if (p.escapes)
+    c->facts.push_back({"Got away", p.escapes == 1 ? std::string("Once") : core::fmt(lang::tr("%d times").c_str(), p.escapes), ""});
+  if (!p.district.empty())
+    c->facts.push_back({"Last seen", p.district, ""});
+  if (!p.car.empty())
+    c->facts.push_back({"Car", p.car, ""});
+  if (next.empty())
+  {
+    const std::string bags = p.named ? evidence::linked(p.first + " " + p.last) : std::string();
+    if (!bags.empty())
+      c->facts.push_back({"Evidence", bags, ""});
+    for (auto it = p.history.rbegin(); it != p.history.rend() && c->log.size() < 6; ++it)
+      c->log.push_back(it->text);
+    if (c->log.empty())
+      c->log.push_back(lang::tr("Nothing yet"));
+  }
+  return c;
+}
+
+void openFileOf(const Person& p)
+{
+  mdt::openKept(label(p), cardOf(p, ""));
+}
+
 void addRow(ui::Items& items, const Person& p)
 {
   std::string history;
@@ -658,13 +712,21 @@ void addRow(ui::Items& items, const Person& p)
                              : p.status == Status::Jailed ? "In custody"
                              : p.status == Status::Dead   ? "Deceased"
                                                           : "At large, no warrant";
-  items.push_back(ui::colored(ui::info(label(p), [status] { return status; },
+  const uint32_t id = p.id;
+  ui::Item it = ui::action(label(p),
                                        (p.status == Status::Wanted && !p.look.empty()
                                             ? core::fmt("Look for: %s. Last seen in %s%s. ", p.look.c_str(), p.district.c_str(),
                                                         p.car.empty() ? "" : core::fmt(" in %s", lookwords::withArticle(p.car).c_str()).c_str())
                                             : std::string()) +
-                                           core::fmt("Age %d. Arrests %d, got away %d. ", p.age, p.arrests, p.escapes) + history),
-                              p.status == Status::Wanted ? ui::kRed : 0u));
+                                           core::fmt("Age %d. Arrests %d, got away %d. ", p.age, p.arrests, p.escapes) + history,
+                           [id] {
+                             if (const Person* who = byId(id))
+                               openFileOf(*who);
+                           });
+  it.value = [status] { return status; };
+  if (mdt::up())
+    it.card = cardOf(p, "Open");
+  items.push_back(ui::colored(it, p.status == Status::Wanted ? ui::kRed : 0u));
 }
 } // namespace
 
@@ -680,6 +742,21 @@ int rows(ui::Items& items, const std::string& heading, const std::string& typed)
       addRow(items, *it);
     }
   return n;
+}
+
+bool onFile(const std::string& name)
+{
+  load();
+  return std::any_of(g_people.begin(), g_people.end(), [&](const Person& p) { return p.named && label(p) == name; });
+}
+
+bool openFile(const std::string& name)
+{
+  load();
+  for (const Person& p : g_people)
+    if (p.named && label(p) == name)
+      return openFileOf(p), true;
+  return false;
 }
 
 int wanted()

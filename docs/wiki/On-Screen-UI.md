@@ -95,8 +95,10 @@ camera goes from your eyes to its screen. Its tabs:
 - **People**: search a name among everyone you've run, stopped or arrested, the BOLOs and the criminal files. Pick someone
   you've stopped and their name is run without the radio. Their page says it in one wide line on top: **WARRANT** in red,
   **CAUTION** in amber or **NO WANTS**. Under it are their license, arrests, evidence, their car and their commands.
+  Everybody on the list has a page, also once they're in jail or got away: what they're wanted for, when you met them before,
+  what they wore and drove.
 - **Plates**: the cars around you with their plates. Pick one, or type a plate, to see its owner, registration, insurance
-  and whether it's stolen, with whoever you stopped in it one press away.
+  and whether it's stolen. Click the owner for their page; whoever you stopped in it is one press away too.
 - **Evidence**: your bags. The one you pick is shown as its label, with how far the lab is and who it leads to. One button
   does the next thing: start the analysis, or open the page of whoever it matched.
 - **More**: **BOLOs**, **Units** (backup, K9, medics, a transport), **Custody**, **Court**, **Discipline** and **My shift**.

@@ -117,7 +117,7 @@ CardRef makeCarCard(const Vehicle& v, const std::string& next)
     c->verdict = Card::Verdict::Caution, c->word = "CAUTION", c->why = "Not insured";
   else
     c->verdict = Card::Verdict::Clear, c->word = "NOTHING ON FILE";
-  c->facts.push_back({"Owner", r.owner, r.ownerIsDriver ? "At the wheel" : ""});
+  c->facts.push_back({"Owner", r.owner, r.ownerIsDriver ? "At the wheel" : "", 0, "Owner"});
   c->facts.push_back({"Registration", r.registration, "", r.registration == "Valid" ? kGood : kWarn});
   c->facts.push_back({"Insurance", r.insurance, "", r.insurance == "Insured" ? kGood : kWarn});
   return c;
@@ -151,6 +151,76 @@ ui::Item titled(const std::string& name, CardRef card)
 }
 
 void personPage(const Ped& p);
+
+// The police menu has no room for a card: the same in rows.
+void inRows(ui::Items& rows, const Card& c)
+{
+  auto line = [&](const std::string& label, const std::string& value) { rows.push_back(ui::info(label, [value] { return value; })); };
+  if (!c.word.empty())
+    line(c.word, c.why);
+  for (const std::string& l : c.lines)
+    line(l, "");
+  for (const Card::Fact& f : c.facts)
+    line(f.label, f.value);
+  for (const std::string& l : c.log)
+    line(l, "");
+}
+
+// The registered owner, as the state has them. The same for the same name every time.
+CardRef ownerCard(const persona::VehicleRecord& r, const Ped& driver, const std::string& car, const std::string& next)
+{
+  auto c = std::make_shared<Card>();
+  c->kind = Card::Kind::Person, c->title = r.owner, c->next = next;
+  persona::Record who;
+  hud::IdCard id;
+  if (r.ownerIsDriver && driver.valid() && game::exists(driver))
+    who = persona::of(driver), id = contacts::cardOf(driver), c->woman = !persona::male(driver);
+  else
+  {
+    uint64_t s = 0x0DDBA11ull;
+    for (char ch : r.owner)
+      s = core::mix64(s ^ uint8_t(ch));
+    const uint64_t seed = s;
+    auto roll = [&s](int n) { return s = core::mix64(s + 0x9E3779B97F4A7C15ull), int(s % uint64_t(n)); };
+    const size_t space = r.owner.find(' ');
+    who.first = r.owner.substr(0, space), who.last = space == std::string::npos ? std::string() : r.owner.substr(space + 1);
+    c->woman = persona::womansName(who.first);
+    SYSTEMTIME today{};
+    GetLocalTime(&today);
+    who.month = 1 + roll(12), who.day = 1 + roll(28), who.age = 21 + roll(48);
+    who.year = today.wYear - who.age - (who.month * 100 + who.day > today.wMonth * 100 + today.wDay ? 1 : 0);
+    who.license = roll(100) < 90 ? "Valid" : "Expired";
+    who.warrant = r.ownerWanted, who.priorArrests = roll(100) < 85 ? 0 : 1 + roll(2);
+    id = contacts::cardFor(seed, !c->woman, who);
+  }
+  const bool valid = who.license == "Valid";
+  c->lines = {core::fmt("%s, %d, %s %02d/%02d/%d", lang::tr(c->woman ? "Female" : "Male").c_str(), who.age, lang::tr("born").c_str(), who.month, who.day, who.year),
+              spelled(id.street) + ", " + spelled(id.city.substr(0, id.city.find(',')))};
+  if (!who.warrant.empty())
+    c->verdict = Card::Verdict::Stop, c->word = "WARRANT", c->why = capital(lang::tr(who.warrant));
+  else if (!valid)
+    c->verdict = Card::Verdict::Caution, c->word = "CAUTION", c->why = who.license == "None" ? "No driver license" : "License " + small(who.license);
+  else
+    c->verdict = Card::Verdict::Clear, c->word = "NO WANTS";
+  c->facts.push_back({"License", who.license, id.number, valid ? kGood : kWarn});
+  c->facts.push_back({"History", who.priorArrests == 0 ? std::string("No arrests") : who.priorArrests == 1 ? std::string("1 arrest") : core::fmt(lang::tr("%d arrests").c_str(), who.priorArrests), ""});
+  c->facts.push_back({"Registered car", car, ""});
+  return c;
+}
+
+// Pressed: the fullest page there is of them.
+void openOwner(const Vehicle& v)
+{
+  if (!game::exists(v))
+    return;
+  const Ped with = contacts::ownerOf(v), p = with.valid() ? with : game::driverOf(v);
+  const persona::VehicleRecord r = persona::vehicle(v, p);
+  if (r.ownerIsDriver && with.valid() && persona::identified(with))
+    return personPage(with);
+  if (!criminals::openFile(r.owner) && !records::openPerson(r.owner))
+    openKept(r.owner, ownerCard(r, p, carlook::describe(v), ""));
+}
+
 void carPage(const Vehicle& v)
 {
   ui::push({contacts::plateOf(v).empty() ? std::string("No plate") : contacts::plateOf(v), [v](ui::Items& rows) {
@@ -158,6 +228,15 @@ void carPage(const Vehicle& v)
                 return rows.push_back(ui::info("That car is gone", nothing));
               rows.push_back(titled("Vehicle", carCard(v, "")));
               const Ped p = contacts::ownerOf(v);
+              std::string value, about;
+              bool flagged = false;
+              if (records::car(v, &value, &about, &flagged))
+              {
+                const Ped at = p.valid() ? p : game::driverOf(v);
+                ui::Item owner = ui::action("Owner", "Who it's registered to.", [v] { openOwner(v); });
+                owner.card = ownerCard(persona::vehicle(v, at), at, carlook::describe(v), "Open");
+                rows.push_back(owner);
+              }
               if (p.valid())
               {
                 ui::Item with = ui::action("Stopped in it", "", [p] { personPage(p); });
@@ -175,9 +254,20 @@ void personPage(const Ped& p)
   bool flagged = false;
   if (persona::identified(p) && !records::person(p, &value, &about, &flagged))
     contacts::runOnScreen(p);
-  ui::push({persona::name(p), [p](ui::Items& rows) {
+  // Taken to jail, or gone from the street: what's on file stays on the screen.
+  const std::string name = persona::name(p);
+  const CardRef kept = cardNow(p);
+  ui::push({name, [p, name, kept](ui::Items& rows) {
               if (!game::exists(p))
-                return rows.push_back(ui::info("They're gone", nothing));
+              {
+                rows.push_back(titled("Person", kept));
+                if (!up())
+                  inRows(rows, *kept);
+                if (criminals::onFile(name))
+                  rows.push_back(ui::action("Their criminal file", "", [name] { criminals::openFile(name); }));
+                rows.push_back(ui::action("Back", "", [] { ui::pop(); }));
+                return;
+              }
               rows.push_back(titled("Person", personCard(p, "")));
               const Vehicle v = contacts::carOf(p);
               if (v.valid())
@@ -322,11 +412,44 @@ void openPeople()
   ui::push({"People", people});
 }
 
+void openCar(const Vehicle& v)
+{
+  if (!game::exists(v))
+    return core::notify("That car is gone.");
+  carPage(v);
+}
+
+void openKept(const std::string& name, std::shared_ptr<const Card> card)
+{
+  for (const Ped& p : contacts::withYou())
+    if (persona::identified(p) && persona::realName(p) == name)
+      return personPage(p);
+  if (!card)
+    return;
+  ui::push({name, [name, card](ui::Items& rows) {
+              rows.push_back(titled("Person", card));
+              if (!up())
+                inRows(rows, *card);
+              if (card->log.empty() && criminals::onFile(name))
+                rows.push_back(ui::action("Their criminal file", "", [name] { criminals::openFile(name); }));
+              rows.push_back(ui::action("Back", "", [] { ui::pop(); }));
+            }});
+}
+
+std::shared_ptr<const Card> cardNow(const Ped& p)
+{
+  auto c = std::make_shared<Card>(*personCard(p, ""));
+  c->facts.erase(std::remove_if(c->facts.begin(), c->facts.end(), [](const Card::Fact& f) { return f.label == "Right now"; }), c->facts.end());
+  return c;
+}
+
 void openPerson(const std::string& name)
 {
   for (const Ped& p : contacts::withYou())
     if (persona::identified(p) && persona::realName(p) == name)
       return personPage(p);
+  if (criminals::openFile(name) || records::openPerson(name))
+    return;
   openPeople();
   g_name = name;
 }

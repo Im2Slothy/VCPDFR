@@ -48,6 +48,9 @@ void tick(double now, bool menuOpen);
 void reset();
 // After the menu closed: keeps the key or button that closed it from the game while it's still down. FALSE once it's up.
 bool blockHeldMenuKeys();
+// The police menu is open: only the keys it uses are kept from the game, so you can walk and drive on. FALSE: it needs them
+// all (you're typing, or picking a new key).
+bool keepMenuKeys();
 // A menu of VCPDFR's is up: the d-pad, A and B are its own in this frame, whatever way the launcher reads the pad.
 void keepPad();
 

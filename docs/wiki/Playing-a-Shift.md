@@ -23,7 +23,7 @@ mouse turns the officer or goes round the car. **B** / **Backspace** leaves with
   quite right? Drive it into place and pick it again. Then stand where your officer should and pick **The officer stands
   here**. The screen shows both there from then on, and the shift starts there.
 - The car is only put where it fits: no people, cars, walls or trees in the way. In a crowded place that can be a curb
-  further on. With no room anywhere near, you see the officer alone, and the car is parked for you as soon as there is
+  further on. Parked cars around it are taken away, so nothing blocks the view while you pick its parts. With no room anywhere near, you see the officer alone, and the car is parked for you as soon as there is
   room.
 - **Start shift** puts you at the wheel of that car as that officer,
   dressed and armed: a Klose K17 (the game's Glock) with its weapon light fitted, a taser, a baton and a
@@ -66,14 +66,15 @@ there may be lying about it, and sometimes nobody did anything wrong.
 - **Check hands and clothes** (hold LT on them, or their page): blood, bruises, a torn sleeve. With drivers it's
   **Check them and their car**.
 - **Under arrest? Their rights first.** Somebody in cuffs has one thing on their list: **Read them their rights**. Once
-  they say they understand, the questions open.
+  they say they understand, the questions open. **Some won't talk**: they ask for a lawyer and answer nothing but how they are
+  and who to call. What you find still counts in court.
 - **Search the scene for clues** and **Call the caller back** are on the radio page while you're on the call.
 - **Put it to them.** Once something points at somebody who has told you their side, a new question at the top of
   their list confronts them with it. With enough against them they admit it; if they don't budge, find more.
 - **Case notes** (radio page) keep what you've been told, what you've found and what's left to do.
 - Then decide: an arrest, a ticket (what you found out is the first violation on the list) or let them go.
 - **An arrest doesn't close the case.** Had to chase one of them down first? You can still question them in your cuffs,
-  talk to the witness and the victim, and search the scene. You're told what's left to do, the status bar says
+  talk to the witness and the victim, and search the scene. A short list at the top right says what's left to do, the status bar says
   **Case still open**, and the scene is marked on the map when you're away from it. The call ends when there's nothing left
   to find out, when you go **Code 4**, or when you drive off. The people of the call wait for you meanwhile.
 - **Case closed** tells you what really happened, how much of it you found out, and whether you got it right.

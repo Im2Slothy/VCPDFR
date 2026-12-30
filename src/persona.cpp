@@ -336,6 +336,11 @@ VehicleRecord fileOf(const Vehicle& v, const Ped& driver)
 
 } // namespace
 
+bool womansName(const std::string& first)
+{
+  return std::any_of(std::begin(kFirstFemale), std::end(kFirstFemale), [&](const char* n) { return first == n; });
+}
+
 VehicleRecord vehicle(const Vehicle& v, const Ped& driver)
 {
   const bool driven = driver.valid() && game::exists(driver);

@@ -85,6 +85,8 @@ void plateCard(const PlateCard& p, double seconds = 9.0);
 // The driver license or the plate is on screen (they take the right side: other panels move out of their way).
 bool cardShowing();
 
+// What's still to do on a call: a small list at the top right, over the notices. Another one takes its place.
+void todo(const std::string& title, const std::string& note, const std::vector<std::string>& lines, double seconds);
 // A report: the result of something you did (a search, a breathalyzer, a booking, a K9 sniff, a court case),
 // on a card in the HUD's style: a header with a coloured tag and the title, then the lines. accent 0: picked from
 // the title. One at a time; a new one replaces the last.

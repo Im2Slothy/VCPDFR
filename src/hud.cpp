@@ -492,6 +492,46 @@ void drawPtt(double now)
   }
 }
 
+struct Todo
+{
+  std::string title, note;
+  std::vector<std::string> lines;
+  double at = -100, life = 0;
+};
+Todo g_todo;
+
+// Returns how much height it took.
+float drawTodo(double now, float right, float y, float w)
+{
+  const float age = float(now - g_todo.at);
+  if (age < 0.f || age > float(g_todo.life))
+    return 0.f;
+  const float size = 0.0142f, lineH = 0.0190f, head = 0.0205f;
+  std::vector<std::pair<std::string, bool>> rows; // the first line of each has a dot
+  for (const std::string& l : g_todo.lines)
+  {
+    bool first = true;
+    for (const std::string& part : wrap(lang::tr(l), size, w - 0.034f))
+      rows.push_back({part, first}), first = false;
+  }
+  const float in = ease(age / 0.25f), a = std::min(in, std::min(1.f, (float(g_todo.life) - age) / 0.5f));
+  const float h = 0.015f + head + lineH * float(rows.size()), x = right - w + (1.f - in) * 0.06f;
+  rounded(x + 0.002f, y + 0.005f, w, h, 0.008f, fade(0x00000060, a));
+  rounded(x, y, w, h, 0.008f, fade(0x0C1118EE, a));
+  rounded(x + 0.0055f, y + 0.0085f, 0.0026f, h - 0.017f, 0.0013f, fade(kBrand, a));
+  text(lang::tr(g_todo.title), x + 0.0145f, y + 0.007f, 0.0148f, fade(0xFFFFFFFF, a), 0, 2);
+  text(lang::tr(g_todo.note), x + w - 0.0085f, y + 0.0078f, 0.0130f, fade(0x93A0B4FF, a), 2);
+  float ly = y + 0.007f + head;
+  for (const auto& r : rows)
+  {
+    if (r.second)
+      circle(x + 0.0168f, ly + lineH * 0.47f, 0.0026f, fade(kBrand, a));
+    text(r.first, x + 0.0225f, ly, size, fade(0xDCE3EDFF, a));
+    ly += lineH;
+  }
+  return h + 0.006f;
+}
+
 void drawNotes(double now)
 {
   constexpr double kLife = 5.5;
@@ -501,6 +541,7 @@ void drawNotes(double now)
     g_notes.pop_front();
   const float w = 0.235f, size = 0.0148f, lineH = 0.0195f;
   float y = g_under ? std::max(kUnder, g_reportEnd + 0.008f) : std::max(0.085f, g_statusEnd + 0.008f);
+  y += drawTodo(now, g_under ? 0.690f : kRightEdge, y, w);
   for (auto it = g_notes.rbegin(); it != g_notes.rend(); ++it)
   {
     if (g_under && y > (ui::hintsUp() ? 0.86f : 0.93f))
@@ -941,6 +982,11 @@ void drawReport(double now)
   const float left = std::max(0.f, 1.f - age / float(r.life));
   rounded(x + pad, y + h - 0.0085f, w - pad * 2.f, 0.0028f, 0.0014f, fade(0xFFFFFF14, a));
   rounded(x + pad, y + h - 0.0085f, std::max(0.002f, (w - pad * 2.f) * left), 0.0028f, 0.0014f, fade(r.accent, a));
+}
+
+void todo(const std::string& title, const std::string& note, const std::vector<std::string>& lines, double seconds)
+{
+  g_todo = Todo{title, note, lines, core::now(), seconds};
 }
 
 void report(const std::string& title, const std::vector<std::string>& lines, double seconds, uint32_t accent)

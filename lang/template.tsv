@@ -1008,6 +1008,7 @@ Go up here to search
 Click here to type	
 Bag %d	
 Nothing here	
+History	
 Item	
 Case	
 Found	
@@ -1023,7 +1024,6 @@ No driver license
 License %s	
 NO WANTS	
 License	
-History	
 No arrests	
 1 arrest	
 Right now	
@@ -1036,13 +1036,18 @@ Owner
 At the wheel	
 Registration	
 Insurance	
+Valid	
+Expired	
+Registered car	
 No plate	
 That car is gone	
-Stopped in it	
+Who it's registered to.	
 Open	
+Stopped in it	
 Run it again	
-They're gone	
 Person	
+Their criminal file	
+Back	
 Their car	
 Commands	
 Run their name again	
@@ -1069,6 +1074,7 @@ No cars around
 No match for %s	
 Cars within 200 feet or so are listed here.	
 None of the cars around you, and none you've run.	
+That car is gone.	
 Buffalo (older)	
 Dominator	
 
@@ -1436,7 +1442,6 @@ You're arresting them.
 %s has %s in cuffs and is bringing them to you, %s away.	
 %s has %s in cuffs: they're in your custody.	
 %s is under arrest.	
-That car is gone.	
 MDT: %s is reported stolen.	
 MDT: the owner of %s is wanted: %s.	
 They're gone.	
@@ -1516,6 +1521,8 @@ The transport unit goes back; your prisoners stay with you.
 Remove the handcuffs and let the person go.	
 You are %s %s, %d, %s, a resident of Leonida (a fictional Florida). You are %s and talk %s.	
 The officer hasn't read you your rights yet: say nothing about what happened until they have, just ask why you're under arrest or whether they're going to read you your rights. When the officer does (the right to remain silent, a lawyer), that is the question "%s".	
+You asked for a lawyer and won't answer any questions: refuse them all, whatever is asked, except how you are and who to call.	
+When they are read, you say you understand and that you won't answer any questions without a lawyer.	
 A police officer has arrested you and you're in handcuffs.	
 A police officer has pulled you over; you're sitting in your car.	
 A police officer has stopped you on the street.	
@@ -1698,8 +1705,6 @@ Spray cans and stolen rims
 Stolen ATM cash cassette	
 Cooler of iguanas (wildlife smuggling)	
 Pallets of counterfeit sneakers	
-Valid	
-Expired	
 Unknown male	
 Unknown female	
 Unregistered	
@@ -3093,6 +3098,16 @@ You cited them
 You let them go	
 Deceased	
 WANTED	
+IN CUSTODY	
+DECEASED	
+NO WARRANT	
+You never found out their name.	
+Last seen wearing: %s	
+%d by you	
+Got away	
+Once	
+Last seen	
+Nothing yet	
 At large, no warrant	
 Look for: %s. Last seen in %s%s.	
 %sAge %d. Arrests %d, got away %d. %s	
@@ -3831,6 +3846,13 @@ Backup on scene.
 Right behind you, officer.	
 I've got your back.	
 Uh... %s	
+I know my rights. I'm not answering any questions.	
+Yeah. I'm not saying a word without my lawyer.	
+I understand I don't have to talk to you. So I won't.	
+Yes. I'd like a lawyer, please. I won't be answering questions.	
+I understand. I'm going to stay silent.	
+Yeah... I think I want a lawyer. I'm not answering anything.	
+I... I don't want to say anything. Lawyer, please.	
 Yeah, yeah. I know my rights better than you do.	
 I've heard it before. Yes.	
 Yes. Doesn't mean I have to like you.	
@@ -4063,6 +4085,12 @@ No one.
 My girlfriend, she'll be worried.	
 My boss, I'm gonna miss my shift.	
 My sister. She'll know what to do.	
+I'm not answering that.	
+I said I'm not answering any questions.	
+I'd rather not answer that without a lawyer.	
+I'm staying silent, officer.	
+I... I don't want to answer that.	
+Not without a lawyer. Sorry.	
 Do you know why I stopped you?	
 You tell me. I wasn't doing anything.	
 Because you people have nothing better to do?	
@@ -4293,7 +4321,6 @@ Case notes
 The case is closed	
 Still to do	
 What you've been told	
-Nothing yet	
 Ask the people there what happened.	
 What you've found	
 Search the scene, and check the people and their cars.	
@@ -4304,8 +4331,8 @@ Call the caller back
 Dispatch rings the caller and asks what else they saw.	
 They admitted it.	
 Everything you found points at them.	
-Go Code 4 on the radio page, or drive off, when you're done.	
-Investigation: Still open	
+Still open	
+Code 4 to close	
 Officer! Over here. I saw what happened.	
 Officer? I'm the one who called.	
 Excuse me, officer. I saw the whole thing.	
@@ -5842,13 +5869,13 @@ nowhere for one to come from
 %s and %s	
 evading police	
 , in %s	
+%d times	
 as the game made it	
 ready-made look (whole_car_presets = 1)	
 with the ready-made look	
 part by part (whole_car_presets = 0)	
 dressed part by part	
 didn't drive	
-%d times	
 on a ladder	
 getting up	
 getting into a vehicle	
@@ -5877,6 +5904,7 @@ something else came up
 gone or too far away	
 right-click	
 fire truck	
+by the way	
 the station	
 , but not in a way that could be read	
 gemini: %s answered %d in %d ms%s	
@@ -5991,6 +6019,7 @@ tactical vest
 gas mask	
 baseball jacket	
 hospital gown	
+(They won't answer questions. What you find still counts.)	
 off the road	
 in a lot or driveway	
 short of being past	

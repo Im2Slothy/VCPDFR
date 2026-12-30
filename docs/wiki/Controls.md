@@ -4,6 +4,9 @@ VCPDFR works fully with a controller or with keyboard and mouse. On a controller
 **LT + D-pad**. On duty, the D-pad, A and B are kept from the game while you hold LT; off duty only the
 menu's own button is.
 
+You can keep driving and walking while the police menu is open: call for a helicopter in the middle of a chase. Only the keys
+the menu uses (the arrows, Enter, Backspace, the number pad) and VCPDFR's own are kept from the game.
+
 ## The main actions
 
 | Action | Keyboard | Controller |

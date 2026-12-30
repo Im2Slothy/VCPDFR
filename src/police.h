@@ -72,6 +72,7 @@ struct VehicleRecord
   bool contraband = false;
 };
 VehicleRecord vehicle(const Vehicle& v, const Ped& driver);
+bool womansName(const std::string& first);
 // Its plate was run or read with this driver at the wheel (or nobody): what came back stays so, whoever drives it later.
 void vehicleRead(const Vehicle& v, const Ped& driver);
 struct VehicleOverride
@@ -123,6 +124,7 @@ struct Question
   int topic = -1;                // a question about the call (see callouts::questioned), -1 not
   int fact = -1;                 // part of the call's story (see cases::heard), -1 not
   std::string say;               // what you say out loud for it, when that isn't TEXT itself
+  bool refuses = false;          // the answer is that they won't answer
 };
 // What you can ask this person now: a traffic stop (car given), a stop on foot, someone in custody, plus
 // questions about the call they're part of. Answers follow their record, car, conduct and mood.
@@ -131,6 +133,10 @@ std::vector<Question> forPed(const Ped& p, bool stopped, bool custody, const Veh
 // chatty), slurred when drunk, impatient or "like I said" when asked again, and a nervous liar may change
 // their story (*changed is set then).
 std::string deliver(const Ped& p, const Question& q, bool* changed);
+// Whether they'd rather keep quiet once their rights are read, and whether they do now that they are (silentrules.h).
+bool staysSilent(const Ped& p);
+bool silent(const Ped& p);
+constexpr const char* kWontTalk = "(They won't answer questions. What you find still counts.)";
 // The one thing there is to say to somebody in cuffs first. Their other questions open once it's done.
 constexpr const char* kRights = "Read them their rights";
 constexpr const char* kUnderstand = "Do you understand these rights?";
@@ -344,6 +350,7 @@ std::vector<Ped> withYou();
 // The car they were stopped in (none: an empty handle), and their license as it's printed.
 Vehicle carOf(const Ped& p);
 hud::IdCard cardOf(const Ped& p);
+hud::IdCard cardFor(uint64_t seed, bool male, const persona::Record& r); // the state's, for somebody who isn't here
 // The plate a car has, and running it, or someone whose name you know, on the MDT: no radio, straight on file.
 std::string plateOf(const Vehicle& v);
 void runPlateOnScreen(const Vehicle& v);
@@ -832,6 +839,7 @@ void open();
 bool matches(const std::string& name, const std::string& typed);
 // The people or the cars run this shift that match, under a heading. Returns how many.
 int rows(ui::Items& items, const std::string& heading, const std::string& typed, bool people);
+bool openPerson(const std::string& name); // the page of someone run this shift. FALSE: nobody by that name
 // What came back for someone or a car. FALSE: not run yet.
 bool person(const Ped& p, std::string* value, std::string* detail, bool* flagged);
 bool car(const Vehicle& v, std::string* value, std::string* detail, bool* flagged);
@@ -1104,6 +1112,8 @@ void tick(double now);
 void clear();
 void open(); // the BOLO and criminal files page
 int rows(ui::Items& items, const std::string& heading, const std::string& typed); // the files matching a name
+bool onFile(const std::string& name);
+bool openFile(const std::string& name); // their page. FALSE: there's no such file
 int wanted(); // BOLOs out
 } // namespace criminals
 

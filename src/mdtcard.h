@@ -40,8 +40,10 @@ struct Card
   {
     std::string label, value, under;
     uint32_t chip = 0; // on this colour
+    std::string opens; // a click on it presses the row of the page with this name
   };
   std::vector<Fact> facts;
+  std::vector<std::string> log; // on their own page: what happened with them, the last first
 
   bool woman = false;    // Person: which drawing stands in for the photo
   hud::PlateCard plate;  // Car

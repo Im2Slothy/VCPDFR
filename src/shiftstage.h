@@ -24,6 +24,8 @@ constexpr float kOfficerAway = 3.75f;
 constexpr float kOrbit = 50.f;       // degrees either way round the car
 constexpr float kRound = 120.f;      // the same while you pick its parts: round to the back
 
+constexpr float kClear = 8.f;        // this far round the car nothing else is parked: the camera goes round in there
+
 struct Stage
 {
   V car;               // the middle of the car, on the ground
