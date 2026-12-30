@@ -1,4 +1,5 @@
 // Police computer: the people and vehicles you ran this session, newest first.
+#include "carlook.h"
 #include "police.h"
 #include "mdt.h"
 #include "mdtcard.h"
@@ -98,7 +99,8 @@ void addVehicleRecord(const persona::VehicleRecord& r, const Vehicle& v, const s
   e.title = plate.empty() ? "Vehicle of " + r.owner : "Plate " + plate + " (" + r.owner + ")";
   e.flagged = r.stolen || !r.ownerWanted.empty() || r.registration != "Valid" || r.insurance != "Insured";
   e.value = r.stolen ? "STOLEN" : !r.ownerWanted.empty() ? "WANTED OWNER" : r.registration != "Valid" ? r.registration : r.insurance != "Insured" ? "Uninsured" : "Clear";
-  e.detail = (plate.empty() ? std::string() : "Plate: " + plate + ". ") + "Owner: " + r.owner + ". Registration: " + r.registration + ". " + r.insurance + "." +
+  const std::string look = carlook::describe(v);
+  e.detail = (look.empty() ? std::string() : look + ". ") + (plate.empty() ? std::string() : "Plate: " + plate + ". ") + "Owner: " + r.owner + ". Registration: " + r.registration + ". " + r.insurance + "." +
              (r.stolen ? " REPORTED STOLEN." : "") + (r.ownerWanted.empty() ? std::string() : " Owner wanted: " + r.ownerWanted + ".");
   e.car = v;
   add(e);

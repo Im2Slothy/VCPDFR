@@ -420,7 +420,7 @@ void removeUnit(Unit& u)
       g_toHospital.erase(held);
       if (game::exists(p) && !game::dead(p) && duty::on() && u.stage == Stage::Leaving)
       {
-        const std::string who = persona::name(p);
+        const std::string who = persona::realName(p); // (book() finds out who they are)
         transport::book(p, "hospital");
         radio::later(8.0, [who] {
           radio::unit("Backup unit", "Suspect's been seen to at the hospital. We're booking them in.");
@@ -2233,7 +2233,6 @@ void dropTheDead(Unit& u)
           game::release(m.ped);
       }
       u.crew.erase(u.crew.begin() + long(i));
-      core::notify("Officer down!");
       radio::unit("Backup unit", "Officer down! Officer down!");
       continue;
     }
@@ -3099,8 +3098,7 @@ void emsOutcome(Unit& u, Member& m, double now)
       if (g_pronounced.size() > 48)
         g_pronounced.erase(g_pronounced.begin());
       ++u.pronounced;
-      core::notify("EMS couldn't revive %s: pronounced dead at the scene.%s", who.c_str(),
-                   coroner::enabled() ? " The coroner has been called." : "");
+      core::notify("EMS couldn't revive %s.", who.c_str());
       coroner::request(p);
       if (!u.saidPronounced)
         radio::unit("Medic unit", coroner::enabled() ? "Medic unit, one deceased, pronounced on scene. Requesting the coroner."
@@ -4987,10 +4985,7 @@ void request(Type t)
   {
     const Joined& j = near_.front();
     const std::string away = core::distance(j.away);
-    if (j.agency.empty())
-      core::notify("Dispatch: a unit near you is attaching, %s away.", away.c_str());
-    else
-      core::notify("Dispatch: a unit near you is attaching (%s), %s away.", j.agency.c_str(), away.c_str());
+    core::notify("Unit attaching, %s away.", away.c_str());
     radio::say(core::fmt("Copy %s, there's %s near %s. They're attaching to you, code %s.", radio::callsignSpoken().c_str(),
                          j.agency.empty() ? "a unit" : ("a unit from " + j.agency).c_str(), where.c_str(),
                          t == Type::Patrol3 ? "three" : "two"));
@@ -5006,7 +5001,6 @@ void request(Type t)
     radio::say(core::fmt("%s, negative, no units available at this time.", radio::callsignSpoken().c_str()));
     return;
   }
-  core::notify("Dispatch: %s responding to you.", kNames[int(t)]);
   switch (t)
   {
   case Type::Patrol2:
@@ -5090,8 +5084,6 @@ void medic(const Ped& p)
       request(Type::Patrol2);
     core::notify("%s goes to hospital once treated, with a police escort, and is booked there.", who.c_str());
   }
-  else
-    core::notify("Medic asked for: %s.", who.c_str());
 }
 
 std::vector<Ped> medicPrisoners()
@@ -5267,10 +5259,7 @@ int requestPursuit(int cars)
   // Police cars near the suspect already join first; only the others are made.
   const std::vector<Joined> near_ = sendLocals(Type::Patrol3, true, cars);
   for (const Joined& j : near_)
-    if (j.agency.empty())
-      core::notify("Dispatch: a unit near the suspect joins in, %s from them.", core::distance(j.away).c_str());
-    else
-      core::notify("Dispatch: a unit near the suspect joins in (%s), %s from them.", j.agency.c_str(), core::distance(j.away).c_str());
+    core::log("backup: a unit near the suspect joins in (%s), %.0f m from them", j.agency.c_str(), j.away);
   const int joined = int(near_.size());
   if (joined >= cars || !spawn(Type::Patrol3, true))
     return joined;

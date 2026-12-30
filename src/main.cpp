@@ -38,12 +38,15 @@ HMODULE g_module = nullptr;
 namespace
 {
 // The game can load a plugin twice (straight from mods and as ViceHook's reloadable copy).
-// All copies share this block: the newest copy that started owns the game, the others idle.
+// All copies share this block: one owns the game, the others idle. A new copy asks for it (WANTED) and gets it once the
+// one before it has let go of everything; never in the middle of a shift, which it knows nothing of.
 struct Shared
 {
   volatile LONGLONG owner;
   volatile LONG blips[64];
   volatile uint64_t uniform[8];
+  volatile LONGLONG wanted; // the copy that asks; 0 again: it was told no
+  volatile LONG beat;       // goes up as long as the owner runs
 };
 Shared* g_shared = nullptr;
 HANDLE g_mapping = nullptr;
@@ -896,7 +899,8 @@ void setMdtTabs()
                            }});
                },
                nullptr});
-  t.push_back({"More", nullptr, [] { return contacts::custodyCount() + affairs::badge(); }, std::move(more)});
+  // (Who's in custody is counted on People already.)
+  t.push_back({"More", nullptr, [] { return affairs::badge(); }, std::move(more)});
   mdt::setTabs(std::move(t));
 }
 
@@ -1492,6 +1496,8 @@ void findHints()
   const Ped self = game::me();
   if (pursuit::active() && pursuit::unitCount() < 4 && !callouts::pending())
     hint(input::Action::Radio, "Pursuit units");
+  else if (cases::nothingLeft() && !callouts::pending())
+    hint(input::Action::Radio, "Code 4: close the call");
   const Ped target = contacts::interactionTarget();
   bool trafficHint = false;
   if (game::inVehicle(self))
@@ -1606,12 +1612,9 @@ void findStatus()
     if (callouts::wrappingUp())
     {
       // The suspects are dealt with: what's left is to find out what happened.
-      Vector3 scene;
       s.state = hud::State::OnScene;
       s.code3 = false;
-      s.where = "Case still open";
-      if (cases::wayBack(&scene))
-        s.where += "  \xC2\xB7  scene " + core::distance(game::dist2d(scene, game::pos(game::me())));
+      s.where = cases::nextStep();
     }
   }
   else if (bool traffic = false; contacts::stoppedCount(&traffic) > 0)
@@ -1636,7 +1639,7 @@ void findStatus()
     s.state = hud::State::Custody;
     s.title = contacts::custodyCount() == 1 ? std::string("Prisoner in custody")
                                             : core::fmt("%d prisoners in custody", contacts::custodyCount());
-    s.where = radio::district(here) + "  \xC2\xB7  calls held";
+    s.where = "No calls until they're booked"; // (what to do about it: the line under it)
   }
   else if (callouts::busy())
   {
@@ -1662,7 +1665,7 @@ void findStatus()
     s.hint = !coming.empty() ? coming
              : duty::canBook() ? core::fmt("At the station: book your suspects in the menu (%s)",
                                          input::prompt(input::Action::Menu).c_str())
-                             : core::fmt("Take your suspects to %s (%s) or call a transport",
+                             : core::fmt("Next: call a transport (%s), or drive them to %s (%s)", input::prompt(input::Action::Radio).c_str(),
                                          duty::stationName().c_str(), duty::stationDistance().c_str());
     s.hintColor = duty::canBook() ? ui::kGreen : ui::kAmber;
   }
@@ -1855,6 +1858,7 @@ void beforeReload()
   shutdownWorld();
   ui::close();
   core::flushLog(true);
+  InterlockedCompareExchange64(&g_shared->owner, 0, g_token); // (also when this copy has to stay in memory)
 }
 
 // What the binding just made clashes with, or that the key can't be used.
@@ -1873,6 +1877,66 @@ void bindingNotices()
     core::notify("Binding saved.");
   else
     core::notify("Binding saved, but it's also used for: %s.", clash.c_str());
+}
+
+// This copy is through: the next one, or nobody, has the game. Whatever would go on by itself goes too: two copies of
+// the siren panel and of the pointer once left the player without their controls.
+bool g_retired = false;
+
+void retire()
+{
+  g_retired = true;
+  api::unloadPlugins(); // (first: they may still call VCPDFR as they go)
+  radio::clearLater();
+  shutdownWorld();
+  ui::close();
+  radio::shutdown(false);
+  voice::shutdown(false);
+  discord::shutdown(false);
+  update::shutdown(false);
+  playing::shutdown();
+  pointer::shutdown();
+  rawmouse::shutdown();
+  g_running = false;
+  core::flushLog(true);
+}
+
+// Another copy asks for the game.
+void answerNext()
+{
+  const LONGLONG next = g_shared->wanted;
+  if (next == 0 || next == g_token)
+    return;
+  if (duty::on() || shiftscreen::up())
+  {
+    core::log("another copy of VCPDFR was loaded in the middle of your shift: it waits, this one goes on");
+    InterlockedExchange64(&g_shared->wanted, 0);
+    return;
+  }
+  core::log("another copy of VCPDFR was loaded: it takes over");
+  if (g_running)
+    retire();
+  g_retired = true;
+  InterlockedExchange64(&g_shared->owner, 0);
+}
+
+// Waits until the game is this copy's: nobody has it, it was given, or whoever had it hasn't run for ten seconds.
+void claim()
+{
+  InterlockedExchange64(&g_shared->wanted, g_token);
+  LONG beat = g_shared->beat;
+  for (int still = 0; InterlockedCompareExchange64(&g_shared->owner, g_token, 0) != 0 && !owner(); WAIT(250))
+  {
+    if (g_shared->beat != beat)
+      beat = g_shared->beat, still = 0;
+    else if (++still > 40)
+    {
+      core::log("the copy of VCPDFR that had the game doesn't run any more: this one takes over");
+      InterlockedExchange64(&g_shared->owner, g_token);
+      break;
+    }
+  }
+  InterlockedCompareExchange64(&g_shared->wanted, 0, g_token);
 }
 
 void scriptMain()
@@ -1896,7 +1960,7 @@ void scriptMain()
     for (;;)
       WAIT(1000);
   }
-  InterlockedExchange64(&g_shared->owner, g_token);
+  claim();
   game::blipRegistry(g_shared->blips, 64);
   {
     core::Ini ini;
@@ -1914,16 +1978,18 @@ void scriptMain()
       if (g_running)
       {
         core::log("another VCPDFR copy took over: this copy stops");
-        shutdownWorld();
-        ui::close();
-        g_running = false;
+        retire();
       }
       g_consoleRead = -1;
-      if (g_shared->owner == 0)
+      if (g_shared->owner == 0 && !g_retired)
         InterlockedCompareExchange64(&g_shared->owner, g_token, 0);
       WAIT(250);
       continue;
     }
+    InterlockedIncrement(&g_shared->beat);
+    answerNext();
+    if (!owner())
+      continue;
     const double t = core::now();
     if (t >= g_nextConsole)
     {
@@ -2111,6 +2177,7 @@ void hudKeeper()
     {
       drawWaiting();
       ++g_keptFrames;
+      InterlockedIncrement(&g_shared->beat);
     }
     g_drawn = false;
     WAIT(0);

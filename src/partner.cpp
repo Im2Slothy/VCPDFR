@@ -591,7 +591,7 @@ void tick(double now)
       g_downAt = now;
       game::blipRemove(g_blip);
       backup::officerDown(g_p);
-      core::notify("Officer down! Your partner has been hit.");
+      core::notify("Your partner has been hit.");
       // Medics are asked for when none are out already (those on scene see to your partner too).
       const bool ems = on && backup::emsCount() == 0;
       radio::say(core::fmt(ems ? "%s, officer down, officer down! Requesting EMS." : "%s, officer down, officer down!",
@@ -747,7 +747,6 @@ void tick(double now)
     if (reach < 2.2f)
     {
       pursuit::forceSurrender(runner);
-      core::notify("Your partner caught %s!", persona::name(runner).c_str());
       g_doing = Doing::Follow;
       return;
     }

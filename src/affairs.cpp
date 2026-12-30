@@ -503,7 +503,6 @@ void reliefTick(double now)
     else if (now >= g_relief.tell)
     {
       g_relief.tell = now + 45.0;
-      core::notify("You're relieved of duty. Pull over: your shift ends as soon as you stop.");
       radio::say(core::fmt("%s, you're relieved of duty. Pull over and hand in your badge.", radio::callsignSpoken().c_str()), true);
     }
     return;
@@ -567,7 +566,7 @@ void waiting(double now, double dt)
     if (pursuit::active() || scene::gunfight())
       return;
     g_told = true;
-    core::notify("Your disciplinary hearing is on. Park a police car and attend on the MDT, under Discipline: the board waits %s.", clock(g.left).c_str());
+    core::notify("Attend on the MDT of a parked police car, under Discipline. The board waits %s.", clock(g.left).c_str());
     radio::say(core::fmt("%s, Internal Affairs wants you for a hearing. Attend on your computer when you're clear.", radio::callsignSpoken().c_str()), true);
   }
   // Not while you're busy, and not while you're there.

@@ -447,7 +447,6 @@ void heat(Vector3 at, float amount)
   {
     const std::string where = radio::district(at);
     radio::say(core::fmt("All units, %s is now a priority patrol area.", where.c_str()));
-    core::notify("%s is now a priority patrol area.", where.c_str());
   }
 }
 

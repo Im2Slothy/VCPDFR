@@ -1,15 +1,18 @@
 // The street reacting to you:
 //  - Traffic with some sense: a driver you pull over steers round things and eases off behind whatever is ahead of
 //    them, and passing traffic slows and goes round a stop or your parked cruiser.
+//  - Your lights or siren on: cars ahead pull over to the right, oncoming ones slow, crossing ones wait (yieldrules.h).
 //  - Police presence: speeders lift off when they see your car; two on a corner dealing break up as you roll in.
 //  - Rolling backup: now and then another car slows by your traffic stop. Thumbs up and they carry on.
 //  - Flag-downs: somebody waves you over, comes to your window, or flashes their headlights behind you.
 //  - Accidents that really happen, the 911 calls from people who saw it, and dispatch passing it on.
-// vcpdfr.ini: smart_traffic, police_presence, flagdowns, accidents (1/0), rolling_backup_chance (30, percent),
+// vcpdfr.ini: smart_traffic, traffic_yields, police_presence, flagdowns, accidents (1/0), rolling_backup_chance (30, percent),
 // flagdown_minutes (6), accident_minutes (12).
 #include "police.h"
 #include "fleet.h"
+#include "pullover.h"
 #include "radio.h"
+#include "yieldrules.h"
 
 namespace street
 {
@@ -20,7 +23,7 @@ constexpr uint64_t kAbility = 0xFBD03A3C4E6A0057ull;    // SET_DRIVER_ABILITY
 constexpr uint64_t kFullBeam = 0x9408EC238C9C66B2ull;   // SET_VEHICLE_FULLBEAM
 constexpr uint32_t kPhone = 0x924F0761u, kPhonePhoto = 0xF7356024u;
 
-bool g_loaded = false, g_traffic = true, g_presence = true, g_flags = true, g_crashes = true;
+bool g_loaded = false, g_traffic = true, g_yields = true, g_presence = true, g_flags = true, g_crashes = true;
 int g_backupChance = 30;
 float g_flagMinutes = 6.f, g_crashMinutes = 12.f;
 int g_gen = 0;
@@ -33,6 +36,7 @@ void load()
   core::Ini ini;
   ini.load(core::iniPath());
   g_traffic = ini.geti("smart_traffic", 1) != 0;
+  g_yields = ini.geti("traffic_yields", 1) != 0;
   g_presence = ini.geti("police_presence", 1) != 0;
   g_flags = ini.geti("flagdowns", 1) != 0;
   g_crashes = ini.geti("accidents", 1) != 0;
@@ -121,6 +125,132 @@ void unease(double now)
   }
 }
 
+// ---- Making way for you ----
+struct Yielding
+{
+  Ped driver;
+  Vehicle car;
+  yieldrules::Do what = yieldrules::Do::Nothing;
+  Vector3 from{};              // where they were when they noticed you
+  float rx = 0.f, ry = 0.f;    // their right, then
+  float fx = 0.f, fy = 0.f;    // and ahead
+  float was = 12.f;
+  double since = 0, next = 0;
+  bool stopped = false;
+};
+std::vector<Yielding> g_yielding;
+double g_stoodSince = 0;
+int g_yielded = 0;
+
+bool yields(const Ped& driver)
+{
+  return std::any_of(g_yielding.begin(), g_yielding.end(), [&](const Yielding& y) { return y.driver == driver; });
+}
+
+void driveOn(const Yielding& y)
+{
+  if (!ordinary(y.driver) || !game::exists(y.car) || !(game::driverOf(y.car) == y.driver))
+    return;
+  game::ignoreWorld(y.driver, false);
+  game::driveWander(y.driver, y.car, std::max(11.f, y.was), game::drive::kNormal);
+}
+
+yieldrules::Seen seenByYou(const Vehicle& mine, const Vehicle& v)
+{
+  yieldrules::Seen s;
+  seenFrom(mine, game::pos(v), &s.along, &s.across);
+  const Vector3 a = game::pos(mine), af = game::offset(mine, 0.f, 1.f, 0.f), b = game::pos(v), bf = game::offset(v, 0.f, 1.f, 0.f);
+  s.same = (af.x - a.x) * (bf.x - b.x) + (af.y - a.y) * (bf.y - b.y);
+  return s;
+}
+
+// Room beside them: no wall, and no car standing or driving there.
+bool roomRight(const Vehicle& v, const std::vector<Vehicle>& all)
+{
+  const Vector3 from = game::offset(v, 0.f, 1.f, 0.3f);
+  for (float ahead : {4.f, 9.f})
+    if (pullover::solid(from, game::offset(v, yieldrules::kOver + 1.f, ahead, 0.3f), v) >= 0.f)
+      return false;
+  for (const Vehicle& o : all)
+  {
+    if (o == v || !game::exists(o))
+      continue;
+    float along = 0, across = 0;
+    seenFrom(v, game::pos(o), &along, &across);
+    if (along > -5.f && along < 14.f && across > 1.2f && across < 4.4f)
+      return false;
+  }
+  return true;
+}
+
+void makeWay(double now)
+{
+  const Vehicle mine = game::myVehicle();
+  const int stage = game::exists(mine) && lightbar::car() == mine ? lightbar::stage() : 0;
+  const bool siren = stage >= 2;
+  const float speed = stage ? game::speed(mine) : 0.f;
+  if (speed > 1.5f || g_stoodSince == 0)
+    g_stoodSince = now;
+  const bool lights = g_yields && stage >= 1 && now - g_stoodSince < yieldrules::kStuck;
+  for (size_t i = 0; i < g_yielding.size();)
+  {
+    Yielding& y = g_yielding[i];
+    const bool there = ordinary(y.driver) && game::exists(y.car) && game::driverOf(y.car) == y.driver;
+    if (there && !yieldrules::over(game::exists(mine) ? seenByYou(mine, y.car) : yieldrules::Seen{}, speed, siren, lights, now - y.since))
+    {
+      ++i;
+      if (y.what != yieldrules::Do::Aside || y.stopped || now < y.next)
+        continue;
+      // Over to the right a bit at a time, always steering at a point just ahead.
+      y.next = now + 0.4;
+      const Vector3 at = game::pos(y.car);
+      const float dx = at.x - y.from.x, dy = at.y - y.from.y;
+      const float over = dx * y.rx + dy * y.ry, along = dx * y.fx + dy * y.fy;
+      const float pace = yieldrules::pace(over, game::speed(y.car));
+      if (pace <= 0.f || now - y.since > 6.0)
+      {
+        y.stopped = true;
+        game::cruiseSpeed(y.driver, 0.f);
+        continue;
+      }
+      const float to = along + 7.f + pace;
+      game::driveTo(y.driver, y.car, game::vec(y.from.x + y.fx * to + y.rx * yieldrules::kOver, y.from.y + y.fy * to + y.ry * yieldrules::kOver, at.z),
+                    pace, (game::drive::kNormal | 0x3C) & ~(1 << 7), 1.f); // (not held by a red light: it's you they make room for)
+      continue;
+    }
+    const Yielding gone = y;
+    g_yielding.erase(g_yielding.begin() + long(i));
+    driveOn(gone);
+  }
+  if (!lights || !game::exists(mine))
+    return;
+  const std::vector<Vehicle> all = game::nearbyVehicles(75.f, 40);
+  for (const Vehicle& v : all)
+  {
+    if (g_yielding.size() >= 12)
+      return;
+    Ped driver;
+    if (!ambientCar(v, &driver) || yields(driver) || std::fabs(game::pos(v).z - game::pos(mine).z) > 5.f)
+      continue;
+    const yieldrules::Do what = yieldrules::wants(seenByYou(mine, v), speed, siren);
+    if (what == yieldrules::Do::Nothing || (what == yieldrules::Do::Aside && !roomRight(v, all)))
+      continue; // (nowhere to go: they drive on until there is)
+    const Vector3 at = game::pos(v), f = game::offset(v, 0.f, 1.f, 0.f), r = game::offset(v, 1.f, 0.f, 0.f);
+    Yielding y;
+    y.driver = driver, y.car = v, y.what = what, y.from = at, y.since = now;
+    y.fx = f.x - at.x, y.fy = f.y - at.y, y.rx = r.x - at.x, y.ry = r.y - at.y;
+    y.was = game::speed(v);
+    game::ignoreWorld(driver, true);
+    if (what != yieldrules::Do::Aside)
+      game::cruiseSpeed(driver, what == yieldrules::Do::Wait ? 0.f : 5.f);
+    g_yielding.push_back(y);
+    if (++g_yielded <= 5 || g_yielded % 25 == 0)
+      core::log("making way: %s, %.0f m off, %s (%s; %d so far)", game::ref(v).c_str(), game::distTo(v),
+                what == yieldrules::Do::Aside ? "pulls over" : what == yieldrules::Do::Slow ? "slows, coming the other way" : "waits, crossing",
+                siren ? "siren" : "lights", g_yielded);
+  }
+}
+
 // Speeders who see your police car, and everyone coming up on a stop or your parked cruiser.
 void calmTraffic(double now)
 {
@@ -144,7 +274,7 @@ void calmTraffic(double now)
   for (const Vehicle& v : game::nearbyVehicles(55.f, 32))
   {
     Ped driver;
-    if (!ambientCar(v, &driver))
+    if (!ambientCar(v, &driver) || yields(driver))
       continue;
     const float speed = game::speed(v);
     if (yield)
@@ -575,7 +705,8 @@ void startFlag(double now)
       game::turnToFace(p, me);
       g_flag.blip = game::blipAdd(game::pos(p), "blip_style_friendly", "blip_npc_target");
       radio::pedSay(p, "Officer! Officer, over here!", true);
-      core::notify(driving ? "Someone is trying to flag you down. Stop for them." : "Someone is trying to get your attention.");
+      if (driving)
+        core::notify("Stop for them.");
       return;
     }
 }
@@ -820,7 +951,6 @@ void tickCrash(double now)
     radio::say(core::fmt(g_crash.callers.empty() ? "All units, a crash alarm from a vehicle: two cars in %s."
                                                  : "All units, we're getting 911 calls: two-vehicle collision in %s.",
                          where.c_str()));
-    core::notify("911: collision in %s.", where.c_str());
     g_crash.blip = game::blipAdd(g_crash.at, "blip_style_heat_vehicle", "blip_car");
     town::incident(g_crash.at, 1.f);
     return;
@@ -849,6 +979,7 @@ void tick(double now)
   {
     s_fast = now + 0.2;
     carefulPullOver();
+    makeWay(now);
   }
   if (now < s_next)
     return;
@@ -869,6 +1000,10 @@ void clear()
     if (game::exists(e.driver) && game::inVehicle(e.driver))
       game::cruiseSpeed(e.driver, e.was);
   g_eased.clear();
+  for (const Yielding& y : g_yielding)
+    driveOn(y);
+  g_yielding.clear();
+  g_stoodSince = 0;
   g_careful = Ped{};
   g_carefulSpeed = -1.f;
   dropCorner(true);

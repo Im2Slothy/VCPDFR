@@ -379,7 +379,7 @@ void request()
   g_progressAt = core::now();
   g_best = 1e9f;
   radio::chirp();
-  core::notify("Dispatch: a K9 unit is on its way, %s out.", core::distance(game::distTo(g_car)).c_str());
+  core::notify("K9 unit: %s out.", core::distance(game::distTo(g_car)).c_str());
   say(core::fmt("Copy %s, K9 unit en route to your location.", radio::callsignSpoken().c_str()));
 }
 
@@ -396,7 +396,6 @@ void sniff()
   g_sniffDone = 0;
   g_sniffClock = core::now();
   g_next = 0;
-  core::notify("The handler walks the dog round the car.");
   say(core::fmt("%s, K9 is running the vehicle.", radio::callsignSpoken().c_str()));
 }
 
@@ -411,7 +410,6 @@ void track()
   g_stage = Stage::Tracking;
   g_until = core::now() + 75.0;
   g_next = 0;
-  core::notify("K9 released! The dog is after %s.", persona::name(r).c_str());
   say(core::fmt("%s, K9 has been deployed on the suspect.", radio::callsignSpoken().c_str()));
 }
 
@@ -573,7 +571,7 @@ void tick(double now)
       }
       g_stage = Stage::OnScene;
       g_next = now + 2.0;
-      core::notify("The K9 unit is here. Use the police menu to have the dog sniff a car or chase a suspect.");
+      core::notify("Police menu: have the dog sniff a car or chase a suspect.");
       say(core::fmt("%s, K9 unit on scene.", radio::callsignSpoken().c_str()));
     }
     else if (now - g_progressAt > 30.0 || now > g_until)

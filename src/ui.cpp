@@ -1002,7 +1002,8 @@ void nameplate(float x, float y, const Plate& p)
   const float lineW = nameW + (tagW > 0.f ? gap + tagW : 0.f);
   const float w = pad * 2.f + 0.003f + std::max(lineW, subW);
   const bool twoLines = !sub.empty() || !p.key.empty();
-  const float h = pad * 1.5f + nameSize * 1.08f + (twoLines ? subSize * 1.35f : 0.f);
+  // (The letters stand about 0.98 of their size below the top of their line, so the second line starts lower than that.)
+  const float h = pad * 1.2f + nameSize * (twoLines ? 1.34f : 1.2f) + (twoLines ? subSize * 1.3f : 0.f);
   const float pointerH = 0.010f * scale;
   const float left = x - w * 0.5f, top = y - pointerH - h;
   const float r = 0.007f * scale;
@@ -1023,21 +1024,21 @@ void nameplate(float x, float y, const Plate& p)
 
   // Name, then the tag as a rounded pill.
   const float tx = left + pad + 0.003f;
-  const float ny = top + pad * 0.7f;
+  const float ny = top + pad * 0.3f;
   drawTextFont(name.c_str(), tx, ny, nameSize, fade(kWhite, a), 0, 2);
   if (tagW > 0.f)
   {
-    const float px = tx + nameW + gap, ph = tagSize * 1.45f, py = ny + (nameSize - ph) * 0.5f + 0.0012f;
+    const float px = tx + nameW + gap, ph = tagSize * 1.45f, py = ny + nameSize * 0.64f - ph * 0.5f;
     rounded(px, py, tagW, ph, ph * 0.5f, fade(p.accent, a));
-    drawTextFont(tag.c_str(), px + tagW * 0.5f, py + (ph - tagSize) * 0.5f - 0.0004f, tagSize, fade(kInk, a), 1, 2);
+    drawTextFont(tag.c_str(), px + tagW * 0.5f, py + ph * 0.5f - tagSize * 0.61f, tagSize, fade(kInk, a), 1, 2);
   }
   // The line under: the button (its icon) and what's going on.
   if (twoLines)
   {
-    const float ly = ny + nameSize * 1.08f;
+    const float ly = ny + nameSize * 1.34f;
     float lx = tx;
     if (!p.key.empty())
-      lx += buttonIcons(p.key, lx, ly - subSize * 0.12f, keyH, a > 0.5f) + 0.005f;
+      lx += buttonIcons(p.key, lx, ly + subSize * 0.14f, keyH, a > 0.5f) + 0.005f;
     if (!sub.empty())
       drawTextFont(sub.c_str(), lx, ly, subSize, fade(0xB8C4D6FF, a), 0, 3);
   }

@@ -188,8 +188,10 @@ void left(const Ped& p); // they've gone: nobody to talk to any more
 // The suspects are dealt with, but there's someone to question or a scene to look over, and you haven't left (caserules.h).
 bool unfinished(double now);
 bool wayBack(Vector3* at); // there's more to do at the scene: where that is
+bool nothingLeft();        // the suspects are dealt with and everything's found out: only your code 4 is missing
+std::string nextStep();    // what to do next, for the status bar once the suspects are dealt with
 bool worked(); // you've taken a statement
-void debrief();
+void debrief(const char* how); // HOW it ended
 void clear();
 }
 
@@ -758,6 +760,7 @@ bool brawling(const Ped& p);
 void calmed(const Ped& p); // grabbed: no longer one
 // You're in a fist fight, hands empty: VCPDFR keeps off the buttons and shows no commands.
 bool fistfight();
+bool attacked(); // somebody without a gun goes for you (fistfight: that, or you started one)
 } // namespace scene
 
 // Light bar stages on the siren button: lights only, then siren, then off (lightbar.cpp, from Lightbar).

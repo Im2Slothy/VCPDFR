@@ -157,7 +157,7 @@ const char* trouble(const Hold& h)
       return b.what;
   if (h.you)
   {
-    if (scene::fistfight())
+    if (scene::attacked()) // (a push of your own is no fight)
       return "in a fight";
     if (game::armed(o) && ((game::has(kFreeAiming) && yes(vh::invoke<uint64_t>(kFreeAiming, game::playerId()))) ||
                            (game::has(kAimCam) && yes(vh::invoke<uint64_t>(kAimCam)))))
@@ -530,10 +530,38 @@ Ped by(const Ped& prisoner)
   return h ? h->officer : Ped{};
 }
 
+// You have someone in cuffs on your arm, or right in front of you, and nothing in your hands: no punch and no push, or one
+// wrong click knocked them away from you. Not while somebody goes for you.
+void handsToYourself()
+{
+  const Ped me = game::me();
+  if (!duty::on() || !game::exists(me) || game::inVehicle(me) || game::armed(me) || scene::attacked())
+    return;
+  bool close = busy(me);
+  if (!close)
+    for (const Ped& p : contacts::custody())
+      close = close || (game::exists(p) && !game::inVehicle(p) && game::distTo(p) < 2.2f);
+  if (!close)
+    return;
+  blockGameInput(VH_BLOCK_MOUSE);
+  static const std::vector<uint32_t> kBlows = [] {
+    std::vector<uint32_t> v;
+    for (const char* n : {"INPUT_ATTACK", "INPUT_MELEE_ATTACK", "INPUT_MELEE_ATTACK_LIGHT", "INPUT_MELEE_ATTACK_HEAVY", "INPUT_MELEE_COUNTER",
+                          "INPUT_MELEE_GRAPPLE", "INPUT_MELEE_GRAPPLE_ATTACK"})
+      v.push_back(core::joaat(n));
+    return v;
+  }();
+  constexpr uint64_t kDisable = 0xF863094301664992ull; // DISABLE_CONTROL_ACTION
+  if (game::has(kDisable))
+    for (uint32_t c : kBlows)
+      vh::invoke<void>(kDisable, int32_t(0), c, TRUE);
+}
+
 void tick(double now)
 {
   const float dt = float(std::max(0.0, std::min(0.1, now - g_last)));
   g_last = now;
+  handsToYourself();
   for (size_t i = 0; i < g_holds.size();)
   {
     const char* why = trouble(g_holds[i]);

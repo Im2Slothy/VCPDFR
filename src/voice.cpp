@@ -13,6 +13,7 @@
 #include "police.h"
 #include "codefour.h"
 #include "gemini.h"
+#include "meeting.h"
 #include "radio.h"
 #include "input.h"
 #include "hud.h"
@@ -273,6 +274,9 @@ struct PersonCmd
 const std::vector<PersonCmd>& personCmds()
 {
   static const std::vector<PersonCmd> k = {
+      {{"I'm listening", "tell me what happened", "go on I'm listening", "I hear you", "tell me about it", "what's wrong"}, {"Hear them out"}},
+      {{"let me explain", "I was doing my job", "I was just doing my job", "I'm sorry about what happened", "it wasn't personal"}, {"Explain yourself"}},
+      {{"back off", "back up", "step back", "that's close enough"}, {"Tell them to back off"}},
       {{"license and registration", "license registration and insurance", "license and insurance",
         "can I see your ID", "can I see some ID", "can I see your license", "can I see your driver's license",
         "let me see your license", "let me see your ID", "let me see some ID", "ID please", "ID", "I D",
@@ -1412,6 +1416,12 @@ bool rpReply(const std::string& said)
     words += t[i] == ' ' && t[i - 1] != ' ' ? 1 : 0;
   if (words < 2)
     return false;
+  if (!toRadio && meeting::spoken(g_talkingTo, said)) // (someone who came over to have it out with you: it counts)
+  {
+    hud::heard(said, true);
+    core::log("voice: said to %s, who came over to you", persona::name(g_talkingTo).c_str());
+    return true;
+  }
   auto has = [&](std::initializer_list<const char*> ks) {
     for (const char* k : ks)
       if (t.find(std::string(" ") + k + " ") != std::string::npos)

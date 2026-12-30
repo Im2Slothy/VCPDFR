@@ -196,7 +196,8 @@ void draw(double now)
       xy[n] = n % 2 ? Y(v) : X(v), ++n;
     drawPoly(xy, n / 2, c);
   };
-  auto text = [&](const std::string& s, float px, float py, float size, uint32_t c, int align) { drawText(s.c_str(), X(px), Y(py - size * 0.729f), size * k, c, align); };
+  // (PY is where the letters stand: Segoe UI's line starts 1.08 of its size above that.)
+  auto text = [&](const std::string& s, float px, float py, float size, uint32_t c, int align) { drawText(s.c_str(), X(px), Y(py - size * 1.08f), size * k, c, align); };
   auto bar = [&](float bx, float by, float bw, float bh, uint32_t c) { drawRect(X(bx), Y(by), bw * a * k, bh * k, c); };
   auto fit = [&](const std::string& s, float size, float room) { return std::min(size, size * room * a / std::max(0.001f, getTextWidth(s.c_str(), size))); };
   const bool blowing = g.stage == Stage::Blowing, read = g.stage == Stage::Read, over = g.bac >= breathrules::kLimit;
@@ -230,7 +231,7 @@ void draw(double now)
   box(0.080f, 0.088f, 0.176f, 0.142f, 0.010f, kRubber);
   box(0.086f, 0.094f, 0.164f, 0.104f, 0.005f, read && over ? 0xFF6A5AFF : read && g.bac > 0.f ? 0xFFC95AFF : 0x7BE36BFF);
   const std::string figures = core::fmt("%.3f", g.stage == Stage::Reading ? breathrules::shown(g.bac, float(now - g.at)) : g.bac);
-  text(g.stage == Stage::Reading || read ? (figures[0] == '0' ? figures.substr(1) : figures) : std::string(".---"), 0.168f, 0.160f, 0.0640f, kInk, 1);
+  text(g.stage == Stage::Reading || read ? (figures[0] == '0' ? figures.substr(1) : figures) : std::string(".---"), 0.168f, 0.1615f, 0.0560f, kInk, 1);
   text("%BAC", 0.092f, 0.108f, 0.0120f, kInk, 0);
   text(core::fmt("%d/%d", std::max(1, g.tries), breathrules::kTries), 0.244f, 0.108f, 0.0120f, kInk, 2);
   const std::string state = lang::tr(read                           ? (over ? "OVER THE LIMIT" : g.bac > 0.f ? "UNDER THE LIMIT" : "NO ALCOHOL")
@@ -254,7 +255,7 @@ void draw(double now)
   if (good)
     box(0.128f, 0.201f, 0.080f, 0.026f, 0.010f, 0x39E07F80);
   box(0.132f, 0.204f, 0.072f, 0.020f, 0.008f, good ? kGreen : 0x565D64FF);
-  text(lang::tr("SAMPLE"), 0.168f, 0.2185f, fit(lang::tr("SAMPLE"), 0.0105f, 0.064f), good ? kInk : 0xE8ECEFFF, 1);
+  text(lang::tr("SAMPLE"), 0.168f, 0.2178f, fit(lang::tr("SAMPLE"), 0.0105f, 0.064f), good ? kInk : 0xE8ECEFFF, 1);
 
   // What it says, beside it.
   const std::string say = lang::tr(read                                    ? (over ? "On file as evidence" : "On file")
@@ -266,8 +267,8 @@ void draw(double now)
                                                                            : "Too late");
   box(0.136f, 0.262f, 0.186f, read ? 0.072f : 0.036f, 0.010f, 0x0D1016E0);
   if (read)
-    text(g.name, 0.229f, 0.287f, fit(g.name, 0.0200f, 0.166f), kText, 1);
+    text(g.name, 0.229f, 0.291f, fit(g.name, 0.0200f, 0.166f), kText, 1);
   const uint32_t tint = good || (read && !over) ? kGreen : g.stage == Stage::Again || read ? kAmber : kText;
-  text(say, 0.229f, read ? 0.312f : 0.286f, fit(say, 0.0170f, 0.166f), read ? kDim : tint, 1);
+  text(say, 0.229f, read ? 0.317f : 0.286f, fit(say, 0.0170f, 0.166f), read ? kDim : tint, 1);
 }
 } // namespace breath

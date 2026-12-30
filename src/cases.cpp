@@ -89,7 +89,9 @@ struct Case
     Vector3 at{};
     bool back = false;
     double next = 0;
+    int blip = 0; // on your map for as long as they have something to tell you
   } postW, postB;
+  bool saidDone = false; // that there's nothing more here
 };
 Case g;
 int g_serial = 0;
@@ -120,6 +122,7 @@ std::string fillIn(std::string s)
   const std::pair<const char*, std::string> keys[] = {
       {"{A}", g.nameA.empty() ? std::string("The suspect") : g.nameA},
       {"{B}", g.nameB.empty() ? std::string("the other one") : g.nameB},
+      {"{John}", g.a.valid() && !persona::male(g.a) ? "Jane" : "John"}, // (the name they make up)
       {"{place}", callouts::placeName()}};
   for (const auto& k : keys)
     for (size_t at = s.find(k.first); at != std::string::npos; at = s.find(k.first, at + k.second.size()))
@@ -338,7 +341,7 @@ std::vector<std::string> leads(bool wrapping = false)
       out.push_back("Ask " + named(r) + " what else they know");
   }
   if (applies('S') && nextClue('S') >= 0)
-    out.push_back("Search the scene for clues");
+    out.push_back(game::dist2d(g.scene, game::pos(game::me())) > 20.f ? "Go back to the scene and search it for clues" : "Search the scene for clues");
   if (nextClue('a') >= 0 && reachable('A'))
     out.push_back("Check " + named('A') + (g.moving ? " and their car" : "'s hands and clothes"));
   if (applies('b') && nextClue('b') >= 0 && reachable('B'))
@@ -638,7 +641,7 @@ void searchScene()
     return core::notify("Not now: the scene isn't safe yet.");
   const float d = game::dist2d(game::pos(game::me()), g.scene);
   if (d > 20.f)
-    return core::notify("The scene is %s from you: go there first.", core::distance(d).c_str());
+    return core::notify("Go to the scene first (%s, marked on your map), then search it.", core::distance(d).c_str());
   if (nextClue('S') < 0)
     return core::notify("You've been over the scene already. Nothing more here.");
   game::scenario(game::me(), game::scene::kKneelInspectGround);
@@ -791,6 +794,15 @@ bool unfinished(double now)
     return false;
   float off = 0.f;
   const caserules::Left l = whatsLeft(&off);
+  if (!l.any())
+    off = game::dist2d(game::pos(game::me()), g.scene);
+  if (l.any())
+    g.saidDone = false;
+  else if (!g.saidDone)
+  {
+    g.saidDone = true;
+    core::log("case %s: nothing left to find out: open until your code 4", g.call.c_str());
+  }
   const Vehicle mine = game::myVehicle();
   const bool driving = game::exists(mine) && game::speed(mine) > 3.f;
   switch (caserules::step(g.linger, l, off, driving, now))
@@ -801,18 +813,54 @@ bool unfinished(double now)
     std::vector<std::string> lines = leads(true);
     if (lines.size() > 3)
       lines.resize(3);
-    hud::todo("Still open", "Code 4 to close", lines, 12.0);
+    if (lines.size() > 1) // (a single one is on the status card)
+      hud::todo("Still open", "Code 4 to close", lines, 12.0);
     core::log("case %s: the suspects are dealt with, still open: people %d, scene %d, suspect %d, %.0f m off", g.call.c_str(), l.people,
               l.scene, l.suspect, off);
     return true;
   }
   case caserules::Turn::Open: return true;
   case caserules::Turn::DroveOff:
-    core::log("case %s: you drove off, %.0f m away", g.call.c_str(), off);
+    core::log("case %s: you drove off, %.0f m away: still open", g.call.c_str(), off);
+    core::notify("Your call is still open: call Code 4 when you're done with it.");
+    return true;
+  case caserules::Turn::Forgotten:
+    core::log("case %s: nothing happened for a long time: closed", g.call.c_str());
+    core::notify("Nothing has happened on this call for ten minutes: dispatch closes it.");
     return false;
-  case caserules::Turn::Forgotten: core::log("case %s: nothing happened for a long time", g.call.c_str()); return false;
-  default: return false;
   }
+  return true;
+}
+
+std::string nextStep()
+{
+  if (!active())
+    return {};
+  const Vector3 me = game::pos(game::me());
+  auto with = [&](const char* what, const Ped& p) {
+    const float d = game::dist(game::pos(p), me);
+    return d < 4.f ? std::string(what) : std::string(what) + "  \xC2\xB7  " + core::distance(d);
+  };
+  if (applies('W') && there(g.witness) && moreToTell('W'))
+    return with("Talk to the witness", g.witness);
+  if (g.bVictim && applies('B') && !g.b.empty() && there(g.b.front()) && !game::inVehicle(g.b.front()) && moreToTell('B'))
+    return with("Talk to the victim", g.b.front());
+  if (applies('S') && nextClue('S') >= 0)
+  {
+    const float d = game::dist2d(g.scene, me);
+    if (d > 20.f)
+      return "Go to the scene, then search it  \xC2\xB7  " + core::distance(d);
+    return game::inVehicle(game::me()) ? "Get out and search the scene" : "Search the scene: look for the markers on the ground";
+  }
+  float off = 0.f;
+  if (whatsLeft(&off).suspect)
+    return "Question the suspect";
+  return "Nothing left to find: call Code 4 when you're done";
+}
+
+bool nothingLeft()
+{
+  return active() && g.saidDone;
 }
 
 bool wayBack(Vector3* at)
@@ -852,6 +900,16 @@ void tick(double now)
   {
     const Ped p = w.first;
     Case::Post& post = *w.second;
+    const bool tells = there(p) && !contacts::known(p) && !game::inVehicle(p) && moreToTell(p == g.witness ? 'W' : 'B');
+    if (tells && !post.blip)
+    {
+      post.blip = game::blipAdd(game::pos(p), "blip_style_friendly", "blip_npc_target");
+      game::blipColour(post.blip, {"color_green"});
+    }
+    else if (tells)
+      game::blipMove(post.blip, game::pos(p));
+    else if (post.blip)
+      game::blipRemove(post.blip);
     if (!there(p) || contacts::known(p) || game::inVehicle(p) || game::ragdoll(p) || backup::medicsWith(p))
       continue;
     const float d = game::distTo(p), off = game::dist2d(game::pos(p), post.at);
@@ -910,13 +968,15 @@ bool worked()
   return active() && (std::any_of(g.heard.begin(), g.heard.end(), [](char c) { return c != 0; }));
 }
 
-void debrief()
+void debrief(const char* how)
 {
   if (!active())
     return;
   int have = 0, all = 0;
   counts(&have, &all);
   std::vector<std::string> lines;
+  if (how && *how)
+    lines.push_back(std::string(how) + ".");
   lines.push_back(fillIn(g.story->truth));
   lines.push_back(core::fmt("You found out %d of %d things.", have, all));
   for (char r : {'A', 'B'})
@@ -935,6 +995,8 @@ void clear()
 {
   if (g.searchUntil != 0 && !game::inVehicle(game::me()))
     game::clearTasks(game::me(), false);
+  game::blipRemove(g.postW.blip);
+  game::blipRemove(g.postB.blip);
   g = Case{};
 }
 } // namespace cases

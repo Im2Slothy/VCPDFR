@@ -84,9 +84,9 @@ std::vector<Ped> drivers(float lo, float hi)
 
 void say(const char* title, const std::string& line)
 {
+  // (On screen it's the line under the status card, status(), for as long as it lasts.)
   radio::chirp();
-  ui::toast(title, {line}, 9.0);
-  core::log("patrol event: %s", line.c_str());
+  core::log("patrol event: %s: %s", title, line.c_str());
 }
 
 void end(const char* why)
@@ -428,8 +428,8 @@ void hurry(double seconds)
 
 bool status(std::string* what)
 {
-  static const char* const names[] = {"", "A speeding car nearby: pull it over", "A possible drunk driver nearby",
-                                      "A fight nearby: break it up", "A bag snatcher running", "A carjacking nearby"};
+  static const char* const names[] = {"", "A speeding car nearby: pull it over", "A car weaving across the lanes nearby, maybe drunk: pull it over",
+                                      "A fight nearby: break it up", "A bag snatcher running: chase them down", "A carjacking nearby: stop them"};
   if (g_ev.kind == Kind::None)
     return false;
   *what = names[int(g_ev.kind)];

@@ -197,8 +197,8 @@ void shocked(Watcher& w, double now)
   if (now - g_lastSaid > 20.0 && game::distTo(w.p) < 45.f)
   {
     g_lastSaid = now;
-    core::notify(w.role == Role::Film ? "Somebody is filming you. Talk to them, or do the right thing in front of them."
-                                      : "Somebody is calling Internal Affairs about what they saw.");
+    if (w.role == Role::Film) // (that they film, or report you, is over their head)
+      core::notify("Talk to them, or do the right thing in front of them.");
   }
 }
 
@@ -249,8 +249,6 @@ void filming(Watcher& w, double now)
     phone::use(w.p, phone::Use::Read);
     game::clearTasks(w.p, false);
     game::standStill(w.p, -1);
-    if (d < 60.f)
-      core::notify("They've stopped filming. They're sending the video to Internal Affairs.");
     return;
   }
   if (now >= w.sayAt && d < 20.f && !radio::asking())
@@ -380,7 +378,6 @@ void explain(const Ped& p)
                     return;
                   }
                   radio::pedSay(p, "Okay. Okay. I won't send it. Just look after them.", true);
-                  core::notify("They've put the phone away: they won't report you.");
                   w->about.clear();
                   done(*w, now);
                 });
@@ -441,7 +438,7 @@ void takePhone(const Ped& p)
     w->about.push_back(affairs::make(Kind::Phone, game::pos(p), ""));
     report(*w, false);
     radio::pedSay(p, "That's my phone! You can't do that! I'm going to report you for this!", true);
-    core::notify("The video is gone. They're going to report that you took their phone.");
+    core::notify("The video is gone.");
     // Whoever else is filming has it on theirs.
     for (Watcher& o : g_list)
       if (!(o.p == p) && o.stage == Stage::Filming && game::clearLos(o.p, p))

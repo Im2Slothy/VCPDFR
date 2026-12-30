@@ -51,6 +51,8 @@ constexpr float kStopped = 1.5f;    // m/s: you can open it
 constexpr float kDriving = 3.f;     // m/s: it closes
 constexpr float kTitleH = 0.046f, kStepsH = 0.052f, kTrailH = 0.036f, kFootH = 0.028f, kRowH = 0.0350f, kLineH = 0.0225f; // of a 0.70 high screen
 constexpr float kButtonH = 0.042f;
+// Segoe UI's letters stand low in their line: up by this much of their size, and they're in the middle of what they're on.
+constexpr float kLow = 0.224f;
 constexpr float kText = 0.0190f, kSide = 0.140f, kList = 0.60f; // the tabs' share of the width; the rows' of the rest
 constexpr size_t kLongest = 24;     // typed
 constexpr double kAfterGun = 0.8;   // seconds after you let go of it that the MDT comes back
@@ -1081,7 +1083,7 @@ void bootScreen(const Rect& r, double now)
 
 void titleBar(const Rect& r)
 {
-  const float k = g_k, h = kTitleH * k, y = r.y, size = 0.0170f * k, ty = y + (h - size) * 0.5f - 0.001f;
+  const float k = g_k, h = kTitleH * k, y = r.y, size = 0.0170f * k, ty = y + (h - size) * 0.5f - size * kLow;
   rect(r.x, y, r.w, h, kBar);
   // From the right: close, the shift's clock, your status when it's none of the buttons'.
   const std::string closing = lang::tr("Close");
@@ -1103,12 +1105,12 @@ void titleBar(const Rect& r)
     const std::string state = lang::tr(g_header.state);
     const float cs = 0.0150f * k, cw = measure(state, cs) + 0.014f, ch = 0.025f * k;
     rounded(right - cw, y + (h - ch) * 0.5f, cw, ch, 0.005f * k, g_header.color);
-    text(state, right - cw * 0.5f, y + (h - cs) * 0.5f - 0.001f, cs, 0x08101FFF, 1);
+    text(state, right - cw * 0.5f, y + (h - cs) * 0.5f - cs * kLow, cs, 0x08101FFF, 1);
     right -= cw + 0.012f;
   }
   const float x = r.x + 0.011f, ds = 0.0205f * k, cw = measure(g_header.callsign, size);
   const std::string dept = fit(lang::tr(g_header.department), ds, std::max(0.f, right - x - cw - 0.012f));
-  text(dept, x, y + (h - ds) * 0.5f - 0.001f, ds, kWhite);
+  text(dept, x, y + (h - ds) * 0.5f - ds * kLow, ds, kWhite);
   text(g_header.callsign, x + measure(dept, ds) + 0.012f, ty, size, kDim);
 }
 
@@ -1130,7 +1132,7 @@ void steps(const Rect& r)
     const uint32_t fill = s.on ? (s.name == "Busy" ? kAmber : kGreen) : s.ask ? kAmber : over ? kPick : s.press ? 0x26394AFF : 0x16212BFF;
     rounded(x, by, w, bh, 0.006f * k, fill);
     const uint32_t ink = fill == kAmber ? 0x201400FF : s.on || s.press ? kWhite : 0x71838FFF;
-    text(fit(lang::tr(s.ask ? "Take the call" : s.name), size, w - 0.010f), x + w * 0.5f, by + (bh - size) * 0.5f - 0.001f, size, ink, 1);
+    text(fit(lang::tr(s.ask ? "Take the call" : s.name), size, w - 0.010f), x + w * 0.5f, by + (bh - size) * 0.5f - size * kLow, size, ink, 1);
     if (s.press)
       hit(x, y, w, h, What::Step, i);
   }
@@ -1148,14 +1150,14 @@ void tabs(const Rect& r)
     if (on || overIt(What::Tab, i))
       rounded(r.x + 0.005f, y + 0.002f * k, w - 0.010f, h - 0.004f * k, 0.006f * k, on ? kPick : 0x182532FF);
     const float size = 0.0180f * k;
-    text(lang::tr(g_tabs[size_t(i)].name), r.x + 0.012f, y + (h - size) * 0.5f - 0.001f, size, on ? kWhite : 0xB9C7D1FF);
+    text(lang::tr(g_tabs[size_t(i)].name), r.x + 0.012f, y + (h - size) * 0.5f - size * kLow, size, on ? kWhite : 0xB9C7D1FF);
     const int n = g_tabs[size_t(i)].count ? g_tabs[size_t(i)].count() : 0;
     if (n > 0)
     {
       const std::string c = std::to_string(n);
       const float cs = 0.0140f * k, cw = std::max(0.022f * k / windowAspect(), measure(c, cs) + 0.008f), ch = 0.022f * k;
       rounded(r.x + w - 0.012f - cw, y + (h - ch) * 0.5f, cw, ch, ch * 0.5f, kRed);
-      text(c, r.x + w - 0.012f - cw * 0.5f, y + (h - cs) * 0.5f - 0.001f, cs, kWhite, 1);
+      text(c, r.x + w - 0.012f - cw * 0.5f, y + (h - cs) * 0.5f - cs * kLow, cs, kWhite, 1);
     }
     hit(r.x, y, w, h, What::Tab, i);
     y += h;
@@ -1165,7 +1167,7 @@ void tabs(const Rect& r)
 // The page's name after the ones it was opened from.
 void trail(const Rect& r, const ui::View& v, float x, float w, float y)
 {
-  const float k = g_k, h = kTrailH * k, size = 0.0180f * k, ty = y + (h - size) * 0.5f - 0.001f;
+  const float k = g_k, h = kTrailH * k, size = 0.0180f * k, ty = y + (h - size) * 0.5f - size * kLow;
   rect(x, y, w, h, kPane);
   float at = x + 0.010f;
   if (v.path.size() > 1)
@@ -1245,7 +1247,7 @@ void rows(const ui::View& v, float x, float w, float top, float room, double now
   {
     const ui::Item& it = items[size_t(i)];
     const Shown& s = shown[size_t(i)];
-    const float h = heights[size_t(i)], ty = y + (rowH - size) * 0.5f - 0.001f;
+    const float h = heights[size_t(i)], ty = y + (rowH - size) * 0.5f - size * kLow;
     const bool sel = i == v.sel;
     const bool button = it.select && !it.header && !it.text && !s.toggle && (s.value.empty() || s.link); // something to do, not something to read
     if (it.header)
@@ -1263,10 +1265,10 @@ void rows(const ui::View& v, float x, float w, float top, float room, double now
       // A box to type in: its name, what's in it, and a blinking line.
       const std::string name = lang::tr(it.label);
       const float lw = measure(name, size) + 0.010f, bx = x + 0.010f + lw, bw = w - 0.020f - lw, bh = h - 0.008f * k;
-      text(name, x + 0.010f, y + (h - size) * 0.5f - 0.001f, size, sel ? kWhite : kInk);
+      text(name, x + 0.010f, y + (h - size) * 0.5f - size * kLow, size, sel ? kWhite : kInk);
       rounded(bx, y + 0.004f * k, bw, bh, 0.006f * k, sel ? kAccent : 0x344755FF);
       rounded(bx + 0.0010f, y + 0.0058f * k, bw - 0.0020f, bh - 0.0036f * k, 0.005f * k, kField);
-      const float ts = size * 1.08f, by = y + (h - ts) * 0.5f - 0.001f;
+      const float ts = size * 1.08f, by = y + (h - ts) * 0.5f - ts * kLow;
       if (it.text->empty())
       {
         // How to get to typing, while you aren't.
@@ -1291,7 +1293,7 @@ void rows(const ui::View& v, float x, float w, float top, float room, double now
       if (sel)
         rounded(tx, y, 0.0028f, th, 0.003f * k, kAccent);
       const std::string state = lang::tr(c.state);
-      text(state, tx + tw - 0.008f, y + (th - ss) * 0.5f - 0.001f, ss, it.color ? it.color : kSoft, 2);
+      text(state, tx + tw - 0.008f, y + (th - ss) * 0.5f - ss * kLow, ss, it.color ? it.color : kSoft, 2);
       text(fit(lang::tr(c.item), 0.0195f * k, tw - 0.030f - measure(state, ss)), tx + 0.010f, y + 0.0085f * k, 0.0195f * k, kWhite);
       text(core::fmt(lang::tr("Bag %d").c_str(), c.number), tx + 0.010f, y + 0.0325f * k, 0.0158f * k, sel ? kSoft : kDim);
       hit(x, y, w, h, What::Row, i);
@@ -1314,7 +1316,7 @@ void rows(const ui::View& v, float x, float w, float top, float room, double now
       const bool on = s.value == "ON";
       const float pw = 0.034f, ph = 0.020f * k, py = y + (h - ph) * 0.5f, ps = 0.0125f * k;
       rounded(right - pw, py, pw, ph, ph * 0.5f, on ? kGreen : 0x33434FFF);
-      text(lang::tr(s.value), right - pw * 0.5f, py + (ph - ps) * 0.5f - 0.0005f, ps, on ? kWhite : kSoft, 1);
+      text(lang::tr(s.value), right - pw * 0.5f, py + (ph - ps) * 0.5f - ps * kLow, ps, on ? kWhite : kSoft, 1);
     }
     else if (s.link)
     {
@@ -1374,7 +1376,7 @@ void button(const std::string& s, float x, float y, float w, bool main, int row)
 {
   const float k = g_k, size = 0.0185f * k;
   rounded(x, y, w, kButtonH * k, 0.007f * k, main ? kAccent : overIt(What::Row, row) ? kPick : 0x223240FF);
-  text(fit(lang::tr(s), size, w - 0.010f), x + w * 0.5f, y + (kButtonH * k - size) * 0.5f - 0.001f, size, main ? kOnAccent : kWhite, 1);
+  text(fit(lang::tr(s), size, w - 0.010f), x + w * 0.5f, y + (kButtonH * k - size) * 0.5f - size * kLow, size, main ? kOnAccent : kWhite, 1);
   hit(x, y, w, kButtonH * k, What::Row, row);
 }
 
@@ -1388,10 +1390,10 @@ float verdict(const Card& c, float x, float y, float w)
   rounded(x, y, w, h, 0.007f * k, c.verdict == Card::Verdict::Stop ? kRed : dark ? kAmber : 0x24513DFF);
   const uint32_t ink = dark ? 0x201400FF : kWhite;
   const std::string word = fit(lang::tr(c.word), big, w - 0.022f);
-  text(word, x + 0.011f, y + (h - big) * 0.5f - 0.001f, big, ink, 0, 2);
+  text(word, x + 0.011f, y + (h - big) * 0.5f - big * 0.14f, big, ink, 0, 2);
   const float at = x + 0.011f + measure(word, big) + 0.014f, room = x + w - 0.010f - at;
   if (room > 0.03f)
-    text(fit(lang::tr(c.why), size, room), at, y + (h - size) * 0.5f, size, ink);
+    text(fit(lang::tr(c.why), size, room), at, y + (h - size) * 0.5f - size * kLow, size, ink);
   return y + h + 0.014f * k;
 }
 
@@ -1755,7 +1757,7 @@ void board(float x, float w, float y)
     const bool on = g_ky == row && g_kx >= from && g_kx < to;
     const float kx = left + keyW * float(from), kw = keyW * float(to - from), ky = y + 0.006f * k + h * float(row);
     rounded(kx + 0.0012f, ky + 0.002f * k, kw - 0.0024f, h - 0.004f * k, 0.006f * k, on ? kAccent : kButton);
-    text(label, kx + kw * 0.5f, ky + (h - size) * 0.5f - 0.001f, size, on ? kOnAccent : kInk, 1);
+    text(label, kx + kw * 0.5f, ky + (h - size) * 0.5f - size * kLow, size, on ? kOnAccent : kInk, 1);
     hit(kx, ky, kw, h, What::Key, row * 10 + from);
   };
   for (int row = 0; row < 4; ++row)
@@ -1801,8 +1803,8 @@ void foot(const Rect& r, const ui::View& v, float x, float w)
     if (at + kw + 0.004f + ew > x + w - 0.006f)
       break;
     rounded(at, y + 0.005f * k, kw, h - 0.010f * k, 0.004f * k, 0x26343FFF);
-    text(e.first, at + kw * 0.5f, y + (h - size) * 0.5f - 0.001f, size, kInk, 1);
-    text(e.second, at + kw + 0.004f, y + (h - size) * 0.5f - 0.001f, size, kSoft);
+    text(e.first, at + kw * 0.5f, y + (h - size) * 0.5f - size * kLow, size, kInk, 1);
+    text(e.second, at + kw + 0.004f, y + (h - size) * 0.5f - size * kLow, size, kSoft);
     at += kw + 0.004f + ew + 0.014f;
   }
 }

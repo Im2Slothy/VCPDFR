@@ -13,6 +13,7 @@
 //    map); drivers wait until you open the road again or walk well away.
 #include "api.h"
 #include "calmrules.h"
+#include "escort.h"
 #include "evidence.h"
 #include "outofit.h"
 #include "police.h"
@@ -72,6 +73,15 @@ struct Stranger
   double calmUntil = 0; // they take no notice of the world until then (0: given back)
 };
 std::vector<Stranger> g_strangers;
+// A driver who was bumped by you or came after you: kept calm until then.
+struct Driver
+{
+  Ped ped;
+  double next = 0, until = 0;
+  int tries = 0;
+};
+std::vector<Driver> g_drivers;
+double g_atYouUntil = -1e9; // somebody without a gun goes for you
 double g_realFight = -1e9; // you really went for one of them: they may defend themselves
 constexpr double kDefend = 15.0;
 
@@ -381,12 +391,60 @@ bool talkDown(const Ped& p, bool struck, double now)
   return true;
 }
 
+// The drivers around you. The game has them ram whoever bumps into them, for minutes: on duty they drive on instead, from
+// the moment you touch their car. Not someone you're after or dealing with, nor anybody a call or VCPDFR made.
+void driversTick(double now)
+{
+  g_drivers.erase(std::remove_if(g_drivers.begin(), g_drivers.end(),
+                                 [&](const Driver& d) {
+                                   const bool over = !game::exists(d.ped) || game::dead(d.ped);
+                                   if (!over && now > d.until && !contacts::known(d.ped) && !game::claimed(d.ped))
+                                     game::ignoreWorld(d.ped, false);
+                                   return over || now > d.until;
+                                 }),
+                  g_drivers.end());
+  if (!g_calm)
+    return;
+  const Vehicle mine = game::myVehicle();
+  const Ped me = game::me();
+  for (const Vehicle& v : game::nearbyVehicles(45.f, 24))
+  {
+    if (!game::exists(v) || v == mine || game::claimed(v))
+      continue;
+    const Ped p = game::driverOf(v);
+    if (!game::exists(p) || game::dead(p) || game::isPlayer(p) || !game::isHuman(p) || game::isCop(p) || game::armed(p) || game::claimed(p) ||
+        game::storyPed(p) || contacts::known(p) || pursuit::involves(p) || pursuit::lost(p))
+      continue;
+    const bool after = yesB(vh::invoke<uint64_t>(kInCombatWith, p, me)) ||
+                       (game::has(kAnswering) && yesB(vh::invoke<uint64_t>(kAnswering, p, me)));
+    auto it = std::find_if(g_drivers.begin(), g_drivers.end(), [&](const Driver& d) { return d.ped == p; });
+    const bool touched = it == g_drivers.end() && game::has(kDamagedBy) && game::exists(mine) && game::damagedBy(v, mine);
+    if (!after && !touched)
+      continue;
+    if (it == g_drivers.end())
+      it = g_drivers.insert(g_drivers.end(), Driver{p});
+    if (now < it->next)
+      continue;
+    it->next = now + 2.0;
+    it->until = now + 60.0;
+    if (++it->tries > 6)
+      continue;
+    if (after)
+      game::clearTasks(p, false);
+    game::ignoreWorld(p, true);
+    game::driveWander(p, v, 12.f, game::drive::kNormal);
+    core::log("calm: the driver %s %s, %.0f m off: they drive on (try %d)", game::ref(p).c_str(),
+              after ? "goes for you" : "was bumped by you", game::distTo(p), it->tries);
+  }
+}
+
 void brawlTick(double now)
 {
   if (now < g_nextBrawl || !game::has(kInCombatWith))
     return;
   g_nextBrawl = now + 0.25;
   strangersTick(now, false);
+  driversTick(now);
   g_brawlers.erase(std::remove_if(g_brawlers.begin(), g_brawlers.end(),
                                   [now](const Attacker& a) {
                                     return !game::exists(a.ped) || game::dead(a.ped) || contacts::inCustody(a.ped) ||
@@ -442,7 +500,10 @@ void brawlTick(double now)
     }
   }
   const bool melee = game::has(0xE152AEA6B1DF64D3ull) && PED::IS_PED_IN_MELEE_COMBAT(me) != FALSE;
-  if (!game::armed(me) && !game::inVehicle(me) && !game::dead(me) && (atYou || melee))
+  if (atYou)
+    g_atYouUntil = now + 4.0;
+  // (With someone in cuffs on your arm, a push of your own is no fight.)
+  if (!game::armed(me) && !game::inVehicle(me) && !game::dead(me) && (atYou || (melee && !escort::busy(me))))
   {
     if (now >= g_fistsUntil)
     {
@@ -485,6 +546,11 @@ bool fistfight()
   return core::now() < g_fistsUntil && !game::armed(game::me());
 }
 
+bool attacked()
+{
+  return core::now() < g_atYouUntil;
+}
+
 std::vector<Ped> attackers()
 {
   std::vector<Ped> out;
@@ -522,9 +588,8 @@ void shotsFired()
   api::emit("lpdfr.shots_fired", core::fmt("{\"district\":%s}", api::json(where).c_str()));
   callouts::set1099();
   const int freeUnits = backup::freeUnits();
-  core::notify(freeUnits > 1    ? "Shots fired! Dispatch is sending Code 3 units to you."
-               : freeUnits == 1 ? "Shots fired! Dispatch is sending a Code 3 unit to you."
-                                : "Shots fired! Dispatch knows; every unit there is has already been sent to you.");
+  if (freeUnits < 1)
+    core::notify("Every unit there is has already been sent to you.");
   radio::call("Shots fired, shots fired! Officer needs assistance!", nullptr, true, true);
   radio::say(core::fmt("All units, shots fired! %s is ten ninety nine, officer needs assistance in %s!",
                        radio::callsignSpoken().c_str(), where.c_str()));
@@ -676,6 +741,11 @@ void clear()
   g_attackers.clear();
   g_brawlers.clear();
   strangersTick(0, true);
+  for (const Driver& d : g_drivers)
+    if (game::exists(d.ped) && !game::dead(d.ped) && !contacts::known(d.ped) && !game::claimed(d.ped))
+      game::ignoreWorld(d.ped, false);
+  g_drivers.clear();
+  g_atYouUntil = -1e9;
   g_watch.clear();
   g_offerUntil = g_lastAttackerShot = -1e9;
   g_lastHealth = g_brawlHealth = -1;

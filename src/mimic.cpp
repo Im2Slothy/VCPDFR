@@ -498,6 +498,8 @@ std::string hudLine()
     return {};
   if (g.lining)
     return "They pull out in front of you: wait until they're lined up";
-  return core::fmt("They copy your car. Press %s when they stand right", input::prompt(input::Action::Traffic).c_str());
+  // (The key is in the prompt, main.cpp, unless those are off.)
+  return duty::showPrompts ? std::string("They copy your car: stop them when they stand right")
+                           : core::fmt("They copy your car. Press %s when they stand right", input::prompt(input::Action::Traffic).c_str());
 }
 } // namespace mimic

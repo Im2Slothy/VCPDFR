@@ -40,6 +40,7 @@ Edit the file while the game is closed (or use `vcpdfr reload`). `1` is on, `0` 
 | `career_dismissal` | `1` | On a final warning the board can end your career, and it starts over. `0`: you're demoted at worst. |
 | `career_unlocks` | `1` | In career mode, equipment and special units open up with your record, cars with your rank. `0`: everything from the start. |
 | `smart_traffic` | `1` | Pulled-over drivers avoid other cars; traffic slows at your stops. |
+| `traffic_yields` | `1` | Traffic makes way for your lights and siren. |
 | `police_presence` | `1` | Speeders slow for your car; corner deals break up. Not for an undercover car with its lights off. |
 | `rolling_backup_chance` | `30` | Percent of traffic stops another car checks on. `0`: never. |
 | `suspects_run` | `1` | Stopped people with a warrant, a stolen car and the like sometimes run, drive off or fight. `0`: they go along with it. |

@@ -724,7 +724,6 @@ void make(int gen, Vector3 at, float heading)
   core::log("coroner: van made in %.0f ms, %.0f m away, %s; gurney %s", (now - t0) * 1000.0, game::distTo(v),
             plain ? "the plain white one" : "NOT made plain (the game has no presets here)",
             game::exists(gurney) ? "aboard" : "MISSING");
-  core::notify("Dispatch: the coroner is on the way.");
   radio::say(core::fmt("Copy medic unit, coroner is en route to %s.", radio::district(g_goal).c_str()));
 }
 

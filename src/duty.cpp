@@ -749,8 +749,6 @@ void set(bool want)
     game::storyPaused(true);
     if (g_department.empty())
       g_department = jurisdiction();
-    core::notify("Dispatch: %s, %s is 10-8, in service. Stay safe out there.", shortName(g_department).c_str(),
-                 radio::callsign().c_str());
     radio::call("show me ten eight.");
     radio::say(core::fmt("Copy %s, ten eight, in service in %s.", radio::callsignSpoken().c_str(),
                          radio::district(game::pos(game::me())).c_str()));

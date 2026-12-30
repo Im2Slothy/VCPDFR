@@ -348,7 +348,7 @@ void spikesAhead()
   makeOfficer(game::offset(car, 2.5f, -1.f, 0.f), h + 90.f, false);
   addStrip(at, h, 150.0);
   radio::chirp();
-  core::notify("Spike strip going down %s ahead of the suspect (yellow on the map).",
+  core::notify("Spikes %s ahead of the suspect (yellow on the map).",
                core::distance(game::dist2d(at, game::pos(v))).c_str());
   radio::say(core::fmt("%s, unit is deploying spikes ahead of the suspect in %s.", radio::callsignSpoken().c_str(),
                        radio::district(at).c_str()));
@@ -388,7 +388,7 @@ void requestPit()
   // A bump from before doesn't count as the PIT.
   if (game::has(kClearDamage))
     ENTITY::CLEAR_ENTITY_LAST_DAMAGE_ENTITY(v);
-  core::notify("Dispatch: PIT authorized. Match their speed and nudge a rear corner of their car.");
+  core::notify("Match their speed and nudge a rear corner of their car.");
   radio::say(core::fmt("%s, PIT is authorized, use caution.", radio::callsignSpoken().c_str()));
 }
 
@@ -500,7 +500,6 @@ void tick(double now)
         {
           burst(v);
           s.until = now; // used up
-          core::notify("Spikes hit! The suspect's tyres are shredded.");
           radio::call("good hit on the spikes, suspect's on the rims!", nullptr, true);
           core::log("tactics: spikes hit %s", game::ref(v).c_str());
           break;
@@ -534,7 +533,6 @@ void tick(double now)
         ENTITY::SET_ENTITY_ANGULAR_VELOCITY(v, game::vec(0.f, 0.f, spin));
         if (game::has(kEngineHealth))
           VEHICLE::SET_VEHICLE_ENGINE_HEALTH(v, 0.15f); // 0..1 in this build (200 meant "like new")
-        core::notify("PIT! The suspect's car spins out.");
         radio::call("PIT successful!", nullptr, true);
         core::log("tactics: PIT on %s: you were %.1f m to its %s, %.1f m behind its middle; spin %.1f (below 0: "
                   "clockwise)",

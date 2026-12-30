@@ -869,7 +869,8 @@ const char* holdReason()
     return "you're 10-6";
   if (g_1099)
     return "you're 10-99";
-  if (contacts::custodyCount() > 0)
+  // (Whoever a transport has, or is coming for, is off your hands.)
+  if (contacts::custodyCount() > 0 && !transport::allTaken())
     return "you have someone in custody";
   // A traffic stop or someone detained: dispatch waits until you've let them go (or arrested them and booked
   // them), then a minute more.
@@ -981,8 +982,9 @@ Call g;
 bool engaged()
 {
   std::string crime;
-  return g.state != State::None || pursuit::active() || contacts::stoppedCount() > 0 || contacts::custodyCount() > 0 ||
-         ambient::status(&crime) || transport::busy() || g_1099;
+  return g.state != State::None || pursuit::active() || contacts::stoppedCount() > 0 ||
+         (contacts::custodyCount() > 0 && !transport::allTaken()) || ambient::status(&crime) ||
+         (transport::busy() && !transport::allTaken()) || g_1099;
 }
 double g_nextOffer = 0;
 void giveStory(bool moving);
@@ -2063,7 +2065,8 @@ void searchTick(double now)
     g.described = true;
     const std::string words = lookFor(p, false);
     g.details += core::fmt(" Look for: %s.", words.c_str());
-    core::notify("Dispatch: look for %s.", lookwords::withArticle(words).c_str());
+    if (car) // (the plate, to read; the radio card has the rest)
+      core::notify("Look for: %s.", words.c_str());
     radio::say(core::fmt("%s, the caller describes %s.", radio::callsignSpoken().c_str(),
                          lookwords::withArticle(lookFor(p, true)).c_str()));
   }
@@ -2106,10 +2109,7 @@ bool offerIndex(int index)
   g.fired.assign(d.events.size(), 0);
   const Vector3 at = focus();
   const std::string where = radio::district(at);
-  core::notify("Dispatch: %s %s, %s %s of you%s. %s to respond.", g.title.c_str(),
-               (g.place.empty() ? "in " + where : "at " + g.place + " in " + where).c_str(),
-               core::distance(focusDistance()).c_str(), compass(game::pos(game::me()), at), d.code == 3 ? ", Code 3" : "",
-               input::prompt(input::Action::Radio).c_str());
+  // (On screen it's on the status card, with the key to take it: no second message under it.)
   radio::sfx(radio::Sfx::Alert);
   const std::string atText = g.place.empty() ? "in " + where : "at " + g.place + ", " + where;
   // "report of an armed robbery", not "a Armed robbery".
@@ -2325,15 +2325,15 @@ void showWayBack()
   {
     g.sceneBlip = game::blipAdd(at, "blip_style_friendly", "blip_npc_target");
     game::blipColour(g.sceneBlip, {"color_green"});
-    if (d > 120.f && !g.routedBack && !game::exists(game::myVehicle()))
-    {
-      g.routedBack = g_waypoint = true;
-      g_waypointAt = at;
-      game::setWaypoint(at);
-    }
     core::log("callout: the scene is %.0f m off: marked", d);
   }
-  else if (!back || d < 18.f)
+  if (back && d > 120.f && !g.routedBack && (!game::exists(game::myVehicle()) || contacts::custodyCount() == 0))
+  {
+    g.routedBack = g_waypoint = true;
+    g_waypointAt = at;
+    game::setWaypoint(at);
+  }
+  if (!back || d < 18.f)
   {
     game::blipRemove(g.sceneBlip);
     if (g.routedBack)
@@ -2532,7 +2532,7 @@ void apply(const Event& e)
   case Action::VictimFlee:
     if (game::exists(g.victim) && !game::dead(g.victim) && !game::isCop(g.victim))
     {
-      cases::left(g.victim);
+      // (Only out of harm's way: once it's quiet they come back to tell you, cases::tick.)
       game::ignoreWorld(g.victim, true);
       game::fleeFrom(g.victim, t >= 0 ? game::pos(g.suspects[size_t(t)].ped) : game::pos(game::me()));
     }
@@ -3253,7 +3253,7 @@ void tick(double now)
     {
       g_clearAt = now;
       if (g.state == State::EnRoute || g.state == State::OnScene || pursuit::active() || contacts::stoppedCount() > 0 ||
-          contacts::custodyCount() > 0)
+          (contacts::custodyCount() > 0 && !transport::allTaken()))
         g_owe108 = true;
     }
     else if (g_owe108 && !g_busy && now - g_clearAt >= 60.0)
@@ -4078,7 +4078,7 @@ void fireJob(double now)
     if (!g.saidOut)
     {
       g.saidOut = true;
-      core::notify("The fire is out. See to anything left, then reopen the road.");
+      core::notify("See to anything left here, then reopen the road.");
     }
   }
   const bool open = !g.roadShut || !scene::trafficStopped();
@@ -4280,10 +4280,15 @@ bool spawnActors()
   {
     const Vector3 at = game::pos(g.suspects[0].ped);
     const float a = core::randFloat(0.f, 6.283f), r = d.armed >= 50 ? 24.f : 9.f;
-    Vector3 spot;
-    if (fleet::footSpot(game::vec(at.x + std::cos(a) * r, at.y + std::sin(a) * r, at.z), &spot) &&
-        game::dist(spot, at) > 5.f && game::dist(spot, at) < 45.f && std::fabs(spot.z - at.z) < 4.f)
-      g.witness = spawnKey(anyOf(g.pedModels), spot, core::randFloat(0.f, 360.f));
+    // (Round them until there's a place to stand: with one try there was nobody to ask on many a call.)
+    for (int k = 0; k < 8 && !game::exists(g.witness); ++k)
+    {
+      const float w = a + float(k) * 2.4f, far_ = r + float(k) * 1.5f;
+      Vector3 spot;
+      if (fleet::footSpot(game::vec(at.x + std::cos(w) * far_, at.y + std::sin(w) * far_, at.z), &spot) &&
+          game::dist(spot, at) > 5.f && game::dist(spot, at) < 45.f && std::fabs(spot.z - at.z) < 4.f)
+        g.witness = spawnKey(anyOf(g.pedModels), spot, core::randFloat(0.f, 360.f));
+    }
     if (game::exists(g.witness))
     {
       game::keep(g.witness);
@@ -4297,7 +4302,8 @@ bool spawnActors()
   prepare(g, d);
   giveStory(moving);
   startScene();
-  core::log("callout scene: %d people made at the scene", int(g.suspects.size()));
+  core::log("callout scene: %d suspect(s) made, victim %s, witness %s", int(g.suspects.size()), game::exists(g.victim) ? "yes" : "no",
+            game::exists(g.witness) ? "yes" : "no");
   return true;
 }
 }
@@ -4325,7 +4331,7 @@ void accept()
     g.sceneBlip = game::blipAdd(g.scene, "blip_style_heat_vehicle", "blip_npc_target");
   else if (!g.atScene)
     startScene();
-  core::notify("Responding%s: %s. %s", d.code == 3 ? " Code 3" : "", g.title.c_str(), g.details.c_str());
+  core::notify("%s", g.details.c_str()); // (what it is and where stands on the status card)
   g_waypointAt = focus();
   game::setWaypoint(g_waypointAt);
   g_waypoint = true;
@@ -4342,8 +4348,7 @@ void decline()
 {
   if (g.state != State::Pending)
     return;
-  core::notify("Dispatch: understood, call reassigned.");
-  radio::say("Copy, call reassigned.");
+  radio::say("Copy, call reassigned.", true);
   releaseAll();
   scheduleNext(core::now());
 }
@@ -4367,7 +4372,9 @@ void finish(const char* how)
                          strcmp(how, "Burned out") == 0;
   const bool counted = (g.state == State::EnRoute || g.state == State::OnScene) && !unhandled;
   g_endHow = how;
-  core::notify("Callout over (%s): %s.", g.title.c_str(), how);
+  const bool report = counted && (g.state == State::OnScene || cases::worked()) && cases::active();
+  if (!report) // (the report has it)
+    core::notify("Callout over (%s): %s.", g.title.c_str(), how);
   if (counted)
   {
     radio::call("code four, I'm clear.");
@@ -4377,8 +4384,8 @@ void finish(const char* how)
     radio::say(core::fmt("%s, disregard, that call is closed.", radio::callsignSpoken().c_str()));
   if (counted && strcmp(how, "Code 4") != 0)
     duty::countCallout();
-  if (counted && (g.state == State::OnScene || cases::worked()))
-    cases::debrief();
+  if (report)
+    cases::debrief(how);
   releaseAll();
   scheduleNext(core::now());
 }
@@ -4480,15 +4487,13 @@ void setBusy(bool busy)
   g_busy = busy;
   if (busy)
   {
-    core::notify("10-6: you're busy. Dispatch holds your calls until you go 10-8.");
     radio::call("show me ten six.");
-    radio::say(core::fmt("Copy %s, ten six.", radio::callsignSpoken().c_str()));
+    radio::say(core::fmt("Copy %s, ten six.", radio::callsignSpoken().c_str()), true);
   }
   else
   {
-    core::notify("10-8: back in service. Calls resume.");
     radio::call("show me ten eight.");
-    radio::say(core::fmt("Copy %s, ten eight, back in service.", radio::callsignSpoken().c_str()));
+    radio::say(core::fmt("Copy %s, ten eight, back in service.", radio::callsignSpoken().c_str()), true);
     scheduleNext(core::now());
   }
 }
@@ -4526,7 +4531,6 @@ void clear1099()
   g_1099 = false;
   g_clearAt = core::now() - 60.0; // you said you're clear: no minute's wait on top
   g_owe108 = false;
-  core::notify("10-8: back in service after the 10-99.");
   radio::call("ten eight, scene is code four.");
   radio::say(core::fmt("Copy %s, ten eight, back in service.", radio::callsignSpoken().c_str()), true);
 }
@@ -4687,6 +4691,8 @@ int status(std::string* title, float* distance, std::string* where, bool* code3)
   *title = g.title;
   *distance = focusDistance();
   *where = radio::district(focus());
+  if (g.state == State::Pending) // (all you decide by: where it is, and which way)
+    *where = (g.place.empty() ? std::string() : g.place + ", ") + *where + ", " + compass(game::pos(game::me()), focus());
   *code3 = def().code == 3;
   return g.state == State::Pending ? 1 : g.state == State::OnScene ? 3 : 2;
 }

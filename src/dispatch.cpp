@@ -139,7 +139,7 @@ void advance(Incident& i, double now)
   case Stage::NeedsHelp:
     radio::unit(i.unit, core::fmt("%s, I need another unit at %s, now!", i.unit.c_str(), i.place.c_str()));
     radio::say(core::fmt("All units, officer needs assistance at %s, %s.", i.place.c_str(), where.c_str()));
-    core::notify("%s needs help at %s. Radio menu > Respond.", i.unit.c_str(), i.place.c_str());
+    core::notify("Help %s: radio menu > Respond.", i.unit.c_str());
     i.blip = game::blipAdd(i.at, "blip_style_enemy", nullptr);
     break;
   case Stage::Pursuit:
@@ -148,7 +148,7 @@ void advance(Incident& i, double now)
     i.to = to ? game::vec(to->x, to->y, to->z) : i.at;
     radio::unit(i.unit, core::fmt("%s, I'm in pursuit from %s!", i.unit.c_str(), i.place.c_str()));
     radio::say(core::fmt("All units, %s is in pursuit in %s. Any unit able to join?", i.unit.c_str(), where.c_str()));
-    core::notify("%s is in a pursuit. Radio menu > Respond to join.", i.unit.c_str());
+    core::notify("Join %s: radio menu > Respond.", i.unit.c_str());
     i.blip = game::blipAdd(i.at, "blip_style_enemy", "blip_car");
     i.report = now + 25.0;
     break;

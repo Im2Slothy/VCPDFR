@@ -302,7 +302,7 @@ std::string whereIs(const Vehicle& v)
 struct Seen
 {
   Vehicle car;
-  std::string plate;
+  std::string plate, look;
   float distance = 0.f;
 };
 const std::vector<Seen>& carsAround()
@@ -317,10 +317,12 @@ const std::vector<Seen>& carsAround()
   const Vehicle mine = game::vehicleOf(game::me());
   for (const Vehicle& v : game::nearbyVehicles(60.f, 40))
     if (game::exists(v) && v != mine && !lightbar::policeCar(v))
-      s_cars.push_back({v, contacts::plateOf(v), game::distTo(v)});
+      s_cars.push_back({v, contacts::plateOf(v), "", game::distTo(v)});
   std::sort(s_cars.begin(), s_cars.end(), [](const Seen& a, const Seen& b) { return a.distance < b.distance; });
   if (s_cars.size() > 14)
     s_cars.resize(14);
+  for (Seen& s : s_cars)
+    s.look = carlook::describe(s.car);
   return s_cars;
 }
 
@@ -384,7 +386,9 @@ void plates(ui::Items& items)
     std::string value, about;
     bool flagged = false;
     const bool run = records::car(v, &value, &about, &flagged) || platereader::known(v, &value, &about, &flagged);
-    ui::Item it = ui::action(s.plate.empty() ? "No plate" : s.plate, run ? about : "Select it to run the plate: its owner, registration, insurance, and whether it's stolen.",
+    // (What it is beside its plate: that's what you look for on the street.)
+    const std::string &look = s.look, plate = s.plate.empty() ? std::string("No plate") : s.plate;
+    ui::Item it = ui::action(look.empty() ? plate : plate + "  \xC2\xB7  " + look, run ? about : "Select it to run the plate: its owner, registration, insurance, and whether it's stolen.",
                              [v, run] {
                                if (!run)
                                  contacts::runPlateOnScreen(v);

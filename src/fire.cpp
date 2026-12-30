@@ -324,7 +324,6 @@ void call()
   });
   radio::say(core::fmt("Copy %s, fire department is responding to %s.", radio::callsignSpoken().c_str(),
                        radio::district(at).c_str()));
-  core::notify("Fire department responding.");
 }
 
 void leave(double now)
@@ -478,7 +477,6 @@ void truckTick(double now)
         endFire();
       }
       radio::unit("Fire unit", "Fire is out. We're clearing.");
-      core::notify("The fire is out.");
       for (const Ped& p : g_crew)
         game::clearTasks(p, false);
       for (size_t i = 1; i < g_crew.size(); ++i)

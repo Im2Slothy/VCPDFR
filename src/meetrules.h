@@ -105,7 +105,9 @@ struct Talk
   int listened = 0, explained = 0, ordered = 0;
   bool aimed = false;
   double away = 0; // for how long you've been out of reach
+  double heard = 0; // for so long yet what you said keeps them from getting hotter
 };
+constexpr double kHeard = 12.0;
 
 inline Talk begin(const Who& w, Act act, bool hostile)
 {
@@ -143,6 +145,11 @@ inline Turn wait(Talk& t, float dt, float d, int officers)
     return t.heat <= 20.f ? Turn::Leaves : Turn::On;
   }
   t.away = 0;
+  if (t.heard > 0)
+  {
+    t.heard -= dt;
+    return stands(t);
+  }
   // Nobody answers them: hotter by the second. Another uniform beside you slows that down.
   t.heat = held(t.heat + dt * (0.5f + float(t.temper) * 0.012f) * (officers > 0 ? 0.4f : 1.f));
   return stands(t);
@@ -156,7 +163,14 @@ inline Turn say(Talk& t, Say what, int officers, float r)
   case Say::Listen:
   {
     static constexpr float kHelps[] = {-24.f, -14.f, -5.f, 2.f};
+    const bool first = t.listened == 0;
     t.heat = held(t.heat + kHelps[std::min(3, t.listened++)] * (t.temper > 75 ? 0.7f : 1.f));
+    if (first && t.explained > 0)
+      t.heat = held(t.heat - 14.f); // (the other way round counts as much)
+    t.heard = kHeard;
+    // You've told them, and heard all of it: only the hottest have anything left to fight about.
+    if (t.explained > 0 && t.listened >= 2 && !(t.temper >= 85 && t.sore >= 80))
+      t.heat = std::min(t.heat, 18.f);
     break;
   }
   case Say::Explain:
@@ -164,6 +178,9 @@ inline Turn say(Talk& t, Say what, int officers, float r)
     // Having heard them out first counts for a lot; excuses for what you had no reason for don't.
     const float well = (t.deserved ? 24.f : 12.f) + (t.listened > 0 ? 14.f : 0.f) - (t.sore >= 80 ? 10.f : 0.f);
     t.heat = held(t.heat - (t.explained++ == 0 ? well : -4.f));
+    t.heard = kHeard;
+    if (t.listened >= 2 && !(t.temper >= 85 && t.sore >= 80))
+      t.heat = std::min(t.heat, 18.f);
     break;
   }
   case Say::Back:

@@ -366,8 +366,8 @@ std::vector<Question> forPed(const Ped& p, bool stopped, bool custody, const Veh
                          "I'm guessing I missed a stop sign?", "No idea. Everything okay?"},
                         30));
     add("License and registration, please.",
-        r.license == "None" ? uh(one({"I... left my license at home.", "I don't have it on me.",
-                                      "I'm between licenses right now."},
+        r.license == "None" ? uh(one({"I... don't have a license. This is my ID card.", "No license. I've got my ID, here.",
+                                      "I'm between licenses right now. Here's my ID."},
                                      31),
                                  true)
         : r.license == "Suspended" ? uh(one({"Here. It, uh, might have an issue.", "Here. There was a thing with the DMV."}, 31),

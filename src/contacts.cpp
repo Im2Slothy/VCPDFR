@@ -134,6 +134,7 @@ struct Contact
 };
 std::vector<Contact> g_list;
 bool g_quietRelease = false; // the caller already said something (a warning)
+std::string g_citedFor;      // what the ticket you just wrote is for
 int g_moveBlip = 0;          // on the car of a driver sent on
 Ped g_moveBlipFor;
 Vehicle g_lastVehicle;
@@ -861,6 +862,9 @@ void rightsRead(const Ped& p)
 }
 
 // You ask it out loud, and only then do they answer (and does what they said count).
+void writeNotes(double seconds);
+void idCheck(const Ped& p);
+
 void ask(const Ped& p, const questions::Question& q)
 {
   if (radio::asking())
@@ -887,11 +891,27 @@ void ask(const Ped& p, const questions::Question& q)
       if (!after.empty())
         notes.push_back(after);
     }
+    // A name they only say isn't one you know: said here, or you'd wonder why they stay unknown.
+    if (q.text.find("your name?") != std::string::npos && !persona::identified(p))
+      notes.push_back("(Only what they say. Ask for ID to put a name on file.)");
     if (q.text == questions::kRights)
     {
       rightsRead(p);
       if (questions::silent(p))
         notes.push_back(questions::kWontTalk);
+    }
+    // They hand it over: you see it, their name goes on file and dispatch runs it, as when you ask for ID.
+    if (q.text.rfind("License and registration", 0) == 0)
+    {
+      Contact& cc = ensure(p, Role::Stopped);
+      if (cc.idChecked)
+        hud::idCard(leonidaCard(p, persona::of(p)), 10.0);
+      else
+      {
+        cc.idChecked = true;
+        writeNotes(4.0);
+        showId(p, cc);
+      }
     }
     hud::dialogue(persona::name(p), persona::of(p).attitude, said, q.say.empty() ? q.text : questions::kUnderstand, notes);
   };
@@ -1024,7 +1044,6 @@ void paperwork(const Ped& p)
   forget(p);
   persona::forget(p);
   duty::countArrest();
-  core::notify("%s was booked at %s.", who.c_str(), duty::stationName().c_str());
   radio::say(core::fmt("%s, copy, %s booked at %s.", radio::callsignSpoken().c_str(), who.c_str(),
                        duty::shortName(duty::stationName()).c_str()));
 }
@@ -1078,7 +1097,7 @@ void openCitation(const Ped& p)
                                          [p, reasons] {
                                            const std::string why = reasons[size_t(g_citeReason)];
                                            writeNotes(5.0);
-                                           core::notify("Citation for %s: %s.", persona::name(p).c_str(), why.c_str());
+                                           g_citedFor = why; // (told as they're let go: one message)
                                            release(p, true);
                                            ui::pop();
                                            ui::pop();
@@ -1094,6 +1113,8 @@ void openQuestions(const Ped& p)
               const Contact* c = find(p);
               const bool custody = c && c->role == Role::Custody;
               const bool stopped = c && c->role == Role::Stopped;
+              if (!persona::identified(p))
+                items.push_back(ui::action("What's your name? Can I see some ID?", "Their name goes on file, and dispatch runs it.", [p] { idCheck(p); }));
               for (const questions::Question& q : questions::forPed(p, stopped, custody, carOf(p, c)))
                 items.push_back(ui::action(q.text, "Ask and hear the answer.", [p, q] {
                   ask(p, q);
@@ -1406,7 +1427,7 @@ void uncuffed(Contact& c)
   c.hold = Hold::Follow;
   c.placedIn = Vehicle{};
   c.nextTask = core::now() + 2.0;
-  core::notify("You take the cuffs off %s. They're still detained.", persona::name(c.ped).c_str());
+  core::notify("Cuffs off %s.", persona::name(c.ped).c_str());
 }
 
 // You take the cuffs off with your own hands: on foot, at arm's length.
@@ -1575,13 +1596,8 @@ void telegraph(const Ped& p, const char* said, const char* seen)
 {
   if (said)
     radio::pedSay(p, said, true);
-  std::vector<std::string> lines;
-  if (said)
-    lines.push_back(std::string("\"") + said + "\"");
-  if (seen)
-    lines.push_back(seen);
-  if (!lines.empty())
-    ui::toast(persona::name(p), lines, 5.0);
+  if (seen) // (what they said is in the subtitles)
+    ui::toast(persona::name(p), {seen}, 5.0);
 }
 
 const char* const kLooksAround[] = {"They keep looking down the street.", "They're looking past you, not at you.",
@@ -1953,7 +1969,6 @@ void ridersTick(double now)
     {
       g_riders.erase(g_riders.begin() + long(i));
       core::log("run rules %s: the passenger runs", game::ref(p).c_str());
-      core::notify("The passenger is making a run for it!");
       pursuit::start(p, "Passenger ran from a traffic stop");
       continue;
     }
@@ -1988,7 +2003,7 @@ void orderOut(const Ped& p)
       const char* said = r.attitude == 2 ? kHostile[core::randInt(0, 4)] : kNervous[core::randInt(0, 4)];
       core::log("run rules %s: told to step out: stalls (odds %.0f%%)", game::ref(p).c_str(), odds * 100.f);
       radio::pedSay(p, said, true);
-      ui::toast(persona::name(p), {std::string("\"") + said + "\"", "(Order them out again.)"}, 6.0);
+      ui::toast(persona::name(p), {"They stay put. Order them out again."}, 6.0);
       return;
     }
   }
@@ -2162,6 +2177,8 @@ std::vector<ContextAction> baseActions(const Ped& p)
                    if (cc)
                      setHold(p, cc->hold == Hold::Drag ? Hold::Stay : Hold::Drag);
                  }});
+  if (!persona::identified(p))
+    out.push_back({"Check their ID", [p] { idCheck(p); }});
   out.push_back({"Ask questions", [p] { openQuestions(p); }});
   if (cases::canLook(p))
     out.push_back({cases::lookLabel(), [p] { cases::look(p); }});
@@ -2207,6 +2224,8 @@ std::vector<Suggestion> suggestions(const Ped& p)
 
   if (c->role == Role::Custody)
   {
+    if (!persona::identified(p) && !game::inVehicle(p))
+      add("Check their ID", [p] { idCheck(p); }, "You don't know who they are yet.");
     if (knownCharges(p).empty())
       add("Charges", [p] { openCharges(p); },
           c->idChecked ? "Nothing on file: booked like this, they'd be released." : "Nothing on file that you know of yet.");
@@ -2549,7 +2568,6 @@ void stop(const Ped& p, bool mayFlee, bool parked)
   {
     game::clearTasks(p, false);
     game::standStill(p, -1);
-    core::notify("You stopped %s.", persona::name(p).c_str());
     radio::react(p, radio::Line::Stopped);
     c.greeted = true;
   }
@@ -3053,11 +3071,8 @@ void copyCar(const Ped& p)
     if (cc->mayBolt)
       cc->boltAfter = now + double(core::randInt(6, 14));
     mimic::start(p, cc->vehicle, now);
-    if (mimic::lining())
-      core::notify("%s pulls out in front of you. Wait until they're lined up.", persona::name(p).c_str());
-    else
-      core::notify("%s copies your car from where they stand. Park behind them, facing their way, and they line up with you first.",
-                   persona::name(p).c_str());
+    if (!mimic::lining())
+      core::notify("Park behind them, facing their way, and they line up with you first.");
   }, horn);
 }
 
@@ -3187,6 +3202,7 @@ void releaseNow(const Ped& p, bool cited)
       core::notify(cited ? "%s was cited and released, on foot: their car is being towed."
                          : "%s was released, on foot: their car is being towed.",
                    persona::name(p).c_str());
+      g_citedFor.clear();
       forget(p);
       persona::forget(p);
       callouts::released(p);
@@ -3201,7 +3217,11 @@ void releaseNow(const Ped& p, bool cited)
       leaveAfter(who, theirs, cited ? core::randFloat(9.f, 13.f) : core::randFloat(4.f, 7.f), 0);
       if (cited)
         duty::countCitation();
-      core::notify(cited ? "%s was cited and released." : "%s was released.", persona::name(p).c_str());
+      if (cited && !g_citedFor.empty())
+        core::notify("%s was cited and released: %s.", persona::name(p).c_str(), g_citedFor.c_str());
+      else
+        core::notify(cited ? "%s was cited and released." : "%s was released.", persona::name(p).c_str());
+      g_citedFor.clear();
       forget(p);
       persona::forget(p);
       callouts::released(p);
@@ -3309,8 +3329,6 @@ void arrest(const Ped& p, bool byOfficer, bool bringing, const char* who)
                  core::distance(game::distTo(p)).c_str());
   else if (byOfficer)
     core::notify("%s has %s in cuffs: they're in your custody.", who, persona::name(p).c_str());
-  else
-    core::notify("%s is under arrest.", persona::name(p).c_str());
   radio::react(p, radio::Line::Arrested);
   if (!played) // (your hands are full: you call it in once the cuffs are on)
     callInArrest(!byOfficer);
@@ -3813,7 +3831,6 @@ void buildPerson(const Ped& p, ui::Items& items)
       }));
       items.push_back(ui::action("Let go with a warning", "No ticket this time.", [p] {
         duty::countWarning();
-        core::notify("You gave %s a verbal warning.", persona::name(p).c_str());
         radio::react(p, radio::Line::Warned);
         g_quietRelease = true;
         release(p, false);
@@ -4115,7 +4132,6 @@ void bookingWaypointTick(double now)
     {
       game::setWaypoint(at);
       g_bookingWaypoint = true;
-      core::notify("Waypoint set to %s for booking (%s).", name.c_str(), duty::stationDistance().c_str());
       core::log("custody: booking waypoint set to %s", name.c_str());
     }
   }
@@ -4590,7 +4606,6 @@ void tick(double now)
       continue;
     const bool driving = game::inVehicle(p);
     core::log("stop %s: runs for it mid-stop, %s, %.1f m from you", game::ref(p).c_str(), driving ? "in the car" : "on foot", game::distTo(p));
-    core::notify("%s is making a run for it!", persona::name(p).c_str());
     takeOff(p, driving ? "Fled a traffic stop" : "Fled from a stop");
   }
   for (const auto& s : swinging)

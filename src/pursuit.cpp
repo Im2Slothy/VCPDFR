@@ -267,11 +267,14 @@ bool inCombat(const Ped& p)
 }
 
 // BY: the officer who is bringing them down this moment (they stay in that, nobody tells them to put their hands up).
-void surrender(Runner& r, const Ped& by = Ped{})
+// QUIET: whoever has them says it (one message, not two).
+void surrender(Runner& r, const Ped& by = Ped{}, bool quiet = false)
 {
   const Ped p = r.ped;
   const float away = game::distTo(p);
-  if (away > 60.f)
+  if (quiet)
+    ;
+  else if (away > 60.f)
     core::notify("%s gave up %s from you: marked on your map.", persona::name(p).c_str(), core::distance(away).c_str());
   else if (by.valid())
   {
@@ -456,9 +459,8 @@ void start(const Ped& suspect, const char* reason, bool autoUnits)
   criminals::fled(suspect);
   fleeTask(g_runners.back(), now);
   radio::react(suspect, radio::Line::Fleeing);
-  core::notify("Pursuit: %s %s! %s opens pursuit options, %s calls for units.", persona::name(suspect).c_str(),
-               r.onFoot ? "is running on foot" : "is fleeing in a vehicle",
-               input::prompt(input::Action::Menu).c_str(), input::prompt(input::Action::Radio).c_str());
+  // (The status card and the key prompt have the rest.)
+  core::notify("%s %s!", persona::name(suspect).c_str(), r.onFoot ? "is running on foot" : "is fleeing in a vehicle");
   core::log("pursuit started: %s (%s)", game::ref(suspect).c_str(), g_reason.c_str());
   api::emit("lpdfr.pursuit.started", core::fmt("{\"ped\":%s,\"reason\":%s,\"in_vehicle\":%s}",
                                                api::entity(suspect).c_str(), api::json(g_reason).c_str(),
@@ -519,12 +521,9 @@ void requestUnits()
   const int added = backup::requestPursuit(career::pursuitUnits());
   if (added == 0)
   {
-    core::notify("Dispatch: no units available to join. Keep them in sight!");
-    radio::say(core::fmt("%s, no units available in your area. Keep the suspect in sight.", radio::callsignSpoken().c_str()));
+    radio::say(core::fmt("%s, no units available in your area. Keep the suspect in sight.", radio::callsignSpoken().c_str()), true);
     return;
   }
-  core::notify(added == 1 ? "Dispatch: %d unit is joining the pursuit, Code 3." : "Dispatch: %d units are joining the pursuit, Code 3.",
-               added);
   radio::say(core::fmt("Copy %s, %d unit%s joining the pursuit, code three.", radio::callsignSpoken().c_str(), added,
                        added == 1 ? "" : "s"));
 }
@@ -653,8 +652,7 @@ void tick(double now)
         if (now - r.saidEyesAt > 45.0 && !r.searching) // (the search says so itself)
         {
           r.saidEyesAt = now;
-          core::notify("%s has eyes on %s, %s away: %s.", r.byAir ? "Air One" : "Backup", persona::name(r.ped).c_str(),
-                       core::distance(d).c_str(), g_routeOn ? "follow the route on your map" : "marked on your map");
+          core::notify(g_routeOn ? "Follow the route on your map." : "Marked on your map."); // (who sees them, how far: the card)
           const std::string way = radio::headingWord(game::heading(r.onFoot ? Entity(r.ped) : Entity(r.vehicle)));
           radio::unit(r.byAir ? "Air one" : "Backup unit",
                       core::fmt("%s eyes on the suspect, %s %s.", r.byAir ? "Air one, we have" : "We've got",
@@ -683,7 +681,6 @@ void tick(double now)
       {
         if (!r.spotted)
         {
-          core::notify("Air one has eyes on %s. Waypoint set.", persona::name(r.ped).c_str());
           radio::unit("Air one", core::fmt("Air one, we have the suspect in %s, %s.", radio::district(at).c_str(),
                                game::inVehicle(r.ped) ? "still mobile" : "on foot"));
         }
@@ -716,8 +713,6 @@ void tick(double now)
           r.searchUntil = now + kSearchTime;
           r.searchFrom = now;
           r.nextSpot = now + 4.0;
-          core::notify("Dispatch: %s is out of sight. Air one is searching %s.", persona::name(r.ped).c_str(),
-                       radio::district(r.lastSeen).c_str());
           radio::say(core::fmt("All units, suspect out of sight, last seen in %s. Air one, begin a search.",
                                radio::district(r.lastSeen).c_str()));
         }
@@ -730,7 +725,7 @@ void tick(double now)
         const bool airUp = r.searching && backup::airPosition(&heli);
         if (r.searching)
           dropRoute();
-        core::notify("Dispatch: all units, we lost %s. Suspect escaped.", persona::name(r.ped).c_str());
+        core::notify("%s got away.", persona::name(r.ped).c_str());
         radio::say(core::fmt("All units, suspect lost, last seen in %s.%s Resume normal patrol.",
                              radio::district(r.lastSeen).c_str(), airUp ? " Air one is clear." : ""));
         criminals::escaped(r.ped);
@@ -939,7 +934,7 @@ void tick(double now)
         {
           core::log("pursuit %s: down (tased): gives up", game::ref(r.ped).c_str());
           r.fighting = false;
-          surrender(r);
+          surrender(r, Ped{}, nearest.valid());
           if (nearest.valid())
             backup::takeIntoCustody(nearest, r.ped);
           continue;
@@ -972,7 +967,7 @@ void tick(double now)
         if (r.fighting)
           game::clearTasks(r.ped, true);
         r.fighting = false;
-        surrender(r);
+        surrender(r, Ped{}, true);
         backup::takeIntoCustody(catcher, r.ped);
         continue;
       }
@@ -1077,7 +1072,11 @@ void end(const char* how)
       dropCar(r.abandoned);
   }
   const int secs = int(core::now() - g_startedAt);
-  core::notify("Pursuit over (%s) after %d:%02d.", how, secs / 60, secs % 60);
+  // (That they gave up, or got away, was said a moment ago.)
+  if (strcmp(how, "Suspect surrendered") == 0 || strcmp(how, "Suspect escaped") == 0)
+    core::log("pursuit over (%s) after %d:%02d", how, secs / 60, secs % 60);
+  else
+    core::notify("Pursuit over (%s) after %d:%02d.", how, secs / 60, secs % 60);
   g_runners.clear();
   g_active = false;
   if (caught) // (one you lost or called off isn't on your record)
@@ -1196,14 +1195,11 @@ bool status(std::string* title, std::string* detail)
     }
   if (!best)
     return false;
-  const int units = backup::count();
-  const std::string with =
-      units > 0 ? core::fmt("  \xC2\xB7  %d unit%s with you", units, units == 1 ? "" : "s") : std::string();
   if (best->searching && best->searchUntil > core::now())
   {
     *title = "Air search";
-    *detail = core::fmt("%s  \xC2\xB7  %.0f s left%s", best->spotted ? "Air One has eyes on the suspect" : "Air One is searching",
-                        best->searchUntil - core::now(), with.c_str());
+    *detail = core::fmt("%s  \xC2\xB7  %.0f s left", best->spotted ? "Air One has eyes on the suspect" : "Air One is searching",
+                        best->searchUntil - core::now());
     return true;
   }
   const bool driving = game::inVehicle(best->ped);
@@ -1215,12 +1211,11 @@ bool status(std::string* title, std::string* detail)
   }
   else
     *title = "Foot chase";
-  *detail = best->sight.mine ? core::fmt("Suspect in sight, %s ahead%s", core::distance(bestD).c_str(), with.c_str())
-            : best->sight.eyes ? core::fmt("%s has eyes on them, %s away%s", best->byAir ? "Air One" : "Backup",
-                                           core::distance(bestD).c_str(), with.c_str())
-                            : core::fmt("Suspect out of sight, last seen %s away%s",
-                                        core::distance(game::dist(best->lastSeen, game::pos(game::me()))).c_str(),
-                                        with.c_str());
+  *detail = best->sight.mine ? core::fmt("Suspect in sight, %s ahead", core::distance(bestD).c_str())
+            : best->sight.eyes ? core::fmt("%s has eyes on them, %s away", best->byAir ? "Air One" : "Backup",
+                                           core::distance(bestD).c_str())
+                            : core::fmt("Suspect out of sight, last seen %s away",
+                                        core::distance(game::dist(best->lastSeen, game::pos(game::me()))).c_str());
   return true;
 }
 

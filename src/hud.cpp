@@ -794,7 +794,7 @@ void statusBar(const Status& s)
     if (s.code3)
       title = lang::tr("CODE 3") + "  /  " + title;
     std::string detail = lang::tr(s.where);
-    if (s.custody)
+    if (s.custody && s.state != State::Custody) // (that's what the card says already)
       detail += "  /  " + lang::tr(core::fmt("CUSTODY %d", s.custody));
     if (s.backup)
       detail += "  /  " + lang::tr(core::fmt("UNITS %d", s.backup));

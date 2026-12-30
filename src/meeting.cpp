@@ -16,7 +16,9 @@
 #include "witness.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
+#include <initializer_list>
 
 namespace meeting
 {
@@ -118,7 +120,7 @@ const Lines& opening(Memory m)
 const Lines& going(Memory m, bool hot)
 {
   static const Lines kSore = {"I pay your salary, you know that?", "You people never have to answer for anything.",
-                              "Say something! Don't just stand there!", "I want your name and your badge number.",
+                              "Well? Are you going to say something?", "I want your name and your badge number.",
                               "You ever think about the people you do this to?", "I told everybody about you."};
   static const Lines kGrief = {"You don't get to just walk around like nothing happened.", "You ever think about {name}? Even once?",
                                "What am I supposed to tell the family?", "{name} had a life. {name} had plans.",
@@ -128,6 +130,59 @@ const Lines& going(Memory m, bool hot)
                              "I ought to knock you flat right here."};
   return hot ? kHot : townrules::kin(m) ? kGrief : kSore;
 }
+
+// What they answer when you hear them out (the first time, the second, the last), and when you've explained yourself.
+struct Answers
+{
+  const char* told[3];
+  const char* excused;
+};
+const Answers& answers(Memory m)
+{
+  static const Answers kCited = {{"That ticket was half my week's pay. I had to borrow money for groceries. That's what you wrote me.",
+                                  "I'm not saying I did nothing wrong. I'm saying you never even looked at me. You just wrote.",
+                                  "That's it, really. It's been eating at me ever since."},
+                                 "Okay. It felt personal, that's all. I get that you have to do it."};
+  static const Answers kKept = {{"I stood there on the curb with everybody driving past. Nobody told me why. Not one word.",
+                                 "I was late, and my boss didn't believe me. Who would? I couldn't even say what it was about.",
+                                 "I just wanted somebody to tell me what I'd done. That's all I wanted."},
+                                "See, if you'd told me that then, I wouldn't be standing here now."};
+  static const Answers kGunpoint = {{"I had my hands up and I was shaking. I thought about my kids. I thought that was it for me.",
+                                     "I don't sleep right since then. A car door slams and I'm back there.",
+                                     "I needed you to know that. You went home that day. So did I, but not the same."},
+                                    "Sorry doesn't take it back. But nobody's said it to me until now."};
+  static const Answers kCuffed = {{"My neighbors were watching. Now they cross the street when they see me. For nothing!",
+                                   "My wrists hurt for two days. And nobody ever said I was cleared. You just let go and left.",
+                                   "I want people to know I didn't do anything. That's all this is about."},
+                                  "Then say that out loud next time, so everybody hears it. But okay. Thanks for telling me."};
+  static const Answers kHurt = {{"I couldn't work for weeks. I can't lift my own kid on that side. You did that.",
+                                 "And nobody called. Nobody asked how I was. I got a bill, that's what I got.",
+                                 "I wanted you to look at me and hear it. Okay. You heard it."},
+                                "You never wanted it. Well, it happened. But I believe you mean that."};
+  static const Answers kJailed = {{"{name} isn't what you people wrote down. That's {who}. We eat dinner together every Sunday.",
+                                   "The kids keep asking when {name} is coming home. What do I tell them?",
+                                   "I know it isn't only on you. I just had nobody else to say it to."},
+                                  "A judge. Yeah. We'll be there, all of us. You'd better tell it the way it was."};
+  static const Answers kKilled = {{"{name} called me that morning. We were going to go fishing. That was the last thing we talked about.",
+                                   "I keep dialing the number. I know nobody's going to pick up. I still do it.",
+                                   "I don't want to hate anybody. I'm just so tired."},
+                                  "You think about it too? Good. I hope you do. I hope you never stop."};
+  switch (m)
+  {
+  case Memory::Kept: return kKept;
+  case Memory::Gunpoint: return kGunpoint;
+  case Memory::Cuffed: return kCuffed;
+  case Memory::Hurt: return kHurt;
+  case Memory::KinJailed: return kJailed;
+  case Memory::KinKilled: return kKilled;
+  default: return kCited;
+  }
+}
+
+// You told them to back off, and they do, or they don't.
+const Lines kBacksOff = {"Okay, okay. I'm backing up. But you're going to remember what I said.", "Fine. I'm going. I said what I came to say.",
+                         "All right, I'm leaving. No need to bark at me."};
+const Lines kStays = {"Or what? I'm standing on a public street!", "I'm not done talking to you!", "Don't you tell me to back up. You listen to me first!"};
 
 const Lines kSettled = {"All right. All right. I just needed somebody to hear it.", "Okay. I said what I had to say. Thanks for listening.",
                         "Fine. At least you talked to me. That's more than last time."};
@@ -257,6 +312,15 @@ void letGo()
     }
   }
   g = Meeting{};
+}
+
+// This, and nothing else for a while: it's your turn again.
+void replies(const char* line, double now)
+{
+  g.said.push_back(line);
+  g.sayAt = now + 16.0;
+  if (game::exists(g.ped))
+    radio::pedSay(g.ped, filled(line), true);
 }
 
 void walkOff(End how, const Lines& lines, double now)
@@ -606,7 +670,6 @@ void filming(double now, float d)
     g.aimed = true;
     g.who.kind = Memory::Gunpoint; // (that's what they'll remember)
     radio::pedSay(g.ped, "You're pointing a gun at me? It's all on camera! All of it!", true);
-    core::notify("They have you pointing a weapon at them on video.");
     g.sayAt = now + 6.0;
     if (g.temper < 55)
       return walkOff(End::Angry, kLeaves, now);
@@ -779,9 +842,27 @@ void answer(Say what)
       g.sayAt = now + 0.5;
       return;
     }
+    // They answer what you said, whatever comes of it.
+    const Answers& a = answers(g.who.kind);
+    if (what == Say::Back)
+    {
+      if (t == Turn::Leaves)
+        return walkOff(End::Angry, kBacksOff, now);
+      if (t == Turn::Swings)
+        return turned(t, now);
+      says(kStays, now);
+      return;
+    }
+    const char* const line = what == Say::Explain ? a.excused : a.told[std::max(0, std::min(2, g.talk.listened - 1))];
+    if (t == Turn::Settled)
+    {
+      core::notify("You talked them down.");
+      return walkOff(End::Settled, {line}, now);
+    }
     if (t != Turn::On)
       return turned(t, now);
-    g.sayAt = std::min(g.sayAt, now + 1.2); // they answer you
+    replies(line, now);
+    core::notify(what == Say::Listen && g.talk.explained == 0 ? "They're calming down. Tell them your side." : "They're calming down. Hear the rest of it.");
   });
 }
 } // namespace
@@ -891,6 +972,21 @@ std::vector<contacts::ContextAction> actions(const Ped& p)
   return out;
 }
 
+bool spoken(const Ped& p, const std::string& words)
+{
+  if (!(p == g.ped) || g.end != End::None || yours() || g.drawn || (g.stage != Stage::Talking && g.stage != Stage::Warning && g.stage != Stage::Filming))
+    return false;
+  std::string s = " ";
+  for (char c : words)
+    s += std::isalpha(static_cast<unsigned char>(c)) ? char(std::tolower(static_cast<unsigned char>(c))) : ' ';
+  s += " ";
+  auto has = [&](std::initializer_list<const char*> of) { return std::any_of(of.begin(), of.end(), [&](const char* w) { return s.find(w) != std::string::npos; }); };
+  const bool back = has({" back off ", " back up ", " step back ", " get back ", " go away ", " walk away ", " leave me alone ", " move along ", " get out of "});
+  const bool ask = has({" tell me ", " listening ", " go on ", " what happened ", " hear you ", " go ahead ", " talk to me ", " what s wrong ", " what is wrong "});
+  answer(back ? Say::Back : ask || g.talk.explained > 0 ? Say::Listen : Say::Explain);
+  return true;
+}
+
 bool threat(const Ped& p)
 {
   return p == g.ped && g.end == End::None && g.stage == Stage::Warning;
@@ -931,7 +1027,7 @@ std::vector<callouts::Person> people()
     if (g.shoved)
       out.push_back({g.ped, "HOSTILE", "About to swing", ui::kRed});
     else
-      out.push_back({g.ped, "ANGRY", g.talk.heat > 55.f ? "Getting worse" : "Hear them out", ui::kAmber});
+      out.push_back({g.ped, "ANGRY", g.talk.heard > 0 ? "Calming down" : g.talk.heat > 55.f ? "Getting worse" : "Hear them out", ui::kAmber});
     break;
   case Stage::Filming:
   {

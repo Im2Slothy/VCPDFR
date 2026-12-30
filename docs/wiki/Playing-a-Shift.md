@@ -74,9 +74,9 @@ there may be lying about it, and sometimes nobody did anything wrong.
 - **Case notes** (radio page) keep what you've been told, what you've found and what's left to do.
 - Then decide: an arrest, a ticket (what you found out is the first violation on the list) or let them go.
 - **An arrest doesn't close the case.** Had to chase one of them down first? You can still question them in your cuffs,
-  talk to the witness and the victim, and search the scene. A short list at the top right says what's left to do, the status bar says
-  **Case still open**, and the scene is marked on the map when you're away from it. The call ends when there's nothing left
-  to find out, when you go **Code 4**, or when you drive off. The people of the call wait for you meanwhile.
+  talk to the witness and the victim, and search the scene. The status bar says what to do next ("Go to the scene, then search
+  it"), whoever has something to tell you is marked green, and the scene is marked on the map when you're away from it. The
+  call stays open until you call **Code 4** (radio page). The people of the call wait for you meanwhile.
 - **Case closed** tells you what really happened, how much of it you found out, and whether you got it right.
 
 **Drivers** keep driving when you arrive. Get behind them with your lights on, or signal them, and they pull over; when

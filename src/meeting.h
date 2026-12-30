@@ -25,6 +25,7 @@ Ped with();
 // Every tick; how it ended, once.
 End tick(double now);
 std::vector<contacts::ContextAction> actions(const Ped& p); // what you can say to them now
+bool spoken(const Ped& p, const std::string& words); // you said that to them in your own words: taken as one of these
 std::vector<callouts::Person> people();                     // for their name plate
 bool threat(const Ped& p);                                  // with a hand in their jacket: nothing else to ask them now
 // "Drop it! Hands up!" to someone who came with a gun. FALSE: that isn't them. *gaveUp: they did.

@@ -537,7 +537,6 @@ void Run::depart(double now)
     core::notify("The transport unit goes back to patrol.");
     return;
   }
-  core::notify("The transport unit is leaving with %d suspect%s.", n, n == 1 ? "" : "s");
   radio::unit("Transport unit", core::fmt("Transport unit, en route to county jail with %d.", n));
 }
 
@@ -940,7 +939,8 @@ void Run::handStep(Hand& h, double now)
       if (j.ped == s)
         j.aboard = true;
     core::log("transport %d: %s is in, %.0f s after the officer had them", id, game::ref(s).c_str(), now - h.since);
-    core::notify("%s is in the transport car.", persona::name(s).c_str());
+    if (jobs.size() > 1) // (one alone: the line under the status card)
+      core::notify("%s is in the transport car.", persona::name(s).c_str());
     free(h);
     return;
   }
@@ -1044,7 +1044,6 @@ void Run::driveTick(double now)
     setStage(Stage::Exiting, now, 8.0);
     if (!fetched)
     {
-      core::notify("The transport unit has arrived.");
       radio::unit("Transport unit", "Transport unit on scene.");
     }
   }
@@ -1298,6 +1297,21 @@ void Run::leaveTick(double now)
   }
 }
 
+// A car that was lost with somebody still to take: another one is asked for by itself, twice in ten minutes at most. (It
+// used to be a message in the corner, and you stood there with a prisoner and no calls, not knowing why.)
+double g_another = 0, g_anotherFrom = -1e9;
+int g_anotherN = 0;
+bool sendAnother(double now)
+{
+  if (now - g_anotherFrom > 600.0)
+    g_anotherFrom = now, g_anotherN = 0;
+  if (g_anotherN >= 2)
+    return false;
+  ++g_anotherN;
+  g_another = now + 6.0;
+  return true;
+}
+
 void Run::tick(double now)
 {
   for (size_t i = jobs.size(); i-- > 0;)
@@ -1339,6 +1353,8 @@ void Run::tick(double now)
     {
       if (jobs.empty())
         core::notify(down ? "The transport officer is down!" : "Dispatch: the transport unit is gone.");
+      else if (sendAnother(now))
+        core::notify(down ? "The transport officer is down! Dispatch sends another car." : "Dispatch: that transport can't make it. Another car is coming.");
       else if (down)
         core::notify("The transport officer is down! Your prisoners are yours again.");
       else
@@ -1470,7 +1486,6 @@ void sendFor(std::vector<Ped> who, const Ped& with)
       return;
     }
     const float d = game::distTo(g_runs.back()->car);
-    core::notify("Dispatch: a transport unit is responding Code 3, lights and siren, %s away.", core::distance(d).c_str());
     if (!who.empty())
       core::notify("A car takes %d: another one comes for the other%s.", crewload::kPerCar, who.size() == 1 ? "" : "s");
     const int minutes = std::max(1, int(d / 750.f));
@@ -1678,10 +1693,17 @@ void tick(double now)
     g_runs[i]->tick(now);
   g_runs.erase(std::remove_if(g_runs.begin(), g_runs.end(), [](const std::unique_ptr<Run>& r) { return r->stage == Stage::Done; }),
                g_runs.end());
+  if (g_another != 0 && now >= g_another)
+  {
+    g_another = 0;
+    if (duty::on() && contacts::custodyCount() > 0 && !allTaken())
+      request();
+  }
 }
 
 void clear()
 {
+  g_another = 0;
   // Anyone already sitting in a transport car stays in your custody: put them beside it before the car
   // is released or removed.
   int moved = 0;

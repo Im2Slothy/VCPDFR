@@ -243,12 +243,11 @@ void progress()
   }
   if (opened.size() == 1)
   {
-    core::notify("Unlocked: %s.", opened[0].c_str());
     ui::toast("Unlocked: " + opened[0], {gives}, 9.0);
   }
   else if (!opened.empty())
   {
-    core::notify("Your record unlocked %d things: see My shift in the police menu.", int(opened.size()));
+    opened.push_back("See My shift in the police menu.");
     ui::toast("Unlocked", opened, 10.0);
   }
   const int r = rankNow();
