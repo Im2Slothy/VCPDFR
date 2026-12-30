@@ -91,12 +91,15 @@ Rows show their value on the right (change it with ← →), and a description o
 The laptop in your patrol car works. Park, press **I** (on a pad **LT + B**, or give it another key) and the
 camera goes from your eyes to its screen. Its tabs:
 
-- **Dispatch**: your status, the call waiting for you and the one you're on, other units' calls.
+- **Call**: your status, the call waiting for you and the one you're on, other units' calls.
 - **People**: search a name among everyone you've run, stopped or arrested, the BOLOs and the criminal files. Pick someone
-  you've stopped to run their name without the radio, or to get to their commands.
+  you've stopped and their name is run without the radio. Their page says it in one wide line on top: **WARRANT** in red,
+  **CAUTION** in amber or **NO WANTS**. Under it are their license, arrests, evidence, their car and their commands.
 - **Plates**: the cars around you with their plates. Pick one, or type a plate, to see its owner, registration, insurance
-  and whether it's stolen.
-- **BOLOs**, **Units** (backup, K9, medics, a transport), **Custody**, **Court** and **My shift**.
+  and whether it's stolen, with whoever you stopped in it one press away.
+- **Evidence**: your bags. The one you pick is shown as its label, with how far the lab is and who it leads to. One button
+  does the next thing: start the analysis, or open the page of whoever it matched.
+- **More**: **BOLOs**, **Units** (backup, K9, medics, a transport), **Custody**, **Court**, **Discipline** and **My shift**.
 
 | | Keyboard and mouse | Controller |
 | --- | :---: | :---: |

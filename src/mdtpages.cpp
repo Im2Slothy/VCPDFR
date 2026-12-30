@@ -1,5 +1,10 @@
 // The MDT's own pages: people and plates, both with a box to type in.
 #include "mdt.h"
+#include "carlook.h"
+#include "evidence.h"
+#include "lang.h"
+#include "mdtcard.h"
+#include "plates.h"
 #include "police.h"
 #include "radio.h"
 
@@ -12,6 +17,185 @@ std::string g_name, g_plate;
 std::string nothing()
 {
   return std::string();
+}
+
+constexpr uint32_t kGood = 0x2E9D62FF, kWarn = 0xF0A93BFF, kBad = 0xD8413AFF;
+
+std::string capital(std::string s)
+{
+  if (!s.empty())
+    s[0] = char(std::toupper(static_cast<unsigned char>(s[0])));
+  return s;
+}
+
+std::string small(std::string s)
+{
+  for (char& c : s)
+    c = char(std::tolower(static_cast<unsigned char>(c)));
+  return s;
+}
+
+// "4471 COCONUT GROVE AVE" as you'd write it.
+std::string spelled(std::string s)
+{
+  bool start = true;
+  for (char& c : s)
+  {
+    c = char(start ? std::toupper(static_cast<unsigned char>(c)) : std::tolower(static_cast<unsigned char>(c)));
+    start = c == ' ' || c == '-';
+  }
+  return s;
+}
+
+using CardRef = std::shared_ptr<const Card>;
+
+// Somebody with you. What's on file only shows once they've been run.
+CardRef personCard(const Ped& p, const std::string& next)
+{
+  auto c = std::make_shared<Card>();
+  c->kind = Card::Kind::Person, c->title = persona::name(p), c->woman = !persona::male(p), c->next = next;
+  std::string value, about;
+  bool flagged = false;
+  const bool run = records::person(p, &value, &about, &flagged);
+  if (!persona::identified(p))
+    c->lines = {"You don't know who this is yet: ask for their ID."};
+  else
+  {
+    const persona::Record r = persona::of(p);
+    const hud::IdCard id = contacts::cardOf(p);
+    c->lines = {core::fmt("%s, %d, %s %02d/%02d/%d", lang::tr(c->woman ? "Female" : "Male").c_str(), r.age, lang::tr("born").c_str(), r.month, r.day, r.year),
+                spelled(id.street) + ", " + spelled(id.city.substr(0, id.city.find(',')))};
+    if (run)
+    {
+      const bool valid = r.license == "Valid";
+      if (!r.warrant.empty())
+        c->verdict = Card::Verdict::Stop, c->word = "WARRANT", c->why = capital(lang::tr(r.warrant));
+      else if (!valid)
+        c->verdict = Card::Verdict::Caution, c->word = "CAUTION", c->why = r.license == "None" ? "No driver license" : "License " + small(r.license);
+      else
+        c->verdict = Card::Verdict::Clear, c->word = "NO WANTS";
+      c->facts.push_back({"License", r.license, id.number, valid ? kGood : kWarn});
+      c->facts.push_back({"History", r.priorArrests == 0 ? std::string("No arrests") : r.priorArrests == 1 ? std::string("1 arrest") : core::fmt(lang::tr("%d arrests").c_str(), r.priorArrests), ""});
+    }
+    const std::string bags = evidence::linked(persona::realName(p));
+    if (!bags.empty())
+      c->facts.push_back({"Evidence", bags, ""});
+  }
+  const std::string now = contacts::status(p);
+  if (!now.empty())
+    c->facts.push_back({"Right now", now, ""});
+  return c;
+}
+
+// A car, with what came back for its plate once it was run.
+CardRef makeCarCard(const Vehicle& v, const std::string& next)
+{
+  auto c = std::make_shared<Card>();
+  c->kind = Card::Kind::Car, c->next = next;
+  const std::string look = carlook::describe(v);
+  c->title = look.empty() ? std::string("Vehicle") : look;
+  std::string value, about;
+  bool flagged = false;
+  if (!records::car(v, &value, &about, &flagged))
+  {
+    c->plate = plates::card(v, true);
+    c->plate.text = contacts::plateOf(v);
+    c->lines = {"Not run yet"};
+    return c;
+  }
+  const Ped with = contacts::ownerOf(v), p = with.valid() ? with : game::driverOf(v);
+  const persona::VehicleRecord r = persona::vehicle(v, p);
+  c->plate = plates::card(v, r.registration == "Valid");
+  c->plate.text = contacts::plateOf(v);
+  if (r.stolen)
+    c->verdict = Card::Verdict::Stop, c->word = "STOLEN", c->why = "Reported stolen";
+  else if (!r.ownerWanted.empty())
+    c->verdict = Card::Verdict::Stop, c->word = "WANTED OWNER", c->why = capital(lang::tr(r.ownerWanted));
+  else if (r.registration != "Valid")
+    c->verdict = Card::Verdict::Caution, c->word = "CAUTION", c->why = "Registration " + small(r.registration);
+  else if (r.insurance != "Insured")
+    c->verdict = Card::Verdict::Caution, c->word = "CAUTION", c->why = "Not insured";
+  else
+    c->verdict = Card::Verdict::Clear, c->word = "NOTHING ON FILE";
+  c->facts.push_back({"Owner", r.owner, r.ownerIsDriver ? "At the wheel" : ""});
+  c->facts.push_back({"Registration", r.registration, "", r.registration == "Valid" ? kGood : kWarn});
+  c->facts.push_back({"Insurance", r.insurance, "", r.insurance == "Insured" ? kGood : kWarn});
+  return c;
+}
+
+// Looked up a few times a second, not every frame: a list has many cars.
+CardRef carCard(const Vehicle& v, const std::string& next)
+{
+  struct Kept
+  {
+    Vehicle v;
+    std::string next;
+    CardRef card;
+    double until;
+  };
+  static std::vector<Kept> s_kept;
+  const double now = core::now();
+  s_kept.erase(std::remove_if(s_kept.begin(), s_kept.end(), [now](const Kept& k) { return now >= k.until; }), s_kept.end());
+  for (const Kept& k : s_kept)
+    if (k.v == v && k.next == next)
+      return k.card;
+  s_kept.push_back({v, next, makeCarCard(v, next), now + 0.3});
+  return s_kept.back().card;
+}
+
+ui::Item titled(const std::string& name, CardRef card)
+{
+  ui::Item it = ui::section(name);
+  it.card = std::move(card);
+  return it;
+}
+
+void personPage(const Ped& p);
+void carPage(const Vehicle& v)
+{
+  ui::push({contacts::plateOf(v).empty() ? std::string("No plate") : contacts::plateOf(v), [v](ui::Items& rows) {
+              if (!game::exists(v))
+                return rows.push_back(ui::info("That car is gone", nothing));
+              rows.push_back(titled("Vehicle", carCard(v, "")));
+              const Ped p = contacts::ownerOf(v);
+              if (p.valid())
+              {
+                ui::Item with = ui::action("Stopped in it", "", [p] { personPage(p); });
+                with.card = personCard(p, "Open");
+                rows.push_back(with);
+              }
+              rows.push_back(ui::action("Run it again", "", [v] { contacts::runPlateOnScreen(v); }));
+            }});
+}
+
+// Their page. Somebody whose name you know is run by opening it.
+void personPage(const Ped& p)
+{
+  std::string value, about;
+  bool flagged = false;
+  if (persona::identified(p) && !records::person(p, &value, &about, &flagged))
+    contacts::runOnScreen(p);
+  ui::push({persona::name(p), [p](ui::Items& rows) {
+              if (!game::exists(p))
+                return rows.push_back(ui::info("They're gone", nothing));
+              rows.push_back(titled("Person", personCard(p, "")));
+              const Vehicle v = contacts::carOf(p);
+              if (v.valid())
+              {
+                ui::Item car = ui::action("Their car", "", [v] {
+                  std::string a, b;
+                  bool f = false;
+                  if (!records::car(v, &a, &b, &f))
+                    contacts::runPlateOnScreen(v);
+                  carPage(v);
+                });
+                car.card = carCard(v, "Open");
+                rows.push_back(car);
+              }
+              rows.push_back(ui::link("Commands", "", [p] { contacts::openFor(p); }));
+              if (persona::identified(p))
+                rows.push_back(ui::action("Run their name again", "", [p] { contacts::runOnScreen(p); }));
+            }});
 }
 
 // Where a car is from yours.
@@ -67,7 +251,8 @@ void people(ui::Items& items)
                             "you type; Backspace takes a letter off.",
                             [] { radio::sfx(radio::Sfx::Select); }));
   int found = 0;
-  bool heading = false;
+  bool heading = false, flagged = false;
+  std::string onFile, about;
   for (const Ped& p : contacts::withYou())
   {
     const std::string name = persona::name(p);
@@ -76,32 +261,8 @@ void people(ui::Items& items)
     if (!heading)
       items.push_back(ui::section("With you now")), heading = true;
     ++found;
-    const bool known = persona::identified(p);
-    ui::Item it = ui::action(name,
-                             known ? "Run them and see what's on file: their license, warrants and arrests. Everything else you can "
-                                     "do with them is under Commands."
-                                   : "You don't know who this is yet: ask for their ID.",
-                             [p, name, known] {
-                               ui::push({name, [p, known](ui::Items& rows) {
-                                           if (!game::exists(p))
-                                           {
-                                             rows.push_back(ui::info("They're gone", nothing));
-                                             return;
-                                           }
-                                           std::string value, about;
-                                           bool flagged = false;
-                                           if (records::person(p, &value, &about, &flagged))
-                                             rows.push_back(ui::colored(ui::info("On file", [value] { return value; }, about),
-                                                                        flagged ? ui::kAmber : ui::kGreen));
-                                           if (persona::identified(p))
-                                             rows.push_back(ui::action("Run their name", "License, warrants and prior arrests, from the "
-                                                                                         "state's files, without the radio.",
-                                                                       [p] { contacts::runOnScreen(p); }));
-                                           rows.push_back(ui::link("Commands", known ? "Everything you can do with them."
-                                                                                     : "Ask for their ID and everything else you can do.",
-                                                                   [p] { contacts::openFor(p); }));
-                                         }});
-                             });
+    ui::Item it = ui::action(name, "Their license, warrants and arrests, and everything you can do with them.", [p] { personPage(p); });
+    it.card = personCard(p, persona::identified(p) && !records::person(p, &onFile, &about, &flagged) ? "Run their name" : "Open");
     const std::string status = contacts::status(p);
     it.value = [status] { return status; };
     items.push_back(it);
@@ -134,7 +295,12 @@ void plates(ui::Items& items)
     bool flagged = false;
     const bool run = records::car(v, &value, &about, &flagged) || platereader::known(v, &value, &about, &flagged);
     ui::Item it = ui::action(s.plate.empty() ? "No plate" : s.plate, run ? about : "Select it to run the plate: its owner, registration, insurance, and whether it's stolen.",
-                             [v] { contacts::runPlateOnScreen(v); });
+                             [v, run] {
+                               if (!run)
+                                 contacts::runPlateOnScreen(v);
+                               carPage(v);
+                             });
+    it.card = carCard(v, run ? "Open" : "Run the plate");
     const Ped owner = contacts::ownerOf(v);
     const std::string stopped = owner.valid() ? "stopped, " : "";
     it.value = [run, value, stopped, v] { return (run ? value + "  " : std::string()) + stopped + whereIs(v); };
@@ -154,6 +320,15 @@ void openPeople()
 {
   g_name.clear();
   ui::push({"People", people});
+}
+
+void openPerson(const std::string& name)
+{
+  for (const Ped& p : contacts::withYou())
+    if (persona::identified(p) && persona::realName(p) == name)
+      return personPage(p);
+  openPeople();
+  g_name = name;
 }
 
 void openPlates()

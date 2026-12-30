@@ -40,8 +40,9 @@ Crowd look(std::initializer_list<Entity> leaveOut);
 
 // What's in the way of a car there. SOLID: walls, trees and the ground too, which takes some twenty rays.
 Room room(const Spot& s, const Size& z, const Crowd& c, bool solid);
-// Empty cars of the game's standing in MINE are taken away. Not one somebody sits in, nor one that's kept.
-void clear(const roomrules::Box& mine, std::initializer_list<Entity> leaveOut);
+// Empty cars of the game's standing in MINE are taken away. Not one somebody sits in. One that's kept (the car you came in)
+// stays too, or goes to the nearest free curb when MOVE is on.
+void clear(const roomrules::Box& mine, std::initializer_list<Entity> leaveOut, bool move = false);
 // Something solid between the two: the map or an object. (The game not saying counts as nothing.)
 bool between(Vector3 a, Vector3 b);
 // Somebody or a car within METRES of a spot on foot.

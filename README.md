@@ -109,10 +109,11 @@ Whelen siren box**, by Jefflix. It's also made to work without VCPDFR.
 <p align="center"><img src="docs/shots/vcls.webp" alt="Luxart Vehicle Control's panel on the screen: a slider for the lights, siren, horn, take down and lock buttons, with the wail on" width="55%"></p>
 
 ### Patrol CAD
-A new computer for your patrol car, dark and made for the mouse. Set your status with one press, run names and plates, take
-calls and send for units.
+A new computer for your patrol car, dark and made for the mouse. Run a name and one wide line says it first: **WARRANT**,
+**CAUTION** or **NO WANTS**. Plates look like the real ones, and evidence like its bag's label. Set your status with one press,
+take calls and send for units.
 
-<p align="center"><img src="docs/shots/mdt.webp" alt="Patrol CAD on the laptop in the car: five status buttons, nine tabs and the Dispatch page" width="90%"></p>
+<p align="center"><img src="docs/shots/mdt.webp" alt="Patrol CAD on the laptop. Left: a person's page with a red WARRANT line, photo, license, arrests and car. Right: an evidence bag shown as its label, with a match" width="90%"></p>
 
 ### Take calls
 **59 kinds of call**, and each one can go differently. The people there may lie, confess, run or fight. Question the

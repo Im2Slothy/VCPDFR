@@ -68,6 +68,21 @@ inline const char* named(Kind k)
   }
 }
 
+// Does it go to the lab, or is it plain whose it is?
+inline bool analyzed(Kind k)
+{
+  return k != Kind::Residue && k != Kind::Seized && k != Kind::Breath;
+}
+
+// The case it belongs to: everything from one place has the same number.
+inline std::string caseNumber(const std::string& where)
+{
+  unsigned h = 2166136261u;
+  for (char c : where)
+    h = (h ^ static_cast<unsigned char>(c)) * 16777619u;
+  return "26-" + std::to_string(10000 + h % 90000);
+}
+
 // How long residue stays on somebody's hands.
 inline bool residue(double lastShot, double now)
 {

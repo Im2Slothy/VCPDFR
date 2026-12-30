@@ -3404,6 +3404,17 @@ void runPlateByRadio(const Vehicle& v)
   runCar(v, p, find(p));
 }
 
+Vehicle carOf(const Ped& p)
+{
+  const Contact* c = find(p);
+  return c && game::exists(c->vehicle) ? c->vehicle : Vehicle{};
+}
+
+hud::IdCard cardOf(const Ped& p)
+{
+  return leonidaCard(p, persona::of(p));
+}
+
 void runPlateOnScreen(const Vehicle& v)
 {
   if (!game::exists(v))

@@ -503,11 +503,11 @@ void goRound()
   core::log("start screen: round the car %.0f to %.0f, its parts %.0f to %.0f", g_orbitLow, g_orbitHigh, g_roundLow, g_roundHigh);
 }
 
-// The game's own cars on the car's spot go: a station's lot is full of them. Nobody's in them, and nobody keeps them.
+// The game's own empty cars on the car's spot go: a station's lot is full of them. The one you came in is parked at a curb.
 void clearSpot()
 {
   const roomrules::Box mine{g_stage.car.x, g_stage.car.y, g_stage.car.z, g_stage.heading, g_need.half, g_need.wide};
-  parking::clear(mine, {g_me, g_officer, g_vehicle});
+  parking::clear(mine, {g_me, g_officer, g_vehicle}, true);
 }
 
 // The scene at a station (or where you stood), now that it's loaded. HERE: a place on foot there.

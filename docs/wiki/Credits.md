@@ -41,7 +41,7 @@ Their work is in VCPDFR too. This is LPDFR's own list, so "LPDFR" here means LPD
 - **VISE** ([letilav0/VISE](https://github.com/letilav0/VISE), MIT, `licenses/VISE-LICENSE.txt`): native
   hashes and research on sirens, vehicle presets and parts, paint, speech and peds; its world POI catalog (the game's
   named places) is where calls happen (`src/places.inc`, `tools/gen_places.py`) and where the Highway Patrol,
-  Vice-Dale and Key Lento stations are.
+  Vice-Dale and Key Lento stations are; its door notes are behind the station gates (`src/gates.cpp`).
 - **Kerosene** ([ACDevkit/Kerosene](https://github.com/ACDevkit/Kerosene), MIT,
   `licenses/Kerosene-LICENSE.txt`): research into vehicle part slots, kits and paints; the weapon-part fitting
   behind the K17's light (`src/weaponparts.cpp`); the game's own add-part routine, the full part list and the

@@ -15,6 +15,7 @@ struct Tab
   std::string name;
   std::function<void()> open;  // pushes the tab's page (the menu's pages were just dropped)
   std::function<int()> count;  // the number beside its name (none: 0 or no function)
+  std::vector<Tab> more = {};  // a tab of tabs: its page lists these
 };
 void setTabs(std::vector<Tab> tabs);
 
@@ -51,4 +52,5 @@ void reload();
 // ---- Its own pages ----
 void openPeople();
 void openPlates();
+void openPerson(const std::string& name); // their page when they're with you, else what's on file under that name
 } // namespace mdt

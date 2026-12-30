@@ -1,5 +1,7 @@
 #pragma once
 
+#include "hud.h"
+
 #include "game.h"
 #include "ui.h"
 #include "careerrules.h"
@@ -339,6 +341,9 @@ int stoppedCount(bool* traffic = nullptr);
 std::vector<Ped> custody();
 // Everyone you've stopped or arrested.
 std::vector<Ped> withYou();
+// The car they were stopped in (none: an empty handle), and their license as it's printed.
+Vehicle carOf(const Ped& p);
+hud::IdCard cardOf(const Ped& p);
 // The plate a car has, and running it, or someone whose name you know, on the MDT: no radio, straight on file.
 std::string plateOf(const Vehicle& v);
 void runPlateOnScreen(const Vehicle& v);

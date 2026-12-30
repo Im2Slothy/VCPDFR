@@ -122,7 +122,7 @@ Aim at a witness and it's on the video, as a complaint of its own. That goes for
 phone, too. You're also reported for booking someone with nothing to charge them with, and for charges a judge finds
 nothing behind.
 
-**The hearing.** Every complaint goes on your file: the MDT's **Discipline** tab, or *Police menu > My shift > Career > Discipline*.
+**The hearing.** Every complaint goes on your file: the MDT's **More > Discipline**, or *Police menu > My shift > Career > Discipline*.
 Three points and Internal Affairs opens a case, a few minutes later dispatch calls you. **You attend on the MDT**: park a
 police car, open the laptop and pick *Attend the hearing*. The board reads each allegation and shows you the evidence,
 and you answer:

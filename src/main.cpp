@@ -24,6 +24,7 @@
 #include "thirdeye.h"
 #include "booking.h"
 #include "fleet.h"
+#include "gates.h"
 #include "clearway.h"
 #include "lang.h"
 #include "offroad.h"
@@ -71,6 +72,7 @@ void shutdownWorld()
   thirdeye::clear();
   repair::clear();
   mdt::clear();
+  gates::clear();
   ambient::clear();
   dispatch::clear();
   criminals::clear();
@@ -610,6 +612,9 @@ void openSettings()
                 items.push_back(ui::action("Forget patrol cars", "Clear the motor pool's list of car models.", [] {
                   motorpool::forgetModels();
                 }));
+              items.push_back(ui::toggle("Station gates open for you", &gates::enabled,
+                                         "Drive up to a police station's gate in a police car and it opens, and shuts again behind you.",
+                                         [] { gates::saveSettings(); }));
               items.push_back(ui::toggle("Clear traffic for units", &clearway::enabled,
                                          "Traffic in the way of a unit coming to you is taken off the road where you "
                                          "aren't looking, so backup can get through. Never the car you stopped or "
@@ -825,9 +830,9 @@ void openRadio()
 void setMdtTabs()
 {
   std::vector<mdt::Tab> t;
-  t.push_back({"Dispatch",
+  t.push_back({"Call",
                [] {
-                 ui::push({"Dispatch", [](ui::Items& items) {
+                 ui::push({"Call", [](ui::Items& items) {
                              callouts::addRows(items);
                              pursuit::addRows(items);
                              dispatch::addRows(items);
@@ -838,8 +843,10 @@ void setMdtTabs()
   t.push_back({"People", mdt::openPeople, [] { return int(contacts::withYou().size()); }});
   t.push_back({"Plates", mdt::openPlates, nullptr});
   t.push_back({"Evidence", [] { evidence::open(); }, [] { return evidence::news(); }});
-  t.push_back({"BOLOs", [] { criminals::open(); }, [] { return criminals::wanted(); }});
-  t.push_back({"Units",
+  // Under More: what you don't need at every stop.
+  std::vector<mdt::Tab> more;
+  more.push_back({"BOLOs", [] { criminals::open(); }, [] { return criminals::wanted(); }});
+  more.push_back({"Units",
                [] {
                  ui::push({"Units", [](ui::Items& items) {
                              addUnitRows(items);
@@ -852,7 +859,7 @@ void setMdtTabs()
                            }});
                },
                [] { return backup::count() + backup::emsCount(); }});
-  t.push_back({"Custody",
+  more.push_back({"Custody",
                [] {
                  ui::push({"Custody", [](ui::Items& items) {
                              const std::vector<Ped> list = contacts::custody();
@@ -876,9 +883,9 @@ void setMdtTabs()
                            }});
                },
                [] { return contacts::custodyCount(); }});
-  t.push_back({"Court", [] { court::open(); }, nullptr});
-  t.push_back({"Discipline", [] { affairs::open(); }, [] { return affairs::badge(); }});
-  t.push_back({"My shift",
+  more.push_back({"Court", [] { court::open(); }, nullptr});
+  more.push_back({"Discipline", [] { affairs::open(); }, [] { return affairs::badge(); }});
+  more.push_back({"My shift",
                [] {
                  ui::push({"My shift", [](ui::Items& items) {
                              items.push_back(ui::link("Shift report", "Arrests, citations, calls and pursuits.", openReport));
@@ -889,6 +896,7 @@ void setMdtTabs()
                            }});
                },
                nullptr});
+  t.push_back({"More", nullptr, [] { return contacts::custodyCount() + affairs::badge(); }, std::move(more)});
   mdt::setTabs(std::move(t));
 }
 
@@ -1819,6 +1827,7 @@ void reloadSettings()
   holster::reload();
   shouldermic::reload();
   mdt::reload();
+  gates::reload();
   shiftscreen::reload();
   stationspots::reload();
   booking::reload();
@@ -2025,6 +2034,7 @@ void scriptMain()
       PERF("radar", radar::tick(now));
       PERF("plates", platereader::tick(now));
       PERF("scene", scene::tick(now));
+      PERF("gates", gates::tick(now));
       PERF("voice", voice::tick(now));
       PERF("fleet", fleet::upkeep(now));
       PERF("elights", elights::tick(now));

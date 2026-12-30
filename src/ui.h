@@ -3,6 +3,13 @@
 #include "core.h"
 #include "input.h"
 
+#include <memory>
+
+namespace mdt
+{
+struct Card;
+}
+
 namespace ui
 {
 struct Item
@@ -17,6 +24,7 @@ struct Item
   std::string* text = nullptr; // a row you type in (only on a screen that takes typing: the MDT)
   std::string hint;            // what it says while it's empty
   std::function<float()> bar;  // 0 to 1: drawn as a bar in place of the value (the MDT; elsewhere the value shows)
+  std::shared_ptr<const mdt::Card> card; // what the MDT shows with it (mdtcard.h)
 };
 
 using Items = std::vector<Item>;

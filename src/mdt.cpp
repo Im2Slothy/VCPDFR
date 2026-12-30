@@ -14,6 +14,8 @@
 // vcpdfr.ini: mdt_key = I (none: only from the menu), mdt_pad = B (with LT held; none), mdt_camera = 1 (0: always the panel).
 
 #include "mdt.h"
+#include "cards.h"
+#include "mdtcard.h"
 
 #include "affairs.h"
 #include "fleet.h"
@@ -48,6 +50,7 @@ constexpr double kBoot = 0.9;       // the first time in a shift
 constexpr float kStopped = 1.5f;    // m/s: you can open it
 constexpr float kDriving = 3.f;     // m/s: it closes
 constexpr float kTitleH = 0.046f, kStepsH = 0.052f, kTrailH = 0.036f, kFootH = 0.028f, kRowH = 0.0350f, kLineH = 0.0225f; // of a 0.70 high screen
+constexpr float kButtonH = 0.042f;
 constexpr float kText = 0.0190f, kSide = 0.140f, kList = 0.60f; // the tabs' share of the width; the rows' of the rest
 constexpr size_t kLongest = 24;     // typed
 constexpr double kAfterGun = 0.8;   // seconds after you let go of it that the MDT comes back
@@ -77,6 +80,7 @@ int g_key = 'I';
 std::vector<Tab> g_tabs;
 constexpr int kNoTab = -1000;
 int g_tab = 0, g_wantTab = kNoTab; // the one you're going to: from the next frame on (a page can't be swapped while it's worked)
+std::string g_wantMore; // the one of its own tabs to open with it
 Header g_header;
 
 State g_state = State::Closed;
@@ -141,12 +145,14 @@ struct Cmd
     kRect,
     kText,
     kPoly,
-    kLine
+    kLine,
+    kPicture, // of cards.cpp, by its name
+    kPlate    // a license plate: what's on it, and its design
   } kind;
   float a = 0, b = 0, c = 0, d = 0, e = 0;
   uint32_t color = 0;
   int align = 0, font = 0;
-  std::string text;
+  std::string text, design;
   std::vector<float> points;
 };
 std::vector<Cmd> g_cmds;
@@ -165,6 +171,19 @@ void run(const Cmd& c)
     break;
   case Cmd::kPoly: drawPoly(c.points.data(), int(c.points.size() / 2), c.color); break;
   case Cmd::kLine: drawLine(c.a, c.b, c.c, c.d, c.e, c.color); break;
+  case Cmd::kPicture: cards::picture(c.text, c.a, c.b, c.c, c.d, float(c.color & 0xFF) / 255.f); break;
+  case Cmd::kPlate:
+  {
+    hud::PlateCard p;
+    p.text = c.text, p.design = c.design;
+    if (cards::plate(p, c.a, c.b, c.c, c.d, c.e, float(c.color & 0xFF) / 255.f))
+      break;
+    // Without its pictures: the letters on white.
+    const uint32_t alpha = c.color & 0xFF;
+    drawRect(c.a, c.b, c.c, c.d, 0xF2F4F500u | alpha);
+    drawTextFont(c.text.c_str(), c.a + c.c * 0.5f, c.b + c.d * 0.24f, c.d * 0.55f, 0x1D6B3C00u | alpha, 1, 2);
+    break;
+  }
   }
 }
 
@@ -530,7 +549,25 @@ void showTab(int i)
   g_tab = (i % int(g_tabs.size()) + int(g_tabs.size())) % int(g_tabs.size());
   g_page.clear();
   ui::dropPages();
-  g_tabs[size_t(g_tab)].open();
+  const Tab& tab = g_tabs[size_t(g_tab)];
+  if (tab.more.empty())
+    return tab.open();
+  ui::push({tab.name, [i = g_tab](ui::Items& items) {
+              for (const Tab& t : g_tabs[size_t(i)].more)
+              {
+                ui::Item it = ui::link(t.name, "", t.open);
+                const int n = t.count ? t.count() : 0;
+                if (n > 0)
+                  it.value = [n] { return std::to_string(n); };
+                items.push_back(it);
+              }
+            }});
+  if (g_wantMore.empty())
+    return;
+  for (const Tab& t : tab.more)
+    if (t.name == g_wantMore)
+      t.open();
+  g_wantMore.clear();
 }
 
 void start(State s, double now)
@@ -1153,6 +1190,12 @@ void trail(const Rect& r, const ui::View& v, float x, float w, float y)
   text(title, at, ty, size, kWhite);
 }
 
+// A bag in the list: what it is, its number under it.
+bool tile(const ui::Item& it)
+{
+  return it.card && it.card->kind == Card::Kind::Bag;
+}
+
 void rows(const ui::View& v, float x, float w, float top, float room, double now)
 {
   const ui::Items& items = *v.items;
@@ -1175,6 +1218,8 @@ void rows(const ui::View& v, float x, float w, float top, float room, double now
     headings[size_t(i)] = it.header;
     if (it.text)
       heights[size_t(i)] = rowH * 1.35f;
+    else if (tile(it))
+      heights[size_t(i)] = 0.0640f * k;
     else if (!it.header)
     {
       s.value = it.value ? it.value() : std::string();
@@ -1234,6 +1279,21 @@ void rows(const ui::View& v, float x, float w, float top, float room, double now
         text(*it.text, bx + 0.007f, by, ts, kWhite);
       if (sel && std::fmod(now, 1.0) < 0.55)
         rect(bx + 0.007f + (it.text->empty() ? 0.f : measure(*it.text, ts) + 0.0012f), y + h * 0.24f, 0.0011f, h * 0.52f, kAccent);
+      hit(x, y, w, h, What::Row, i);
+      y += h;
+      continue;
+    }
+    if (tile(it))
+    {
+      const Card& c = *it.card;
+      const float tx = x + 0.008f, tw = w - 0.018f, th = h - 0.0055f * k, ss = 0.0165f * k;
+      rounded(tx, y, tw, th, 0.007f * k, sel ? kPick : 0x182430FF);
+      if (sel)
+        rounded(tx, y, 0.0028f, th, 0.003f * k, kAccent);
+      const std::string state = lang::tr(c.state);
+      text(state, tx + tw - 0.008f, y + (th - ss) * 0.5f - 0.001f, ss, it.color ? it.color : kSoft, 2);
+      text(fit(lang::tr(c.item), 0.0195f * k, tw - 0.030f - measure(state, ss)), tx + 0.010f, y + 0.0085f * k, 0.0195f * k, kWhite);
+      text(core::fmt(lang::tr("Bag %d").c_str(), c.number), tx + 0.010f, y + 0.0325f * k, 0.0158f * k, sel ? kSoft : kDim);
       hit(x, y, w, h, What::Row, i);
       y += h;
       continue;
@@ -1309,6 +1369,298 @@ void rows(const ui::View& v, float x, float w, float top, float room, double now
     text(lang::tr("Nothing here"), x + 0.010f, top + 0.010f * k, size, kDim);
 }
 
+// ---- Cards: a person, a car, a bag, a call (mdtcard.h) ----
+void button(const std::string& s, float x, float y, float w, bool main, int row)
+{
+  const float k = g_k, size = 0.0185f * k;
+  rounded(x, y, w, kButtonH * k, 0.007f * k, main ? kAccent : overIt(What::Row, row) ? kPick : 0x223240FF);
+  text(fit(lang::tr(s), size, w - 0.010f), x + w * 0.5f, y + (kButtonH * k - size) * 0.5f - 0.001f, size, main ? kOnAccent : kWhite, 1);
+  hit(x, y, w, kButtonH * k, What::Row, row);
+}
+
+// The wide line on top. Returns where the rest starts.
+float verdict(const Card& c, float x, float y, float w)
+{
+  if (c.verdict == Card::Verdict::None)
+    return y;
+  const float k = g_k, h = 0.050f * k, big = 0.0250f * k, size = 0.0195f * k;
+  const bool dark = c.verdict == Card::Verdict::Caution;
+  rounded(x, y, w, h, 0.007f * k, c.verdict == Card::Verdict::Stop ? kRed : dark ? kAmber : 0x24513DFF);
+  const uint32_t ink = dark ? 0x201400FF : kWhite;
+  const std::string word = fit(lang::tr(c.word), big, w - 0.022f);
+  text(word, x + 0.011f, y + (h - big) * 0.5f - 0.001f, big, ink, 0, 2);
+  const float at = x + 0.011f + measure(word, big) + 0.014f, room = x + w - 0.010f - at;
+  if (room > 0.03f)
+    text(fit(lang::tr(c.why), size, room), at, y + (h - size) * 0.5f, size, ink);
+  return y + h + 0.014f * k;
+}
+
+// Several lines of text; returns where they end.
+float words(const std::string& s, float x, float y, float w, float size, uint32_t color, float end)
+{
+  for (const std::string& l : wrapped(lang::tr(s), size, w))
+  {
+    if (y + size > end)
+      break;
+    text(l, x, y, size, color);
+    y += size * 1.28f;
+  }
+  return y;
+}
+
+// A drawn face, until there's a real one. Returns how wide it is.
+float photo(const Card& c, float x, float y, float h)
+{
+  const float w = h * 0.80f / windowAspect();
+  rounded(x, y, w, h, 0.008f * g_k, 0xC9D3DAFF);
+  Cmd p{Cmd::kPicture};
+  p.a = x + w * 0.04f, p.b = y + h * 0.06f, p.c = w * 0.92f, p.d = h * 0.94f, p.color = kWhite, p.text = c.woman ? "woman_cut" : "man_cut";
+  put(std::move(p));
+  return w;
+}
+
+// Plates are 512 by 256. Returns how wide it is.
+float plateOn(const hud::PlateCard& c, float x, float y, float h)
+{
+  Cmd p{Cmd::kPlate};
+  p.a = x, p.b = y, p.c = h * 2.f / windowAspect(), p.d = h, p.e = 1.f / windowAspect(), p.color = kWhite, p.text = c.text, p.design = c.design;
+  const float w = p.c;
+  put(std::move(p));
+  return w;
+}
+
+// One fact: a small name, what it is, and a line under it. Returns its height.
+float fact(const Card::Fact& f, float x, float y, float w)
+{
+  const float k = g_k, size = 0.0195f * k, small = 0.0160f * k;
+  text(fit(lang::upper(lang::tr(f.label)), 0.0135f * k, w), x, y, 0.0135f * k, kDim);
+  float at = y + 0.019f * k;
+  const std::string value = lang::tr(f.value);
+  if (f.chip)
+  {
+    const std::string s = fit(value, 0.0165f * k, w - 0.012f);
+    rounded(x, at, measure(s, 0.0165f * k) + 0.012f, 0.029f * k, 0.006f * k, f.chip);
+    text(s, x + 0.006f, at + 0.0055f * k, 0.0165f * k, f.chip == kAmber ? 0x201400FF : kWhite);
+    at += 0.035f * k;
+  }
+  else
+  {
+    text(fit(value, size, w), x, at + 0.001f * k, size, kWhite);
+    at += 0.027f * k;
+  }
+  if (!f.under.empty())
+  {
+    text(fit(lang::tr(f.under), small, w), x, at, small, kSoft);
+    at += 0.022f * k;
+  }
+  return at - y;
+}
+
+// A person, a car or a call over the whole page. Returns where it ends.
+float across(const Card& c, float x, float y, float w, float end)
+{
+  const float k = g_k;
+  y = verdict(c, x, y, w);
+  float ix = x, bottom = y;
+  if (c.kind == Card::Kind::Person)
+    ix += photo(c, x, y, 0.205f * k) + 0.016f, bottom = y + 0.205f * k;
+  else if (c.kind == Card::Kind::Car && !c.plate.text.empty())
+    ix += plateOn(c.plate, x, y, 0.150f * k) + 0.016f, bottom = y + 0.150f * k;
+  const float iw = x + w - ix;
+  text(fit(c.title, 0.0320f * k, iw), ix, y - 0.002f * k, 0.0320f * k, kWhite, 0, 2);
+  float iy = y + 0.040f * k;
+  for (size_t i = 0; i < c.lines.size(); ++i)
+    iy = words(c.lines[i], ix, iy, iw, 0.0190f * k, i ? kSoft : kInk, end);
+  iy += 0.012f * k;
+  // The facts side by side, three to a line.
+  const float each = iw / 3.f;
+  float tall = 0.f;
+  for (size_t i = 0; i < c.facts.size(); ++i)
+  {
+    if (i && i % 3 == 0)
+      iy += tall + 0.008f * k, tall = 0.f;
+    if (iy + 0.045f * k > end)
+      break;
+    tall = std::max(tall, fact(c.facts[i], ix + each * float(i % 3), iy, each - 0.010f));
+  }
+  return std::max(bottom, iy + tall);
+}
+
+// A bag as its label, how far it is, and what came of it.
+void bagCard(const Card& c, float x, float w, float y, float end)
+{
+  const float k = g_k, h = 0.252f * k, in = 0.010f;
+  const uint32_t ink = 0x1B1F23FF, pale = 0x6B6455FF;
+  rounded(x, y, w, h, 0.006f * k, 0xF1ECDDFF);
+  rect(x, y + 0.009f * k, w, 0.034f * k, 0xB9302AFF);
+  text(lang::upper(lang::tr("Evidence")), x + in, y + 0.0145f * k, 0.0230f * k, kWhite, 0, 2);
+  text(core::fmt(lang::tr("Bag %d").c_str(), c.number), x + w - in, y + 0.0165f * k, 0.0190f * k, kWhite, 2);
+  float ty = y + 0.053f * k;
+  auto field = [&](const char* name, const std::string& value, float fx, float fw) {
+    text(lang::upper(lang::tr(name)), fx, ty, 0.0130f * k, pale);
+    text(fit(lang::tr(value), 0.0182f * k, fw), fx, ty + 0.0145f * k, 0.0182f * k, ink);
+    rect(fx, ty + 0.0370f * k, fw, 0.0010f, 0xB9B09AFF);
+  };
+  const float half = (w - in * 3.f) * 0.5f, second = x + in * 2.f + half;
+  field("Item", c.item, x + in, half), field("Case", c.caseNumber, second, half);
+  ty += 0.046f * k;
+  field("Found", c.found, x + in, w - in * 2.f);
+  ty += 0.046f * k;
+  field("Where", c.where, x + in, half), field("When", c.when, second, half);
+  ty += 0.047f * k;
+  // The bar code: the case and the bag's number, so each has its own.
+  uint32_t bits = 2166136261u;
+  for (char ch : c.caseNumber + std::to_string(c.number))
+    bits = (bits ^ uint8_t(ch)) * 16777619u;
+  for (float bx = x + in; bx < x + in + half - 0.002f;)
+  {
+    bits = bits * 1664525u + 1013904223u;
+    const float t = 0.0006f * float(1 + (bits >> 29) % 3);
+    rect(bx, ty, t, 0.040f * k, ink);
+    bx += t + 0.0006f * float(1 + (bits >> 25) % 3);
+  }
+  text(fit(core::fmt(lang::tr("Collected by %s").c_str(), c.by.empty() ? g_header.callsign.c_str() : c.by.c_str()), 0.0158f * k, half), x + w - in,
+       ty + 0.013f * k, 0.0158f * k, ink, 2);
+
+  // How far it is.
+  float sy = y + h + 0.020f * k;
+  const int n = int(c.steps.size());
+  if (n > 0 && sy + 0.05f * k < end)
+  {
+    const float each = w / float(n), d = 0.0235f * k, dx = d / windowAspect();
+    for (int i = 0; i + 1 < n; ++i)
+      rect(x + each * (float(i) + 0.5f), sy + d * 0.5f - 0.0014f * k, each, 0.0028f * k, i + 1 < c.done ? kGreen : 0x33434FFF);
+    for (int i = 0; i < n; ++i)
+    {
+      const float cx = x + each * (float(i) + 0.5f);
+      const bool done = i < c.done, now = i == c.done && c.progress >= 0.f;
+      rounded(cx - dx * 0.5f, sy, dx, d, d * 0.5f, done ? kGreen : now ? kAccent : 0x33434FFF);
+      if (done)
+      {
+        line(cx - dx * 0.22f, sy + d * 0.52f, cx - dx * 0.04f, sy + d * 0.70f, 0.0028f * k, kWhite);
+        line(cx - dx * 0.04f, sy + d * 0.70f, cx + dx * 0.25f, sy + d * 0.32f, 0.0028f * k, kWhite);
+      }
+      text(fit(lang::tr(c.steps[size_t(i)]), 0.0160f * k, each), cx, sy + 0.029f * k, 0.0160f * k, done || now ? kInk : kDim, 1);
+    }
+    sy += 0.060f * k;
+  }
+  // What came of it.
+  const float bh = 0.078f * k;
+  if (!c.result.empty() && sy + bh < end)
+  {
+    rounded(x, sy, w, bh, 0.007f * k, c.good ? 0x17352AFF : 0x182430FF);
+    text(fit(lang::tr(c.result), 0.0215f * k, w - 0.022f), x + 0.011f, sy + 0.010f * k, 0.0215f * k, c.good ? 0x7BE0AAFF : kWhite, 0, 2);
+    if (c.progress >= 0.f)
+    {
+      const float full = std::max(0.f, std::min(1.f, c.progress)), bw = w - 0.022f, by = sy + 0.050f * k, thick = 0.010f * k;
+      rounded(x + 0.011f, by, bw, thick, thick * 0.5f, 0x33434FFF);
+      if (full > 0.02f)
+        rounded(x + 0.011f, by, bw * full, thick, thick * 0.5f, kAccent);
+    }
+    else
+      words(c.about, x + 0.011f, sy + 0.036f * k, w - 0.022f, 0.0162f * k, kInk, sy + bh);
+  }
+}
+
+// The picked row's card, at the right of the list.
+void aside(const Card& c, int row, float x, float w, float top, float end)
+{
+  const float k = g_k;
+  if (!c.next.empty())
+  {
+    end -= kButtonH * k;
+    button(c.next, x, end, w, true, row);
+    end -= 0.008f * k;
+  }
+  if (c.kind == Card::Kind::Bag)
+    return bagCard(c, x, w, top, end);
+  float y = verdict(c, x, top, w), ix = x;
+  if (c.kind == Card::Kind::Person)
+    ix += photo(c, x, y, 0.120f * k) + 0.010f;
+  else if (c.kind == Card::Kind::Car && !c.plate.text.empty())
+    plateOn(c.plate, x, y, 0.100f * k), y += 0.110f * k;
+  float iy = y;
+  for (const std::string& l : wrapped(c.title, 0.0235f * k, x + w - ix))
+    text(l, ix, iy, 0.0235f * k, kWhite, 0, 2), iy += 0.0290f * k;
+  for (size_t i = 0; i < c.lines.size(); ++i)
+  {
+    iy = words(c.lines[i], ix, iy, x + w - ix, 0.0168f * k, i ? kSoft : kInk, end);
+    if (c.kind == Card::Kind::Call)
+      iy += 0.005f * k;
+  }
+  if (c.kind == Card::Kind::Person)
+    y += 0.120f * k;
+  y = std::max(y, iy) + 0.012f * k;
+  const float each = w * 0.5f;
+  float tall = 0.f;
+  for (size_t i = 0; i < c.facts.size(); ++i)
+  {
+    if (i && i % 2 == 0)
+      y += tall + 0.006f * k, tall = 0.f;
+    if (y + 0.045f * k > end)
+      break;
+    tall = std::max(tall, fact(c.facts[i], x + each * float(i % 2), y, each - 0.008f));
+  }
+}
+
+// The page's first heading has a card: it's the page.
+bool whole(const ui::View& v)
+{
+  return !v.items->empty() && v.items->front().header && v.items->front().card;
+}
+
+// That card over the page, the cards under it as strips, and the rest as buttons along the bottom.
+void wholePage(const ui::View& v, float x, float w, float top, float room)
+{
+  const ui::Items& items = *v.items;
+  const float k = g_k, gap = 0.006f, bottom = top + room - 0.010f * k;
+  rect(x, top, w, room, kPane);
+  x += 0.012f, w -= 0.024f;
+  std::vector<int> strips, buttons;
+  for (int i = 1; i < int(items.size()); ++i)
+    if (!items[size_t(i)].header)
+      (items[size_t(i)].card ? strips : buttons).push_back(i);
+  const int n = int(buttons.size()), across3 = std::max(1, std::min(3, n)), lines = (n + 2) / 3;
+  const float line = (kButtonH + 0.008f) * k, by = bottom - line * float(lines) + 0.008f * k, bw = (w - gap * float(across3 - 1)) / float(across3);
+  for (int i = 0; i < n; ++i)
+    button(items[size_t(buttons[size_t(i)])].label, x + (bw + gap) * float(i % 3), by + line * float(i / 3), bw, buttons[size_t(i)] == v.sel, buttons[size_t(i)]);
+  float y = across(*items.front().card, x, top + 0.012f * k, w, by - 0.010f * k) + 0.014f * k;
+  for (int i : strips)
+  {
+    const ui::Item& it = items[size_t(i)];
+    const Card& c = *it.card;
+    const float h = 0.060f * k, small = 0.0165f * k;
+    if (y + 0.020f * k + h > by - 0.006f * k)
+      break;
+    text(lang::upper(lang::tr(it.label)), x, y, 0.0138f * k, kDim);
+    y += 0.020f * k;
+    const bool sel = i == v.sel;
+    rounded(x, y, w, h, 0.007f * k, sel ? kPick : 0x182430FF);
+    float at = x + 0.008f;
+    if (c.kind == Card::Kind::Car && !c.plate.text.empty())
+      at += plateOn(c.plate, at, y + 0.006f * k, h - 0.012f * k) + 0.010f;
+    else if (c.kind == Card::Kind::Person)
+      at += photo(c, at, y + 0.005f * k, h - 0.010f * k) + 0.010f;
+    const std::string open = lang::tr(c.next);
+    const float ow = measure(open, small) + 0.018f, tw = x + w - ow - at;
+    text(fit(c.title, 0.0192f * k, tw), at, y + 0.009f * k, 0.0192f * k, kWhite);
+    text(fit(lang::tr(c.word.empty() ? (c.lines.empty() ? std::string() : c.lines.front()) : c.why.empty() ? c.word : c.word + ": " + c.why), small, tw), at,
+         y + 0.034f * k, small, c.verdict == Card::Verdict::Stop ? 0xF27B75FF : c.verdict == Card::Verdict::Caution ? kAmber : kSoft);
+    text(open, x + w - 0.011f, y + (h - 0.0180f * k) * 0.5f, 0.0180f * k, sel ? kWhite : kAccent, 2);
+    hit(x, y, w, h, What::Row, i);
+    y += h + 0.012f * k;
+  }
+}
+
+// How much of the width the rows get: less where what's beside them is a card.
+float listShare(const ui::Items& items)
+{
+  for (const ui::Item& it : items)
+    if (it.card)
+      return it.card->kind == Card::Kind::Bag ? 0.40f : 0.55f;
+  return kList;
+}
+
 // The highlighted row in full.
 void detail(const ui::View& v, float x, float w, float top, float room)
 {
@@ -1320,6 +1672,8 @@ void detail(const ui::View& v, float x, float w, float top, float room)
   const ui::Item& it = (*v.items)[size_t(v.sel)];
   if (it.header)
     return;
+  if (it.card)
+    return aside(*it.card, v.sel, x + 0.011f, w - 0.022f, top + 0.010f * k, top + room - 0.010f * k);
   const float in = 0.010f, ts = 0.0235f * k, ds = 0.0178f * k;
   float y = top + 0.012f * k;
   const float end = top + room - 0.006f * k;
@@ -1464,17 +1818,22 @@ void onDraw(const ui::View& v)
   {
     g_booted = true;
     const float side = r.w * kSide, x = r.x + side, w = r.w - side, top = r.y + (kTitleH + kStepsH + kTrailH) * g_k;
-    const float room = r.h - (kTitleH + kStepsH + kTrailH + kFootH) * g_k, list = w * kList;
+    const float room = r.h - (kTitleH + kStepsH + kTrailH + kFootH) * g_k, list = w * listShare(*v.items);
     rect(x, top, list, room, kPane);
     titleBar(r);
     steps(r);
     tabs(r);
     trail(r, v, x, w, r.y + (kTitleH + kStepsH) * g_k);
     const float letters = g_board ? kBoardH * g_k : 0.f;
-    rows(v, x, list, top + 0.004f * g_k, room - 0.008f * g_k - letters, now);
-    if (g_board)
-      board(x, list, top + room - letters);
-    detail(v, x + list, w - list, top, room);
+    if (whole(v))
+      wholePage(v, x, w, top, room);
+    else
+    {
+      rows(v, x, list, top + 0.004f * g_k, room - 0.008f * g_k - letters, now);
+      if (g_board)
+        board(x, list, top + room - letters);
+      detail(v, x + list, w - list, top, room);
+    }
     foot(r, v, x, w);
     arrow();
   }
@@ -1595,9 +1954,14 @@ void open()
 void openAt(const std::string& tab)
 {
   open();
-  for (int i = 0; i < int(g_tabs.size()); ++i)
-    if (up() && g_tabs[size_t(i)].name == tab && g_tab != i)
+  for (int i = 0; i < int(g_tabs.size()) && up(); ++i)
+  {
+    if (g_tabs[size_t(i)].name == tab && g_tab != i)
       g_wantTab = i;
+    for (const Tab& t : g_tabs[size_t(i)].more)
+      if (t.name == tab)
+        g_wantTab = i, g_wantMore = tab;
+  }
 }
 
 void close()

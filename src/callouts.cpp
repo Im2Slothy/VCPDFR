@@ -13,7 +13,9 @@
 #include "places.inc"
 #include "api.h"
 #include "carlook.h"
+#include "lang.h"
 #include "lookwords.h"
+#include "mdtcard.h"
 #include "pedlook.h"
 #include "plates.h"
 #include "searcharea.h"
@@ -4545,6 +4547,24 @@ void addNext(ui::Items& items)
     }));
 }
 
+namespace
+{
+// The call on the MDT: how it stands, what it is, and what dispatch knows.
+std::shared_ptr<const mdt::Card> callCard(const char* word, mdt::Card::Verdict verdict, const std::string& why, const char* next)
+{
+  auto c = std::make_shared<mdt::Card>();
+  c->kind = mdt::Card::Kind::Call, c->verdict = verdict, c->word = word, c->why = why, c->title = lang::tr(g.title), c->next = next;
+  std::string part;
+  const std::string all = lang::tr(g.details);
+  for (size_t i = 0; i <= all.size(); ++i)
+    if (i == all.size() || (all[i] == ' ' && part.size() > 12 && part.back() == '.'))
+      c->lines.push_back(part), part.clear();
+    else
+      part += all[i];
+  return c;
+}
+} // namespace
+
 void addRows(ui::Items& items, bool status)
 {
   // Your status first: 10-99 (shots fired), 10-6 (busy, no calls) or 10-8 (available).
@@ -4572,6 +4592,7 @@ void addRows(ui::Items& items, bool status)
                                   accept();
                                 }),
                                 ui::kAmber));
+    items.back().card = callCard("NEW CALL", mdt::Card::Verdict::Caution, core::distance(focusDistance()), "Take the call");
     items.push_back(ui::action("Decline the call", "Let another unit take it.", [] {
       radio::call("I can't take that one, send another unit.");
       decline();
@@ -4591,6 +4612,8 @@ void addRows(ui::Items& items, bool status)
                            core::distance(focusDistance()).c_str());
         },
         g.details));
+    items.back().card = callCard(wrappingUp() ? "CASE OPEN" : g.state == State::OnScene ? "ON SCENE" : "EN ROUTE", mdt::Card::Verdict::Clear,
+                                 core::distance(focusDistance()), "");
     cases::addRows(items);
     if (g.state == State::OnScene && def().kind == Kind::Fire)
     {

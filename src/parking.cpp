@@ -124,24 +124,6 @@ bool between(Vector3 a, Vector3 b)
   return ray(a, b, kSolid);
 }
 
-void clear(const roomrules::Box& mine, std::initializer_list<Entity> leaveOut)
-{
-  for (const parking::Crowd::One& o : look(leaveOut).all)
-  {
-    if (!o.car || std::fabs(o.box.z - mine.z) > roomrules::kLevel || roomrules::gap(o.box, mine) > 0.25f)
-      continue;
-    Vehicle v = o.e;
-    const bool empty = !game::exists(game::driverOf(v));
-    if (!empty || game::kept(v))
-    {
-      core::log("parking: %s stands on the car's spot and stays: %s", game::ref(v).c_str(), empty ? "somebody keeps it" : "somebody's in it");
-      continue;
-    }
-    core::log("parking: %s stood on the car's spot: taken away", game::ref(v).c_str());
-    game::removeVehicle(v);
-  }
-}
-
 bool someoneAt(Vector3 at, float metres, const Crowd& c)
 {
   for (const Crowd::One& o : c.all)
@@ -369,6 +351,49 @@ Put setDown(const Vehicle& car, const Spot& s)
   return game::exists(car) ? Put::Stands : Put::Moved;
 }
 } // namespace
+
+namespace
+{
+// An empty car that's kept, from MINE to the nearest free curb. No waiting: it's done or it isn't.
+bool aside(const Vehicle& v, const roomrules::Box& mine)
+{
+  const Vector3 here = game::vec(mine.x, mine.y, mine.z);
+  g_bad.push_back({here, core::now() + 60.0}); // (not a curb right beside it)
+  Spot s;
+  if (!findNow(here, sizeOf(game::model(v)), {v}, false, &s))
+    return false;
+  game::teleport(v, game::vec(s.at.x, s.at.y, s.at.z + 0.4f));
+  game::setHeading(v, s.heading);
+  ENTITY::SET_ENTITY_VELOCITY(v, game::vec(0.f, 0.f, 0.f));
+  VEHICLE::SET_VEHICLE_ON_GROUND_PROPERLY(v, FALSE, 0, FALSE);
+  core::log("parking: %s stood on the car's spot: moved %.0f m to a curb, somebody keeps it", game::ref(v).c_str(), game::dist2d(here, s.at));
+  return true;
+}
+} // namespace
+
+void clear(const roomrules::Box& mine, std::initializer_list<Entity> leaveOut, bool move)
+{
+  static std::vector<std::pair<Entity, double>> s_stays; // looked at a moment ago: not again, nor in the log again
+  const double now = core::now();
+  s_stays.erase(std::remove_if(s_stays.begin(), s_stays.end(), [now](const auto& e) { return now >= e.second; }), s_stays.end());
+  for (const Crowd::One& o : look(leaveOut).all)
+  {
+    if (!o.car || std::fabs(o.box.z - mine.z) > roomrules::kLevel || roomrules::gap(o.box, mine) > 0.25f)
+      continue;
+    Vehicle v = o.e;
+    const bool empty = !game::exists(game::driverOf(v));
+    if (!empty || game::kept(v))
+    {
+      if (std::any_of(s_stays.begin(), s_stays.end(), [&](const auto& e) { return e.first == o.e; }) || (empty && move && aside(v, mine)))
+        continue;
+      s_stays.push_back({o.e, now + 10.0});
+      core::log("parking: %s stands on the car's spot and stays: %s", game::ref(v).c_str(), empty ? "somebody keeps it" : "somebody's in it");
+      continue;
+    }
+    core::log("parking: %s stood on the car's spot: taken away", game::ref(v).c_str());
+    game::removeVehicle(v);
+  }
+}
 
 bool find(Vector3 around, const Size& z, std::initializer_list<Entity> leaveOut, bool unseen, Spot* out, double arrived)
 {

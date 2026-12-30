@@ -95,8 +95,8 @@ happen on the road.
 
 ### Evidence and prints
 Shootings and fights leave things behind: casings, a dropped weapon, blood. Yellow **numbered markers** show where. Look at one
-with the third eye and collect it, then open **Evidence** on your laptop: each bag has a sheet with what it is, where and when
-you found it, and **Start the analysis** tells you whose it is, if they're on file. What you've proved counts in court.
+with the third eye and collect it, then open **Evidence** on your laptop: each bag is shown as its label, with what it is, where and when
+you found it, and **Start the analysis** tells you whose it is, if they're on file. A match opens their page with one press. What you've proved counts in court.
 
 On people and cars, from the third eye or their page:
 - **Scan fingerprint:** a scanner in your hand reads their finger. *Match* names them, *No match* means they've never been

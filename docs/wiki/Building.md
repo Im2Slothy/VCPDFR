@@ -73,6 +73,7 @@ pinned official ViceHook (downloaded once and checked against the release's SHA-
 | `seatrules.h` | Which police car a prisoner is put in, and which back seat (used by `contacts.cpp`). |
 | `pullover.cpp`, `pullride.h`, `pullrules.h` | Where a stopped driver pulls in, the way there, and a look at how the car stands afterwards. |
 | `mimic.cpp`, `mimicrules.h` | *Copy my car*: a stopped driver does what your patrol car does. |
+| `gates.cpp`, `gaterules.h` | Station gates that open for your police car: the door ahead of you is found, unlocked and opened, and shut behind you. |
 | `affairs.cpp`, `iarules.h` | Internal Affairs in career mode: complaints, the hearing on the MDT and what the board takes from you; `iarules.h` has how good evidence is and what each answer costs. |
 | `witness.cpp`, `witnessrules.h` | The people who see you hurt someone: who films, who calls it in, and what talking to them does. |
 | `phone.cpp` | A phone in somebody's hand with the game's own clips: filming, looking at it, calling. |

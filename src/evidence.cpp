@@ -17,6 +17,8 @@
 #include "handset.h"
 #include "hud.h"
 #include "lang.h"
+#include "mdt.h"
+#include "mdtcard.h"
 #include "phone.h"
 #include "radio.h"
 #include "ui.h"
@@ -702,12 +704,77 @@ int backing(const std::string& name)
   return evidencerules::backing(g_bags, name);
 }
 
+std::string linked(const std::string& name)
+{
+  std::vector<int> n;
+  for (const Bag& b : g_bags)
+    if (b.stage == Stage::Back && b.matched && b.owner == name)
+      n.push_back(b.number);
+  if (n.empty())
+    return "";
+  std::string list;
+  for (const int i : n)
+    list += (list.empty() ? "" : ", ") + std::to_string(i);
+  return core::fmt(lang::tr(n.size() == 1 ? "Bag %s" : "Bags %s").c_str(), list.c_str());
+}
+
 int news()
 {
   return g_news;
 }
 
 // One bag's sheet: what it is, where and when, then its analysis.
+std::string capital(std::string s)
+{
+  if (!s.empty())
+    s[0] = char(std::toupper(static_cast<unsigned char>(s[0])));
+  return s;
+}
+
+// What the MDT shows for it: its label, how far it is, and what came of it.
+std::shared_ptr<const mdt::Card> cardOf(const Bag& b, const std::string& state)
+{
+  auto c = std::make_shared<mdt::Card>();
+  c->kind = mdt::Card::Kind::Bag, c->number = b.number, c->state = state;
+  c->item = b.what, c->where = b.where, c->when = b.when, c->found = capital(lang::tr(b.note)), c->caseNumber = evidencerules::caseNumber(b.where);
+  if (!evidencerules::analyzed(b.kind))
+    c->steps = {"Collected", "On file"}, c->done = 2;
+  else
+    c->steps = {"Collected", b.county ? "County lab" : "Lab", "Result"}, c->done = b.stage == Stage::Back ? 3 : 1;
+  if (b.stage == Stage::Bagged)
+  {
+    const bool lab = career::unlocked(careerrules::Kit::Lab);
+    c->result = "Not analyzed yet";
+    c->about = lab ? "Compares it with everybody the state has on file." : "The county lab takes a few minutes.";
+    c->next = lab ? "Start the analysis" : "Send it to the county lab";
+  }
+  else if (b.stage == Stage::Working)
+  {
+    c->progress = float((core::now() - b.began) / std::max(0.1, b.due - b.began));
+    c->result = b.county ? "At the county lab" : b.kind == Kind::Blood ? "Matching DNA..." : "Matching fingerprints...";
+  }
+  else
+  {
+    c->good = b.matched && !b.owner.empty();
+    c->result = !c->good ? lang::tr("No match") : b.kind == Kind::Seized || b.kind == Kind::Breath || b.kind == Kind::Residue ? b.owner : core::fmt(lang::tr("Match: %s").c_str(), b.owner.c_str());
+    c->about = evidencerules::report(b);
+    c->next = c->good ? "Open their page" : "";
+  }
+  return c;
+}
+
+// The button under it on the MDT.
+void press(int number)
+{
+  Bag* b = bagOf(number);
+  if (!b)
+    return;
+  if (b->stage == Stage::Bagged)
+    analyze(*b);
+  else if (b->stage == Stage::Back && b->matched && !b->owner.empty())
+    mdt::openPerson(b->owner);
+}
+
 void openSheet(int number)
 {
   ui::push({core::fmt(lang::tr("Bag %d").c_str(), number), [number](ui::Items& items) {
@@ -774,7 +841,8 @@ void open()
                                                                       : "No match";
                 const std::string about = b.stage == Stage::Back ? evidencerules::report(b) : core::fmt(lang::tr("Found in %s at %s.").c_str(), b.where.c_str(), b.when.c_str());
                 ui::Item row = ui::info(bagName(b), [state] { return state; }, about);
-                row.select = [n = b.number] { openSheet(n); };
+                row.select = [n = b.number] { mdt::up() ? press(n) : openSheet(n); };
+                row.card = cardOf(b, state);
                 items.push_back(ui::colored(row, b.stage != Stage::Back ? 0u : b.matched ? ui::kGreen : ui::kAmber));
               }
               items.push_back(ui::section("Impounded"));
