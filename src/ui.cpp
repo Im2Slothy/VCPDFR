@@ -589,7 +589,7 @@ void rounded(float x, float y, float w, float h, float r, uint32_t c)
   drawPoly(pts, n, c);
 }
 
-constexpr uint32_t kKeyFace = 0xE9EEF5FF, kKeyEdge = 0x9AA6B8FF, kKeyInk = 0x0E1626FF;
+constexpr uint32_t kKeyFace = 0xFFFFFFFF, kKeyEdge = 0xA9B4C0FF, kKeyInk = 0x10161EFF;
 constexpr uint32_t kPadBody = 0x1A1F2BFF, kPadRim = 0x5B6478FF;
 
 bool is(const std::string& s, std::initializer_list<const char*> l)
@@ -613,8 +613,8 @@ float glyph(const std::string& t, float x, float y, float h, bool draw)
   const float a = aspect();
   const float cw = h * a; // a circle's width
   const float cx = x + cw * 0.5f, cy = y + h * 0.5f, r = h * 0.5f;
-  // Xbox face buttons
-  if (is(t, {"A", "B", "X", "Y"}))
+  // Xbox face buttons (with the keyboard, B and Y are keys like any other)
+  if (input::device() == input::Device::Pad && is(t, {"A", "B", "X", "Y"}))
   {
     if (draw)
     {
@@ -764,14 +764,14 @@ float glyph(const std::string& t, float x, float y, float h, bool draw)
     label = "\xE2\x86\x92";
   else if (t.size() <= 3)
     label = upperOf(t);
-  const float size = h * 0.56f;
+  const float size = h * (label.size() == 1 ? 0.68f : 0.56f), face = h * 0.91f;
   const float tw = getTextWidth(label.c_str(), size);
-  const float w = std::max(cw, (tw > 0.f ? tw : textWidth(label, size)) + cw * 0.55f);
+  const float w = std::max(cw, (tw > 0.f ? tw : textWidth(label, size)) + cw * 0.5f);
   if (draw)
   {
-    rounded(x, y + h * 0.02f, w, h * 0.98f, h * 0.18f, kKeyEdge);
-    rounded(x, y, w, h * 0.9f, h * 0.18f, kKeyFace);
-    drawText(label.c_str(), x + w * 0.5f, y + h * 0.45f - size * 0.55f, size, kKeyInk, 1);
+    rounded(x, y + h * 0.1f, w, h * 0.9f, h * 0.2f, kKeyEdge); // its front edge, below the face
+    rounded(x, y, w, face, h * 0.2f, kKeyFace);
+    drawText(label.c_str(), x + w * 0.5f, y + face * 0.5f - size * 0.729f, size, kKeyInk, 1); // (capitals stand low: kTextUp)
   }
   return w;
 }
@@ -833,7 +833,7 @@ float buttonIcons(const std::string& label, float x, float y, float h, bool draw
 void drawHints()
 {
   // One capsule along the bottom of the screen: each prompt is its button (the pad's own, or the key / mouse on
-  // keyboard and mouse) and what it does, divided by thin lines. It fades and rises in when the prompts change.
+  // keyboard and mouse) and what it does. It fades and rises in when the prompts change.
   // They stay for a moment after the last frame that asked for them and then fade: one frame without any (the person in
   // front of you changing, the script waiting for the game) used to take them away and fade them in again.
   static std::vector<Hint> s_shown;
@@ -861,32 +861,27 @@ void drawHints()
     const uint32_t al = uint32_t(float(c & 0xFF) * in);
     return (c & 0xFFFFFF00u) | al;
   };
-  constexpr float size = 0.0168f, icon = 0.025f, h = 0.042f, pad = 0.012f, gap = 0.007f;
+  constexpr float size = 0.0172f, icon = 0.0245f, h = 0.040f, pad = 0.0085f, gap = 0.0055f, apart = 0.012f;
   auto textW = [&](const std::string& s) {
     const float w = getTextWidth(s.c_str(), size);
-    return w > 0.f ? w * 0.94f : textWidth(s, size);
+    return w > 0.f ? w : textWidth(s, size);
   };
-  float total = pad;
+  float total = pad * 2.f - apart;
   std::vector<std::string> says;
   for (const Hint& hn : s_shown)
   {
     says.push_back(lang::tr(hn.text));
-    total += buttonIcons(hn.button, 0.f, 0.f, icon, false) + gap + textW(says.back()) + pad * 2.f;
+    total += buttonIcons(hn.button, 0.f, 0.f, icon, false) + gap + textW(says.back()) + apart;
   }
-  total -= pad;
   const float x0 = 0.5f - total * 0.5f, y = 0.902f + (1.f - in) * 0.012f;
-  rounded(x0 + 0.003f, y + 0.005f, total, h, 0.012f, fadeA(0x00000070));
-  rounded(x0, y, total, h, 0.012f, fadeA(0x0A1122E8));
-  rounded(x0 + 0.002f, y + 0.002f, total - 0.004f, h * 0.48f, 0.010f, fadeA(0xFFFFFF0A));
+  rounded(x0, y, total, h, 0.008f, fadeA(0x0D141BE0)); // flat, in the MDT's colour
   float x = x0 + pad;
   for (size_t i = 0; i < s_shown.size(); ++i)
   {
     const Hint& hn = s_shown[i];
-    if (i > 0)
-      drawRect(x - pad, y + h * 0.24f, 0.0011f, h * 0.52f, fadeA(0xFFFFFF26));
     const float iw = buttonIcons(hn.button, x, y + (h - icon) * 0.5f, icon, in > 0.4f);
-    drawTextFont(says[i].c_str(), x + iw + gap, y + (h - size) * 0.5f - 0.001f, size, fadeA(0xE6ECF5FF), 0, 3);
-    x += iw + gap + textW(says[i]) + pad * 2.f;
+    drawText(says[i].c_str(), x + iw + gap, y + h * 0.5f - size * 0.729f, size, fadeA(0xFFFFFFFF), 0);
+    x += iw + gap + textW(says[i]) + apart;
   }
 }
 
