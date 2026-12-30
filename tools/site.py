@@ -13,7 +13,7 @@ from markdown_it import MarkdownIt
 SITE = "https://im2slothy.github.io/VCPDFR/"
 REPO = "https://github.com/Im2Slothy/VCPDFR"
 DISCORD = "https://discord.gg/hUNj5nTa9g"
-COUNT = ""  # the player counter's address, ending in /count. Empty: no number is shown
+COUNT = "https://count.im2slothy.com/count"  # empty: no number is shown
 
 DOCS = Path("docs")
 PAGES = [  # file, name in the menu
