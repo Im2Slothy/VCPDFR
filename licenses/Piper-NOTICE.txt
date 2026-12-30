@@ -1,0 +1,10 @@
+Natural voices (optional voice pack, not in this repository)
+
+Piper                 https://github.com/rhasspy/piper            MIT, Copyright (c) 2022 Michael Hansen
+piper-phonemize       https://github.com/rhasspy/piper-phonemize  MIT
+eSpeak NG             https://github.com/espeak-ng/espeak-ng      GPL-3.0-or-later (a program of its own beside the mod)
+ONNX Runtime          https://github.com/microsoft/onnxruntime    MIT, Copyright (c) Microsoft Corporation
+Voice en_US-libritts_r-medium   https://huggingface.co/rhasspy/piper-voices
+  trained on LibriTTS-R          https://www.openslr.org/141/      CC BY 4.0
+
+Changed: Piper is started with one thread instead of one per core (a small onnxruntime.dll in front of the real one).

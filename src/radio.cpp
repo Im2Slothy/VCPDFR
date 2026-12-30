@@ -3,6 +3,7 @@
 #include "outside.h"
 #include "radiofx.h"
 #include "eleven.h"
+#include "piper.h"
 #include "hud.h"
 #include "police.h"
 
@@ -311,16 +312,20 @@ void fetchWorker()
       f = g_fetchJobs.front();
       g_fetchJobs.pop_front();
     }
-    if (!f->dropped && !g_stop && eleven::known())
+    if (!f->dropped && !g_stop)
     {
       // (A voice ElevenLabs refuses isn't given out again: the next one says it.)
-      for (int tries = 0; tries < 3 && !g_stop; ++tries)
+      for (int tries = 0; tries < 3 && !g_stop && eleven::known(); ++tries)
       {
         const std::string id = f->dispatcher ? eleven::dispatcherVoice() : f->you ? eleven::officerVoice(f->male) : eleven::voiceFor(f->seed, f->male, f->age, f->met);
         f->words = eleven::speak(f->text, id, f->mood);
         if (!f->words.empty() || !eleven::lost(id))
           break;
       }
+      // Without a key (or an answer): a natural voice made on this PC.
+      if (f->words.empty() && !f->dropped && piper::on())
+        f->words = piper::speak(f->text, f->dispatcher ? piper::Who::Dispatcher : f->you ? piper::Who::You : piper::Who::Person,
+                                f->seed, f->male, g_stop);
     }
     InterlockedExchange(&f->done, 1);
   }
@@ -342,11 +347,11 @@ std::string level(std::string text)
   return text;
 }
 
-// Starts fetching a line's ElevenLabs speech; null when ElevenLabs is off (the Windows voice says it).
+// Starts making a line's speech (ElevenLabs, else a natural voice); null when there's neither (the Windows voice says it).
 FetchPtr prefetch(const std::string& text, bool dispatcher, uint64_t seed = 0, bool male = false, int age = 40,
                   eleven::Mood mood = eleven::Mood::Plain, bool you = false, bool met = false)
 {
-  if (g_stop || !eleven::known())
+  if (g_stop || (!eleven::known() && !piper::on()))
     return nullptr;
   FetchPtr f = std::make_shared<Fetch>();
   f->text = text;
@@ -742,6 +747,7 @@ void load(const core::Ini& ini)
   }
   volume = std::max(0, std::min(100, ini.geti("radio_volume", 80)));
   eleven::load(ini);
+  piper::load(ini);
   const std::string saved = ini.get("callsign");
   if (!saved.empty())
     g_callsign = saved;
@@ -767,6 +773,7 @@ void resetVoice()
 {
   InterlockedExchange(&g_ttsFails, 0);
   eleven::retry();
+  piper::retry();
 }
 
 void shutdown(bool)
@@ -774,6 +781,7 @@ void shutdown(bool)
   // Under the loader lock: never wait here. Running sounds stop within 10 ms; the threads keep the module
   // loaded until they are done.
   InterlockedExchange(&g_stop, 1);
+  piper::quit();
   core::flushLog(true);
 }
 
@@ -1120,6 +1128,8 @@ void tick(double now)
       if (people)
         eleven::wake(g_stop);
     });
+    if ((voice || pedVoices != 2) && piper::on())
+      runDetached([] { piper::wake(g_stop); });
   }
   for (size_t i = 0; i < g_later.size();)
   {

@@ -490,8 +490,7 @@ void openSettings()
                                          }));
               items.push_back(ui::section("Radio & sound"));
               items.push_back(ui::toggle("Dispatcher voice", &radio::voice,
-                                         "Dispatch speaks over the radio, radio filtered: your ElevenLabs voice when "
-                                         "elevenlabs_key is set in vcpdfr.ini, the Windows voice otherwise.", [] {
+                                         "Dispatch speaks over the radio, radio filtered.", [] {
                                            radio::resetVoice();
                                            duty::save();
                                          }));
@@ -507,7 +506,7 @@ void openSettings()
               // Voices on or off (it used to cycle three states, two of them shown as "On"). Off is ped_voices=off;
               // switching on goes back to the default, game (ped_voices=windows from vcpdfr.ini also shows as on).
               items.push_back(ui::action("People talk", "Drivers, suspects and officers say their lines out loud, each in a "
-                                                         "voice of their own (ElevenLabs or Windows). OFF: subtitles only.",
+                                                         "voice of their own. OFF: subtitles only.",
                                          [] {
                                            radio::pedVoices = radio::pedVoices == 2 ? 0 : 2;
                                            duty::save();

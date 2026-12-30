@@ -107,7 +107,7 @@ pinned official ViceHook (downloaded once and checked against the release's SHA-
 | `fleet.cpp`, `vparts.cpp`, `elights.cpp`, `lightbar.cpp` | Police vehicles: models, looks, parts, lights. |
 | `scene.cpp` | Calm streets, shots fired, attackers, traffic control. |
 | `voice.cpp` | Voice commands (SAPI). |
-| `radio.cpp`, `radiofx.h`, `eleven.cpp`, `lines.cpp` | The radio, voices, what people say. |
+| `radio.cpp`, `radiofx.h`, `eleven.cpp`, `piper.cpp`, `lines.cpp` | The radio, voices, what people say. |
 | `outside.cpp`, `streetvoice.h`, `dryvoice.h` | People's voices from where they stand: `outside.cpp` knows where that is and plays them in stereo, `streetvoice.h` turns a recording into a voice in the street (tone, direction, distance, ground, walls), `dryvoice.h` first takes out the room it was recorded in; nothing of the game in the two headers. |
 | `update.cpp`, `playing.cpp` | The check for a newer version; the count of people playing (its server is `server/count.py`). |
 | `ui.cpp`, `input.cpp` | The overlay UI, button icons, input and bindings. |

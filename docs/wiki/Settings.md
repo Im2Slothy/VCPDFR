@@ -191,6 +191,7 @@ Edit the file while the game is closed (or use `vcpdfr reload`). `1` is on, `0` 
 | `voices_outside` | `1` | People's voices come from where they stand, with the street around them. `0`: the plain recording in both ears (also *Settings > Voices from where they stand*). |
 | `sounds` | `1` | Radio chirps, tones and menu sounds. |
 | `radio_volume` | `80` | Volume of the dispatcher and VCPDFR's sounds (%). |
+| `natural_voices` | `1` | The free voices made on your PC, when the voice pack is there. `0`: the Windows voices. |
 | `elevenlabs_key` and others | | See [Radio and voices](Radio-and-Voices.md). |
 
 ## Tow truck

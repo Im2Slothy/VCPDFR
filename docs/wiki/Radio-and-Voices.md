@@ -29,6 +29,17 @@ polite, chatty, curt, sarcastic or jittery. Drunk people slur. Ask twice and the
 
 **Settings → Radio & sound**: dispatcher voice, radio chatter, people talk, sounds, radio volume, radio check.
 
+## Natural voices (free, on your PC)
+With the voice pack in `vcpdfr\piper`, everybody talks with a natural American voice instead of the Windows ones: 114 for
+the people you meet, and one each for the dispatcher and you.
+- **Free**, with no account and no internet. Nothing you or they say leaves your PC.
+- **It never touches your graphics card.** It's a small program of its own that uses one processor thread for about half a
+  second a line, and 110 MB of memory. It ends with the game.
+- Lines are saved in `vcpdfr\voices`, so a repeat costs nothing.
+- `natural_voices = 0` in `vcpdfr.ini` turns it off, and so does deleting the `piper` folder: the Windows voices are back.
+- Made by [Piper](https://github.com/rhasspy/piper) with the voices of
+  [LibriTTS-R](https://www.openslr.org/141/) (CC BY 4.0).
+
 ## ElevenLabs voices (optional)
 > **Work in progress.** Who speaks and how they sound on the street is still being worked on, and will change.
 

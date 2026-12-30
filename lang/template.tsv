@@ -96,13 +96,13 @@ Start with the game
 OFF: VCPDFR waits until you type vcpdfr in the ViceHook console.	
 Radio & sound	
 Dispatcher voice	
-Dispatch speaks over the radio, radio filtered: your ElevenLabs voice when elevenlabs_key is set in vcpdfr.ini, the Windows voice otherwise.	
+Dispatch speaks over the radio, radio filtered.	
 Your voice	
 Your officer says your questions and your radio calls out loud, and the answer comes when you've finished. What you say into the microphone isn't said twice.	
 Radio chatter	
 Other calls in the county every few minutes while you're free.	
 People talk	
-Drivers, suspects and officers say their lines out loud, each in a voice of their own (ElevenLabs or Windows). OFF: subtitles only.	
+Drivers, suspects and officers say their lines out loud, each in a voice of their own. OFF: subtitles only.	
 Voices from where they stand	
 You hear people from their side, fainter farther off, with the street around them. OFF: the plain recording in both ears.	
 Voice commands	
@@ -3503,6 +3503,7 @@ Get a patrol car
 Hispanic	
 Asian	
 Middle Eastern	
+Okay. How can I help you?	
 VICE-DALE COUNTY	
 LEONARD COUNTY	
 KELLY COUNTY	
@@ -3682,7 +3683,6 @@ I'm recording this, just so you know.
 Let me guess, broken tail light?	
 This better be good.	
 Sure, officer. What's going on?	
-Okay. How can I help you?	
 No problem, what do you need?	
 Hi. Is something wrong?	
 Of course. What's up?	
