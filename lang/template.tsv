@@ -533,7 +533,6 @@ Vice Beach Police (Washington Beach)
 Capri Police Department	
 Belville Police Department	
 Leonard County Sheriff's Office	
-Leonard County Sheriff (Waning Sands)	
 Waning Sands Police Department	
 Ambrosia Police Department	
 Watson Bay Police Department	
@@ -785,6 +784,7 @@ Get out of your vehicle first, then go on duty.
 D-pad ‹ ›	
 Right stick	
 Where you're standing	
+Leonard County Sheriff (Waning Sands)	
 You're %s from %s. Go there first.	
 Stand still first.	
 It couldn't be saved (see vcpdfr.log).	
@@ -5361,7 +5361,9 @@ patrol car
 show me ten eight.	
 ten seven, end of watch.	
 a safe place	
+the officer's spot	
 beside the nearest road	
+open ground near it	
 its known place	
 male	
 female	

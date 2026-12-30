@@ -13,7 +13,7 @@ const Section kSections[] = {
     {"Everything else", 840, true},
     {"What people say (subtitles: the voices stay English)", 595, true},
     {"The stories behind calls (subtitles and notes: the voices stay English)", 1077, true},
-    {"Pieces of longer texts: optional, do the ones you see on the screen in English", 977, false},
+    {"Pieces of longer texts: optional, do the ones you see on the screen in English", 979, false},
 };
 const char* const kTexts[] = {
     // Menus and settings
@@ -545,7 +545,6 @@ const char* const kTexts[] = {
     "Capri Police Department",
     "Belville Police Department",
     "Leonard County Sheriff's Office",
-    "Leonard County Sheriff (Waning Sands)",
     "Waning Sands Police Department",
     "Ambrosia Police Department",
     "Watson Bay Police Department",
@@ -797,6 +796,7 @@ const char* const kTexts[] = {
     "D-pad ‹ ›",
     "Right stick",
     "Where you're standing",
+    "Leonard County Sheriff (Waning Sands)",
     "You're %s from %s. Go there first.",
     "Stand still first.",
     "It couldn't be saved (see vcpdfr.log).",
@@ -5362,7 +5362,9 @@ const char* const kTexts[] = {
     "show me ten eight.",
     "ten seven, end of watch.",
     "a safe place",
+    "the officer's spot",
     "beside the nearest road",
+    "open ground near it",
     "its known place",
     "male",
     "female",

@@ -13,4 +13,7 @@
 "officer|Ambrosia Police Department|-2830.00|4280.85|22.81|209.6",
 "car|Waning Sands Police Department|145.61|4113.22|3.56|20.7|154",
 "officer|Waning Sands Police Department|143.96|4118.81|3.75|204.1",
-"officer|Leonard County Sheriff (Waning Sands)|-49.02|4294.58|3.40|11.1",
+"car|Leonard County Sheriff's Office|-43.78|4295.87|3.26|194.4|-147",
+"officer|Leonard County Sheriff's Office|-49.02|4294.58|3.40|11.1",
+"car|Belville Police Department|-1462.76|2884.77|9.87|12.4|176",
+"officer|Belville Police Department|-1455.57|2877.70|9.84|15.0",

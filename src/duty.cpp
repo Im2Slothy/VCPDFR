@@ -59,8 +59,8 @@ std::vector<Station> g_stations = {
     {"Vice Beach Police (Washington Beach)", 1383.1f, 2579.0f, 0.f, true, "vb"},
     {"Capri Police Department", -7041.9f, 192.6f, 0.f, true, "ca"},
     {"Belville Police Department", -1451.8f, 2860.5f, 0.f, true, "bv"},
-    {"Leonard County Sheriff's Office", -1568.0f, 2538.1f, 0.f, true, "lc"},
-    {"Leonard County Sheriff (Waning Sands)", -26.3f, 4260.8f, 0.f, true, "lc"},
+    // (The one by Evergreen Mall in Waning Sands. Fan maps had a second one in Belville, where there's no station.)
+    {"Leonard County Sheriff's Office", -26.3f, 4260.8f, 3.4f, true, "lc"},
     {"Waning Sands Police Department", 144.2f, 4109.0f, 0.f, true, "ws"},
     {"Ambrosia Police Department", -2838.8f, 4266.2f, 0.f, true, "ab"},
     {"Watson Bay Police Department", -4989.0f, -3375.9f, 0.f, true, "wb"},
@@ -104,7 +104,6 @@ const std::pair<const char*, const char*> kShortNames[] = {
     {"Capri Police Department", "Capri PD"},
     {"Belville Police Department", "Belville PD"},
     {"Leonard County Sheriff's Office", "Leonard Co. Sheriff"},
-    {"Leonard County Sheriff (Waning Sands)", "Leonard Co. Sheriff"},
     {"Waning Sands Police Department", "Waning Sands PD"},
     {"Ambrosia Police Department", "Ambrosia PD"},
     {"Watson Bay Police Department", "Watson Bay PD"},
@@ -890,8 +889,29 @@ Station* homeStation()
 
 // A safe place to stand at a station whose height isn't known: you're held above it while the area
 // loads, then put where the game says a person can stand. False (and you're put back) if nothing loads.
+// Nothing the game calls safe there: the lowest open ground round it (a street or a yard, not a roof or under one).
+bool openGround(const Station& s, float* out)
+{
+  bool found = false;
+  for (float d : {12.f, 25.f, 40.f, 60.f, 90.f})
+  {
+    for (int i = 0; i < 12; ++i)
+    {
+      const float a = float(i) * 0.5235988f;
+      const Vector3 sky = game::vec(s.x + std::cos(a) * d, s.y + std::sin(a) * d, 100.f);
+      float z = 0.f, near_ = 0.f;
+      if (!fleet::groundBelow(sky, &z) || z < 0.5f || (found && z > out[2] - 1.f) ||
+          !fleet::groundBelow(game::vec(sky.x, sky.y, z + 1.5f), &near_) || std::fabs(near_ - z) > 0.3f)
+        continue;
+      out[0] = sky.x, out[1] = sky.y, out[2] = z, found = true;
+    }
+  }
+  return found;
+}
+
 bool goToStation(const Station& s)
 {
+  const spotrules::Spot spot = stationspots::of(s.name).officer; // where your officer stands there, once that's saved
   const Ped me = game::me();
   const Vector3 from = game::pos(me);
   // Held above the station (its known height, else 60 m) while it loads; the search starts at that height too.
@@ -915,6 +935,13 @@ bool goToStation(const Station& s)
     game::waitFrame(100);
     if (t < 8)
       continue; // give the area a moment to stream in
+    if (spot.set)
+    {
+      float under = 0.f;
+      if ((fleet::groundBelow(game::vec(spot.x, spot.y, spot.z + 1.5f), &under) && std::fabs(under - spot.z) < 1.5f) || t >= 40)
+        out[0] = spot.x, out[1] = spot.y, out[2] = spot.z, ok = true, how = "the officer's spot";
+      continue;
+    }
     // From the height it's known at, else from the ground there once the game knows it.
     float z = 0.f;
     if (s.z == 0.f && fleet::groundBelow(high, &z))
@@ -943,6 +970,8 @@ bool goToStation(const Station& s)
           out[2] = z, how = "beside the nearest road";
       }
     }
+    if (!ok && t >= 40 && s.z == 0.f)
+      ok = openGround(s, out), how = "open ground near it";
   }
   if (!ok && s.z != 0.f)
   {

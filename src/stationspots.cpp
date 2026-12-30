@@ -30,6 +30,16 @@ std::wstring path()
   return core::dataDir() + L"\\station_spots.txt";
 }
 
+// Leonard County's station went by another name until 2026-12-30.
+std::string renamed(std::string line)
+{
+  static const std::string s_old = "|Leonard County Sheriff (Waning Sands)|";
+  const size_t at = line.find(s_old);
+  if (at != std::string::npos)
+    line.replace(at, s_old.size(), "|Leonard County Sheriff's Office|");
+  return line;
+}
+
 void load()
 {
   if (g_loaded)
@@ -43,8 +53,26 @@ void load()
   {
     if (!line.empty() && line.back() == '\r')
       line.pop_back();
+    line = renamed(line);
     if (spotrules::read(line, &g_own))
       spotrules::read(line, &g_all);
+  }
+  // The Highway Patrol and Lummox County share a building: one's spots do for both until the other has its own.
+  const std::string hq[] = {"Leonida Highway Patrol", "Lummox County Sheriff (Highway Patrol HQ)"};
+  for (int i = 0; i < 2; ++i)
+  {
+    auto named = [](const std::string& n) { return std::find_if(g_all.begin(), g_all.end(), [&](const Spots& s) { return s.station == n; }); };
+    const auto other = named(hq[1 - i]);
+    if (other == g_all.end())
+      continue;
+    const Spots theirs = *other;
+    auto mine = named(hq[i]);
+    if (mine == g_all.end())
+      g_all.push_back({hq[i], {}, {}}), mine = g_all.end() - 1;
+    if (!mine->car.set)
+      mine->car = theirs.car;
+    if (!mine->officer.set)
+      mine->officer = theirs.officer;
   }
   core::log("station spots: %d station(s), %d of them yours", int(g_all.size()), int(g_own.size()));
 }
