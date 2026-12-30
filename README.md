@@ -180,8 +180,17 @@ trouble yourself. [Playing a shift](docs/wiki/Playing-a-Shift.md) takes you thro
 - **Calls** are plain text files: [make a callout pack](docs/CALLOUTS.md).
 - **Your language** needs no programming: [translate VCPDFR](docs/wiki/Translating.md).
 
-**Want to help?** Testers, coders, artists, voices and translators are all welcome. Say hello
-on [our Discord](https://discord.gg/hUNj5nTa9g).
+### Do whatever you want with it
+
+I'm the main developer of this version, but there's no team to join and you don't have to ask me first.
+
+- **Make your own.** [Fork it](https://github.com/Im2Slothy/VCPDFR/fork), change anything, give it your own name.
+- **Make this one better.** Fixed or added something? [Send a pull request](https://github.com/Im2Slothy/VCPDFR/pulls).
+  Small ones count. [How to build it](docs/wiki/Building.md).
+- **Just want to talk?** Say hello on [our Discord](https://discord.gg/hUNj5nTa9g).
+
+The one rule comes from the [GPL-3.0-or-later license](LICENSE): if you share your version, share its code under the same
+license and keep the credits.
 
 ## Credits
 
