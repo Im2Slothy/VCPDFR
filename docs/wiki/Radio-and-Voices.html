@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radio and voices · VCPDFR</title>
+<meta name="description" content="Dispatch talks to you over the radio, by your callsign:">
+<link rel="canonical" href="https://im2slothy.github.io/VCPDFR/wiki/Radio-and-Voices.html">
+<meta name="theme-color" content="#0e0718">
+<link rel="icon" href="../shots/icon.png">
+<link rel="stylesheet" href="../site/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../"><img src="../shots/icon.png" alt="" width="40" height="40">VCPDFR</a>
+<nav aria-label="Main"><a href="../#features">Features</a><a href="../#install">Install</a><a href="../#controls">Controls</a><a href="Home.html" aria-current="true">Wiki</a><a href="https://github.com/Im2Slothy/VCPDFR">GitHub</a></nav>
+</div></header>
+<div class="wrap wiki">
+<nav class="side" aria-label="Wiki pages"><details open><summary>Wiki pages</summary><ul><li><a href="Home.html">Start</a></li><li><a href="FAQ.html">Questions people ask</a></li><li><a href="Installing.html">Installing</a></li><li><a href="Controls.html">Controls</a></li><li><a href="Playing-a-Shift.html">Playing a shift</a></li><li><a href="Backup-and-Units.html">Backup and units</a></li><li><a href="Career-and-BOLOs.html">Career and BOLOs</a></li><li><a href="Neighbourhood.html">The neighbourhood</a></li><li><a href="Voice-Commands.html">Voice commands</a></li><li><a href="On-Screen-UI.html">On-screen UI</a></li><li><a href="Department-Vehicles.html">Department vehicles</a></li><li><a href="Radio-and-Voices.html" aria-current="page">Radio and voices</a></li><li><a href="Customising.html">Customising</a></li><li><a href="Translating.html">Translating</a></li><li><a href="Settings.html">Settings</a></li><li><a href="Troubleshooting.html">Troubleshooting</a></li><li><a href="Building.html">Building</a></li><li><a href="CALLOUTS.html">Callout packs</a></li><li><a href="SDK.html">SDK</a></li><li><a href="Credits.html">Credits</a></li></ul></details></nav>
+<main class="page" id="main">
+<h1>Radio and voices</h1>
+<h2 id="the-dispatcher">The dispatcher</h2>
+<p>Dispatch talks to you over the radio, by your callsign:</p>
+<ul>
+<li>calls, with the district and a description of the suspect;</li>
+<li>ID and plate results, a few seconds after you run them;</li>
+<li>traffic stops, pursuits, backup, transport and &quot;shots fired&quot; calls.</li>
+</ul>
+<p>Between calls you hear other traffic in the county (<strong>Radio chatter</strong>). Backup, medics, the air unit, transport and
+the tow truck answer in voices of their own, with the road or the rotor behind them. It all comes through a police
+radio's narrow channel: the click of their button, the hiss under the voice, a crackle when a unit drives behind something,
+and the crash of static when they let go, until your radio shuts. Fuller from the car's speaker, thinner from the one on your
+shoulder.</p>
+<h2 id="you-talk-too">You talk too</h2>
+<p>Your officer says their side out loud: the questions you ask, and what you tell or ask dispatch from the Radio page.
+The answer comes, and the units are sent, when you've finished talking. What you say into the microphone yourself isn't
+said again. <strong>Settings → Radio &amp; sound → Your voice</strong> turns it off.</p>
+<p>Your left hand goes to your <strong>shoulder microphone</strong> while you talk on the radio, on foot and at the wheel, and stays there
+until you've finished. It does the same while you hold push to talk; with someone in front of you, once what you say
+sounds like it's for dispatch. You can keep walking and driving; aiming, shooting, fighting and drawing your gun come
+first, and so does the handlebar. <code>radio_animation</code> in <code>vcpdfr.ini</code>: <code>1</code> does it on foot only, <code>0</code> never.</p>
+<h2 id="people-talk-back">People talk back</h2>
+<p>Drivers greet you, answer your questions out loud and react when they're searched, cited, arrested, chased
+or caught. Each person has their own voice and mood (calm, nervous or hostile) and their own way of talking:
+polite, chatty, curt, sarcastic or jittery. Drunk people slur. Ask twice and they say &quot;like I said...&quot;.</p>
+<p><strong>Settings → Radio &amp; sound</strong>: dispatcher voice, radio chatter, people talk, sounds, radio volume, radio check.</p>
+<h2 id="elevenlabs-voices-optional">ElevenLabs voices (optional)</h2>
+<blockquote>
+<p><strong>Work in progress.</strong> Who speaks and how they sound on the street is still being worked on, and will change.</p>
+</blockquote>
+<p>With an <a href="https://elevenlabs.io">ElevenLabs</a> API key, the dispatcher and every person speak with ElevenLabs
+voices instead of the Windows ones:</p>
+<ol>
+<li>close the game;</li>
+<li>add <code>elevenlabs_key=YOUR_KEY</code> to <code>vcpdfr.ini</code>.</li>
+</ol>
+<ul>
+<li><strong>Voices:</strong> 39 real <strong>Americans</strong> from ElevenLabs' voice library (15 women and 24 men, young to old, from the South, Boston,
+California and in between), recorded talking the way they talk. Each person gets one that fits their sex and age and keeps it.
+Somebody new never gets a voice you've just heard: everybody else their age has a turn first. Nobody has the dispatcher's or yours.</li>
+<li><strong>The first time</strong> you play with a key, each voice says one short line in the background (about 150 credits, once): a voice
+that's new to your account takes ElevenLabs 5 seconds to fetch, and afterwards they all answer at once. ElevenLabs lists them
+under <strong>My Voices</strong> in your account; they don't take up your custom voice slots.</li>
+<li><strong>Free ElevenLabs plans</strong> can't use the library: VCPDFR then takes the American voices in your account.
+<code>elevenlabs_library = 0</code> does the same on a paid plan.</li>
+<li><strong>Delivery:</strong> nobody is told to act, only drunk people slur. On the radio they talk like people at work: the dispatcher
+quick and flat, you and the other units steady, and faster in a chase.</li>
+<li><strong>Where they stand:</strong> people talk to you from where they are. You hear them from their side while you or they move, fainter
+farther off, duller with their back to you or behind a car window, and with the ground and the walls around them. <em>Settings &gt;
+Voices from where they stand</em> (<code>voices_outside = 0</code>) gives you the plain recording in both ears.</li>
+<li><strong>Takes:</strong> a line you hear often is recorded up to three times (<code>voice_takes</code>), so it never sounds the same twice in a row.</li>
+<li><strong>Credits:</strong> each new line costs ElevenLabs credits. Lines are saved in <code>vcpdfr\voices</code>, so a repeat is free.</li>
+<li><strong>Fallback:</strong> no internet, a wrong key or no credits: lines that were saved are still heard, the Windows voices say the rest.</li>
+<li>Optional: <code>elevenlabs_model</code> (default <code>eleven_v4_turbo</code>; an account without it gets
+<code>eleven_flash_v2_5</code>), <code>elevenlabs_dispatcher_voice</code>, <code>elevenlabs_my_voice</code> (your officer: the ID of any voice you like),
+<code>elevenlabs_male_voices</code>, <code>elevenlabs_female_voices</code> (comma-separated voice IDs, any accent), <code>elevenlabs = 0</code>.</li>
+</ul>
+<p>The words people say are sent to ElevenLabs to be spoken. <strong>Keep your key out of anything you share</strong>,
+including bug reports.</p>
+</main>
+</div>
+<footer><div class="wrap">
+<p>VCPDFR is a separate project built on <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> and on the
+<a href="https://github.com/TheLinuxChoiceee/VCPDFR">earlier VCPDFR</a> that LPDFR grew out of. VCLS is based on
+<a href="https://github.com/LPDFRMOD/6LS">6LS</a>. All are GPL-3.0, and so is this. <a href="Credits.html">Everyone we thank</a>.</p>
+<p>Not made, endorsed or supported by Rockstar Games or Take-Two Interactive.</p>
+</div></footer>
+<script>if (innerWidth < 832) document.querySelector(".side details").open = false</script>
+</body>
+</html>

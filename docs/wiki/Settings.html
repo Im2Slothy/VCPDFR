@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings (lpdfr.ini) · VCPDFR</title>
+<meta name="description" content="mods\lpdfr\lpdfr.ini holds LPDFR&#x27;s settings. Most are in the in-game Settings menu; the rest are here. Edit the file while the game is closed (or use…">
+<link rel="canonical" href="https://im2slothy.github.io/VCPDFR/wiki/Settings.html">
+<meta name="theme-color" content="#0e0718">
+<link rel="icon" href="../shots/icon.png">
+<link rel="stylesheet" href="../site/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../"><img src="../shots/icon.png" alt="" width="40" height="40">VCPDFR</a>
+<nav aria-label="Main"><a href="../#features">Features</a><a href="../#install">Install</a><a href="../#controls">Controls</a><a href="Home.html" aria-current="true">Wiki</a><a href="https://github.com/Im2Slothy/VCPDFR">GitHub</a></nav>
+</div></header>
+<div class="wrap wiki">
+<nav class="side" aria-label="Wiki pages"><details open><summary>Wiki pages</summary><ul><li><a href="Home.html">Start</a></li><li><a href="FAQ.html">Questions people ask</a></li><li><a href="Installing.html">Installing</a></li><li><a href="Controls.html">Controls</a></li><li><a href="Playing-a-Shift.html">Playing a shift</a></li><li><a href="Backup-and-Units.html">Backup and units</a></li><li><a href="Career-and-BOLOs.html">Career and BOLOs</a></li><li><a href="Neighbourhood.html">The neighbourhood</a></li><li><a href="Voice-Commands.html">Voice commands</a></li><li><a href="On-Screen-UI.html">On-screen UI</a></li><li><a href="Department-Vehicles.html">Department vehicles</a></li><li><a href="Radio-and-Voices.html">Radio and voices</a></li><li><a href="Customising.html">Customising</a></li><li><a href="Translating.html">Translating</a></li><li><a href="Settings.html" aria-current="page">Settings</a></li><li><a href="Troubleshooting.html">Troubleshooting</a></li><li><a href="Building.html">Building</a></li><li><a href="CALLOUTS.html">Callout packs</a></li><li><a href="SDK.html">SDK</a></li><li><a href="Credits.html">Credits</a></li></ul></details></nav>
+<main class="page" id="main">
+<h1>Settings (<code>lpdfr.ini</code>)</h1>
+<p><code>mods\lpdfr\lpdfr.ini</code> holds LPDFR's settings. Most are in the in-game <strong>Settings</strong> menu; the rest are here.
+Edit the file while the game is closed (or use <code>lpdfr reload</code>). <code>1</code> is on, <code>0</code> is off.</p>
+<h2 id="general">General</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>auto_start</code></td>
+<td><code>1</code></td>
+<td>Start with the game. <code>0</code>: type <code>lpdfr</code> in the ViceHook console.</td>
+</tr>
+<tr>
+<td><code>callsign</code></td>
+<td></td>
+<td>Your radio callsign (e.g. <code>1 Robert 27</code>).</td>
+</tr>
+<tr>
+<td><code>officer_gender</code></td>
+<td><code>male</code></td>
+<td>Who you play on duty: <code>male</code>, <code>female</code> or <code>random</code>.</td>
+</tr>
+<tr>
+<td><code>never_wanted_on_duty</code></td>
+<td><code>1</code></td>
+<td>Other police leave you alone on duty.</td>
+</tr>
+<tr>
+<td><code>show_prompts</code></td>
+<td><code>1</code></td>
+<td>Button prompts at the bottom of the screen.</td>
+</tr>
+<tr>
+<td><code>prompts</code></td>
+<td><code>auto</code></td>
+<td>Prompt buttons: <code>auto</code> (the device you used last), <code>keyboard</code> or <code>pad</code>.</td>
+</tr>
+<tr>
+<td><code>pad_hold</code></td>
+<td><code>1</code></td>
+<td>While LPDFR uses the D-pad, A and B (cross, circle), the game doesn't. <code>1</code>: on a PlayStation controller the game's own actions on them are switched off too, for launchers that read it directly. <code>0</code>: ViceHook's way only. <code>2</code>: only by switching the actions off, on any controller (for testing).</td>
+</tr>
+<tr>
+<td><code>language</code></td>
+<td><code>en</code></td>
+<td>The translation in use: the name of its file in <code>mods\lpdfr\lang\</code> without <code>.tsv</code> (<a href="Translating.html">Translating</a>).</td>
+</tr>
+<tr>
+<td><code>language_missing</code></td>
+<td><code>0</code></td>
+<td><code>1</code>: texts the translation has no line for are listed in a <code>.missing.tsv</code> file beside it.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="calls">Calls</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>auto_callouts</code></td>
+<td><code>1</code></td>
+<td>Dispatch sends calls by itself.</td>
+</tr>
+<tr>
+<td><code>callout_minutes</code></td>
+<td><code>3</code></td>
+<td>Minutes between calls.</td>
+</tr>
+<tr>
+<td><code>callout_distance</code></td>
+<td><code>1</code></td>
+<td><code>0</code> near (300-550 m), <code>1</code> medium (550-1100 m), <code>2</code> far (1000-1800 m).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="backup-and-the-street">Backup and the street</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shots_fired_backup</code></td>
+<td><code>1</code></td>
+<td>After shots (yours, or at you) you're asked &quot;10-99?&quot;. <code>0</code>: never asked. <code>2</code>: two Code 3 units are sent at once, without asking.</td>
+</tr>
+<tr>
+<td><code>fire_truck_model</code></td>
+<td></td>
+<td>A fire truck model name to try first, if the usual ones aren't in your game.</td>
+</tr>
+<tr>
+<td><code>pursuit_auto_backup</code></td>
+<td><code>1</code></td>
+<td>Two Code 3 units join every pursuit.</td>
+</tr>
+<tr>
+<td><code>backup_dynamic</code></td>
+<td><code>1</code></td>
+<td>Officers get out one by one, check in, spread out to keep watch, and units clear one at a time. <code>0</code>: the old behaviour.</td>
+</tr>
+<tr>
+<td><code>backup_local_units</code></td>
+<td><code>1</code></td>
+<td>A police car already on patrol near you joins before a unit is made. <code>0</code>: units are always made.</td>
+</tr>
+<tr>
+<td><code>criminals</code></td>
+<td><code>1</code></td>
+<td>People you arrested, cited or lost can turn up again.</td>
+</tr>
+<tr>
+<td><code>criminal_minutes</code></td>
+<td><code>8</code></td>
+<td>About how often one of them may turn up.</td>
+</tr>
+<tr>
+<td><code>bolo_delay_minutes</code></td>
+<td><code>15</code></td>
+<td>The soonest a suspect who got away is seen again (up to three times this).</td>
+</tr>
+<tr>
+<td><code>dispatch_incidents</code></td>
+<td><code>1</code></td>
+<td>Other units' incidents on the radio, some of which you can join. <code>0</code>: the old radio chatter.</td>
+</tr>
+<tr>
+<td><code>dispatch_minutes</code></td>
+<td><code>4</code></td>
+<td>About how often a new incident starts.</td>
+</tr>
+<tr>
+<td><code>career_discipline</code></td>
+<td><code>1</code></td>
+<td>In career mode, people who see you hurt someone for nothing film you or report you, and it leads to hearings. <code>0</code>: nobody does.</td>
+</tr>
+<tr>
+<td><code>career_dismissal</code></td>
+<td><code>1</code></td>
+<td>On a final warning the board can end your career, and it starts over. <code>0</code>: you're demoted at worst.</td>
+</tr>
+<tr>
+<td><code>career_unlocks</code></td>
+<td><code>1</code></td>
+<td>In career mode, equipment and special units open up with your record, cars with your rank. <code>0</code>: everything from the start.</td>
+</tr>
+<tr>
+<td><code>smart_traffic</code></td>
+<td><code>1</code></td>
+<td>Pulled-over drivers avoid other cars; traffic slows at your stops.</td>
+</tr>
+<tr>
+<td><code>police_presence</code></td>
+<td><code>1</code></td>
+<td>Speeders slow for your car; corner deals break up. Not for an undercover car with its lights off.</td>
+</tr>
+<tr>
+<td><code>rolling_backup_chance</code></td>
+<td><code>30</code></td>
+<td>Percent of traffic stops another car checks on. <code>0</code>: never.</td>
+</tr>
+<tr>
+<td><code>suspects_run</code></td>
+<td><code>1</code></td>
+<td>Stopped people with a warrant, a stolen car and the like sometimes run, drive off or fight. <code>0</code>: they go along with it.</td>
+</tr>
+<tr>
+<td><code>smart_pull_over</code></td>
+<td><code>1</code></td>
+<td>Drivers look for a place off the lanes to stop, and move over again when they're still in one. <code>0</code>: the old way, at the game's own side of the road.</td>
+</tr>
+<tr>
+<td><code>copy_my_car</code></td>
+<td><code>1</code></td>
+<td><em>Copy my car</em>: a stopped driver does what your patrol car does. <code>0</code>: not in the menus.</td>
+</tr>
+<tr>
+<td><code>flagdowns</code></td>
+<td><code>1</code></td>
+<td>People flag you down.</td>
+</tr>
+<tr>
+<td><code>flagdown_minutes</code></td>
+<td><code>6</code></td>
+<td>About how often.</td>
+</tr>
+<tr>
+<td><code>accidents</code></td>
+<td><code>1</code></td>
+<td>Real collisions near you, with 911 calls.</td>
+</tr>
+<tr>
+<td><code>accident_minutes</code></td>
+<td><code>12</code></td>
+<td>About how often one is tried.</td>
+</tr>
+<tr>
+<td><code>neighbourhood_memory</code></td>
+<td><code>1</code></td>
+<td>People remember you.</td>
+</tr>
+<tr>
+<td><code>memory_after_minutes</code></td>
+<td><code>20</code></td>
+<td>How long before they can turn up again.</td>
+</tr>
+<tr>
+<td><code>grudges</code></td>
+<td><code>2</code></td>
+<td>What people who hold something against you may do: <code>2</code> everything, <code>1</code> nobody brings a gun, <code>0</code> words only.</td>
+</tr>
+<tr>
+<td><code>hotspots</code></td>
+<td><code>1</code></td>
+<td>Priority patrol areas.</td>
+</tr>
+<tr>
+<td><code>search_areas</code></td>
+<td><code>1</code></td>
+<td>A circle on the map to look for a wanted person or car in, by their description. <code>0</code>: a mark where they were reported.</td>
+</tr>
+<tr>
+<td><code>crime_scenes</code></td>
+<td><code>1</code></td>
+<td>Scenes to go back to after a shooting.</td>
+</tr>
+<tr>
+<td><code>scene_after_minutes</code></td>
+<td><code>30</code></td>
+<td>How long before there is a scene to go back to.</td>
+</tr>
+<tr>
+<td><code>pursuit_air_search</code></td>
+<td><code>1</code></td>
+<td>An air unit searches when you lose sight of a suspect.</td>
+</tr>
+<tr>
+<td><code>air_one_light</code></td>
+<td><code>1</code></td>
+<td>Air One lights up the suspect in a pursuit with its searchlight. <code>0</code>: no light.</td>
+</tr>
+<tr>
+<td><code>air_one_code4</code></td>
+<td><code>1</code></td>
+<td>When it's over your officer raises four fingers to Air One by themselves: code 4, they fly home. <code>0</code>: only by radio.</td>
+</tr>
+<tr>
+<td><code>pursuit_route</code></td>
+<td><code>1</code></td>
+<td>A route on your map to a suspect only one of your units sees. <code>0</code>: the marker without the route.</td>
+</tr>
+<tr>
+<td><code>calm_bystanders</code></td>
+<td><code>1</code></td>
+<td>Passers-by don't panic at sirens, guns or crashes while you're on duty.</td>
+</tr>
+<tr>
+<td><code>drawn_unit_lights</code></td>
+<td><code>1</code></td>
+<td>Red and blue light drawn on Code 3 units that have no lights of their own.</td>
+</tr>
+<tr>
+<td><code>booking_range</code></td>
+<td><code>80</code></td>
+<td>How close to a station you must be to book suspects (m).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="duty-kit">Duty kit</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>duty_loadout</code></td>
+<td>(K17, taser, baton, flashlight)</td>
+<td>Weapons issued on duty. See <a href="Customising.html">Customising</a>.</td>
+</tr>
+<tr>
+<td><code>duty_weapon_light</code></td>
+<td><code>1</code></td>
+<td>Fit the weapon light on the duty K17.</td>
+</tr>
+<tr>
+<td><code>aim_light</code></td>
+<td><code>1</code></td>
+<td>The K17's light comes on while you aim.</td>
+</tr>
+<tr>
+<td><code>duty_holster</code></td>
+<td><code>1</code></td>
+<td>Police holster animations for your sidearm.</td>
+</tr>
+<tr>
+<td><code>holster_keep</code></td>
+<td><code>1</code></td>
+<td>Your sidearm stays in its holster until you draw it, after a car ride too. <code>0</code> leaves it to the game.</td>
+</tr>
+<tr>
+<td><code>radio_animation</code></td>
+<td><code>2</code></td>
+<td>Your hand goes to your shoulder microphone while you talk on the radio. <code>1</code>: on foot only. <code>0</code>: never.</td>
+</tr>
+<tr>
+<td><code>patrol_car</code></td>
+<td><code>1</code></td>
+<td>A patrol car of your own at the start of a shift.</td>
+</tr>
+<tr>
+<td><code>start_screen</code></td>
+<td><code>1</code></td>
+<td>The start of shift screen, with your officer beside the car. <code>0</code>: a page in the police menu instead.</td>
+</tr>
+<tr>
+<td><code>car_parts_&lt;agency&gt;_&lt;model&gt;</code></td>
+<td></td>
+<td>What you've put on that car or taken off it on the <a href="Department-Vehicles.html#customize-your-car">Customize</a> page (<code>car_parts_undercover_&lt;model&gt;</code> for an unmarked one). Take the line out for the car as it comes.</td>
+</tr>
+<tr>
+<td><code>start_here</code></td>
+<td><code>0</code></td>
+<td><code>1</code>: the shift starts where you are, not at the station (the screen's <em>Start</em> row).</td>
+</tr>
+<tr>
+<td><code>undercover_car</code></td>
+<td>(empty)</td>
+<td>The undercover car you drive instead of a marked one, by name (<code>Stanier</code>, <code>Bison 1800</code>...). Empty: a marked car.</td>
+</tr>
+<tr>
+<td><code>undercover_paint</code></td>
+<td><code>Black</code></td>
+<td>Its colour, by the name in the menu.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-mdt">The MDT</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mdt_key</code></td>
+<td><code>I</code></td>
+<td>Key that opens the MDT, parked in a police car (<code>none</code> for no key: it's in the police menu too).</td>
+</tr>
+<tr>
+<td><code>mdt_pad</code></td>
+<td><code>B</code></td>
+<td>The pad button that opens it, held with the modifier (LT): <code>A</code>, <code>X</code>, <code>Y</code>, <code>RB</code>, <code>LS</code>... or <code>none</code>.</td>
+</tr>
+<tr>
+<td><code>mdt_camera</code></td>
+<td><code>1</code></td>
+<td>The camera goes to the laptop in the car. <code>0</code>: the MDT is a panel over the normal view.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="traffic-radar">Traffic radar</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>radar_key</code></td>
+<td><code>J</code></td>
+<td>Key that turns the radar on and off (<code>none</code> for no key).</td>
+</tr>
+<tr>
+<td><code>radar_lock_key</code></td>
+<td><code>L</code></td>
+<td>Key that locks and unlocks the front target.</td>
+</tr>
+<tr>
+<td><code>radar_units</code></td>
+<td><code>mph</code></td>
+<td><code>mph</code> or <code>kmh</code>.</td>
+</tr>
+<tr>
+<td><code>radar_tolerance</code></td>
+<td><code>5</code></td>
+<td>How far over the road's limit counts as speeding (<code>8</code> in km/h).</td>
+</tr>
+<tr>
+<td><code>radar_default_limit</code></td>
+<td><code>45</code></td>
+<td>The limit used where a road has none (<code>70</code> in km/h).</td>
+</tr>
+<tr>
+<td><code>radar_alert</code></td>
+<td><code>0</code></td>
+<td>Also alert at this speed whatever the limit (<code>0</code>: off).</td>
+</tr>
+<tr>
+<td><code>radar_range</code></td>
+<td><code>160</code></td>
+<td>How far the antennas read (m, 40 to 300).</td>
+</tr>
+<tr>
+<td><code>radar_look</code></td>
+<td><code>lpdfr</code></td>
+<td>How the radar and the plate reader look and sound: <code>lpdfr</code> or <code>wraith</code>, a Wraith ARS 2X (also <em>Settings &gt; Radar look</em>).</td>
+</tr>
+<tr>
+<td><code>radar_size</code></td>
+<td><code>100</code></td>
+<td>How big the radar and the plate reader are, in percent (40 to 160), in either look (also <em>Settings &gt; Radar size</em>).</td>
+</tr>
+<tr>
+<td><code>plate_reader</code></td>
+<td><code>1</code></td>
+<td>The plate reader comes on with the radar. <code>0</code>: never (also <em>Radio &gt; Plate reader</em>).</td>
+</tr>
+<tr>
+<td><code>plate_reader_tags</code></td>
+<td><code>1</code></td>
+<td>The plate and what came back for it over the car, in the radar's marker or for a moment by itself. <code>0</code>: not shown; a stolen car or a wanted owner is always marked (also <em>Radio &gt; Show the car it read</em>).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="backup-on-scene">Backup on scene</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backup_idle_scenarios</code></td>
+<td><code>0</code></td>
+<td><code>1</code>: officers on scene with nothing to do play the game's animations (notes, phone, photos). Off by default: some looked like gym moves. Off, they stand by and watch the scene.</td>
+</tr>
+<tr>
+<td><code>backup_idle_skip</code></td>
+<td></td>
+<td>Scenario hashes (comma separated) officers on scene won't play. Each one played is logged as <code>backup: officer on scene plays scenario ...</code>.</td>
+</tr>
+<tr>
+<td><code>backup_guard</code></td>
+<td><code>1</code></td>
+<td>Walk away from a prisoner and one unit on scene stays with them until you're back. <code>0</code>: off.</td>
+</tr>
+<tr>
+<td><code>backup_clear_traffic</code></td>
+<td><code>1</code></td>
+<td>Traffic in the way of a unit coming to you is taken off the road where you aren't looking (Settings &gt; World &gt; Clear traffic for units). Each car taken is logged as <code>clearway: ...</code>. <code>0</code>: off.</td>
+</tr>
+<tr>
+<td><code>backup_style_code3</code></td>
+<td><code>4018023F</code></td>
+<td>The driving flags (hex) of a unit responding Code 3: brakes for cars and people it can't get round, steers round and overtakes, doesn't wait at lights.</td>
+</tr>
+<tr>
+<td><code>backup_style_code2</code></td>
+<td><code>001040BF</code></td>
+<td>The same for Code 2: drives with the traffic, steers round what stands in its lane.</td>
+</tr>
+<tr>
+<td><code>backup_your_road</code></td>
+<td><code>1</code></td>
+<td>Units, the K9 car and the transport car drive in along the road you came by, behind your parked car (in the log: <code>approach: ...</code>). <code>0</code>: by the game's own route, as before.</td>
+</tr>
+<tr>
+<td><code>units_keep_rolling</code></td>
+<td><code>1</code></td>
+<td>A driven unit's speed is watched every frame: when the game takes all of it off the car in one frame (units stopped and set off again every half second), it is given back at once (in the log: <code>kept rolling: ...</code>). Not when it brakes, hits something, or somebody is in front of it. <code>0</code>: off.</td>
+</tr>
+<tr>
+<td><code>units_off_road</code></td>
+<td><code>1</code></td>
+<td>You (or the car to be towed, a patient, a body) are off the road: units come by road to where a way in leaves it, then drive in round the trees, and leave the same way. A unit that drives past you stops and comes from where it is. <code>0</code>: they only use roads and the crew walk the rest. In the log: <code>offroad: ...</code>.</td>
+</tr>
+<tr>
+<td><code>backup_stop_lights</code></td>
+<td><code>1</code></td>
+<td>A Code 2 unit puts its lights on (no siren) once it has parked behind a traffic stop. <code>0</code>: it stays dark.</td>
+</tr>
+<tr>
+<td><code>backup_chase_manners</code></td>
+<td><code>1</code></td>
+<td>Pursuit units don't ram or spin out the suspect's car when they drive by the game's own chase task (the last resort). <code>0</code>: left out.</td>
+</tr>
+<tr>
+<td><code>backup_hold_until_built</code></td>
+<td><code>0</code></td>
+<td><code>1</code>: a unit's car stays hidden and still where it was made until every part is on (as your patrol car does), then sets off.</td>
+</tr>
+<tr>
+<td><code>backup_builder</code></td>
+<td><code>1</code></td>
+<td><code>0</code>: backup cars and crews are made on LPDFR's main script, as before (the HUD may flash while a unit is made).</td>
+</tr>
+<tr>
+<td><code>units_board_in_view</code></td>
+<td><code>1</code></td>
+<td>A crew member who can't get back into their car is seated by hand where you can't see it; in your view they get half a minute more first. <code>0</code>: never in your view (the car goes without them after a minute).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ems">EMS</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ems_animations</code></td>
+<td><code>1</code></td>
+<td>A medic kneels over a patient who is down (the game's &quot;kneel, inspect ground&quot; animation). <code>0</code>: they stand by the patient.</td>
+</tr>
+<tr>
+<td><code>ems_bag</code></td>
+<td><code>1</code></td>
+<td>The medics bring a first-aid bag from the ambulance, set it down by the patient and take it back. <code>0</code>: no bag.</td>
+</tr>
+<tr>
+<td><code>ems_bag_right</code>, <code>ems_bag_forward</code>, <code>ems_bag_up</code></td>
+<td><code>0.30</code>, <code>0.05</code>, <code>-0.50</code></td>
+<td>Where the bag sits beside the medic who carries it (m from their middle), if it looks off.</td>
+</tr>
+<tr>
+<td><code>ems_transport</code></td>
+<td><code>1</code></td>
+<td>Someone badly hurt (or brought back) walks to the ambulance with a medic and is driven to hospital. <code>0</code>: everyone is treated on scene.</td>
+</tr>
+<tr>
+<td><code>ems_brief</code></td>
+<td><code>1</code></td>
+<td>A medic walks over and tells you what they did before the unit leaves. <code>0</code>: a notice only.</td>
+</tr>
+<tr>
+<td><code>arrest_animations</code></td>
+<td><code>1</code></td>
+<td>You, backup, your partner and the tactical team cuff people with the game's own arrest animations: on their feet, on the ground, or after a tackle. The same for taking the cuffs off and for a pat down. <code>0</code>: all of it happens at once, and nobody is tackled.</td>
+</tr>
+<tr>
+<td><code>sobriety_animations</code></td>
+<td><code>1</code></td>
+<td>The field sobriety test and the breathalyzer (for someone on foot) with the game's own animations. <code>0</code>: you get the result at once.</td>
+</tr>
+<tr>
+<td><code>drunk_walk</code></td>
+<td><code>1</code></td>
+<td>Someone drunk you're dealing with sways and staggers on their feet. <code>0</code>: they stand and walk like anyone else.</td>
+</tr>
+<tr>
+<td><code>coroner</code></td>
+<td><code>1</code></td>
+<td>When EMS can't revive someone, the coroner is called and collects the body. <code>0</code>: the body stays.</td>
+</tr>
+<tr>
+<td><code>coroner_in_view</code></td>
+<td><code>1</code></td>
+<td>If the game won't let the body lie on the gurney, it's taken away while the attendants stand over it, even with you watching. <code>0</code>: only when you aren't looking.</td>
+</tr>
+<tr>
+<td><code>coroner_body_up</code></td>
+<td><code>0</code></td>
+<td>Moves the body up (or down, negative) on the gurney, in metres.</td>
+</tr>
+<tr>
+<td><code>ems_line_up</code></td>
+<td><code>1</code></td>
+<td>At a traffic stop, or with your car parked along the road, the ambulance pulls up in line behind your car as backup does. <code>0</code>: it stops at the roadside near the patient.</td>
+</tr>
+<tr>
+<td><code>escort_by_arm</code></td>
+<td><code>1</code></td>
+<td>You, transport officers and backup take a prisoner by the arm with the game's own animation and walk them. <code>0</code>: the prisoner walks along beside you, as before.</td>
+</tr>
+<tr>
+<td><code>k9_partner</code></td>
+<td><code>0</code></td>
+<td><code>1</code>: your own police dog joins you every shift (Settings &gt; K9 partner; in career mode once it's unlocked).</td>
+</tr>
+<tr>
+<td><code>k9_name</code></td>
+<td><code>Rex</code></td>
+<td>Its name, up to 20 characters: any name you like.</td>
+</tr>
+<tr>
+<td><code>k9_breed</code></td>
+<td><code>0</code></td>
+<td><code>0</code>: Belgian Malinois. <code>1</code>: German shepherd.</td>
+</tr>
+<tr>
+<td><code>k9_dog_rides</code></td>
+<td><code>1</code></td>
+<td>The K9 rides in the back of the handler's car and gets out with them. <code>0</code>: it appears beside the car on arrival, as before.</td>
+</tr>
+<tr>
+<td><code>booking_walk_in</code></td>
+<td><code>1</code></td>
+<td>Someone you book at a station gets out of your car and walks in. <code>0</code>: they're taken away at once, as before.</td>
+</tr>
+<tr>
+<td><code>booking_escort</code></td>
+<td><code>1</code></td>
+<td>Officers come out of the station and walk your prisoners in. <code>0</code>: you book them from the menu and they walk in alone.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="lights-and-siren">Lights and siren</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lightbar</code></td>
+<td><code>1</code></td>
+<td>Siren button in stages: lights only, lights and siren, off.</td>
+</tr>
+<tr>
+<td><code>lightbar_quick_off</code></td>
+<td><code>0.4</code></td>
+<td>Seconds for a double tap to switch the lights off (<code>0</code>: no double tap).</td>
+</tr>
+<tr>
+<td><code>lightbar_off_key</code></td>
+<td><code>O</code></td>
+<td>Key that switches everything off (<code>none</code> for no key).</td>
+</tr>
+<tr>
+<td><code>lightbar_stick_blip</code></td>
+<td><code>0</code></td>
+<td><code>1</code>: pushing the left stick up blips the siren again.</td>
+</tr>
+<tr>
+<td><code>lightbar_police_only</code></td>
+<td><code>0</code></td>
+<td><code>1</code>: stages on police vehicles only (ambulances and fire trucks keep the game's siren).</td>
+</tr>
+<tr>
+<td><code>headlight_fix</code></td>
+<td><code>1</code></td>
+<td>In a car LPDFR built, a tap of the headlight button that the game answers with no change switches the lights on (or off) through the game's own light switch. <code>0</code>: left to the game. Either way the log says what each tap did (<code>headlights:</code> lines).</td>
+</tr>
+<tr>
+<td><code>whole_car_presets</code></td>
+<td><code>0</code></td>
+<td>How agency cars are dressed. <code>0</code>: part by part, from the game's own records; if a car doesn't come out right, LPDFR falls back to <code>1</code> for it. <code>1</code>: the same parts handed to the game as one ready-made look (0.9.9 and older): the game takes such a car's speed away about twice a second. <code>2</code>: the oldest way (the model's own look, then part by part).</td>
+</tr>
+<tr>
+<td><code>light_wash</code></td>
+<td><code>1</code></td>
+<td>Red and blue light thrown onto the street around your car when its lights are on (adapted from VIbrant).</td>
+</tr>
+<tr>
+<td><code>light_wash_units</code></td>
+<td><code>1</code></td>
+<td>The same around up to four police cars near you with their lights on.</td>
+</tr>
+<tr>
+<td><code>light_wash_intensity</code></td>
+<td><code>800</code></td>
+<td>How bright, in percent (0-1200).</td>
+</tr>
+<tr>
+<td><code>light_wash_range</code></td>
+<td><code>38</code></td>
+<td>How far your car's wash reaches, in metres. <code>light_wash_unit_range</code> (<code>32</code>) is the units'.</td>
+</tr>
+<tr>
+<td><code>lights_only_pattern</code></td>
+<td><code>2</code></td>
+<td>The car's factory flash pattern for lights only (1-4; <code>0</code> leaves the game's). Lights and siren is always pattern 1.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="voice-commands">Voice commands</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>voice</code></td>
+<td><code>1</code></td>
+<td>Voice commands.</td>
+</tr>
+<tr>
+<td><code>voice_key</code></td>
+<td><code>K</code></td>
+<td>Radio key: hold it to speak to dispatch.</td>
+</tr>
+<tr>
+<td><code>talk_key</code></td>
+<td><code>N</code></td>
+<td>Talk key: hold it to speak to the person near you, off the radio.</td>
+</tr>
+<tr>
+<td><code>voice_pad</code></td>
+<td><code>RS</code></td>
+<td>Push-to-talk pad button (<code>RS</code>, <code>LS</code>, <code>LB</code>, <code>RB</code>, <code>VIEW</code>...).</td>
+</tr>
+<tr>
+<td><code>voice_mic</code></td>
+<td></td>
+<td>The microphone (set it in the menu). Empty: Windows' default.</td>
+</tr>
+<tr>
+<td><code>voice_free_speech</code></td>
+<td><code>1</code></td>
+<td>Match free speech to the nearest command; roleplay replies.</td>
+</tr>
+<tr>
+<td><code>voice_min_confidence</code></td>
+<td><code>0.3</code></td>
+<td>How sure the recognizer must be (0 to 1).</td>
+</tr>
+<tr>
+<td><code>investigations</code></td>
+<td><code>1</code></td>
+<td>Every call has a story to work out: witnesses, evidence, people who lie, and what really happened at the end. <code>0</code>: calls without it.</td>
+</tr>
+<tr>
+<td><code>voice_log_speech</code></td>
+<td><code>0</code></td>
+<td><code>1</code> writes what free speech heard in <code>lpdfr.log</code>. It is whatever was said in the room: leave it off if you share logs.</td>
+</tr>
+<tr>
+<td><code>voice_cache_mb</code></td>
+<td><code>300</code></td>
+<td>Disk space for saved ElevenLabs lines, in MB. Past it, those not heard for longest are deleted at start. <code>0</code>: no limit.</td>
+</tr>
+<tr>
+<td><code>voice_takes</code></td>
+<td><code>3</code></td>
+<td>How many recordings ElevenLabs makes of a line you hear often, so it isn't the same every time (1 to 5). <code>1</code> costs the fewest credits.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="radio-and-sound">Radio and sound</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>radio_voice</code></td>
+<td><code>1</code></td>
+<td>The dispatcher speaks.</td>
+</tr>
+<tr>
+<td><code>radio_chatter</code></td>
+<td><code>1</code></td>
+<td>Other calls in the county between yours.</td>
+</tr>
+<tr>
+<td><code>ped_voices</code></td>
+<td><code>game</code></td>
+<td>People talk out loud.</td>
+</tr>
+<tr>
+<td><code>officer_voice</code></td>
+<td><code>1</code></td>
+<td>Your officer says your questions and radio calls out loud.</td>
+</tr>
+<tr>
+<td><code>voices_outside</code></td>
+<td><code>1</code></td>
+<td>People's voices come from where they stand, with the street around them. <code>0</code>: the plain recording in both ears (also <em>Settings &gt; Voices from where they stand</em>).</td>
+</tr>
+<tr>
+<td><code>sounds</code></td>
+<td><code>1</code></td>
+<td>Radio chirps, tones and menu sounds.</td>
+</tr>
+<tr>
+<td><code>radio_volume</code></td>
+<td><code>80</code></td>
+<td>Volume of the dispatcher and LPDFR's sounds (%).</td>
+</tr>
+<tr>
+<td><code>elevenlabs_key</code> and others</td>
+<td></td>
+<td>See <a href="Radio-and-Voices.html">Radio and voices</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="tow-truck">Tow truck</h2>
+<p>The tow unit is a flatbed: the game's Yankee with its car carrier body. The car is drawn up onto the deck and goes with the truck.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tow_body</code></td>
+<td><code>flatbed</code></td>
+<td><code>flatbed</code>: the Yankee with the car carrier body, the car loaded onto its deck. <code>hook</code>: the Yankee as the wrecker, the car hung behind it (as before).</td>
+</tr>
+<tr>
+<td><code>tow_load_animation</code></td>
+<td><code>1</code></td>
+<td>The car is dragged behind the truck and drawn up onto the deck. <code>0</code>: it is put on the deck in one go.</td>
+</tr>
+<tr>
+<td><code>tow_load_tilt</code></td>
+<td><code>1</code></td>
+<td>The car tilts as it climbs onto the deck. <code>0</code>: it stays level (if it ever tilts the wrong way).</td>
+</tr>
+<tr>
+<td><code>tow_bed_adjust</code></td>
+<td><code>0</code></td>
+<td>Raises (or, below 0, lowers) the car on the deck or the trailer (m).</td>
+</tr>
+<tr>
+<td><code>tow_deck_height</code></td>
+<td></td>
+<td>Height of the deck above the truck's middle (m). Empty: measured on the truck, else <code>0.28</code> from the game's data.</td>
+</tr>
+<tr>
+<td><code>tow_flatbed_preset</code></td>
+<td></td>
+<td>Another Yankee preset to use as the flatbed (8 hex digits). Empty: <code>689467FE</code>, the only one with the car carrier body.</td>
+</tr>
+<tr>
+<td><code>tow_truck_model</code></td>
+<td><code>towtruck</code></td>
+<td>The truck's model (a list, the first that can be made). Another model than <code>towtruck</code> is not a flatbed: the car goes on its trailer or hangs behind it.</td>
+</tr>
+<tr>
+<td><code>tow_trailer_model</code></td>
+<td><code>none</code></td>
+<td>A car trailer for a truck that isn't the flatbed.</td>
+</tr>
+<tr>
+<td><code>tow_gap</code></td>
+<td><code>0.4</code></td>
+<td><code>tow_body = hook</code>: gap between the truck and the towed car (m).</td>
+</tr>
+<tr>
+<td><code>tow_lift</code></td>
+<td><code>0.35</code></td>
+<td><code>tow_body = hook</code>: how high the towed car is lifted (m).</td>
+</tr>
+<tr>
+<td><code>tow_pitch</code></td>
+<td><code>7</code></td>
+<td><code>tow_body = hook</code>: how much the towed car tilts (degrees).</td>
+</tr>
+<tr>
+<td><code>tow_clear_traffic</code></td>
+<td><code>1</code></td>
+<td>Traffic between the tow truck and the car, round the car and in the place the truck pulls up in is taken off the road where you aren't looking, under the same rules as for backup (<code>backup_clear_traffic</code> switches both off). <code>0</code>: left alone.</td>
+</tr>
+<tr>
+<td><code>tow_clear_parked_in_view</code></td>
+<td><code>0</code></td>
+<td>A parked car that is nobody's standing in the place the truck pulls up in is taken away out of your view only; the truck pulls up a length further on if one stays. <code>1</code>: also in your view, once the truck is near.</td>
+</tr>
+<tr>
+<td><code>tow_clear_held_traffic</code></td>
+<td><code>1</code></td>
+<td>While you hold traffic stopped, a truck that got stuck has the held cars in its way taken off the road, out of your view. <code>0</code>: never while the road is closed.</td>
+</tr>
+<tr>
+<td><code>tow_style</code></td>
+<td><code>001040BF</code></td>
+<td>How the tow truck drives (the game's driving flags, hex): with the traffic, steering round what stands in its lane.</td>
+</tr>
+<tr>
+<td><code>tow_style_stuck</code></td>
+<td><code>4018023F</code></td>
+<td>How it drives once it isn't getting closer, and while you hold traffic stopped: overtakes, uses the oncoming lane, doesn't wait at lights, still brakes for what it can't pass.</td>
+</tr>
+<tr>
+<td><code>tow_reverse</code></td>
+<td><code>1</code></td>
+<td>A truck that is stuck backs up a few metres before it tries its route again. <code>0</code>: never.</td>
+</tr>
+<tr>
+<td><code>tow_road_spot</code></td>
+<td><code>1</code></td>
+<td>The truck pulls up on the road's own line past the car. <code>0</code>: past the car along the line it drove in on (as before).</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>tow_good_preset</code>, <code>tow_box_presets</code>, <code>tow_not_flatbed</code> and <code>tow_preset</code> are no longer used: the flatbed is known from the game's own vehicle data.</p>
+<h2 id="partner-and-patrol-crimes">Partner and patrol crimes</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>partner</code></td>
+<td><code>0</code></td>
+<td><code>1</code>: an officer rides with you every shift (Settings: Partner).</td>
+</tr>
+<tr>
+<td><code>patrol_events</code></td>
+<td><code>1</code></td>
+<td>Crimes on patrol: things happen near you between calls. <code>0</code> turns them off.</td>
+</tr>
+<tr>
+<td><code>patrol_event_minutes</code></td>
+<td><code>4</code></td>
+<td>Roughly how often something happens on patrol.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="discord-status">Discord status</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>discord_presence</code></td>
+<td><code>1</code></td>
+<td>Show what you're doing on shift as your Discord status. <code>0</code> turns it off.</td>
+</tr>
+<tr>
+<td><code>discord_off_duty</code></td>
+<td><code>1</code></td>
+<td>Show &quot;Off duty&quot; while you're not on shift. <code>0</code>: no status at all off duty.</td>
+</tr>
+<tr>
+<td><code>discord_app_id</code></td>
+<td>LPDFR's</td>
+<td>The Discord application whose name shows (&quot;Playing LPDFR&quot;). Only change it to use your own.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Discord has to be running on the same PC (the desktop app; Vesktop or Equibop with arRPC on). The status
+clears when you close the game.</p>
+<h2 id="updates">Updates</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>check_updates</code></td>
+<td><code>1</code></td>
+<td>When the game starts, ask GitHub whether a newer LPDFR is out. If so you get a notification and an <strong>Update available</strong> row at the top of the police menu that opens the download page. Nothing is downloaded for you. <code>0</code> turns it off.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="player-count">Player count</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>player_count</code></td>
+<td><code>1</code></td>
+<td>Counts you among the people playing LPDFR right now. The number is on the website, in the README and at the end of the Settings page in the police menu. <code>0</code> turns it off.</td>
+</tr>
+<tr>
+<td><code>player_count_server</code></td>
+<td>LPDFR's</td>
+<td>The address of the counter. Only change it if you run your own (<code>server/count.py</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<p>While you play, LPDFR sends the counter a random number about every 2 minutes. The number is made up when the game starts
+and never saved. No name, no game details and nothing from your PC is sent. Like any website, the counter sees your
+internet address; it keeps it in memory for 5 minutes, only to stop one person faking a crowd, and never writes it down.
+The address goes through Cloudflare, which stands in front of the counter.</p>
+<h2 id="written-by-lpdfr">Written by LPDFR</h2>
+<p>These hold what LPDFR learned and your progress. Leave them alone unless you want to reset something:</p>
+<ul>
+<li><code>saved_cars_&lt;department&gt;</code>: the real police cars it copied (one long line each);</li>
+<li><code>real_cars_&lt;department&gt;</code>, <code>lightbar_preset_&lt;model&gt;</code>, <code>police_liveries</code>, <code>dept_look_*</code>: department vehicles;</li>
+<li>key bindings (<code>key_*</code>, <code>pad_*</code>, <code>pad_modifier</code>, <code>pad_layout</code>);</li>
+<li><code>recent_calls</code>: the calls dispatch gave you lately, held back so they don't come round again soon;</li>
+<li><code>career_*</code>: your career stats.</li>
+</ul>
+</main>
+</div>
+<footer><div class="wrap">
+<p>VCPDFR is a separate project built on <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> and on the
+<a href="https://github.com/TheLinuxChoiceee/VCPDFR">earlier VCPDFR</a> that LPDFR grew out of. VCLS is based on
+<a href="https://github.com/LPDFRMOD/6LS">6LS</a>. All are GPL-3.0, and so is this. <a href="Credits.html">Everyone we thank</a>.</p>
+<p>Not made, endorsed or supported by Rockstar Games or Take-Two Interactive.</p>
+</div></footer>
+<script>if (innerWidth < 832) document.querySelector(".side details").open = false</script>
+</body>
+</html>

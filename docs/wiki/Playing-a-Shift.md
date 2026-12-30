@@ -52,7 +52,7 @@ near 300-550 m, medium 550-1100 m, far 1000-1800 m). Press **T** (**LT + D-pad â
   service. Both are on the radio page.
 - Want a particular call? **Choose a callout...** in the police menu lists every call A to Z; pick one and
   dispatch sends it to you. **Request a callout** gets you a random one now.
-- 59 calls ship with LPDFR, and dispatch won't give you the same few over and over. Add your own: [Customising](Customising.md).
+- 59 calls ship with VCPDFR, and dispatch won't give you the same few over and over. Add your own: [Customising](Customising.md).
 
 ### Investigating a call
 Behind every call is something that really happened, and it's a different story from one time to the next. The people
@@ -75,7 +75,7 @@ there may be lying about it, and sometimes nobody did anything wrong.
 two are in it, the other one stops too. In a road rage they have mostly pulled over already and are out of their cars,
 having it out (dispatch tells you).
 
-`investigations = 0` in `lpdfr.ini` turns this off.
+`investigations = 0` in `vcpdfr.ini` turns this off.
 
 **Calls happen where they would.** A shoplifter at a store or gas station, a drunk at a bar, a fight at a bar or a
 venue, a domestic at a residence, a break-in at a store or bank, a drug deal in a park... out of the game's own
@@ -153,7 +153,7 @@ ARS 2X**, the radar of WolfKnight's FiveM script:
 
 **Plate reader (ALPR).** It comes on with the radar, in a panel on top of it. Cameras on the front and back of your car
 read the plates around you, moving or parked, and check each one. It shows what is really on the plate, and so do dispatch
-and the MDT when you run it (ViceHook 0.21 or newer; an older one can't read plates, and LPDFR makes one up for each car). Leonida's plates are on the back of the car only: one
+and the MDT when you run it (ViceHook 0.21 or newer; an older one can't read plates, and VCPDFR makes one up for each car). Leonida's plates are on the back of the car only: one
 coming towards you is read once it has passed, and one right behind you isn't.
 - **Which car did it read?** The radar's marker over the car ahead also has its plate and what came back for it ("ABC 123,
   CLEAR"). A car the radar isn't on, a parked one say, gets its plate over it for a moment. *Radio > Show the car it read*
@@ -182,7 +182,7 @@ never will.
 - **Watch for the signs:** a nervous line, eyes on the street, both hands on the wheel, or a warning from your partner.
 - **Head it off:** have backup there, get the engine off, talk to them first, order their hands up, and don't turn your back.
 - Walk back to your car before dispatch answers and they won't hear about the warrant.
-- `suspects_run = 0` in `lpdfr.ini` turns it off.
+- `suspects_run = 0` in `vcpdfr.ini` turns it off.
 
 **Questions** fit the situation (a traffic stop, a stop on foot, someone in custody, the call that brought
 you there). Answers depend on the person's record, car, mood and what they did: someone with something to

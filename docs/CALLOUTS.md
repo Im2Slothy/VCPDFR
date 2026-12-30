@@ -1,25 +1,25 @@
-# Making callouts for LPDFR
+# Making callouts for VCPDFR
 
 There are two ways to add calls, and you can use both:
 
-- **[A callout pack](#callout-packs):** an `.ini` file dropped into `mods\lpdfr\callouts\`. No code.
-- **[The callout API](#the-callout-api):** a Lua mod or a plugin talks to LPDFR over ViceHook's event bus
+- **[A callout pack](#callout-packs):** an `.ini` file dropped into `mods\vcpdfr\callouts\`. No code.
+- **[The callout API](#the-callout-api):** a Lua mod or a plugin talks to VCPDFR over ViceHook's event bus
   (ViceHook 0.12.0 or newer). It can make calls up while you play, offer them and hear how they end.
 
 Both use the same call format.
 
 ## Where calls come from
 
-LPDFR reads its calls in this order. A later section with the same `[id]` replaces an earlier one:
+VCPDFR reads its calls in this order. A later section with the same `[id]` replaces an earlier one:
 
-1. LPDFR's built-in calls (35 of them; their ids are listed at the end of this page).
-2. `mods\lpdfr\callouts.ini`, your own edits.
-3. Every `.ini` in `mods\lpdfr\callouts\`, in alphabetical order (name a pack `zz-...` to load it last).
+1. VCPDFR's built-in calls (35 of them; their ids are listed at the end of this page).
+2. `mods\vcpdfr\callouts.ini`, your own edits.
+3. Every `.ini` in `mods\vcpdfr\callouts\`, in alphabetical order (name a pack `zz-...` to load it last).
 4. Calls registered through the API.
 
 To turn off a built-in call, add its section with `enabled=0`. After editing the files, choose
 **Settings → Reload callouts.ini** (or `lpdfr reload` in the ViceHook console). Anything wrong (a key or
-kind that doesn't exist, a twist that isn't understood, a call left out) is reported in `lpdfr.log` and
+kind that doesn't exist, a twist that isn't understood, a call left out) is reported in `vcpdfr.log` and
 `ViceHook.log` with the file and the line. Save the files as UTF-8.
 
 ## The call format
@@ -48,7 +48,7 @@ event=arrive -> radio:{callsign}, caller says the suspects are still inside.
 | `details` | What the caller reported (shown when you respond). |
 | `on_scene` | Shown when you arrive (optional). |
 | `kind` | `single` (people on foot), `assault` (an attacker and a victim), `group` (people fighting each other), `driver`, `racers` (two drivers), `officer` (someone attacking an officer), `fire` (a fire to deal with) |
-| `place` | Where it happens, for people on foot: `store`, `gas`, `bar`, `food`, `bank`, `park`, `venue`, `home`, `gym` or `street`, one or several (`store,gas`). LPDFR picks a named place of that kind at the right distance, or a street when there is none. Left out, LPDFR's own calls go where they fit and others happen on a street. Driving calls always happen on the road. |
+| `place` | Where it happens, for people on foot: `store`, `gas`, `bar`, `food`, `bank`, `park`, `venue`, `home`, `gym` or `street`, one or several (`store,gas`). VCPDFR picks a named place of that kind at the right distance, or a street when there is none. Left out, VCPDFR's own calls go where they fit and others happen on a street. Driving calls always happen on the road. |
 | `suspects` | How many people, for `single` and `group` calls: `2` or a range like `1-3` (up to 4). |
 | `comply` / `flee` / `fight` | How likely each reaction is when you arrive (relative weights). |
 | `armed` | Percent chance each suspect has a gun. |
@@ -113,21 +113,21 @@ Each twist happens at most once per call, with its chance (100% if you leave it 
 Add `:all` to `flee`, `fight`, `surrender`, `comply` or `arm` to apply it to every suspect.
 Otherwise it applies to the first suspect still in play.
 
-A section that replaces one of LPDFR's calls keeps the built-in twists unless it has `event=` lines
+A section that replaces one of VCPDFR's calls keeps the built-in twists unless it has `event=` lines
 of its own. `event=none` removes them.
 
 ## Callout packs
 
-A pack is an ini file of calls in `mods\lpdfr\callouts\`, for example `mods\lpdfr\callouts\my-pack.ini`.
+A pack is an ini file of calls in `mods\vcpdfr\callouts\`, for example `mods\vcpdfr\callouts\my-pack.ini`.
 See [examples/callouts/example-pack.ini](examples/callouts/example-pack.ini). To share a pack, share
 the file.
 
 ## The callout API
 
-Plugins can also run callouts in code, add menu rows and react to everything LPDFR does: see the
+Plugins can also run callouts in code, add menu rows and react to everything VCPDFR does: see the
 [SDK](SDK.md). This section covers the text format over the event bus.
 
-LPDFR listens on ViceHook's event bus. Every event carries JSON text. Lua mods use `vh.emit` and
+VCPDFR listens on ViceHook's event bus. Every event carries JSON text. Lua mods use `vh.emit` and
 `vh.on`; plugins use `eventEmit` and `eventSubscribe` from ViceHook's SDK. Lua mods need ViceMenu.
 
 ### Events you send
@@ -138,13 +138,13 @@ LPDFR listens on ViceHook's event bus. Every event carries JSON text. Lua mods u
 | `lpdfr.callouts.remove` | `{"id": "my_call"}` | Takes a registered call away. |
 | `lpdfr.callouts.offer` | `{"id": "my_call"}` | Dispatch offers that call now (on duty, with no call active). |
 | `lpdfr.callouts.end` | `{"outcome": "Handled by the mod"}` | Ends the current call. |
-| `lpdfr.callouts.list` | `{}` | LPDFR answers with `lpdfr.callouts`. |
+| `lpdfr.callouts.list` | `{}` | VCPDFR answers with `lpdfr.callouts`. |
 
-### Events LPDFR sends
+### Events VCPDFR sends
 
 | Event | JSON |
 |---|---|
-| `lpdfr.ready` | `{"version", "api"}` (when LPDFR loads: register your calls when you hear it) |
+| `lpdfr.ready` | `{"version", "api"}` (when VCPDFR loads: register your calls when you hear it) |
 | `lpdfr.callouts.registered` | `{"source", "count"}` |
 | `lpdfr.callouts` | `{"ids": [...]}` |
 | `lpdfr.callout.offered` | `{"id", "title", "district", "distance", "code"}` |
@@ -178,7 +178,7 @@ event=arrive -> radio:Bomb squad is notified. Hold the perimeter.
 end)
 
 vh.on("lpdfr.callout.ended", function(_, v)
-  vh.log("LPDFR call " .. v.id .. " ended: " .. v.outcome)
+  vh.log("VCPDFR call " .. v.id .. " ended: " .. v.outcome)
 end)
 ```
 

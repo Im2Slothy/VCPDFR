@@ -3,7 +3,7 @@
 GTA VI doesn't label police cars by department, and a police car isn't a model of its own: it's a normal
 model (the Montagne, for VCPD) with police parts on it (paint, livery, light bar, sirens, push bar, trim).
 ## Every agency's cars, built as the game builds them
-LPDFR knows every agency's police cars from the game's own vehicle data (`src/agencies.inc`, from Save Garage's
+VCPDFR knows every agency's police cars from the game's own vehicle data (`src/agencies.inc`, from Save Garage's
 police tables, see [Credits](Credits.md)). Each department's livery is a part of its own on each police model
 (named from the text on its stickers: "VICE CITY POLICE", "SHERIFF LUMMOX COUNTY", "LEONIDA HIGHWAY PATROL"...),
 with a light set of its own (the Highway Patrol's is blue). A car is built from the game's own police
@@ -12,7 +12,7 @@ with the agency's livery and light set in place of its own.
 
 The parts go on the plain car, out of your sight, in about two seconds. (Up to 0.9.9 they were handed to the game as one
 ready-made look. A car that wears one loses all its speed about twice a second, so backup stopped and set off again all
-the way to you. `whole_car_presets = 1` in `lpdfr.ini` brings that back.)
+the way to you. `whole_car_presets = 1` in `vcpdfr.ini` brings that back.)
 
 | Agency | Cars |
 | --- | --- |
@@ -34,7 +34,7 @@ the way to you. `whole_car_presets = 1` in `lpdfr.ini` brings that back.)
 | Leonida Highway Patrol | Buffalo, Montagne (blue lights, black body: the tan is in the livery) |
 
 The Highway Patrol's cars are black under their livery (the tan is the livery's): the livery data has no paint, so
-LPDFR paints them with the model's own black (found by the colour the game gives each paint part). Riot vans (Capri,
+VCPDFR paints them with the model's own black (found by the colour the game gives each paint part). Riot vans (Capri,
 Leonard, Vice-Dale) carry the SWAT team. So from your first shift with any agency your patrol
 car, backup, the K9 unit, roadblocks and transport are that agency's cars. **Show their car** on the Department
 vehicles page parks each of them in front of you in turn. A car you save yourself (below) is used instead.
@@ -42,15 +42,15 @@ vehicles page parks each of them in front of you in turn. A car you save yoursel
 ## Your own copies of real cars
 You can still **copy a real car**.
 
-## How LPDFR learns your department's cars
-- On duty near your station, LPDFR reads a real police car parked on the lot as you walk by. You can also
+## How VCPDFR learns your department's cars
+- On duty near your station, VCPDFR reads a real police car parked on the lot as you walk by. You can also
   just get into one.
 - It saves the car's **every part**: the known part slots (paint, both livery layers, trim...) and the full
   list of parts the game has on it (the light bar, sirens and everything else outside those slots).
 - Up to 6 different cars are kept per department. Older copies saved without the full part list are dropped
   once a full one exists.
 
-`lpdfr.log` says `fleet: learned a real Police Montagne for Vice_City_PD` when it does.
+`vcpdfr.log` says `fleet: learned a real Police Montagne for Vice_City_PD` when it does.
 
 ## How a car is rebuilt
 Your patrol car, backup, transport and the motor pool's cars are built from a saved copy:
@@ -72,7 +72,7 @@ it's whole.
 
 ## Your patrol car
 - **Park a patrol car for me** (on the go-on-duty page, `patrol_car`): one is parked for you at the start of
-  each shift, once LPDFR knows your department's cars.
+  each shift, once VCPDFR knows your department's cars.
 - **Motor pool:** the desk assigns a real patrol car parked on the lot, or builds one if none is parked.
 - The light bar in stages: in any emergency vehicle, the siren button goes lights only, then lights and
   siren, then off. A quick double tap from lights only switches them off; **O** switches everything off.
@@ -94,7 +94,7 @@ they run without a sound, so you see what you've put on.
 What a model can have is what the game itself puts on it as a police car, so the rows differ from car to car. The Riot, the
 Blast and the Bison 900 come as they are. An unmarked Buffalo with a ram bar: pick the undercover Buffalo, then its ram bar.
 
-Your picks are kept for each agency's car and for each unmarked one, in `lpdfr.ini` (`car_parts_...`), and your car has them
+Your picks are kept for each agency's car and for each unmarked one, in `vcpdfr.ini` (`car_parts_...`), and your car has them
 each shift, also when it's brought to you later. Backup keeps the agency's own cars.
 
 ## Undercover cars

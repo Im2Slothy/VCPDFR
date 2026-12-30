@@ -19,7 +19,7 @@ Up to six units at a time.
 **A police car that's near already comes first.** Call for a patrol unit and dispatch looks for one of the game's own police
 cars on patrol near you. If it can be there about as fast, it attaches to you: you're told how far away it is, and its
 agency if it isn't yours. It works like any other unit and goes back to patrol afterwards. In a pursuit, cars near the
-suspect join first. If none is close, or it gets stuck, a unit is sent. `backup_local_units = 0` in `lpdfr.ini` turns this off.
+suspect join first. If none is close, or it gets stuck, a unit is sent. `backup_local_units = 0` in `vcpdfr.ini` turns this off.
 
 Every other unit is made out of sight and drives in; how depends on what you're doing.
 
@@ -47,12 +47,12 @@ A unit that still can't get through is helped, out of your view:
   pull up there), and drives in from there;
 - one that's close but stuck stops, and the crew come the rest of the way on foot.
 
-**Off the road** (you in the woods, a car in a field; `units_off_road` in `lpdfr.ini`): backup, EMS, the K9,
+**Off the road** (you in the woods, a car in a field; `units_off_road` in `vcpdfr.ini`): backup, EMS, the K9,
 transport, the coroner and the tow truck come by road to where there is a way in, then drive in to you between the
 trees, and leave the same way. One that drives past you stops and comes from where it is. Where no car gets through
 they stop on the road, and the crew walk (the coroner's attendants bring the gurney along).
 
-Units are never dropped right on top of you. `lpdfr.log` says how each unit came: `backup: ... sets off`,
+Units are never dropped right on top of you. `vcpdfr.log` says how each unit came: `backup: ... sets off`,
 `in line behind your car`, `parked behind your car`, `on scene ... s after setting off`.
 
 ## What they do on scene
@@ -70,8 +70,8 @@ Units are never dropped right on top of you. `lpdfr.log` says how each unit came
 - With nothing to chase or fight, they **work the scene**: one photographs a body or takes notes by it, one keeps an eye
   on your prisoners, and the others write in their notebooks, check a clipboard or tablet, take photos, make a
   call, look the area over or stand guard, changing every half minute or so. Walk off and they follow.
-  Only animations that read as police work are used; if one looks wrong, its hash is in `lpdfr.log`
-  (`backup: officer on scene plays scenario ...`) and `backup_idle_skip=HASH,HASH` in `lpdfr.ini` turns it off.
+  Only animations that read as police work are used; if one looks wrong, its hash is in `vcpdfr.log`
+  (`backup: officer on scene plays scenario ...`) and `backup_idle_skip=HASH,HASH` in `vcpdfr.ini` turns it off.
 - **EMS** drives to whoever is down near you (to you, when it's you who is hurt), Code 3, and stops short of
   them; at a traffic stop it pulls up in line behind your car. The medics get out, one with a first-aid bag,
   and jog over. A patient who is down has a medic kneel over them, the second medic on the other side:
@@ -111,7 +111,7 @@ unit back to patrol, **Dismiss all backup** sends every police unit. Medics stay
 ## Their cars
 Units come in your department's real cars, copied from the station lot: the right paint, livery, light bar
 and sirens (see [Department vehicles](Department-Vehicles.md)). Code 3 units run their lights and siren.
-If a car has no lights of its own, LPDFR flashes red and blue light on it instead (`drawn_unit_lights`).
+If a car has no lights of its own, VCPDFR flashes red and blue light on it instead (`drawn_unit_lights`).
 
 ## Transport
 Call it when you have someone in custody. **If a backup unit is already on scene**, it takes the job: the

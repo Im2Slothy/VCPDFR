@@ -1,6 +1,6 @@
 # Voice commands
 
-Hold **K** (controller: click and hold the right stick, **R3**) and speak. Let go when you're done. LPDFR
+Hold **K** (controller: click and hold the right stick, **R3**) and speak. Let go when you're done. VCPDFR
 uses Windows' own speech recognition, offline, and only listens while you hold the button.
 
 ## Talking to dispatch
@@ -42,10 +42,10 @@ own wording works too. Anything that isn't a command counts as **roleplay**:
 ## Settings
 - **Settings → Voice commands → Microphone:** any Windows recording device. It switches at once.
 - **Settings → Voice commands → Free speech:** on or off.
-- In [`lpdfr.ini`](Settings.md): `voice`, `voice_key`, `voice_pad`, `voice_mic`, `voice_free_speech`,
+- In [`vcpdfr.ini`](Settings.md): `voice`, `voice_key`, `voice_pad`, `voice_mic`, `voice_free_speech`,
   `voice_min_confidence`.
 
 ## If it doesn't hear you
 - Check the microphone in the setting above (or in Windows' sound settings, for "Windows default").
 - Windows needs its English (US) speech recognizer: **Settings → Time & language → Speech**.
-- `lpdfr.log` shows `voice: ready, microphone: ...` at start, and each `voice: heard ...` line.
+- `vcpdfr.log` shows `voice: ready, microphone: ...` at start, and each `voice: heard ...` line.

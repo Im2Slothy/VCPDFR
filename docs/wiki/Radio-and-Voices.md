@@ -20,7 +20,7 @@ said again. **Settings → Radio & sound → Your voice** turns it off.
 Your left hand goes to your **shoulder microphone** while you talk on the radio, on foot and at the wheel, and stays there
 until you've finished. It does the same while you hold push to talk; with someone in front of you, once what you say
 sounds like it's for dispatch. You can keep walking and driving; aiming, shooting, fighting and drawing your gun come
-first, and so does the handlebar. `radio_animation` in `lpdfr.ini`: `1` does it on foot only, `0` never.
+first, and so does the handlebar. `radio_animation` in `vcpdfr.ini`: `1` does it on foot only, `0` never.
 
 ## People talk back
 Drivers greet you, answer your questions out loud and react when they're searched, cited, arrested, chased
@@ -35,7 +35,7 @@ polite, chatty, curt, sarcastic or jittery. Drunk people slur. Ask twice and the
 With an [ElevenLabs](https://elevenlabs.io) API key, the dispatcher and every person speak with ElevenLabs
 voices instead of the Windows ones:
 1. close the game;
-2. add `elevenlabs_key=YOUR_KEY` to `lpdfr.ini`.
+2. add `elevenlabs_key=YOUR_KEY` to `vcpdfr.ini`.
 
 - **Voices:** 39 real **Americans** from ElevenLabs' voice library (15 women and 24 men, young to old, from the South, Boston,
   California and in between), recorded talking the way they talk. Each person gets one that fits their sex and age and keeps it.
@@ -43,7 +43,7 @@ voices instead of the Windows ones:
 - **The first time** you play with a key, each voice says one short line in the background (about 150 credits, once): a voice
   that's new to your account takes ElevenLabs 5 seconds to fetch, and afterwards they all answer at once. ElevenLabs lists them
   under **My Voices** in your account; they don't take up your custom voice slots.
-- **Free ElevenLabs plans** can't use the library: LPDFR then takes the American voices in your account.
+- **Free ElevenLabs plans** can't use the library: VCPDFR then takes the American voices in your account.
   `elevenlabs_library = 0` does the same on a paid plan.
 - **Delivery:** nobody is told to act, only drunk people slur. On the radio they talk like people at work: the dispatcher
   quick and flat, you and the other units steady, and faster in a chase.
@@ -51,7 +51,7 @@ voices instead of the Windows ones:
   farther off, duller with their back to you or behind a car window, and with the ground and the walls around them. *Settings >
   Voices from where they stand* (`voices_outside = 0`) gives you the plain recording in both ears.
 - **Takes:** a line you hear often is recorded up to three times (`voice_takes`), so it never sounds the same twice in a row.
-- **Credits:** each new line costs ElevenLabs credits. Lines are saved in `lpdfr\voices`, so a repeat is free.
+- **Credits:** each new line costs ElevenLabs credits. Lines are saved in `vcpdfr\voices`, so a repeat is free.
 - **Fallback:** no internet, a wrong key or no credits: lines that were saved are still heard, the Windows voices say the rest.
 - Optional: `elevenlabs_model` (default `eleven_v4_turbo`; an account without it gets
   `eleven_flash_v2_5`), `elevenlabs_dispatcher_voice`, `elevenlabs_my_voice` (your officer: the ID of any voice you like),

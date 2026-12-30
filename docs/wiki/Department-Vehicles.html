@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Department vehicles · VCPDFR</title>
+<meta name="description" content="GTA VI doesn&#x27;t label police cars by department, and a police car isn&#x27;t a model of its own: it&#x27;s a normal model (the Montagne, for VCPD) with police parts…">
+<link rel="canonical" href="https://im2slothy.github.io/VCPDFR/wiki/Department-Vehicles.html">
+<meta name="theme-color" content="#0e0718">
+<link rel="icon" href="../shots/icon.png">
+<link rel="stylesheet" href="../site/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../"><img src="../shots/icon.png" alt="" width="40" height="40">VCPDFR</a>
+<nav aria-label="Main"><a href="../#features">Features</a><a href="../#install">Install</a><a href="../#controls">Controls</a><a href="Home.html" aria-current="true">Wiki</a><a href="https://github.com/Im2Slothy/VCPDFR">GitHub</a></nav>
+</div></header>
+<div class="wrap wiki">
+<nav class="side" aria-label="Wiki pages"><details open><summary>Wiki pages</summary><ul><li><a href="Home.html">Start</a></li><li><a href="FAQ.html">Questions people ask</a></li><li><a href="Installing.html">Installing</a></li><li><a href="Controls.html">Controls</a></li><li><a href="Playing-a-Shift.html">Playing a shift</a></li><li><a href="Backup-and-Units.html">Backup and units</a></li><li><a href="Career-and-BOLOs.html">Career and BOLOs</a></li><li><a href="Neighbourhood.html">The neighbourhood</a></li><li><a href="Voice-Commands.html">Voice commands</a></li><li><a href="On-Screen-UI.html">On-screen UI</a></li><li><a href="Department-Vehicles.html" aria-current="page">Department vehicles</a></li><li><a href="Radio-and-Voices.html">Radio and voices</a></li><li><a href="Customising.html">Customising</a></li><li><a href="Translating.html">Translating</a></li><li><a href="Settings.html">Settings</a></li><li><a href="Troubleshooting.html">Troubleshooting</a></li><li><a href="Building.html">Building</a></li><li><a href="CALLOUTS.html">Callout packs</a></li><li><a href="SDK.html">SDK</a></li><li><a href="Credits.html">Credits</a></li></ul></details></nav>
+<main class="page" id="main">
+<h1>Department vehicles</h1>
+<p>GTA VI doesn't label police cars by department, and a police car isn't a model of its own: it's a normal
+model (the Montagne, for VCPD) with police parts on it (paint, livery, light bar, sirens, push bar, trim).</p>
+<h2 id="every-agencys-cars-built-as-the-game-builds-them">Every agency's cars, built as the game builds them</h2>
+<p>VCPDFR knows every agency's police cars from the game's own vehicle data (<code>src/agencies.inc</code>, from Save Garage's
+police tables, see <a href="Credits.html">Credits</a>). Each department's livery is a part of its own on each police model
+(named from the text on its stickers: &quot;VICE CITY POLICE&quot;, &quot;SHERIFF LUMMOX COUNTY&quot;, &quot;LEONIDA HIGHWAY PATROL&quot;...),
+with a light set of its own (the Highway Patrol's is blue). A car is built from the game's own police
+configuration for that agency and model when there is one, else from one of the model's police configurations
+with the agency's livery and light set in place of its own.</p>
+<p>The parts go on the plain car, out of your sight, in about two seconds. (Up to 0.9.9 they were handed to the game as one
+ready-made look. A car that wears one loses all its speed about twice a second, so backup stopped and set off again all
+the way to you. <code>whole_car_presets = 1</code> in <code>vcpdfr.ini</code> brings that back.)</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Agency</th>
+<th>Cars</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vice City PD</td>
+<td>Stanier, Buffalo, Lowline, Montagne</td>
+</tr>
+<tr>
+<td>Vice Beach PD</td>
+<td>Buffalo, Bison 1800, Gauntlet</td>
+</tr>
+<tr>
+<td>Vice-Dale PD</td>
+<td>Buffalo, Bison 1800, Granger, Landstalker, Montagne</td>
+</tr>
+<tr>
+<td>Hamlet PD</td>
+<td>Stanier, Granger</td>
+</tr>
+<tr>
+<td>Capri PD</td>
+<td>Buffalo, Gauntlet, Landstalker</td>
+</tr>
+<tr>
+<td>Belville PD</td>
+<td>Buffalo, Gauntlet, Landstalker</td>
+</tr>
+<tr>
+<td>Waning Sands PD</td>
+<td>Buffalo</td>
+</tr>
+<tr>
+<td>Ambrosia PD</td>
+<td>Bison 1800, Lowline</td>
+</tr>
+<tr>
+<td>Watson Bay PD</td>
+<td>Bison 900 (their livery on it, with the roof light bar and police modules)</td>
+</tr>
+<tr>
+<td>Key Lento PD</td>
+<td>Lowline, Montagne</td>
+</tr>
+<tr>
+<td>Port Gellhorn PD</td>
+<td>Stanier, Bison 1800</td>
+</tr>
+<tr>
+<td>Leonard Co. Sheriff</td>
+<td>Stanier, Bison 1800, Lowline, Montagne</td>
+</tr>
+<tr>
+<td>Lummox Co. Sheriff</td>
+<td>Stanier, Bison 1800, Granger</td>
+</tr>
+<tr>
+<td>Mariana Co. Sheriff</td>
+<td>Bison 1800, Granger, Lowline</td>
+</tr>
+<tr>
+<td>Kelly Co. Sheriff</td>
+<td>Bison 1800, Montagne</td>
+</tr>
+<tr>
+<td>Leonida Highway Patrol</td>
+<td>Buffalo, Montagne (blue lights, black body: the tan is in the livery)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Highway Patrol's cars are black under their livery (the tan is the livery's): the livery data has no paint, so
+VCPDFR paints them with the model's own black (found by the colour the game gives each paint part). Riot vans (Capri,
+Leonard, Vice-Dale) carry the SWAT team. So from your first shift with any agency your patrol
+car, backup, the K9 unit, roadblocks and transport are that agency's cars. <strong>Show their car</strong> on the Department
+vehicles page parks each of them in front of you in turn. A car you save yourself (below) is used instead.</p>
+<h2 id="your-own-copies-of-real-cars">Your own copies of real cars</h2>
+<p>You can still <strong>copy a real car</strong>.</p>
+<h2 id="how-vcpdfr-learns-your-departments-cars">How VCPDFR learns your department's cars</h2>
+<ul>
+<li>On duty near your station, VCPDFR reads a real police car parked on the lot as you walk by. You can also
+just get into one.</li>
+<li>It saves the car's <strong>every part</strong>: the known part slots (paint, both livery layers, trim...) and the full
+list of parts the game has on it (the light bar, sirens and everything else outside those slots).</li>
+<li>Up to 6 different cars are kept per department. Older copies saved without the full part list are dropped
+once a full one exists.</li>
+</ul>
+<p><code>vcpdfr.log</code> says <code>fleet: learned a real Police Montagne for Vice_City_PD</code> when it does.</p>
+<h2 id="how-a-car-is-rebuilt">How a car is rebuilt</h2>
+<p>Your patrol car, backup, transport and the motor pool's cars are built from a saved copy:</p>
+<ol>
+<li>the car is made on the model's own kit (no police preset: on the police kit the white paint is refused);</li>
+<li>the saved parts go on one change at a time (fitting them all in one go froze the game);</li>
+<li>the police parts the normal fit refuses go on with the game's own add-part routine (the way a preset puts
+its parts on), and the four parts every police car shares that make the siren and its lights;</li>
+<li>one car at a time (building two at once crashed the game).</li>
+</ol>
+<p>Backup is built about 110 m away, out of sight. Your patrol car is built where it's parked, hidden until
+it's whole.</p>
+<h2 id="the-department-vehicles-page">The Department vehicles page</h2>
+<p><strong>Settings → World → Department vehicles</strong> lists the saved cars. You can:</p>
+<ul>
+<li>show each one in front of you;</li>
+<li>delete one;</li>
+<li>save the car you're sitting in (anywhere);</li>
+<li>swap your patrol car for a new one.</li>
+</ul>
+<h2 id="your-patrol-car">Your patrol car</h2>
+<ul>
+<li><strong>Park a patrol car for me</strong> (on the go-on-duty page, <code>patrol_car</code>): one is parked for you at the start of
+each shift, once VCPDFR knows your department's cars.</li>
+<li><strong>Motor pool:</strong> the desk assigns a real patrol car parked on the lot, or builds one if none is parked.</li>
+<li>The light bar in stages: in any emergency vehicle, the siren button goes lights only, then lights and
+siren, then off. A quick double tap from lights only switches them off; <strong>O</strong> switches everything off.
+(<code>lightbar</code>, <code>lightbar_quick_off</code>, <code>lightbar_off_key</code>, <code>lightbar_stick_blip</code>, <code>lightbar_police_only</code>.)</li>
+<li>Your lights stay on when you get out.</li>
+</ul>
+<h2 id="customize-your-car">Customize your car</h2>
+<p>On the start of shift screen, under <strong>Car</strong>, open <strong>Customize</strong>. Each row is a piece of the car you're looking at: left and
+right change it, it goes on or comes off right there, and the camera goes round to it. While you're on a row with lights,
+they run without a sound, so you see what you've put on.</p>
+<ul>
+<li><strong>Roof light bar</strong> (three styles, one also tinted), and two <strong>extra roof lights</strong> that go with it.</li>
+<li><strong>Ram bar:</strong> the police one, and the other ones the game has for that model.</li>
+<li><strong>Visor lights:</strong> the ones behind the windscreen, with the ones in the rear window.</li>
+<li><strong>Grille, front bumper, rear bumper, side and body lights</strong>, on the models that have them.</li>
+<li><strong>Spotlight</strong>, <strong>plate reader cameras</strong> and <strong>aerials.</strong> The plate reader works the same without its cameras.</li>
+<li><strong>Undo</strong> puts everything back to how the car comes.</li>
+</ul>
+<p>What a model can have is what the game itself puts on it as a police car, so the rows differ from car to car. The Riot, the
+Blast and the Bison 900 come as they are. An unmarked Buffalo with a ram bar: pick the undercover Buffalo, then its ram bar.</p>
+<p>Your picks are kept for each agency's car and for each unmarked one, in <code>vcpdfr.ini</code> (<code>car_parts_...</code>), and your car has them
+each shift, also when it's brought to you later. Backup keeps the agency's own cars.</p>
+<h2 id="undercover-cars">Undercover cars</h2>
+<p>Eight unmarked cars, whatever agency you work for: the Stanier, Lowline, Montagne, Buffalo, Landstalker, Granger,
+Bison 1800 and Gauntlet. No livery, numbers, roof bar, push bar, searchlight or police aerials. The lights are behind
+the windscreen and the rear window, and on most of them in the grille and bumpers too; the siren and the
+<a href="On-Screen-UI.html#the-mdt">MDT</a> work as in a marked car.</p>
+<ul>
+<li><strong>Police menu &gt; Undercover cars</strong> (on duty) parks the one you pick beside you. <strong>Undercover car</strong> on the go-on-duty page
+starts your shift in it. <strong>A marked car</strong> goes back to your department's own. Your pick is remembered.</li>
+<li><strong>Colour:</strong> black, graphite, grey, silver, white, slate blue, navy or dark red, the paints the game gives its own
+unmarked police cars. Pick the colour, then the car.</li>
+<li>In career mode <a href="Career-and-BOLOs.html#career">each one opens with your rank</a>, as the marked cars do. With career mode off, or
+<code>career_unlocks=0</code>, they're all there from the start.</li>
+<li><a href="#customize-your-car">Customize</a> puts other parts on it. With a roof light bar it isn't unmarked any more.</li>
+<li><strong>With your lights off nobody can tell you're the police.</strong> Speeders don't slow down when they see you, a corner deal
+goes on until you're right beside it, and nobody waves you down. Lights on, and you're a police car like any other.</li>
+<li>Backup and the other units still come in marked cars.</li>
+</ul>
+<p>The cars are the game's own unmarked police cars (<code>src/undercover_cars.inc</code>, from its vehicle data): every patrol model
+has a record for one, with a light set that drives all of a police car's lights but the roof bar's.</p>
+<h2 id="technical-notes">Technical notes</h2>
+<ul>
+<li>Part slots and items are the game's mod items (<code>_GET_CURRENT_MOD_ITEM_IN_SLOT_ON_VEHICLE</code>,
+<code>_ADD_MOD_ITEM_TO_VEHICLE</code> with four cells, <code>_REMOVE_MOD_ITEM_FROM_VEHICLE</code>).</li>
+<li>The full part list and the add routine (<code>0x03D1E560</code>, no kit check) are read and called through the game's
+own code, as Kerosene does (<code>src/vparts.cpp</code>). Build 1.0.2.1 only, with the routine's code bytes checked.</li>
+<li>The item catalog is indexed a slice a frame while you're on duty, so lookups never freeze the game.</li>
+<li>AI-locked light flags are unlocked as ViceNativeELS does (<code>src/elights.cpp</code>).</li>
+</ul>
+</main>
+</div>
+<footer><div class="wrap">
+<p>VCPDFR is a separate project built on <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> and on the
+<a href="https://github.com/TheLinuxChoiceee/VCPDFR">earlier VCPDFR</a> that LPDFR grew out of. VCLS is based on
+<a href="https://github.com/LPDFRMOD/6LS">6LS</a>. All are GPL-3.0, and so is this. <a href="Credits.html">Everyone we thank</a>.</p>
+<p>Not made, endorsed or supported by Rockstar Games or Take-Two Interactive.</p>
+</div></footer>
+<script>if (innerWidth < 832) document.querySelector(".side details").open = false</script>
+</body>
+</html>

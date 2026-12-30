@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Making callouts for VCPDFR</title>
+<meta name="description" content="There are two ways to add calls, and you can use both:">
+<link rel="canonical" href="https://im2slothy.github.io/VCPDFR/wiki/CALLOUTS.html">
+<meta name="theme-color" content="#0e0718">
+<link rel="icon" href="../shots/icon.png">
+<link rel="stylesheet" href="../site/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../"><img src="../shots/icon.png" alt="" width="40" height="40">VCPDFR</a>
+<nav aria-label="Main"><a href="../#features">Features</a><a href="../#install">Install</a><a href="../#controls">Controls</a><a href="Home.html" aria-current="true">Wiki</a><a href="https://github.com/Im2Slothy/VCPDFR">GitHub</a></nav>
+</div></header>
+<div class="wrap wiki">
+<nav class="side" aria-label="Wiki pages"><details open><summary>Wiki pages</summary><ul><li><a href="Home.html">Start</a></li><li><a href="FAQ.html">Questions people ask</a></li><li><a href="Installing.html">Installing</a></li><li><a href="Controls.html">Controls</a></li><li><a href="Playing-a-Shift.html">Playing a shift</a></li><li><a href="Backup-and-Units.html">Backup and units</a></li><li><a href="Career-and-BOLOs.html">Career and BOLOs</a></li><li><a href="Neighbourhood.html">The neighbourhood</a></li><li><a href="Voice-Commands.html">Voice commands</a></li><li><a href="On-Screen-UI.html">On-screen UI</a></li><li><a href="Department-Vehicles.html">Department vehicles</a></li><li><a href="Radio-and-Voices.html">Radio and voices</a></li><li><a href="Customising.html">Customising</a></li><li><a href="Translating.html">Translating</a></li><li><a href="Settings.html">Settings</a></li><li><a href="Troubleshooting.html">Troubleshooting</a></li><li><a href="Building.html">Building</a></li><li><a href="CALLOUTS.html" aria-current="page">Callout packs</a></li><li><a href="SDK.html">SDK</a></li><li><a href="Credits.html">Credits</a></li></ul></details></nav>
+<main class="page" id="main">
+<h1>Making callouts for VCPDFR</h1>
+<p>There are two ways to add calls, and you can use both:</p>
+<ul>
+<li><strong><a href="#callout-packs">A callout pack</a>:</strong> an <code>.ini</code> file dropped into <code>mods\vcpdfr\callouts\</code>. No code.</li>
+<li><strong><a href="#the-callout-api">The callout API</a>:</strong> a Lua mod or a plugin talks to VCPDFR over ViceHook's event bus
+(ViceHook 0.12.0 or newer). It can make calls up while you play, offer them and hear how they end.</li>
+</ul>
+<p>Both use the same call format.</p>
+<h2 id="where-calls-come-from">Where calls come from</h2>
+<p>VCPDFR reads its calls in this order. A later section with the same <code>[id]</code> replaces an earlier one:</p>
+<ol>
+<li>VCPDFR's built-in calls (35 of them; their ids are listed at the end of this page).</li>
+<li><code>mods\vcpdfr\callouts.ini</code>, your own edits.</li>
+<li>Every <code>.ini</code> in <code>mods\vcpdfr\callouts\</code>, in alphabetical order (name a pack <code>zz-...</code> to load it last).</li>
+<li>Calls registered through the API.</li>
+</ol>
+<p>To turn off a built-in call, add its section with <code>enabled=0</code>. After editing the files, choose
+<strong>Settings → Reload callouts.ini</strong> (or <code>lpdfr reload</code> in the ViceHook console). Anything wrong (a key or
+kind that doesn't exist, a twist that isn't understood, a call left out) is reported in <code>vcpdfr.log</code> and
+<code>ViceHook.log</code> with the file and the line. Save the files as UTF-8.</p>
+<h2 id="the-call-format">The call format</h2>
+<pre><code class="language-ini">[burglary]
+title=Burglary in progress|Break-in in progress
+details=A homeowner hears someone breaking in.|Someone is climbing through a window in {district}.
+on_scene=Clear the house.
+kind=single
+suspects=1-2
+comply=20
+flee=60
+fight=20
+armed=15
+weight=8
+code=3
+event=near:20 30% -&gt; flee:all
+event=after:20 25% -&gt; accomplice:flee
+event=arrive -&gt; radio:{callsign}, caller says the suspects are still inside.
+</code></pre>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>title</code></td>
+<td>What dispatch calls it.</td>
+</tr>
+<tr>
+<td><code>details</code></td>
+<td>What the caller reported (shown when you respond).</td>
+</tr>
+<tr>
+<td><code>on_scene</code></td>
+<td>Shown when you arrive (optional).</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td><code>single</code> (people on foot), <code>assault</code> (an attacker and a victim), <code>group</code> (people fighting each other), <code>driver</code>, <code>racers</code> (two drivers), <code>officer</code> (someone attacking an officer), <code>fire</code> (a fire to deal with)</td>
+</tr>
+<tr>
+<td><code>place</code></td>
+<td>Where it happens, for people on foot: <code>store</code>, <code>gas</code>, <code>bar</code>, <code>food</code>, <code>bank</code>, <code>park</code>, <code>venue</code>, <code>home</code>, <code>gym</code> or <code>street</code>, one or several (<code>store,gas</code>). VCPDFR picks a named place of that kind at the right distance, or a street when there is none. Left out, VCPDFR's own calls go where they fit and others happen on a street. Driving calls always happen on the road.</td>
+</tr>
+<tr>
+<td><code>suspects</code></td>
+<td>How many people, for <code>single</code> and <code>group</code> calls: <code>2</code> or a range like <code>1-3</code> (up to 4).</td>
+</tr>
+<tr>
+<td><code>comply</code> / <code>flee</code> / <code>fight</code></td>
+<td>How likely each reaction is when you arrive (relative weights).</td>
+</tr>
+<tr>
+<td><code>armed</code></td>
+<td>Percent chance each suspect has a gun.</td>
+</tr>
+<tr>
+<td><code>warrant</code>, <code>drunk</code>, <code>stolen</code></td>
+<td><code>1</code> gives the suspect a warrant, drink in their blood, or a stolen car.</td>
+</tr>
+<tr>
+<td><code>weight</code></td>
+<td>How often the call comes up compared with the others. <code>0</code>: only when a mod offers it through the API.</td>
+</tr>
+<tr>
+<td><code>code</code></td>
+<td><code>2</code> respond normally, <code>3</code> lights and siren.</td>
+</tr>
+<tr>
+<td><code>enabled</code></td>
+<td><code>0</code> turns the call off.</td>
+</tr>
+<tr>
+<td><code>case</code></td>
+<td>The <a href="Playing-a-Shift.html#investigating-a-call">investigation</a> it gets: another call's id (<code>case=roadrage</code>), or <code>none</code>. Left out: its own, or one that fits its kind.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="text-variants-and-placeholders">Text variants and placeholders</h3>
+<p><code>title</code>, <code>details</code>, <code>on_scene</code> and the text of <code>say</code>, <code>notify</code> and <code>radio</code> twists can hold
+<strong>variants</strong> separated by <code>|</code>. One is picked each time the call comes up.</p>
+<p>These placeholders are filled in:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th>Becomes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{district}</code></td>
+<td>The district of the call.</td>
+</tr>
+<tr>
+<td><code>{direction}</code></td>
+<td>Its direction from you.</td>
+</tr>
+<tr>
+<td><code>{distance}</code></td>
+<td>Its distance from you.</td>
+</tr>
+<tr>
+<td><code>{desc}</code></td>
+<td>Dispatch's description of the suspect (&quot;no description yet&quot; until there is one).</td>
+</tr>
+<tr>
+<td><code>{callsign}</code></td>
+<td>Your callsign.</td>
+</tr>
+<tr>
+<td><code>{place}</code></td>
+<td>The named place it happens at (&quot;the scene&quot; on a street).</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="twists-event">Twists (<code>event=</code>)</h3>
+<p>Twists change a call while you're on it. Add as many <code>event=</code> lines as you like:</p>
+<pre><code>event=&lt;when&gt; [chance%] -&gt; &lt;what&gt;[:&lt;text&gt;]
+</code></pre>
+<p>Each twist happens at most once per call, with its chance (100% if you leave it out).</p>
+<p><strong>When:</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>When</th>
+<th>Happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>arrive</code></td>
+<td>When you arrive on scene.</td>
+</tr>
+<tr>
+<td><code>after:&lt;seconds&gt;</code></td>
+<td>That long after you arrive.</td>
+</tr>
+<tr>
+<td><code>near:&lt;metres&gt;</code></td>
+<td>When you come that close to a suspect.</td>
+</tr>
+<tr>
+<td><code>stopped</code></td>
+<td>When a suspect is stopped (they complied, or you stopped them).</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What:</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>flee</code></td>
+<td>The suspect runs: a pursuit starts.</td>
+</tr>
+<tr>
+<td><code>fight</code></td>
+<td>The suspect attacks you.</td>
+</tr>
+<tr>
+<td><code>surrender</code></td>
+<td>Hands up.</td>
+</tr>
+<tr>
+<td><code>comply</code></td>
+<td>Stops and waits for you.</td>
+</tr>
+<tr>
+<td><code>arm</code></td>
+<td>The suspect has a gun after all.</td>
+</tr>
+<tr>
+<td><code>accomplice:&lt;fight|flee|comply&gt;</code></td>
+<td>A second suspect turns up and does that.</td>
+</tr>
+<tr>
+<td><code>victim_flee</code></td>
+<td>The victim runs away.</td>
+</tr>
+<tr>
+<td><code>say:&lt;line&gt;</code></td>
+<td>The suspect says it out loud.</td>
+</tr>
+<tr>
+<td><code>notify:&lt;text&gt;</code></td>
+<td>A message on screen.</td>
+</tr>
+<tr>
+<td><code>radio:&lt;text&gt;</code></td>
+<td>Dispatch says it.</td>
+</tr>
+<tr>
+<td><code>backup</code></td>
+<td>A Code 3 unit is sent to you.</td>
+</tr>
+<tr>
+<td><code>end:&lt;outcome&gt;</code></td>
+<td>The call ends with that outcome.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Add <code>:all</code> to <code>flee</code>, <code>fight</code>, <code>surrender</code>, <code>comply</code> or <code>arm</code> to apply it to every suspect.
+Otherwise it applies to the first suspect still in play.</p>
+<p>A section that replaces one of VCPDFR's calls keeps the built-in twists unless it has <code>event=</code> lines
+of its own. <code>event=none</code> removes them.</p>
+<h2 id="callout-packs">Callout packs</h2>
+<p>A pack is an ini file of calls in <code>mods\vcpdfr\callouts\</code>, for example <code>mods\vcpdfr\callouts\my-pack.ini</code>.
+See <a href="https://github.com/Im2Slothy/VCPDFR/blob/main/docs/examples/callouts/example-pack.ini">examples/callouts/example-pack.ini</a>. To share a pack, share
+the file.</p>
+<h2 id="the-callout-api">The callout API</h2>
+<p>Plugins can also run callouts in code, add menu rows and react to everything VCPDFR does: see the
+<a href="SDK.html">SDK</a>. This section covers the text format over the event bus.</p>
+<p>VCPDFR listens on ViceHook's event bus. Every event carries JSON text. Lua mods use <code>vh.emit</code> and
+<code>vh.on</code>; plugins use <code>eventEmit</code> and <code>eventSubscribe</code> from ViceHook's SDK. Lua mods need ViceMenu.</p>
+<h3 id="events-you-send">Events you send</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>JSON</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lpdfr.callouts.register</code></td>
+<td><code>{&quot;ini&quot;: &quot;&lt;sections&gt;&quot;, &quot;source&quot;: &quot;My mod&quot;}</code></td>
+<td>Adds or replaces calls written in the format above. They stay until the game closes and survive a reload of the files.</td>
+</tr>
+<tr>
+<td><code>lpdfr.callouts.remove</code></td>
+<td><code>{&quot;id&quot;: &quot;my_call&quot;}</code></td>
+<td>Takes a registered call away.</td>
+</tr>
+<tr>
+<td><code>lpdfr.callouts.offer</code></td>
+<td><code>{&quot;id&quot;: &quot;my_call&quot;}</code></td>
+<td>Dispatch offers that call now (on duty, with no call active).</td>
+</tr>
+<tr>
+<td><code>lpdfr.callouts.end</code></td>
+<td><code>{&quot;outcome&quot;: &quot;Handled by the mod&quot;}</code></td>
+<td>Ends the current call.</td>
+</tr>
+<tr>
+<td><code>lpdfr.callouts.list</code></td>
+<td><code>{}</code></td>
+<td>VCPDFR answers with <code>lpdfr.callouts</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="events-vcpdfr-sends">Events VCPDFR sends</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>JSON</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lpdfr.ready</code></td>
+<td><code>{&quot;version&quot;, &quot;api&quot;}</code> (when VCPDFR loads: register your calls when you hear it)</td>
+</tr>
+<tr>
+<td><code>lpdfr.callouts.registered</code></td>
+<td><code>{&quot;source&quot;, &quot;count&quot;}</code></td>
+</tr>
+<tr>
+<td><code>lpdfr.callouts</code></td>
+<td><code>{&quot;ids&quot;: [...]}</code></td>
+</tr>
+<tr>
+<td><code>lpdfr.callout.offered</code></td>
+<td><code>{&quot;id&quot;, &quot;title&quot;, &quot;district&quot;, &quot;distance&quot;, &quot;code&quot;}</code></td>
+</tr>
+<tr>
+<td><code>lpdfr.callout.refused</code></td>
+<td><code>{&quot;id&quot;, &quot;why&quot;}</code> (off duty, busy, unknown id, no place for it here)</td>
+</tr>
+<tr>
+<td><code>lpdfr.callout.accepted</code></td>
+<td><code>{&quot;id&quot;, &quot;title&quot;}</code></td>
+</tr>
+<tr>
+<td><code>lpdfr.callout.on_scene</code></td>
+<td><code>{&quot;id&quot;, &quot;title&quot;, &quot;x&quot;, &quot;y&quot;, &quot;z&quot;, &quot;suspects&quot;}</code></td>
+</tr>
+<tr>
+<td><code>lpdfr.callout.twist</code></td>
+<td><code>{&quot;id&quot;, &quot;event&quot;}</code> (the index of the <code>event=</code> line that fired)</td>
+</tr>
+<tr>
+<td><code>lpdfr.callout.suspect</code></td>
+<td><code>{&quot;id&quot;, &quot;outcome&quot;}</code> (arrested, escaped, neutralized, ...)</td>
+</tr>
+<tr>
+<td><code>lpdfr.callout.ended</code></td>
+<td><code>{&quot;id&quot;, &quot;title&quot;, &quot;outcome&quot;}</code>. Every offered call ends with one; the outcome is <code>Cancelled</code> when it was declined, timed out, or dropped because you died or went off duty</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="a-lua-example">A Lua example</h3>
+<p><a href="https://github.com/Im2Slothy/VCPDFR/blob/main/docs/examples/lua/lpdfr-dynamic-calls/main.lua">examples/lua/lpdfr-dynamic-calls/main.lua</a> makes up a
+&quot;be on the lookout&quot; call every few minutes. Each one has a fresh vehicle, colour, crime and suspect
+behaviour. It registers the call and asks dispatch to offer it.</p>
+<p>The core of it:</p>
+<pre><code class="language-lua">vh.on(&quot;lpdfr.ready&quot;, function()
+  vh.emit(&quot;lpdfr.callouts.register&quot;, {source = &quot;My mod&quot;, ini = [[
+[my_call]
+title=Suspicious package
+details=A bag was left outside a bank in {district}.
+kind=single
+comply=70
+flee=30
+fight=0
+event=arrive -&gt; radio:Bomb squad is notified. Hold the perimeter.
+]]})
+end)
+
+vh.on(&quot;lpdfr.callout.ended&quot;, function(_, v)
+  vh.log(&quot;VCPDFR call &quot; .. v.id .. &quot; ended: &quot; .. v.outcome)
+end)
+</code></pre>
+<h2 id="built-in-call-ids">Built-in call ids</h2>
+<p>suspicious, assault, armed, stolen, warrant, shots, drunk, shoplifter, reckless, dui, hitrun, fight,
+domestic, trespass, racing, officer, burglary, robbery, carjacking, vandalism, noise, panhandler,
+crisis, roadrage, wrongway, asleep, drugdeal, barfight, driveoff, felon, brandishing, getaway,
+harassment, hitrunped, streettakeover</p>
+</main>
+</div>
+<footer><div class="wrap">
+<p>VCPDFR is a separate project built on <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> and on the
+<a href="https://github.com/TheLinuxChoiceee/VCPDFR">earlier VCPDFR</a> that LPDFR grew out of. VCLS is based on
+<a href="https://github.com/LPDFRMOD/6LS">6LS</a>. All are GPL-3.0, and so is this. <a href="Credits.html">Everyone we thank</a>.</p>
+<p>Not made, endorsed or supported by Rockstar Games or Take-Two Interactive.</p>
+</div></footer>
+<script>if (innerWidth < 832) document.querySelector(".side details").open = false</script>
+</body>
+</html>

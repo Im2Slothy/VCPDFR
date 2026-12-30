@@ -1,23 +1,23 @@
-# Translating LPDFR
+# Translating VCPDFR
 
-LPDFR can show its menus, cards, laptop, calls and subtitles in your language. A translation is a plain text file.
-You don't need to build anything, and the file goes on working when LPDFR is updated.
+VCPDFR can show its menus, cards, laptop, calls and subtitles in your language. A translation is a plain text file.
+You don't need to build anything, and the file goes on working when VCPDFR is updated.
 
-The voices, the voice commands and `lpdfr.log` stay English.
+The voices, the voice commands and `vcpdfr.log` stay English.
 
 ## Using a translation
-1. Put the `.tsv` file in `mods\lpdfr\lang\`.
+1. Put the `.tsv` file in `mods\vcpdfr\lang\`.
 2. In the police menu, go to **Settings → Language** and pick it with left and right.
 
 What the file doesn't have shows in English.
 
 Ready to use:
 - **简体中文** (Simplified Chinese) by [CSTG-XiaoAI](https://github.com/CSTG-XiaoAI):
-  [zh-CN.tsv](https://github.com/LPDFRMOD/LPDFR/raw/master/lang/zh-CN.tsv)
+  [zh-CN.tsv](https://github.com/Im2Slothy/VCPDFR/raw/main/lang/zh-CN.tsv)
 
 ## Making one
-1. **Settings → Language → Start a new translation.** LPDFR writes a file with every text it shows to
-   `mods\lpdfr\lang\` and starts using it. It's named after the language Windows is in (`zh-CN.tsv`), or
+1. **Settings → Language → Start a new translation.** VCPDFR writes a file with every text it shows to
+   `mods\vcpdfr\lang\` and starts using it. It's named after the language Windows is in (`zh-CN.tsv`), or
    `my-language.tsv` when that's English. You can rename it: pick it again in the menu afterwards.
 2. **Open the folder** (on the same page) shows you the file. Open it in a text editor (Notepad is fine) or a spreadsheet.
 3. Each line is the English, a tab, and your translation. Type yours after the tab:
@@ -53,19 +53,19 @@ The last section of the file, *Pieces of longer texts*, is optional. Some of tho
 ones you see in English on the screen.
 
 ### After an update
-When a new version of LPDFR brings new texts, **Add new texts to this file** puts them into yours, without a
+When a new version of VCPDFR brings new texts, **Add new texts to this file** puts them into yours, without a
 translation. Everything you did stays, and your file as it was is kept as `.tsv.bak`.
 
 ## Sharing it
-Send the file in a [pull request](https://github.com/LPDFRMOD/LPDFR/pulls) (put it in `lang/`), or attach it to an
-[issue](https://github.com/LPDFRMOD/LPDFR/issues). You're credited, by the name in `@by`.
+Send the file in a [pull request](https://github.com/Im2Slothy/VCPDFR/pulls) (put it in `lang/`), or attach it to an
+[issue](https://github.com/Im2Slothy/VCPDFR/issues). You're credited, by the name in `@by`.
 
 `python tools/check_lang.py lang/zh-CN.tsv` checks a file the way the game reads it, and says how much of it is done.
 `lang/template.tsv` is the empty file of the current source, if you'd rather start without the game.
 
 ## Good to know
 - Save the file as **UTF-8**. Notepad does. From a spreadsheet, choose UTF-8 or Unicode text, separated by tabs.
-- LPDFR draws text with Windows' fonts. Chinese, Japanese, Korean and Cyrillic work. Languages written from right to
+- VCPDFR draws text with Windows' fonts. Chinese, Japanese, Korean and Cyrillic work. Languages written from right to
   left haven't been tried.
 - People's names, street names, callsigns and license plates stay as they are.
 - A drunk's slurred words show as the plain translation.

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building from source · VCPDFR</title>
+<meta name="description" content="Both write build\VCPDFR.asi. The ViceHook SDK is in sdk\vicehook.">
+<link rel="canonical" href="https://im2slothy.github.io/VCPDFR/wiki/Building.html">
+<meta name="theme-color" content="#0e0718">
+<link rel="icon" href="../shots/icon.png">
+<link rel="stylesheet" href="../site/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../"><img src="../shots/icon.png" alt="" width="40" height="40">VCPDFR</a>
+<nav aria-label="Main"><a href="../#features">Features</a><a href="../#install">Install</a><a href="../#controls">Controls</a><a href="Home.html" aria-current="true">Wiki</a><a href="https://github.com/Im2Slothy/VCPDFR">GitHub</a></nav>
+</div></header>
+<div class="wrap wiki">
+<nav class="side" aria-label="Wiki pages"><details open><summary>Wiki pages</summary><ul><li><a href="Home.html">Start</a></li><li><a href="FAQ.html">Questions people ask</a></li><li><a href="Installing.html">Installing</a></li><li><a href="Controls.html">Controls</a></li><li><a href="Playing-a-Shift.html">Playing a shift</a></li><li><a href="Backup-and-Units.html">Backup and units</a></li><li><a href="Career-and-BOLOs.html">Career and BOLOs</a></li><li><a href="Neighbourhood.html">The neighbourhood</a></li><li><a href="Voice-Commands.html">Voice commands</a></li><li><a href="On-Screen-UI.html">On-screen UI</a></li><li><a href="Department-Vehicles.html">Department vehicles</a></li><li><a href="Radio-and-Voices.html">Radio and voices</a></li><li><a href="Customising.html">Customising</a></li><li><a href="Translating.html">Translating</a></li><li><a href="Settings.html">Settings</a></li><li><a href="Troubleshooting.html">Troubleshooting</a></li><li><a href="Building.html" aria-current="page">Building</a></li><li><a href="CALLOUTS.html">Callout packs</a></li><li><a href="SDK.html">SDK</a></li><li><a href="Credits.html">Credits</a></li></ul></details></nav>
+<main class="page" id="main">
+<h1>Building from source</h1>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Toolchain</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MinGW (MSYS2 <code>mingw-w64-x86_64-gcc</code>)</td>
+<td><code>./build-mingw.sh</code></td>
+</tr>
+<tr>
+<td>Visual Studio 2022 with &quot;Desktop development with C++&quot;</td>
+<td><code>build.bat</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Both write <code>build\VCPDFR.asi</code>. The ViceHook SDK is in <code>sdk\vicehook</code>.</p>
+<p><code>src/agency_recipes.inc</code> comes from the game's own vehicle data: how the game dresses each police model for each
+department. A street police car is rolled from the model's base police record and the department's record; the file
+holds, for each department and model, the slots of that look (the records it includes and chains followed, a factory
+paint resolved to the paint parts a car holds) and a whole part list, which VCPDFR hands to the game as one preset.
+To make it again from your copy of the game, with <a href="https://github.com/0x000NULL/vicerpf">vicerpf</a> (MIT):</p>
+<pre><code>vicerpf convert packs.rpf/packs/base/data/vehicles/vehicle_metadata.rpf/&lt;model&gt;/vehicleinfo.zmt -o &lt;xml&gt;/&lt;model&gt;
+vicerpf convert packs.rpf/packs/base/data/vehicles/vehicle_metadata.rpf/common_vehicle.zmt -o &lt;xml&gt;/common_vehicle
+python tools/gen_agency_recipes.py &lt;xml&gt; --check &gt; src/agency_recipes.inc
+</code></pre>
+<p>Run these for every police model in <code>MODELS</code>. Entries are named <code>&lt;model&gt;/vehicleinfo</code> (give vicerpf a name list
+with them). <code>--check</code> compares each recipe with the game's own police presets for that department, and
+<code>--real &lt;garagepolice.py&gt;</code> (Save Garage's <code>engine/garagepolice.py</code>) with the part lists of cars the game itself put on
+the street.</p>
+<p><code>src/undercover_cars.inc</code> is made from the same XML: the game's unmarked police cars and their paints. So is
+<code>src/car_parts.inc</code>, the parts you can put on each car or take off it (it reads the other two, so make it last).</p>
+<pre><code>python tools/gen_undercover.py &lt;xml&gt; &gt; src/undercover_cars.inc
+python tools/gen_car_parts.py &lt;xml&gt; &gt; src/car_parts.inc
+</code></pre>
+<p><code>src/wraith_art.inc</code> holds what the Wraith ARS 2X look is drawn from: the pictures and sounds of the original, and the
+letters of three open fonts. It needs ffmpeg:</p>
+<pre><code>git clone https://github.com/WolfKnight98/wk_wars2x
+python tools/gen_wraith.py wk_wars2x BarlowCondensed-SemiBold.ttf &gt; src/wraith_art.inc
+</code></pre>
+<p><code>tools/package.sh</code> makes the release zip, <code>build/VCPDFR-&lt;version&gt;.zip</code>. It holds the installer, <code>VCPDFR.asi</code>, the
+pinned official ViceHook (downloaded once and checked against the release's SHA-256), the SDK and the licences.</p>
+<h2 id="source-layout">Source layout</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main.cpp</code></td>
+<td>Startup, the main tick, the police menu, perf logging.</td>
+</tr>
+<tr>
+<td><code>duty.cpp</code></td>
+<td>Going on and off duty, stations, the patrol car, learning real police cars, relationships.</td>
+</tr>
+<tr>
+<td><code>uniform.cpp</code></td>
+<td>Uniforms (the character swap).</td>
+</tr>
+<tr>
+<td><code>shiftscreen.cpp</code></td>
+<td>The start of shift screen: finds a curb with a clear view, puts the officer and the car there, and starts the shift with them.</td>
+</tr>
+<tr>
+<td><code>parking.cpp</code>, <code>roomrules.h</code></td>
+<td>Finds a curb near you with room for a car: nobody and nothing in the way.</td>
+</tr>
+<tr>
+<td><code>shiftpanel.cpp</code>, <code>shiftstage.h</code></td>
+<td>How that screen looks, and where everything stands and what its cameras see.</td>
+</tr>
+<tr>
+<td><code>repair.cpp</code></td>
+<td>&quot;You and your car&quot; in the menu: the car repaired behind a dark screen, ammo and health refilled.</td>
+</tr>
+<tr>
+<td><code>armory.cpp</code>, <code>weaponparts.cpp</code>, <code>holster.cpp</code>, <code>holsterrules.h</code></td>
+<td>Duty weapons, the K17's weapon light, holster animations, and the gun kept in the holster until you draw it.</td>
+</tr>
+<tr>
+<td><code>contacts.cpp</code>, <code>persona.cpp</code>, <code>questions.cpp</code>, <code>records.cpp</code></td>
+<td>Stops, people, questions, records, arrests and booking.</td>
+</tr>
+<tr>
+<td><code>callouts.cpp</code></td>
+<td>Calls and the callouts API.</td>
+</tr>
+<tr>
+<td><code>cases.cpp</code>, <code>stories.inc</code></td>
+<td>Investigations: what really happened on a call, who says what, what there is to find.</td>
+</tr>
+<tr>
+<td><code>api.cpp</code></td>
+<td>The plugin API (<code>sdk/lpdfr/lpdfr.h</code>, <a href="SDK.html">SDK</a>): the function table, events, plugins' menu rows and callouts.</td>
+</tr>
+<tr>
+<td><code>pursuit.cpp</code></td>
+<td>Pursuits.</td>
+</tr>
+<tr>
+<td><code>backup.cpp</code>, <code>transport.cpp</code>, <code>tow.cpp</code>, <code>coroner.cpp</code></td>
+<td>Units.</td>
+</tr>
+<tr>
+<td><code>crewload.h</code></td>
+<td>Which officer takes which prisoner to which door, how many cars that takes and when the car is fetched first; nothing of the game in it (used by <code>transport.cpp</code>).</td>
+</tr>
+<tr>
+<td><code>onfoot.cpp</code></td>
+<td>Whoever is sent somewhere on foot stays on foot: stopped when they go for a car to get there.</td>
+</tr>
+<tr>
+<td><code>recruit.h</code></td>
+<td>Which police car already on patrol joins you, and when one is made instead; nothing of the game in it (used by <code>backup.cpp</code>).</td>
+</tr>
+<tr>
+<td><code>triage.h</code></td>
+<td>Who the medics see to first, and when one is called away to an officer; nothing of the game in it (used by <code>backup.cpp</code>).</td>
+</tr>
+<tr>
+<td><code>carranks.h</code></td>
+<td>The rank each of a department's marked cars takes in career mode; nothing of the game in it (used by <code>career.cpp</code>).</td>
+</tr>
+<tr>
+<td><code>outofit.h</code></td>
+<td>Somebody lying on the ground is no threat until they get up (used by <code>scene.cpp</code> and <code>backup.cpp</code>).</td>
+</tr>
+<tr>
+<td><code>booking.cpp</code>, <code>bookrules.h</code></td>
+<td>Officers who come out of the station and walk your prisoners in.</td>
+</tr>
+<tr>
+<td><code>runrules.h</code></td>
+<td>How likely somebody you stopped is to run or fight, and how; nothing of the game in it (used by <code>contacts.cpp</code>).</td>
+</tr>
+<tr>
+<td><code>carbuild.h</code></td>
+<td>Your picks on the Customize page: a car's part list with pieces put on or taken off, and what changes on a finished car (used by <code>carsetup.cpp</code>, <code>fleet.cpp</code> and <code>shiftscreen.cpp</code>).</td>
+</tr>
+<tr>
+<td><code>seatrules.h</code></td>
+<td>Which police car a prisoner is put in, and which back seat (used by <code>contacts.cpp</code>).</td>
+</tr>
+<tr>
+<td><code>pullover.cpp</code>, <code>pullride.h</code>, <code>pullrules.h</code></td>
+<td>Where a stopped driver pulls in, the way there, and a look at how the car stands afterwards.</td>
+</tr>
+<tr>
+<td><code>mimic.cpp</code>, <code>mimicrules.h</code></td>
+<td><em>Copy my car</em>: a stopped driver does what your patrol car does.</td>
+</tr>
+<tr>
+<td><code>affairs.cpp</code>, <code>iarules.h</code></td>
+<td>Internal Affairs in career mode: complaints, the hearing on the MDT and what the board takes from you; <code>iarules.h</code> has how good evidence is and what each answer costs.</td>
+</tr>
+<tr>
+<td><code>witness.cpp</code>, <code>witnessrules.h</code></td>
+<td>The people who see you hurt someone: who films, who calls it in, and what talking to them does.</td>
+</tr>
+<tr>
+<td><code>phone.cpp</code></td>
+<td>A phone in somebody's hand with the game's own clips: filming, looking at it, calling.</td>
+</tr>
+<tr>
+<td><code>meeting.cpp</code>, <code>meetrules.h</code></td>
+<td>People who remember you: how they come over, what they say and what they do.</td>
+</tr>
+<tr>
+<td><code>pedlook.cpp</code>, <code>lookwords.h</code>, <code>pedlooks.inc</code></td>
+<td>What someone looks like in words, read off the clothes they wear (the table is written by <code>tools/gen_pedlooks.py</code>).</td>
+</tr>
+<tr>
+<td><code>searcharea.h</code></td>
+<td>The circle on the map to look for someone in; nothing of the game in it.</td>
+</tr>
+<tr>
+<td><code>approach.cpp</code>, <code>pathdrive.h</code></td>
+<td>How units drive in along the road you came by, to their place behind your car.</td>
+</tr>
+<tr>
+<td><code>rolling.h</code></td>
+<td>When a unit's speed was taken off its car from one frame to the next, and is to be given back (used by <code>fleet.cpp</code>).</td>
+</tr>
+<tr>
+<td><code>safespot.h</code></td>
+<td>Follows the road ahead and finds a better place for a stopped driver: a side street, a lot, else further on; nothing of the game in it.</td>
+</tr>
+<tr>
+<td><code>menurows.h</code></td>
+<td>How the menu's rows are laid out: long texts go on over the next line, and the page scrolls by the rows' heights (used by <code>ui.cpp</code>).</td>
+</tr>
+<tr>
+<td><code>wayin.h</code></td>
+<td>Finds a drivable way over open ground (round trees, walls, water and steep banks) and drives a unit along it; nothing of the game in it.</td>
+</tr>
+<tr>
+<td><code>offroad.cpp</code></td>
+<td>Asks the game about the ground for <code>wayin.h</code> and steers backup, EMS, the K9, transport, the coroner and the tow truck in to you off the road, and out again.</td>
+</tr>
+<tr>
+<td><code>arrestscene.cpp</code>, <code>cuffing.h</code></td>
+<td>Cuffing, tackling, uncuffing and searching someone with the game's own clips, for you, backup, your partner and the tactical team; <code>cuffing.h</code> has where the two are through them, nothing of the game in it.</td>
+</tr>
+<tr>
+<td><code>caserules.h</code></td>
+<td>When the case of a call is over: what counts as something left to do, and as having left.</td>
+</tr>
+<tr>
+<td><code>escort.cpp</code>, <code>holding.h</code></td>
+<td>Walking a prisoner by the arm with the game's own clips, for you, backup and transport officers; <code>holding.h</code> has where the two stand and how they walk there, nothing of the game in it.</td>
+</tr>
+<tr>
+<td><code>k9partner.cpp</code>, <code>dogs.cpp</code>, <code>dogrules.h</code></td>
+<td>Your own police dog. <code>dogs.cpp</code> has a dog's moves (sitting, sniffing, a leap, in and out of a car), for the K9 unit too; <code>dogrules.h</code> its ways round and into a car, nothing of the game in it.</td>
+</tr>
+<tr>
+<td><code>airlight.cpp</code>, <code>lamprules.h</code></td>
+<td>Air One's searchlight: the game's own lamp, fitted to the helicopter and kept on the suspect; <code>lamprules.h</code> has what it points at and whether it really does.</td>
+</tr>
+<tr>
+<td><code>codefour.cpp</code>, <code>fourrules.h</code></td>
+<td>Four fingers up to Air One: the arm and the thumb from two of the game's clips at once, the crew's answer; <code>fourrules.h</code> has when it's offered and the timing.</td>
+</tr>
+<tr>
+<td><code>panelrules.h</code></td>
+<td>When the LT command panel stays shut (a foot chase), and when a press on it doesn't count; nothing of the game in it.</td>
+</tr>
+<tr>
+<td><code>wakerules.h</code></td>
+<td>Getting a prisoner who lies on the ground back on their feet: what comes next; nothing of the game in it.</td>
+</tr>
+<tr>
+<td><code>sobriety.cpp</code>, <code>sobrietyrules.h</code></td>
+<td>The field sobriety test and the breathalyzer with the game's own clips; <code>sobrietyrules.h</code> has where the two stand, where there's room for it and what a driver gets wrong, nothing of the game in it.</td>
+</tr>
+<tr>
+<td><code>gurney.h</code></td>
+<td>Where things go on the coroner's gurney and round it (the hands that push it, the body, its place beside a body); nothing of the game in it.</td>
+</tr>
+<tr>
+<td><code>anim.cpp</code></td>
+<td>Plays the game's own animation clips on a person or a thing.</td>
+</tr>
+<tr>
+<td><code>radar.cpp</code>, <code>platereader.cpp</code></td>
+<td>The traffic radar and the plate reader that comes on with it.</td>
+</tr>
+<tr>
+<td><code>wraith.cpp</code>, <code>wraithart.h</code>, <code>wraithstate.h</code></td>
+<td>The Wraith ARS 2X look: puts the two panels on the screen and plays their sounds; <code>wraithart.h</code> draws them into a picture, <code>wraithstate.h</code> is what they show, nothing of the game in either.</td>
+</tr>
+<tr>
+<td><code>panelsize.h</code></td>
+<td>Draws a panel at another size (the radar and the plate reader).</td>
+</tr>
+<tr>
+<td><code>carlook.cpp</code>, <code>carlooks.inc</code></td>
+<td>A car in words (&quot;White Buffalo&quot;): the game's name for it, and its paint.</td>
+</tr>
+<tr>
+<td><code>plates.cpp</code>, <code>platetext.h</code></td>
+<td>What's on a car's license plate, read off the car through ViceHook.</td>
+</tr>
+<tr>
+<td><code>platerules.h</code></td>
+<td>Which plates the reader's cameras can see and what its windows show; nothing of the game in it.</td>
+</tr>
+<tr>
+<td><code>fleet.cpp</code>, <code>vparts.cpp</code>, <code>elights.cpp</code>, <code>lightbar.cpp</code></td>
+<td>Police vehicles: models, looks, parts, lights.</td>
+</tr>
+<tr>
+<td><code>scene.cpp</code></td>
+<td>Calm streets, shots fired, attackers, traffic control.</td>
+</tr>
+<tr>
+<td><code>voice.cpp</code></td>
+<td>Voice commands (SAPI).</td>
+</tr>
+<tr>
+<td><code>radio.cpp</code>, <code>radiofx.h</code>, <code>eleven.cpp</code>, <code>lines.cpp</code></td>
+<td>The radio, voices, what people say.</td>
+</tr>
+<tr>
+<td><code>outside.cpp</code>, <code>streetvoice.h</code>, <code>dryvoice.h</code></td>
+<td>People's voices from where they stand: <code>outside.cpp</code> knows where that is and plays them in stereo, <code>streetvoice.h</code> turns a recording into a voice in the street (tone, direction, distance, ground, walls), <code>dryvoice.h</code> first takes out the room it was recorded in; nothing of the game in the two headers.</td>
+</tr>
+<tr>
+<td><code>update.cpp</code>, <code>playing.cpp</code></td>
+<td>The check for a newer version; the count of people playing (its server is <code>server/count.py</code>).</td>
+</tr>
+<tr>
+<td><code>ui.cpp</code>, <code>input.cpp</code></td>
+<td>The overlay UI, button icons, input and bindings.</td>
+</tr>
+<tr>
+<td><code>padhold.h</code></td>
+<td>The game's own actions on the D-pad, A and B, switched off while VCPDFR uses those buttons; nothing of the game in it.</td>
+</tr>
+<tr>
+<td><code>lang.cpp</code>, <code>langrules.h</code>, <code>lang_texts.inc</code></td>
+<td>Translations of what's on the screen: the files players write, how a text finds its line, and every text there is (collected by <code>tools/gen_lang.py</code>).</td>
+</tr>
+<tr>
+<td><code>game.cpp</code></td>
+<td>Wrappers around the game's natives.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="notes-for-contributors">Notes for contributors</h2>
+<ul>
+<li>Code that calls the game's internal functions by address (<code>weaponparts.cpp</code>, <code>vparts.cpp</code>, <code>elights.cpp</code>)
+checks the game build and the functions' code bytes first, and reads memory only after checking it's
+readable: MinGW has no <code>__try</code>.</li>
+<li>Natives come from ScriptHook VI's database and VISE's research. Many are unnamed; comments say where each
+hash comes from.</li>
+<li>Keep per-frame work small: <code>perf:</code> lines show each part's cost.</li>
+<li>Added or changed a text players see? Run <code>python tools/gen_lang.py</code>: it collects them for translators. Text you draw
+goes through <code>lang::tr()</code> where it's measured and drawn, never where it's made or compared.</li>
+<li>A translation somebody sends in goes in <code>lang/</code>; <code>python tools/check_lang.py</code> checks it.</li>
+</ul>
+</main>
+</div>
+<footer><div class="wrap">
+<p>VCPDFR is a separate project built on <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> and on the
+<a href="https://github.com/TheLinuxChoiceee/VCPDFR">earlier VCPDFR</a> that LPDFR grew out of. VCLS is based on
+<a href="https://github.com/LPDFRMOD/6LS">6LS</a>. All are GPL-3.0, and so is this. <a href="Credits.html">Everyone we thank</a>.</p>
+<p>Not made, endorsed or supported by Rockstar Games or Take-Two Interactive.</p>
+</div></footer>
+<script>if (innerWidth < 832) document.querySelector(".side details").open = false</script>
+</body>
+</html>

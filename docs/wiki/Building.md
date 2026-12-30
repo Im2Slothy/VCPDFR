@@ -5,12 +5,12 @@
 | MinGW (MSYS2 `mingw-w64-x86_64-gcc`) | `./build-mingw.sh` |
 | Visual Studio 2022 with "Desktop development with C++" | `build.bat` |
 
-Both write `build\LPDFR.asi`. The ViceHook SDK is in `sdk\vicehook`.
+Both write `build\VCPDFR.asi`. The ViceHook SDK is in `sdk\vicehook`.
 
 `src/agency_recipes.inc` comes from the game's own vehicle data: how the game dresses each police model for each
 department. A street police car is rolled from the model's base police record and the department's record; the file
 holds, for each department and model, the slots of that look (the records it includes and chains followed, a factory
-paint resolved to the paint parts a car holds) and a whole part list, which LPDFR hands to the game as one preset.
+paint resolved to the paint parts a car holds) and a whole part list, which VCPDFR hands to the game as one preset.
 To make it again from your copy of the game, with [vicerpf](https://github.com/0x000NULL/vicerpf) (MIT):
 
 ```
@@ -40,7 +40,7 @@ git clone https://github.com/WolfKnight98/wk_wars2x
 python tools/gen_wraith.py wk_wars2x BarlowCondensed-SemiBold.ttf > src/wraith_art.inc
 ```
 
-`tools/package.sh` makes the release zip, `build/LPDFR-<version>.zip`. It holds the installer, `LPDFR.asi`, the
+`tools/package.sh` makes the release zip, `build/VCPDFR-<version>.zip`. It holds the installer, `VCPDFR.asi`, the
 pinned official ViceHook (downloaded once and checked against the release's SHA-256), the SDK and the licences.
 
 ## Source layout
@@ -108,7 +108,7 @@ pinned official ViceHook (downloaded once and checked against the release's SHA-
 | `outside.cpp`, `streetvoice.h`, `dryvoice.h` | People's voices from where they stand: `outside.cpp` knows where that is and plays them in stereo, `streetvoice.h` turns a recording into a voice in the street (tone, direction, distance, ground, walls), `dryvoice.h` first takes out the room it was recorded in; nothing of the game in the two headers. |
 | `update.cpp`, `playing.cpp` | The check for a newer version; the count of people playing (its server is `server/count.py`). |
 | `ui.cpp`, `input.cpp` | The overlay UI, button icons, input and bindings. |
-| `padhold.h` | The game's own actions on the D-pad, A and B, switched off while LPDFR uses those buttons; nothing of the game in it. |
+| `padhold.h` | The game's own actions on the D-pad, A and B, switched off while VCPDFR uses those buttons; nothing of the game in it. |
 | `lang.cpp`, `langrules.h`, `lang_texts.inc` | Translations of what's on the screen: the files players write, how a text finds its line, and every text there is (collected by `tools/gen_lang.py`). |
 | `game.cpp` | Wrappers around the game's natives. |
 

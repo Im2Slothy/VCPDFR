@@ -1,6 +1,16 @@
 # Credits and licences
 
-LPDFR is licensed under **GPL-3.0-or-later** (see `LICENSE`). It builds on the work of:
+VCPDFR is licensed under **GPL-3.0-or-later** (see `LICENSE`). It is a separate project, built on:
+
+- **[LPDFR](https://github.com/LPDFRMOD/LPDFR)** (GPL-3.0): VCPDFR started from its version 0.9.11.
+- **[The earlier VCPDFR](https://github.com/TheLinuxChoiceee/VCPDFR)** (GPL-3.0): the mod LPDFR itself grew out of. It has
+  the same name as ours, but it's another project.
+- **[6LS](https://github.com/LPDFRMOD/6LS)** (GPL-3.0): what VCLS, our Vice City Lights & Sirens, is based on.
+
+None of them makes, checks or supports VCPDFR.
+
+## The people LPDFR thanks
+Their work is in VCPDFR too. This is LPDFR's own list, so "LPDFR" here means LPDFR:
 
 - **DignityDC** ([github.com/DignityDC](https://github.com/DignityDC)), who wrote for LPDFR 0.9.6: career mode, repeat
   criminals and BOLOs, other units' incidents, fire calls and the fire department, the neighbourhood and the street

@@ -10,8 +10,11 @@ and after a restart the count is right again as soon as every game has pinged on
   GET  /badge                          for the README's badge (shields.io's "endpoint" format)
   GET  /you                            the address this program sees you at, to check the web server in front of it
 
-Listens on 127.0.0.1 only: a web server in front of it does HTTPS and passes the visitor's address in X-Real-IP.
-Needs Python 3.8 or newer and nothing else. Settings, from the environment: PORT (8787), EVERY (120).
+Listens on 127.0.0.1 only: a web server in front of it does HTTPS and passes the visitor's address in
+a header. That server must set the header itself, or anyone could make addresses up: with a Cloudflare tunnel, set
+ADDRESS_HEADER to CF-Connecting-IP.
+Needs Python 3.8 or newer and nothing else. Settings, from the environment: PORT (8787), EVERY (120), ADDRESS_HEADER
+(X-Real-IP).
 """
 import ipaddress
 import json
@@ -25,6 +28,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 PORT = int(os.environ.get("PORT", "8787"))
 EVERY = int(os.environ.get("EVERY", "120"))  # seconds between two pings of a game
 GONE = EVERY * 5 // 2  # one lost ping doesn't drop a game from the count
+ADDRESS_HEADER = os.environ.get("ADDRESS_HEADER", "X-Real-IP")
 PER_ADDRESS = 6  # games counted from one address, so that nobody can fake a crowd from home
 
 
@@ -73,7 +77,7 @@ class Handler(BaseHTTPRequestHandler):
     timeout = 10  # seconds a connection may take
 
     def address(self):
-        given = self.headers.get("X-Real-IP", "").strip() or self.client_address[0]
+        given = self.headers.get(ADDRESS_HEADER, "").strip() or self.client_address[0]
         try:
             ip = ipaddress.ip_address(given)
         except ValueError:
