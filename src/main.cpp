@@ -1675,6 +1675,19 @@ void drawStatusBar()
   h.shift = g_lastStatus.shift;
   h.state = hud::stateName(g_lastStatus.state);
   h.color = hud::stateColor(g_lastStatus.state);
+  // One press for what you'd otherwise tell dispatch. The rest light up as you do them.
+  const hud::State now = g_lastStatus.state;
+  mdt::Step free{"Available", now == hud::State::Patrol}, going{"En route", now == hud::State::EnRoute};
+  mdt::Step busy{"Busy", now == hud::State::Busy};
+  if (callouts::in1099())
+    free.press = [] { callouts::clear1099(); };
+  else if (callouts::busy())
+    free.press = [] { callouts::setBusy(false); };
+  else
+    busy.press = [] { callouts::setBusy(true); };
+  if (callouts::pending())
+    going.press = [] { callouts::accept(); }, going.ask = true;
+  h.steps = {free, going, {"On scene", now == hud::State::OnScene}, {"Traffic stop", now == hud::State::TrafficStop}, busy};
   mdt::setHeader(h);
 }
 

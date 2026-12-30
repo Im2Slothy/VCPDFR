@@ -22,7 +22,7 @@ namespace
 {
 const char* kDefaultAppId = "";
 const char* kArt = "https://raw.githubusercontent.com/Im2Slothy/VCPDFR/main/docs/discord/";
-const char* kRepo = "https://github.com/Im2Slothy/VCPDFR";
+const char* kInvite = "https://discord.gg/hUNj5nTa9g";
 
 struct Activity
 {
@@ -169,9 +169,8 @@ std::string activityJson(const Activity& a)
   j += ",\"assets\":{\"large_image\":\"" + esc(a.large) + "\",\"large_text\":\"" + esc(fit(a.largeText)) + "\"";
   if (!a.small.empty())
     j += ",\"small_image\":\"" + esc(a.small) + "\",\"small_text\":\"" + esc(fit(a.smallText)) + "\"";
-  // Discord allows two buttons: the latest release's download page, and the mod's page.
-  j += "},\"buttons\":[{\"label\":\"Download VCPDFR\",\"url\":\"" + std::string(kRepo) +
-       "/releases/latest\"},{\"label\":\"About the mod\",\"url\":\"" + std::string(kRepo) + "\"}]}";
+  // Discord allows two buttons. The download goes beside this one once the releases are public.
+  j += "},\"buttons\":[{\"label\":\"Join the VCPDFR Discord\",\"url\":\"" + std::string(kInvite) + "\"}]}";
   return j;
 }
 

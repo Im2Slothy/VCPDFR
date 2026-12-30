@@ -1,19 +1,19 @@
-# Settings (`lpdfr.ini`)
+# Settings (`vcpdfr.ini`)
 
-`mods\lpdfr\lpdfr.ini` holds LPDFR's settings. Most are in the in-game **Settings** menu; the rest are here.
-Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` is off.
+`mods\vcpdfr\vcpdfr.ini` holds VCPDFR's settings. Most are in the in-game **Settings** menu; the rest are here.
+Edit the file while the game is closed (or use `vcpdfr reload`). `1` is on, `0` is off.
 
 ## General
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `auto_start` | `1` | Start with the game. `0`: type `lpdfr` in the ViceHook console. |
+| `auto_start` | `1` | Start with the game. `0`: type `vcpdfr` in the ViceHook console. |
 | `callsign` | | Your radio callsign (e.g. `1 Robert 27`). |
 | `officer_gender` | `male` | Who you play on duty: `male`, `female` or `random`. |
 | `never_wanted_on_duty` | `1` | Other police leave you alone on duty. |
 | `show_prompts` | `1` | Button prompts at the bottom of the screen. |
 | `prompts` | `auto` | Prompt buttons: `auto` (the device you used last), `keyboard` or `pad`. |
-| `pad_hold` | `1` | While LPDFR uses the D-pad, A and B (cross, circle), the game doesn't. `1`: on a PlayStation controller the game's own actions on them are switched off too, for launchers that read it directly. `0`: ViceHook's way only. `2`: only by switching the actions off, on any controller (for testing). |
-| `language` | `en` | The translation in use: the name of its file in `mods\lpdfr\lang\` without `.tsv` ([Translating](Translating.md)). |
+| `pad_hold` | `1` | While VCPDFR uses the D-pad, A and B (cross, circle), the game doesn't. `1`: on a PlayStation controller the game's own actions on them are switched off too, for launchers that read it directly. `0`: ViceHook's way only. `2`: only by switching the actions off, on any controller (for testing). |
+| `language` | `en` | The translation in use: the name of its file in `mods\vcpdfr\lang\` without `.tsv` ([Translating](Translating.md)). |
 | `language_missing` | `0` | `1`: texts the translation has no line for are listed in a `.missing.tsv` file beside it. |
 
 ## Calls
@@ -97,7 +97,7 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `radar_default_limit` | `45` | The limit used where a road has none (`70` in km/h). |
 | `radar_alert` | `0` | Also alert at this speed whatever the limit (`0`: off). |
 | `radar_range` | `160` | How far the antennas read (m, 40 to 300). |
-| `radar_look` | `lpdfr` | How the radar and the plate reader look and sound: `lpdfr` or `wraith`, a Wraith ARS 2X (also *Settings > Radar look*). |
+| `radar_look` | `vcpdfr` | How the radar and the plate reader look and sound: `vcpdfr` or `wraith`, a Wraith ARS 2X (also *Settings > Radar look*). |
 | `radar_size` | `100` | How big the radar and the plate reader are, in percent (40 to 160), in either look (also *Settings > Radar size*). |
 | `plate_reader` | `1` | The plate reader comes on with the radar. `0`: never (also *Radio > Plate reader*). |
 | `plate_reader_tags` | `1` | The plate and what came back for it over the car, in the radar's marker or for a moment by itself. `0`: not shown; a stolen car or a wanted owner is always marked (also *Radio > Show the car it read*). |
@@ -117,7 +117,7 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `backup_stop_lights` | `1` | A Code 2 unit puts its lights on (no siren) once it has parked behind a traffic stop. `0`: it stays dark. |
 | `backup_chase_manners` | `1` | Pursuit units don't ram or spin out the suspect's car when they drive by the game's own chase task (the last resort). `0`: left out. |
 | `backup_hold_until_built` | `0` | `1`: a unit's car stays hidden and still where it was made until every part is on (as your patrol car does), then sets off. |
-| `backup_builder` | `1` | `0`: backup cars and crews are made on LPDFR's main script, as before (the HUD may flash while a unit is made). |
+| `backup_builder` | `1` | `0`: backup cars and crews are made on VCPDFR's main script, as before (the HUD may flash while a unit is made). |
 | `units_board_in_view` | `1` | A crew member who can't get back into their car is seated by hand where you can't see it; in your view they get half a minute more first. `0`: never in your view (the car goes without them after a minute). |
 
 ## EMS
@@ -151,8 +151,8 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `lightbar_off_key` | `O` | Key that switches everything off (`none` for no key). |
 | `lightbar_stick_blip` | `0` | `1`: pushing the left stick up blips the siren again. |
 | `lightbar_police_only` | `0` | `1`: stages on police vehicles only (ambulances and fire trucks keep the game's siren). |
-| `headlight_fix` | `1` | In a car LPDFR built, a tap of the headlight button that the game answers with no change switches the lights on (or off) through the game's own light switch. `0`: left to the game. Either way the log says what each tap did (`headlights:` lines). |
-| `whole_car_presets` | `0` | How agency cars are dressed. `0`: part by part, from the game's own records; if a car doesn't come out right, LPDFR falls back to `1` for it. `1`: the same parts handed to the game as one ready-made look (0.9.9 and older): the game takes such a car's speed away about twice a second. `2`: the oldest way (the model's own look, then part by part). |
+| `headlight_fix` | `1` | In a car VCPDFR built, a tap of the headlight button that the game answers with no change switches the lights on (or off) through the game's own light switch. `0`: left to the game. Either way the log says what each tap did (`headlights:` lines). |
+| `whole_car_presets` | `0` | How agency cars are dressed. `0`: part by part, from the game's own records; if a car doesn't come out right, VCPDFR falls back to `1` for it. `1`: the same parts handed to the game as one ready-made look (0.9.9 and older): the game takes such a car's speed away about twice a second. `2`: the oldest way (the model's own look, then part by part). |
 | `light_wash` | `1` | Red and blue light thrown onto the street around your car when its lights are on (adapted from VIbrant). |
 | `light_wash_units` | `1` | The same around up to four police cars near you with their lights on. |
 | `light_wash_intensity` | `800` | How bright, in percent (0-1200). |
@@ -170,7 +170,7 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `voice_free_speech` | `1` | Match free speech to the nearest command; roleplay replies. |
 | `voice_min_confidence` | `0.3` | How sure the recognizer must be (0 to 1). |
 | `investigations` | `1` | Every call has a story to work out: witnesses, evidence, people who lie, and what really happened at the end. `0`: calls without it. |
-| `voice_log_speech` | `0` | `1` writes what free speech heard in `lpdfr.log`. It is whatever was said in the room: leave it off if you share logs. |
+| `voice_log_speech` | `0` | `1` writes what free speech heard in `vcpdfr.log`. It is whatever was said in the room: leave it off if you share logs. |
 | `voice_cache_mb` | `300` | Disk space for saved ElevenLabs lines, in MB. Past it, those not heard for longest are deleted at start. `0`: no limit. |
 | `voice_takes` | `3` | How many recordings ElevenLabs makes of a line you hear often, so it isn't the same every time (1 to 5). `1` costs the fewest credits. |
 
@@ -183,7 +183,7 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | `officer_voice` | `1` | Your officer says your questions and radio calls out loud. |
 | `voices_outside` | `1` | People's voices come from where they stand, with the street around them. `0`: the plain recording in both ears (also *Settings > Voices from where they stand*). |
 | `sounds` | `1` | Radio chirps, tones and menu sounds. |
-| `radio_volume` | `80` | Volume of the dispatcher and LPDFR's sounds (%). |
+| `radio_volume` | `80` | Volume of the dispatcher and VCPDFR's sounds (%). |
 | `elevenlabs_key` and others | | See [Radio and voices](Radio-and-Voices.md). |
 
 ## Tow truck
@@ -224,7 +224,7 @@ The tow unit is a flatbed: the game's Yankee with its car carrier body. The car 
 | --- | --- | --- |
 | `discord_presence` | `1` | Show what you're doing on shift as your Discord status. `0` turns it off. |
 | `discord_off_duty` | `1` | Show "Off duty" while you're not on shift. `0`: no status at all off duty. |
-| `discord_app_id` | LPDFR's | The Discord application whose name shows ("Playing LPDFR"). Only change it to use your own. |
+| `discord_app_id` | VCPDFR's | The Discord application whose name shows ("Playing VCPDFR"). Only change it to use your own. |
 
 Discord has to be running on the same PC (the desktop app; Vesktop or Equibop with arRPC on). The status
 clears when you close the game.
@@ -232,21 +232,21 @@ clears when you close the game.
 ## Updates
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `check_updates` | `1` | When the game starts, ask GitHub whether a newer LPDFR is out. If so you get a notification and an **Update available** row at the top of the police menu that opens the download page. Nothing is downloaded for you. `0` turns it off. |
+| `check_updates` | `1` | When the game starts, ask GitHub whether a newer VCPDFR is out. If so you get a notification and an **Update available** row at the top of the police menu that opens the download page. Nothing is downloaded for you. `0` turns it off. |
 
 ## Player count
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `player_count` | `1` | Counts you among the people playing LPDFR right now. The number is on the website, in the README and at the end of the Settings page in the police menu. `0` turns it off. |
-| `player_count_server` | LPDFR's | The address of the counter. Only change it if you run your own (`server/count.py`). |
+| `player_count` | `1` | Counts you among the people playing VCPDFR right now. The number is on the website, in the README and at the end of the Settings page in the police menu. `0` turns it off. |
+| `player_count_server` | VCPDFR's | The address of the counter. Only change it if you run your own (`server/count.py`). |
 
-While you play, LPDFR sends the counter a random number about every 2 minutes. The number is made up when the game starts
+While you play, VCPDFR sends the counter a random number about every 2 minutes. The number is made up when the game starts
 and never saved. No name, no game details and nothing from your PC is sent. Like any website, the counter sees your
 internet address; it keeps it in memory for 5 minutes, only to stop one person faking a crowd, and never writes it down.
 The address goes through Cloudflare, which stands in front of the counter.
 
-## Written by LPDFR
-These hold what LPDFR learned and your progress. Leave them alone unless you want to reset something:
+## Written by VCPDFR
+These hold what VCPDFR learned and your progress. Leave them alone unless you want to reset something:
 - `saved_cars_<department>`: the real police cars it copied (one long line each);
 - `real_cars_<department>`, `lightbar_preset_<model>`, `police_liveries`, `dept_look_*`: department vehicles;
 - key bindings (`key_*`, `pad_*`, `pad_modifier`, `pad_layout`);

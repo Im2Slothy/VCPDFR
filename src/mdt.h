@@ -19,10 +19,18 @@ struct Tab
 void setTabs(std::vector<Tab> tabs);
 
 // The bar along the top.
+struct Step // a button of the row under the bar: what you're doing
+{
+  std::string name;
+  bool on = false;             // it's that now
+  std::function<void()> press; // none: it lights up by itself
+  bool ask = false;            // it's waiting for you to press it
+};
 struct Header
 {
   std::string unit, department, callsign, shift, state;
   uint32_t color = 0x2FBF71FF; // the state's
+  std::vector<Step> steps;
 };
 void setHeader(const Header& h);
 
