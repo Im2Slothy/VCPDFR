@@ -1,7 +1,7 @@
 # Criminals, BOLOs, other units and your career
 
 ## Persistent criminals and BOLOs
-Everyone you arrest, cite or lose is kept on file (`mods\lpdfr\criminals.txt`), with their history.
+Everyone you arrest, cite or lose is kept on file (`mods\vcpdfr\criminals.txt`), with their history.
 
 - A suspect who **gets away** (lost, or you call the pursuit off) is **wanted**, and stays wanted until
   someone brings them in (the BOLO lapses after 14 days).
@@ -12,7 +12,7 @@ Everyone you arrest, cite or lose is kept on file (`mods\lpdfr\criminals.txt`), 
 - **Looking for someone.** BOLOs on suspects who got away, and calls about a wanted person or a stolen car, come with a
   description: age, hair, clothes and their colors, or the car and its plate. The map shows a **circle to search**, not the
   person. New sightings move it and make it smaller. Get close enough to see them and they're marked. If a call's search
-  drags on, a caller stays with the suspect and dispatch marks them for you. `search_areas = 0` in `lpdfr.ini` turns the
+  drags on, a caller stays with the suspect and dispatch marks them for you. `search_areas = 0` in `vcpdfr.ini` turns the
   circles off. (Clothes need ViceHook 0.28.1 or newer.)
 - **Police computer > BOLOs and criminal files** lists who is wanted and what everyone has done.
 
@@ -132,7 +132,7 @@ shift. Don't turn up, or leave before it's over, and they decide without you, ha
 | Written reprimand | 50 points, and no promotion for 2 shifts. It comes off your file after 5 clean shifts. |
 | Suspension | **Your shift ends there and then.** No new one in career mode for 10 minutes (longer each time), 200 points, and 3 shifts on probation. |
 | Demotion | You lose a rank, every special unit and the undercover cars for 5 shifts, and you're on a final warning. |
-| Dismissal | Only on a final warning. Your career starts over: rank, record and everything you unlocked. The old file is kept beside the new one in `mods\lpdfr`. |
+| Dismissal | Only on a final warning. Your career starts over: rank, record and everything you unlocked. The old file is kept beside the new one in `mods\vcpdfr`. |
 
 On **probation** there's no promotion and no transfer, any complaint goes straight to the board, and what the misconduct was
 about is withheld: SWAT, the K9 and your K9 partner for force; PIT, spikes and the undercover cars for driving; the plate

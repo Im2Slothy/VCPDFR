@@ -1,6 +1,6 @@
 # On-screen UI
 
-LPDFR draws its own interface over the game with ViceHook's overlay. It was remade in 0.3.0 to look
+VCPDFR draws its own interface over the game with ViceHook's overlay. It was remade in 0.3.0 to look
 cleaner and to show you what matters at a glance.
 
 <p align="center"><img src="../menu.svg" alt="The police menu: main page, radio, settings and shift report" width="100%"></p>
@@ -71,7 +71,7 @@ Prompts are drawn as the real buttons of what you're using:
 
 Combos show as a row ("LT + D-pad →"). The prompts follow the device you touched last: press any key or
 move the mouse and they show keys; press any pad button or move a stick and they show the pad.
-`prompts = keyboard` or `pad` in [`lpdfr.ini`](Settings.md) fixes one; `show_prompts = 0` hides them.
+`prompts = keyboard` or `pad` in [`vcpdfr.ini`](Settings.md) fixes one; `show_prompts = 0` hides them.
 
 They appear in the prompt bar at the bottom of the screen, the menu footer and on name plates.
 
@@ -108,13 +108,13 @@ camera goes from your eyes to its screen. Its tabs:
 | Search | ↑ to the box (or click it), then type | ↑ to the box, A: letters come up on the screen |
 | Close | **I**, or Esc on the first page | **LT + B**, or B on the first page |
 
-**Everything else is still yours** while it's up: the gas, lights and siren, push to talk, the radar and LPDFR's other keys.
+**Everything else is still yours** while it's up: the gas, lights and siren, push to talk, the radar and VCPDFR's other keys.
 The keyboard types only while the highlight is on a search box. Radio messages show under the screen.
 
 **Reach for your gun** (aim, fire or open the weapon wheel) and the MDT is out of your way at once. Let go without firing and
 it comes back on the page you were on; fire and it stays closed.
 
-It closes when you drive off. In a car without a laptop it comes up as a panel instead (`mdt_camera = 0` in `lpdfr.ini`
+It closes when you drive off. In a car without a laptop it comes up as a panel instead (`mdt_camera = 0` in `vcpdfr.ini`
 makes it one in every car, `mdt_key` and `mdt_pad` change the key and the button).
 
 ## Toasts and notifications

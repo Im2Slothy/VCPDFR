@@ -12,7 +12,7 @@ All of this happens while you're on duty, career mode or not.
   - Very rarely someone comes with a **gun**, over blood only. When they stop and put a hand in their jacket you have
     a few seconds: talk to them, order them to give up at gunpoint, or get to cover.
   - Nobody comes while you're on a stop, a call or a chase, or have someone in custody.
-  - `grudges` in `lpdfr.ini` sets how far it goes: `2` everything, `1` nobody brings a gun, `0` words only.
+  - `grudges` in `vcpdfr.ini` sets how far it goes: `2` everything, `1` nobody brings a gun, `0` words only.
 - **Police presence.** Speeding drivers lift off when they see your police car. Two people dealing on a
   corner break up when you roll in; one of them is holding something, if you can stop them.
 - **Priority patrol areas.** Calls, chases and shootings build up in an area. Enough of them make it a

@@ -1,11 +1,11 @@
 # Customising
 
 ## Callouts (`callouts.ini`)
-59 calls ship with LPDFR, from suspicious persons and DUIs to burglaries, carjackings, bar fights, people in
+59 calls ship with VCPDFR, from suspicious persons and DUIs to burglaries, carjackings, bar fights, people in
 crisis, getaway cars and street takeovers. Each call has text that varies, a number of suspects, how likely
 they are to comply, run or fight, and **twists** (an accomplice shows up, a suspect pulls a gun).
 
-Change any call, turn it off, or add your own in `callouts.ini`, or drop callout packs into `lpdfr\callouts\`:
+Change any call, turn it off, or add your own in `callouts.ini`, or drop callout packs into `vcpdfr\callouts\`:
 
 ```ini
 [jaywalker]
@@ -40,7 +40,7 @@ Pick one when you go on duty: officer, motorcycle, tactical or air unit, male or
 clothes. Your own character waits hidden and comes back when you go off duty.
 
 ## The console (ViceHook)
-- `lpdfr`: starts LPDFR (when **Start with the game** is off);
+- `lpdfr`: starts VCPDFR (when **Start with the game** is off);
 - `lpdfr off`: stops it and cleans up;
 - `lpdfr reload`: reads the settings and callouts again (a few, such as crimes on patrol and Discord, are only
   read when the game starts).
