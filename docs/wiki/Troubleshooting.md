@@ -26,7 +26,7 @@ Remove your `elevenlabs_key` line from anything you share.
 old one in your mods folder, with the game closed. [Step by step](Installing.md#install).
 
 **VCPDFR doesn't start.** Check that `VCPDFR.asi` is next to `ViceHook.dll`, and that `auto_start` isn't `0`
-(otherwise type `lpdfr` in the ViceHook console). ViceHook 0.32 and newer leave a mod out of the next start when the game
+(otherwise type `vcpdfr` in the ViceHook console). ViceHook 0.32 and newer leave a mod out of the next start when the game
 crashed in it: type `mods on VCPDFR.asi` in the console to turn it back on, and send us the log of the crash.
 
 **Buttons in the menu also do things in the game (circle punches, D-pad up takes out the phone).** This happened in

@@ -40,7 +40,7 @@ Pick one when you go on duty: officer, motorcycle, tactical or air unit, male or
 clothes. Your own character waits hidden and comes back when you go off duty.
 
 ## The console (ViceHook)
-- `lpdfr`: starts VCPDFR (when **Start with the game** is off);
-- `lpdfr off`: stops it and cleans up;
-- `lpdfr reload`: reads the settings and callouts again (a few, such as crimes on patrol and Discord, are only
+- `vcpdfr`: starts VCPDFR (when **Start with the game** is off);
+- `vcpdfr off`: stops it and cleans up;
+- `vcpdfr reload`: reads the settings and callouts again (a few, such as crimes on patrol and Discord, are only
   read when the game starts).
