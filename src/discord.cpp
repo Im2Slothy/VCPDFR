@@ -20,7 +20,7 @@ namespace discord
 {
 namespace
 {
-const char* kDefaultAppId = "";
+const char* kDefaultAppId = "1587690983619829812";
 const char* kArt = "https://raw.githubusercontent.com/Im2Slothy/VCPDFR/main/docs/discord/";
 const char* kInvite = "https://discord.gg/hUNj5nTa9g";
 

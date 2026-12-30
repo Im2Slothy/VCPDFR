@@ -18,7 +18,7 @@ namespace playing
 {
 namespace
 {
-const char* kServer = ""; // none yet: nothing is sent until there is one
+const char* kServer = "https://count.im2slothy.com"; // server/count.py
 const char* kNumber = "VCPDFR_PLAYING"; // this game's number, in the process's environment: it outlives a reload
 const ULONGLONG kAway = 120 * 1000;    // VCPDFR not running for this long (`vcpdfr off`, minimised): not playing
 

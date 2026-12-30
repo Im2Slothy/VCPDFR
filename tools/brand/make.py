@@ -146,6 +146,9 @@ FILES = {
     "icon": (1024, 1024, icon()),
     # For Discord and anything else that cuts a circle out of a square.
     "discord-icon": (1024, 1024, svg(1024, 1024, f'<rect width="1024" height="1024" fill="{PURPLE}"/><g transform="translate(512 512) scale(1.012)">{seal()}</g>')),
+    # A Discord bot's banner. Its round picture covers the bottom left corner, so everything sits clear of that.
+    "bot-banner": (680, 240, svg(680, 240, f'<rect width="680" height="240" fill="{INK}"/><rect y="235" width="680" height="5" fill="{PURPLE}"/>'
+                                           f'<g transform="translate(196 96) scale(.156)">{seal()}</g><g transform="translate(305 75.6) scale(.355)">{word(edge=None)}</g>')),
     "seal-white": (1024, 1024, svg(1024, 1024, seal("#FFFFFF", PURPLE), "-512 -512 1024 1024")),
     "banner": (1920, 480, banner(1920, 480, 380, 1020, "Vice City Police Department First Response")),
     "social": (1280, 640, banner(1280, 640, 360, 700, "A police mod for GTA VI story mode")),
