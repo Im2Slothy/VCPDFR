@@ -7,7 +7,7 @@
   <a href="#install">Install</a> ·
   <a href="#what-you-can-do">Features</a> ·
   <a href="#controls">Controls</a> ·
-  <a href="#featured-mod">Featured mod</a> ·
+  <a href="#featured-mods">Featured mods</a> ·
   <a href="docs/wiki/Home.md"><b>📖 Wiki</b></a> ·
   <a href="https://discord.gg/nenkF5Sz7C"><b>💬 Discord</b></a> ·
   <a href="https://github.com/LPDFRMOD/LPDFR/issues">Report a bug</a>
@@ -212,7 +212,7 @@ Examples are in [sdk/lpdfr/examples](sdk/lpdfr/examples).
   voices themselves are still being picked. Expect them to change. If one sounds wrong to you, tell us in an
   [issue](https://github.com/LPDFRMOD/LPDFR/issues) what they said, and whether it was a man or a woman.
 
-## Featured mod
+## Featured mods
 
 ### 🚨 [6LS](https://github.com/LPDFRMOD/6LS): siren control
 
@@ -230,6 +230,22 @@ It's an **LPDFR plugin**, and also works without LPDFR.
 > [!TIP]
 > Use 6LS with LPDFR **0.9.7 or newer**. In an older LPDFR it still works with 6LS's own keys, but the game's siren
 > button doesn't start its siren.
+
+### 📹 [LPDFR Body Camera](https://github.com/LPDFRMOD/LPDFR-Body-Camera): a camera on your chest
+
+<p align="center">
+  <a href="https://github.com/LPDFRMOD/LPDFR-Body-Camera"><img src="https://raw.githubusercontent.com/LPDFRMOD/LPDFR-Body-Camera/main/images/banner.jpg" alt="LPDFR Body Camera: a camera on your officer's chest, for GTA VI story mode" width="100%"></a>
+</p>
+
+A real 3D body camera on your officer's chest, made to look and work like an Axon Body 4. It turns itself on for calls, stops
+and pursuits, beeps and buzzes when it starts and every two minutes after that, and puts its stamp on your screen. Drag it to
+where you want to wear it.
+
+It's an **LPDFR plugin**: free, but closed source.
+**[⬇ Download LPDFR Body Camera](https://github.com/LPDFRMOD/LPDFR-Body-Camera/releases/latest)** · [How to install and use it](https://github.com/LPDFRMOD/LPDFR-Body-Camera#readme)
+
+> [!TIP]
+> It needs LPDFR **0.9.11 or newer**. To see the camera on your chest you also need **vicerpf's mod loader**: the link is on its page.
 
 ---
 
