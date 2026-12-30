@@ -1574,6 +1574,9 @@ bool allTaken()
 
 void call()
 {
+  // One is coming for everybody there is: said once, not again.
+  if (busy() && allTaken())
+    return core::notify("A transport unit is already on its way.");
   radio::call("I need a transport unit at my location.", [] { request(); });
 }
 

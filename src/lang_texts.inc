@@ -13,7 +13,7 @@ const Section kSections[] = {
     {"Everything else", 828, true},
     {"What people say (subtitles: the voices stay English)", 595, true},
     {"The stories behind calls (subtitles and notes: the voices stay English)", 1074, true},
-    {"Pieces of longer texts: optional, do the ones you see on the screen in English", 972, false},
+    {"Pieces of longer texts: optional, do the ones you see on the screen in English", 973, false},
 };
 const char* const kTexts[] = {
     // Menus and settings
@@ -5897,6 +5897,7 @@ const char* const kTexts[] = {
     "nowhere to go",
     "a place",
     "drove past the place",
+    "held up on the way",
     "takes too long",
     "off the way in",
     "held up on the way in",

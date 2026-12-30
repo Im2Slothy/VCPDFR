@@ -609,6 +609,8 @@ void ready(bool yes)
 
 void request()
 {
+  if (sent())
+    return core::notify("The fire department is already on it.");
   radio::call("I need the fire department at my location.", [] { call(); });
 }
 

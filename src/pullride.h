@@ -53,6 +53,8 @@ struct Ride
   const char* news = nullptr; // something worth a line in the log
 };
 constexpr int kTries = 3;
+constexpr float kNear = 45.f;     // moving over again: no further than this
+constexpr double kLongest = 45.0; // then they stop where they are (not on the way to a better place: that may be far)
 
 // Standing cars beside the way in aren't traffic to wait behind: only those that are really on it.
 inline std::vector<pathdrive::Body> onTheWay(const Ride& r, const std::vector<pathdrive::Body>& all)
@@ -83,6 +85,8 @@ inline void look(Ride& r, const pathdrive::Car& c, double now)
   Ask a;
   a.from = {c.x, c.y, c.z}, a.fx = c.fx, a.fy = c.fy, a.speed = c.speed;
   a.size = r.size, a.strict = r.strict, a.first = r.first, a.limit = r.limit;
+  if (r.judged && !r.strict)
+    a.better = r.stand.clear + 0.4f;
   if (r.strict)
     a.grade = r.stand.grade, a.clear = r.stand.clear;
   r.search.begin(a);
@@ -118,6 +122,7 @@ inline Cmd step(Ride& r, World& w, const pathdrive::Car& c, const std::vector<pa
     r.hold = false;
     look(r, c, now);
   };
+  auto late = [&] { return !r.strict && now - r.began > kLongest; };
   auto settle = [&] { r.phase = Ride::Settle, r.since = now, r.stillSince = now, o.what = Do::Brake; };
   switch (r.phase)
   {
@@ -186,10 +191,11 @@ inline Cmd step(Ride& r, World& w, const pathdrive::Car& c, const std::vector<pa
       o.what = Do::Cruise, o.speed = 5.f;
       return o;
     }
-    else if (now - r.since > 30.0 + double(s.along) / 3.0)
+    else if (now - r.since > (r.strict ? 30.0 + double(s.along) / 3.0 : 10.0 + double(s.along) / 4.0) || (!r.strict && now - r.stoodSince > 7.0) || late())
     {
-      if (r.tries < kTries)
-        again("takes too long");
+      // (Behind others at a light: over to the right from where they are.)
+      if (r.tries < kTries && !late())
+        r.limit = r.strict ? r.limit : kNear, again(c.speed < 1.f ? "held up on the way" : "takes too long");
       else
         settle();
       return o;
@@ -231,7 +237,7 @@ inline Cmd step(Ride& r, World& w, const pathdrive::Car& c, const std::vector<pa
         settle();
       return o;
     }
-    if (r.order.left > 4.f && now - r.stoodSince > 5.0 && r.tries < kTries)
+    if (r.order.left > 4.f && now - r.stoodSince > 5.0 && r.tries < kTries && !late())
     {
       again("held up on the way in");
       o.what = Do::Brake;
@@ -258,9 +264,9 @@ inline Cmd step(Ride& r, World& w, const pathdrive::Car& c, const std::vector<pa
       return o;
     r.stand = judge(w, {c.x, c.y, c.z}, c.fx, c.fy, r.size);
     r.judged = true;
-    if (r.tries < kTries && now - r.began < 150.0 && pullrules::again(r.stand, r.slot))
+    if (r.tries < kTries && now - r.began < (r.strict ? 150.0 : kLongest) && !settled(r.stand))
     {
-      r.limit = r.tries ? 260.f : 120.f;
+      r.limit = kNear;
       const bool strict = r.strict;
       r.strict = false; // (anywhere that is off the lane)
       again("still in the lane");

@@ -10,9 +10,11 @@
 #include <objbase.h>
 #include <sapi.h>
 
+#include <algorithm>
 #include <deque>
 #include <memory>
 #include <mutex>
+#include <unordered_map>
 
 namespace radio
 {
@@ -905,6 +907,24 @@ SaidIt::~SaidIt()
   --g_saidIt;
 }
 
+// The same request again while it's waiting to be said, being said or only just said: once is enough.
+bool saidAlready(const std::string& text)
+{
+  constexpr double kOnce = 6.0;
+  static std::unordered_map<std::string, double> s_said;
+  const double now = core::now();
+  for (auto i = s_said.begin(); i != s_said.end();)
+    i = now - i->second > kOnce || i->second > now ? s_said.erase(i) : std::next(i);
+  const bool waits = std::any_of(g_queue.begin(), g_queue.end(), [&](const RadioLine& q) { return q.who == Who::You && q.text == text; });
+  if (!waits && !s_said.count(text))
+  {
+    s_said[text] = now;
+    return false;
+  }
+  core::log("radio, you: \"%s\" again: it's on its way already", text.c_str());
+  return true;
+}
+
 void call(const std::string& words, std::function<void()> then, bool urgent, bool bare)
 {
   if (g_saidIt > 0)
@@ -914,6 +934,8 @@ void call(const std::string& words, std::function<void()> then, bool urgent, boo
     return;
   }
   const std::string text = bare ? words : callsignSpoken() + ", " + words;
+  if (saidAlready(text))
+    return;
   core::log("radio, you: %s", text.c_str());
   const bool speaks = voice && myVoice;
   if (!speaks) // your side on the card, and what comes of it at once, as with no voice of your own
@@ -949,6 +971,8 @@ void youSay(const std::string& words, std::function<void()> then, bool loudspeak
       then();
     return;
   }
+  if (std::any_of(g_pedQueue.begin(), g_pedQueue.end(), [&](const PedLine& q) { return q.you && q.text == words; }))
+    return; // it's waiting to be said
   core::log("you say%s: %s", loudspeaker ? " over the loudspeaker" : "", words.c_str());
   PedLine l;
   l.xml = xmlEscape(words);

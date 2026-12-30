@@ -156,13 +156,17 @@ inline Edge edgeAt(World& w, const Road& r, float along)
   {
     float in = mid;
     int out = 0;
-    for (float o = mid + kStep; o <= far_ && out < 2; o += kStep)
+    const bool ends = e.limit < far_ - 0.1f; // a kerb, a wall: there's no lane past it, whatever the game says of the other side
+    const float last_ = ends ? e.limit : far_;
+    for (float o = mid + kStep; o <= last_ && out < 2; o += kStep)
       if (on(o) == 1)
         in = o, out = 0;
       else
         ++out;
     if (out >= 2)
       edge = in + kStep * 0.5f;
+    else if (ends) // lane all the way to the kerb: that's where it ends, however many lanes the game counts
+      e.lane = std::max(in, std::min(in + kStep * 0.5f, e.limit)), e.seen = true;
   }
   else if (first == 0)
     for (float o = mid - kStep; o > 0.3f && edge < 0.f; o -= kStep)
@@ -300,7 +304,7 @@ inline Why slotAt(World& w, const Road& r0, const Size& z, bool strict, Slot* ou
   float right;
   if (free >= spare)
   {
-    s.clear = std::min(strict ? 1.0f : 0.7f, free - 0.1f);
+    s.clear = std::min(strict ? 1.0f : e.seen ? 0.7f : 1.6f, free - 0.1f); // (only worked out: further over, to be sure)
     right = e.lane + z.wide + s.clear;
     s.kind = highway(r) ? Kind::Shoulder : Kind::Clear;
   }
@@ -388,6 +392,7 @@ struct Ask
   float first = 0.f, limit = 260.f; // from and up to how far on
   int grade = 9;                    // strict: what it has to better,
   float clear = -9.f;               // or the same with this much more room
+  float better = -99.f;             // not strict: at least this far out of the lane (they stand somewhere already)
 };
 struct Search
 {
@@ -422,23 +427,32 @@ struct Search
         extend(w);
         continue;
       }
-      if (side_ < road_.size() && road_[side_].along < at_ + 1.f)
+      if (ask.strict && side_ < road_.size() && road_[side_].along < at_ + 1.f) // (pulled over: to the side of this road)
       {
         turnOffs(w, road_[side_]);
         ++side_;
         continue;
       }
       const float least = (ask.strict ? -45.f : 0.f) + at_ * kPerMetre;
-      if (at_ > ask.limit || at_ > reach() - (ended_ ? 6.f : 0.f) || (found && best.cost <= least))
+      const bool end = at_ > reach() - (ended_ ? 6.f : 0.f);
+      if (!ask.strict && !found && !ahead_ && (at_ > ask.limit || end))
+      {
+        ahead_ = true;
+        ahead(w);
+        continue;
+      }
+      if (end || at_ > ask.limit + (ask.strict || found ? 0.f : kFurther) || (found && best.cost <= least))
         return finish();
       place(w);
-      at_ += 7.f;
+      at_ += ask.strict ? 7.f : 4.f;
     } while (w.more());
     return false;
   }
 
 private:
   static constexpr float kPerMetre = 0.55f;
+  static constexpr float kFurther = 80.f; // past the limit, when there was nothing at all up to there
+  bool ahead_ = false;
   struct Stop
   {
     safespot::Node node;
@@ -535,6 +549,12 @@ private:
     out->dx = a.dx, out->dy = a.dy, out->mph = n.mph, out->density = n.density;
     out->flags = (a.node.flags | b.node.flags) & ~safespot::kJunction;
     *bend = 0.f, *cross = 1e9f, *straight = along;
+    // The way it runs there, over 14 m: its nodes lie a metre or two to either side of its line, and from one to the next a
+    // straight street seems to turn left and right.
+    float x0, y0, x1, y1, x2, y2;
+    point(along - 7.f, &x0, &y0), point(along + 7.f, &x1, &y1);
+    if (const float l = std::hypot(x1 - x0, y1 - y0); l > 6.f)
+      out->dx = (x1 - x0) / l, out->dy = (y1 - y0) / l;
     float turned = 0.f;
     for (size_t k = i + 1; k-- > 1;)
     {
@@ -550,13 +570,29 @@ private:
       const float off = std::fabs(road_[k].along - along);
       if (road_[k].node.flags & safespot::kJunction)
         *cross = std::min(*cross, off);
-      if (off < 18.f && k + 1 < road_.size())
-        *bend += safespot::turn(headingOf(road_[k].dx, road_[k].dy), headingOf(road_[k - 1].dx, road_[k - 1].dy));
     }
+    // How much it bends: the way it runs over the 20 m before against the 20 m after.
+    point(along, &x0, &y0), point(along - 20.f, &x1, &y1), point(along + 20.f, &x2, &y2);
+    if (std::hypot(x0 - x1, y0 - y1) > 8.f && std::hypot(x2 - x0, y2 - y0) > 8.f)
+      *bend = safespot::turn(headingOf(x0 - x1, y0 - y1), headingOf(x2 - x0, y2 - y0));
     return true;
   }
+  // Its line at ALONG (its ends when that's past them).
+  void point(float along, float* x, float* y) const
+  {
+    size_t i = 0;
+    while (i + 2 < road_.size() && road_[i + 1].along <= along)
+      ++i;
+    const Stop &a = road_[i], &b = road_[std::min(i + 1, road_.size() - 1)];
+    const float t = std::max(0.f, std::min(1.f, (along - a.along) / std::max(0.1f, b.along - a.along)));
+    *x = a.node.x + (b.node.x - a.node.x) * t, *y = a.node.y + (b.node.y - a.node.y) * t;
+  }
+  // The road's nodes gave nothing: straight on from the car, over to the right as far as the ground there allows.
+  void ahead(World& w);
   void take(World& w, Slot s, float extra)
   {
+    if (s.clear < ask.better)
+      return why(kNoBetter);
     if (ask.strict && !(s.grade < ask.grade || (s.grade == ask.grade && s.clear > ask.clear + 0.5f)))
       return why(kNoBetter);
     s.cost = extra + s.along * kPerMetre;
@@ -580,9 +616,9 @@ private:
     float bend = 0.f, straight = 0.f, cross = 0.f;
     if (!roadAt(w, at_, &r, &bend, &straight, &cross))
       return;
-    if (cross < 11.f + ask.size.half)
+    if (cross < (ask.strict ? 11.f : 7.f) + ask.size.half)
       return why(kJunctionNear);
-    if (bend > 17.f)
+    if (bend > (ask.strict ? 17.f : 24.f))
       return why(kBend);
     Slot s;
     const Why y = slotAt(w, r, ask.size, ask.strict, &s);
@@ -598,7 +634,7 @@ private:
     std::vector<P> way;
     if (!wayIn(s, from, s.dx, s.dy, &way) || !open(w, way, ask.size))
       return why(kNoWayIn);
-    take(w, s, bend > 9.f ? 25.f : 0.f);
+    take(w, s, bend > 12.f ? 25.f : 0.f);
   }
   // Quiet streets and lots off this road at S.
   void turnOffs(World& w, const Stop& s)
@@ -752,6 +788,61 @@ inline Stand judge(World& w, const P& at, float fx, float fy, const Size& z)
     s.grade = 6;
   return s;
 }
+inline void Search::ahead(World& w)
+{
+  const Stand here = judge(w, ask.from, ask.fx, ask.fy, ask.size);
+  if (!here.road || here.lot || here.angle > 25.f)
+    return;
+  Road r = here.r;
+  const float right = (ask.from.x - r.x) * r.dy - (ask.from.y - r.y) * r.dx;
+  const float first = std::max(12.f, ask.speed * ask.speed / 5.f + 8.f);
+  for (float on = first; on < first + 30.f; on += 5.f)
+  {
+    Road q = r;
+    q.x += q.dx * on, q.y += q.dy * on;
+    Slot s;
+    const Why y = slotAt(w, q, ask.size, false, &s);
+    if (y != kFine)
+    {
+      why(y);
+      continue;
+    }
+    s.along = s.straight = on;
+    s.laneX = right - ((s.at.x - q.x) * q.dy - (s.at.y - q.y) * q.dx);
+    std::vector<P> way;
+    if (!wayIn(s, ask.from, ask.fx, ask.fy, &way) || !open(w, way, ask.size))
+      why(kNoWayIn);
+    else
+      take(w, s, 0.f);
+  }
+  // Cars parked all along it: as far over as fits beside them.
+  for (float on = first; !found && on < first + 20.f; on += 5.f)
+  {
+    Road q = r;
+    q.x += q.dx * on, q.y += q.dy * on;
+    Slot s;
+    s.kind = Kind::Kerb, s.road = q, s.edge = edgeAt(w, q, 0.f), s.grade = 5;
+    s.dx = q.dx, s.dy = q.dy, s.along = s.straight = on;
+    for (float to = s.edge.limit - ask.size.wide - 0.25f; !found && to > right - 0.2f; to -= 0.3f)
+    {
+      s.at = side(q, to);
+      float gz = 0.f, lv = 1.f;
+      if (w.ground(s.at, &gz, &lv))
+        s.at.z = gz;
+      s.clear = to - ask.size.wide - s.edge.lane;
+      s.laneX = right - to;
+      std::vector<P> way;
+      if (stands(w, s.at, s.dx, s.dy, ask.size, 0.3f) == kFine && wayIn(s, ask.from, ask.fx, ask.fy, &way) && open(w, way, ask.size))
+        take(w, s, 0.f);
+    }
+  }
+}
+// Out of the lane, or as far over as they can get: they can stay.
+constexpr float kOver = 0.8f; // this much room left on their right is room to move over
+inline bool settled(const Stand& s)
+{
+  return !s.road || s.lot || s.clear >= -0.15f || (s.kerb < kOver && s.angle < 25.f);
+}
 // What's wrong with it, for the person playing; "" nothing worth a word.
 inline const char* wrong(const Stand& s)
 {
@@ -759,7 +850,7 @@ inline const char* wrong(const Stand& s)
     return "";
   if (s.tunnel)
     return "in a tunnel";
-  if (s.junction)
+  if (s.junction && s.clear < 0.3f)
     return "at a junction";
   if (s.clear < -0.4f && s.kerb >= 1.f)
     return "in the driving lane";
@@ -772,16 +863,5 @@ inline const char* wrong(const Stand& s)
   if (s.r.mph >= 44.f && s.r.density >= 5)
     return "on a fast, busy road";
   return "";
-}
-// Whether they should move over again: it was meant to be better than this.
-inline bool again(const Stand& s, const Slot& meant)
-{
-  if (!s.road || s.lot || meant.kind == Kind::Lot)
-    return false;
-  if (s.junction && !meant.nearJunction)
-    return true;
-  if (meant.kind == Kind::Kerb || meant.clear < 0.f)
-    return s.kerb > 1.1f && s.clear < meant.clear - 0.8f;
-  return s.clear < -0.15f;
 }
 } // namespace pullrules

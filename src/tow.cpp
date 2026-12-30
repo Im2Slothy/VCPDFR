@@ -1642,6 +1642,8 @@ bool dispatchTruck()
 
 void call(const Vehicle& v)
 {
+  if (tow::busy())
+    return core::notify("A tow truck is already on its way.");
   radio::call("I need a tow truck at my location.", [v] { request(v); });
 }
 

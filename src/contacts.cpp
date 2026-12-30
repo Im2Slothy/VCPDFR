@@ -2479,10 +2479,10 @@ void stop(const Ped& p, bool mayFlee, bool parked)
     const pullrules::Stand now_ = stood ? pullover::stand(v) : pullrules::Stand{};
     Vector3 spot;
     const bool found = !smart && game::speed(v) >= 2.f && !core::chance(0.12f) && game::roadsideSpot(v, &spot);
-    if (smart && (!stood || now_.grade > 2))
+    if (smart && (!stood || !pullrules::settled(now_)))
     {
-      pullover::begin(c.job, p, v, false, false, 0.f, 260.f + game::speed(v) * 6.f, now);
-      c.pullUntil = now + 100.0;
+      pullover::begin(c.job, p, v, false, false, 0.f, 260.f, now); // (the first place at the side, not the best one)
+      c.pullUntil = now + 60.0;
       c.awayOk = now + 60.0;
       core::log("traffic stop %s: told to pull over at %.0f km/h%s%s", game::ref(p).c_str(), game::speed(v) * 3.6f, stood ? ", stands " : "",
                 stood ? pullover::describe(now_).c_str() : "");

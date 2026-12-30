@@ -17,6 +17,7 @@ constexpr uint64_t kWater = 0x5D9D3FC0230C96F5ull;     // GET_WATER_HEIGHT_NO_WA
 constexpr uint64_t kOnRoad = 0x03AC94F6EDA40B54ull;    // IS_POINT_ON_ROAD(vec3, vehicle)
 constexpr uint64_t kClosestRoad = 0x5A8F016DECD0AD44ull; // GET_CLOSEST_ROAD(vec3, float, int, vec3*, vec3*, int*, int*, float*, BOOL)
 constexpr double kShare = 0.8; // ms a frame
+constexpr float kSoon = 60.f;  // pulled over: they look no further than this past where they could stop
 
 int g_on = -1;
 
@@ -234,6 +235,9 @@ void begin(Job& j, const Ped&, const Vehicle& car, bool safer, bool ask, float f
   const pullrules::Stand s = safer ? stand(car) : pullrules::Stand{};
   // Calmly: slower than they were going, but not at a crawl.
   const float pace = std::max(5.f, std::min(16.f, c.speed * 0.65f));
+  // Pulled over: the first place that does, from as soon as they can have slowed down. LIMIT is for a better place.
+  if (!safer)
+    limit = std::min(limit, std::max(first, c.speed * c.speed / 5.f + 6.f) + kSoon);
   pullride::begin(j.ride, c, sizeOf(car), safer, ask, ask ? 9.f : pace, first, limit, safer ? &s : nullptr, now);
 }
 

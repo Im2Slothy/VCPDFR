@@ -75,6 +75,10 @@ there may be lying about it, and sometimes nobody did anything wrong.
 two are in it, the other one stops too. In a road rage they have mostly pulled over already and are out of their cars,
 having it out (dispatch tells you).
 
+They take the first spot on the right that works: off the lanes, or right at the kerb. Held up at a light, or still half in the lane
+once they stand? Then they move over from there. They don't drive on looking for a nicer place; that's what **Move to a safer
+place** is for.
+
 `investigations = 0` in `vcpdfr.ini` turns this off.
 
 **Calls happen where they would.** A shoplifter at a store or gas station, a drunk at a bar, a fight at a bar or a
