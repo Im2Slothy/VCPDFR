@@ -31,8 +31,8 @@ def plates():
 def placeholder(name, text):
     (OUT / (name + ".svg")).write_text(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="Screenshot coming: %s">'
-        '<rect width="1280" height="720" fill="#150b24"/><rect x="24" y="24" width="1232" height="672" rx="14" fill="none" '
-        'stroke="#7B2FF7" stroke-width="3" stroke-dasharray="14 12"/><g font-family="Segoe UI,Arial,sans-serif" '
+        '<rect width="1280" height="720" fill="#120A1F"/><rect x="24" y="24" width="1232" height="672" rx="14" fill="none" '
+        'stroke="#8B3DFF" stroke-width="3" stroke-dasharray="14 12"/><g font-family="Segoe UI,Arial,sans-serif" '
         'text-anchor="middle"><text x="640" y="350" font-size="44" font-weight="600" fill="#f3ecff">%s</text>'
         '<text x="640" y="405" font-size="28" fill="#b9a6d6">Screenshot coming</text></g></svg>\n' % (text, text),
         encoding="utf-8", newline="\n")
@@ -42,6 +42,9 @@ OUT.mkdir(exist_ok=True)
 plates()
 Image.open("assets/cards/license.png").convert("RGBA").resize((760, 480), Image.LANCZOS).save(OUT / "license.webp", quality=88)
 Image.open("assets/brand/icon.png").resize((256, 256), Image.LANCZOS).save(OUT / "icon.png", optimize=True)
+Image.open("assets/brand/logo.png").convert("RGBA").resize((600, 110), Image.LANCZOS).save(OUT / "logo.webp", quality=92)
+Image.open("assets/brand/seal-white.png").convert("RGBA").resize((640, 640), Image.LANCZOS).save(OUT / "seal.webp", quality=90)
+Image.open("assets/brand/social.png").convert("RGB").save(OUT / "social.png", optimize=True)
 for name, text in SHOTS.items():
     placeholder(name, text)
 

@@ -27,7 +27,7 @@ PAGES = [  # file, name in the menu
 ]
 NAMES = dict(PAGES)
 FOOTER = """<footer>
-<p>VCPDFR is a separate project built on <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> and on the
+<p>VCPDFR is a fork of <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> by LPDFRMOD, and carries on from the
 <a href="https://github.com/TheLinuxChoiceee/VCPDFR">earlier VCPDFR</a> that LPDFR grew out of. VCLS is based on
 <a href="https://github.com/LPDFRMOD/6LS">6LS</a>. All are GPL-3.0, and so is this. <a href="%sCredits.html">Everyone we thank</a>.</p>
 <p>Not made, endorsed or supported by Rockstar Games or Take-Two Interactive.</p>
@@ -95,14 +95,14 @@ def page(name):
 <title>%(title)s</title>
 <meta name="description" content="%(about)s">
 <link rel="canonical" href="%(site)swiki/%(name)s.html">
-<meta name="theme-color" content="#f72fa4">
+<meta name="theme-color" content="#6d28d9">
 <link rel="icon" href="../shots/icon.png">
 <link rel="stylesheet" href="../site/style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 <header class="top">
-<a class="brand" href="../">VCPDFR</a>
+<a class="brand" href="../"><img src="../shots/logo.webp" alt="VCPDFR" width="600" height="110"></a>
 <nav aria-label="Main"><a href="../#install">Install</a><a href="../#keys">Keys</a><a href="Home.html" aria-current="true">Wiki</a><a href="%(discord)s">Discord</a><a href="%(repo)s">GitHub</a></nav>
 </header>
 <div class="wiki">

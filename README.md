@@ -4,7 +4,7 @@
 
 <h1 align="center">VCPDFR</h1>
 
-<p align="center"><b>Vice City Police Department First Response</b><br>A free police mod for GTA VI story mode</p>
+<p align="center"><b>Vice City Police Department First Response</b><br>A free police mod for GTA VI story mode<br><sub>Forked from <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> by LPDFRMOD</sub></p>
 
 <p align="center">
   <a href="https://github.com/Im2Slothy/VCPDFR/releases"><b>Download</b></a> ·
@@ -18,8 +18,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Im2Slothy/VCPDFR/releases"><img src="https://img.shields.io/github/downloads/Im2Slothy/VCPDFR/total?label=downloads&color=7B2FF7" alt="Downloads"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-F72FA4" alt="Licence: GPL-3.0"></a>
+  <a href="https://github.com/Im2Slothy/VCPDFR/releases"><img src="https://img.shields.io/github/downloads/Im2Slothy/VCPDFR/total?label=downloads&color=6D28D9" alt="Downloads"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-120A1F" alt="Licence: GPL-3.0"></a>
 </p>
 
 Clock in at any department in Leonida, take calls, pull people over, talk to them, chase the ones who run and book the
@@ -146,7 +146,7 @@ on [our Discord](https://discord.gg/hUNj5nTa9g).
 
 ## Credits
 
-VCPDFR is a separate project built on [LPDFR](https://github.com/LPDFRMOD/LPDFR), and on the
+VCPDFR is a fork of [LPDFR](https://github.com/LPDFRMOD/LPDFR) by LPDFRMOD (from version 0.9.11), and carries on from the
 [earlier VCPDFR](https://github.com/TheLinuxChoiceee/VCPDFR) that LPDFR grew out of. VCLS is based on
 [6LS](https://github.com/LPDFRMOD/6LS). All three are GPL-3.0. Thank you to everyone who made them, and to the other projects
 listed in [Credits](docs/wiki/Credits.md).
