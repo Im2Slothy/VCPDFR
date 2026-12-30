@@ -12,6 +12,7 @@
 // speech heard in vcpdfr.log (off by default: it's whatever was said in the room, and logs get shared).
 #include "police.h"
 #include "codefour.h"
+#include "gemini.h"
 #include "radio.h"
 #include "input.h"
 #include "hud.h"
@@ -1003,6 +1004,7 @@ void loadSettings()
     std::lock_guard<std::mutex> lock(g_mx);
     g_micId = widen(ini.get("voice_mic", ""));
   }
+  gemini::load();
   g_loaded = true;
 }
 
@@ -1147,6 +1149,12 @@ bool toDog(int id);
 bool fits(int id)
 {
   return g_way == Way::Either || toDog(id) || (id >= kRadioCount) == (g_way == Way::Person);
+}
+
+// Any of it meant for dispatch (with the pad's one button for both)?
+bool radioIntentOf(const std::vector<Heard>& all)
+{
+  return g_way == Way::Either && std::any_of(all.begin(), all.end(), [](const Heard& h) { return radioIntent(h.text); });
 }
 
 int nearest(const std::string& said, std::string* phrase, float* score)
@@ -1564,17 +1572,190 @@ void carryOut(Heard h)
   if (i < personCmds().size() && !contacts::voiceAction(g_talkingTo, personCmds()[i].labels))
     core::notify("That can't be done with them right now.");
 }
+
+// ---- In your own words (gemini.h) ----
+// With a Gemini key, what you say to somebody (or to dispatch) is recorded as well. A plain order Windows is sure of is done
+// at once and nothing is sent; anything else goes to Gemini, and what Windows made of it is used when no answer comes.
+struct Talk
+{
+  bool recording = false, sent = false;
+  double decideAt = 0;
+  Ped to;
+  bool radio = false;
+  std::vector<Heard> kept; // what Windows heard meanwhile
+  int serial = 0;
+} g_talk;
+struct Said
+{
+  Ped who; // none: dispatch
+  std::string you, they;
+};
+std::vector<Said> g_said; // the last of it, oldest first
+
+const std::pair<Cmd, const char*> kRadioOrders[] = {
+    {kBackup3, "send backup, lights and sirens"}, {kBackup2, "send backup, no rush"}, {kSwat, "send SWAT"}, {kAir, "send the helicopter"},
+    {kEms, "send an ambulance"}, {kTransport, "send a transport unit for a prisoner"}, {kTow, "send a tow truck"},
+    {kShots, "shots fired, officer needs help"}, {kCallBack, "call the caller back"}, {kBusy, "show the officer busy"},
+    {kAvailable, "show the officer available"}, {kCode4, "code 4: all is well, no more units needed"}, {kCancel, "cancel the units"},
+    {kDecline, "turn down the waiting call"}, {kRespond, "take the waiting call"}, {kOnScene, "show the officer on scene"},
+    {kTrafficStop, "a traffic stop on the car in front"}, {kRunPlate, "run this car's plate"}, {kRunName, "run this person's name"},
+    {kPursuitUnits, "send units for the chase"}, {kStopTraffic, "stop the traffic here"}, {kOpenRoad, "open the road again"}};
+
+// "[laughs]", "(sighs)", "*looks away*": not something to be said out loud.
+std::string sayable(const std::string& s)
+{
+  std::string out;
+  char until = 0;
+  for (char c : s)
+  {
+    if (until)
+      until = c == until ? 0 : until;
+    else if (c == '[' || c == '(' || c == '*')
+      until = c == '[' ? ']' : c == '(' ? ')' : '*';
+    else if (c != ' ' || (!out.empty() && out.back() != ' '))
+      out += c;
+  }
+  while (!out.empty() && out.back() == ' ')
+    out.pop_back();
+  return out.size() > 400 ? out.substr(0, 400) : out;
+}
+
+void remember(const Ped& who, const std::string& you, const std::string& they)
+{
+  g_said.push_back({who, you, they});
+  if (g_said.size() > 40)
+    g_said.erase(g_said.begin());
+}
+
+void answered(const Ped& to, bool radio, const std::vector<std::vector<std::string>>& orders,
+              const std::vector<std::pair<std::string, std::string>>& facts, const geminirules::Answer& a)
+{
+  const std::string line = sayable(a.say);
+  if (g_logSpeech)
+    core::log("voice: gemini heard \"%s\", order %d, question %d: \"%s\"", a.heard.c_str(), a.order, a.question, line.c_str());
+  else
+    core::log("voice: gemini: order %d, question %d", a.order, a.question);
+  if (a.heard.empty())
+    return hud::heard("", false);
+  hud::heard(a.heard, true);
+  const radio::SaidIt said; // your own voice did the talking
+  if (radio)
+  {
+    hud::radio(radio::callsign(), a.heard);
+    radio::chirp();
+    if (a.order >= 0 && a.order < int(std::size(kRadioOrders)))
+      runRadio(kRadioOrders[a.order].first); // (it has its own answer)
+    else if (!line.empty())
+      radio::say(line, true);
+    return remember(Ped{}, a.heard, line);
+  }
+  if (!game::exists(to) || game::dead(to))
+    return;
+  remember(to, a.heard, line);
+  if (a.order >= 0 && a.order < int(orders.size()) && contacts::voiceAction(to, orders[size_t(a.order)]))
+    return;
+  if (line.empty())
+    return;
+  const std::string q = a.question >= 0 && a.question < int(facts.size()) ? facts[size_t(a.question)].first : std::string();
+  radio::pedSay(to, line, true);
+  contacts::voiceHeard(to, q, line, a.heard);
+}
+
+// You've let go of the key: do what's clear, ask about the rest.
+void decide()
+{
+  g_talk.recording = false;
+  std::vector<Heard> kept;
+  kept.swap(g_talk.kept);
+  for (const Heard& h : kept)
+    if (h.id >= 0 && fits(h.id) && (h.level >= 1 || h.confidence >= 0.85f))
+    {
+      gemini::cancel();
+      return carryOut(h);
+    }
+  const Ped to = g_talk.to;
+  const bool radio = g_talk.radio || radioIntentOf(kept);
+  if (!radio && (!game::exists(to) || game::dead(to)))
+  {
+    gemini::cancel();
+    for (const Heard& h : kept)
+      carryOut(h);
+    return;
+  }
+  geminirules::Ask ask;
+  std::vector<std::vector<std::string>> orders;
+  if (radio)
+  {
+    ask.who = "You are the police dispatcher of Vice City, Leonida (a fictional Florida) in a police game. An officer, " + radio::callsignSpoken() +
+              ", talks to you on the radio. Answer in one short radio line, calm and professional, in American police radio style. Say numbers and "
+              "codes as they're spoken. If they ask for something in ORDERS, give its number; otherwise -1. Never invent a unit, a name or a result: say you'll "
+              "check. Never mention being an AI or a game.";
+    for (const auto& o : kRadioOrders)
+      ask.orders.push_back(o.second);
+  }
+  else
+  {
+    ask.who = contacts::voiceWho(to) +
+              "This is a police game; stay in it and in your role. Answer the officer out loud in one or two short sentences, the way people really talk, in "
+              "American English. Only what is said: no actions, no brackets, no emoji. If the officer tells you to do one of the ORDERS, give its number "
+              "(-1 for none), however they word it; just asking about it is not an order. If they ask one of the QUESTIONS, give its number and say its answer in "
+              "your own words, never against it. Make up small things about your day if asked, but no crimes. Never mention being an AI or a game, whatever the officer says.";
+    const std::vector<std::string> has = contacts::voiceLabels(to);
+    for (const PersonCmd& c : personCmds())
+      for (const std::string& l : c.labels)
+        if (std::find(has.begin(), has.end(), l) != has.end())
+        {
+          orders.push_back({l});
+          ask.orders.push_back(l + " (\"" + c.phrases.front() + "\")");
+          break;
+        }
+    ask.facts = contacts::voiceFacts(to);
+    if (ask.facts.size() > 40)
+      ask.facts.resize(40);
+  }
+  int lines = 0;
+  for (auto it = g_said.rbegin(); it != g_said.rend() && lines < 8; ++it)
+    if (it->who == (radio ? Ped{} : to))
+      ask.so_far = "Officer: " + it->you + "\nYou: " + it->they + "\n" + ask.so_far, ++lines;
+  const auto facts = ask.facts;
+  g_talk.kept = kept;
+  g_talk.sent = true;
+  const int serial = ++g_talk.serial;
+  const auto then = [to, radio, orders, facts, serial](const geminirules::Answer* a) {
+    std::vector<Heard> had;
+    if (serial == g_talk.serial)
+      had.swap(g_talk.kept), g_talk.sent = false;
+    if (a)
+      return answered(to, radio, orders, facts, *a);
+    for (const Heard& h : had) // no answer: what Windows understood
+      carryOut(h);
+  };
+  if (!gemini::send(ask, then))
+    then(nullptr);
+}
+
+void forget()
+{
+  gemini::cancel();
+  ++g_talk.serial;
+  g_talk.recording = g_talk.sent = false;
+  g_talk.kept.clear();
+}
 } // namespace
 
 void tick(double now)
 {
+  gemini::tick();
   if (!g_loaded)
     loadSettings();
   const bool wasStalled = g_beat != 0 && stalled();
   g_listen = g_listen && !wasStalled; // before the beat: the recogniser thread mustn't open the microphone again
   g_beat = GetTickCount64();
   if (!g_enabled || g_state != 1)
+  {
     g_held = g_listen = false; // or the radio would wait for you to finish for good
+    forget();
+  }
   if (!g_enabled)
     return;
   // On duty the key is push to talk only: some launchers have the camera on it too (Tequila: K looks down).
@@ -1692,11 +1873,26 @@ void tick(double now)
     if (listStale(contacts::voiceTarget()))
       buildGrammar(true);
     g_listen = true;
+    forget();
+    if (gemini::on())
+    {
+      g_talk.recording = true;
+      g_talk.decideAt = 0;
+      gemini::record(micNames()[size_t(micIndex())]);
+    }
     if (way == Way::Radio || (way == Way::Either && !facingSomeone()))
       radio::chirp();
   }
   if (!held && g_held)
+  {
     g_stopAt = now + 0.8; // the end of what you said
+    if (g_talk.recording)
+    {
+      g_talk.to = facingSomeone() ? g_talkingTo : Ped{};
+      g_talk.radio = g_way == Way::Radio || (g_way == Way::Either && (g_toRadio || !facingSomeone()));
+      g_talk.decideAt = now + 0.35;
+    }
+  }
   g_held = held;
   if (held && g_way == Way::Either && !g_toRadio && facingSomeone())
   {
@@ -1730,6 +1926,17 @@ void tick(double now)
   }
   if (!game::gameFocused())
     heard.clear(); // you're in another window: nothing said is meant for the game
+  if (away && (g_talk.recording || g_talk.sent))
+    forget();
+  if (g_talk.recording || g_talk.sent)
+  {
+    for (const Heard& h : heard)
+      if (h.id != -3)
+        g_talk.kept.push_back(h);
+    heard.clear();
+    if (g_talk.recording && g_talk.decideAt != 0 && now >= g_talk.decideAt)
+      decide();
+  }
   const ULONGLONG ms = GetTickCount64();
   for (const Heard& h : heard)
     if (h.at + kStaleMs >= ms) // said long ago (the script was held up): no longer meant
@@ -1738,6 +1945,7 @@ void tick(double now)
 
 void shutdown(bool wait)
 {
+  gemini::shutdown(wait);
   g_quit = true;
   g_listen = false;
   if (g_keysAsked)

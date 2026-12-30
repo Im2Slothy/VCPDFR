@@ -3910,6 +3910,99 @@ bool voiceAsk(const Ped& p, const std::string& text)
   return false;
 }
 
+std::vector<std::pair<std::string, std::string>> voiceFacts(const Ped& p)
+{
+  std::vector<std::pair<std::string, std::string>> out;
+  if (!game::exists(p) || game::dead(p))
+    return out;
+  const Contact* c = find(p);
+  for (const questions::Question& q : questions::forPed(p, c && c->role == Role::Stopped, c && c->role == Role::Custody, carOf(p, c)))
+    out.push_back({q.text, q.answer});
+  return out;
+}
+
+std::vector<std::string> voiceLabels(const Ped& p)
+{
+  std::vector<std::string> out;
+  if (!game::exists(p))
+    return out;
+  ui::Items items;
+  buildPerson(p, items);
+  for (const ui::Item& it : items)
+    if (!it.header && it.select)
+      out.push_back(it.label);
+  return out;
+}
+
+void voiceHeard(const Ped& p, const std::string& question, const std::string& said, const std::string& you)
+{
+  if (!game::exists(p) || game::dead(p))
+    return;
+  if (Contact* c = find(p))
+    ++c->talked;
+  std::vector<std::string> notes;
+  const Contact* c = find(p);
+  if (!question.empty())
+    for (const questions::Question& q : questions::forPed(p, c && c->role == Role::Stopped, c && c->role == Role::Custody, carOf(p, c)))
+      if (q.text == question)
+      {
+        if (q.fact >= 0)
+          notes = cases::heard(p, q.fact);
+        if (q.topic >= 0)
+        {
+          const std::string after = callouts::questioned(p, q.topic);
+          if (!after.empty())
+            notes.push_back(after);
+        }
+        break;
+      }
+  hud::dialogue(persona::name(p), persona::of(p).attitude, said, you, notes);
+}
+
+std::string voiceWho(const Ped& p)
+{
+  const persona::Record r = persona::of(p);
+  const persona::Conduct& d = persona::conduct(p);
+  const Contact* c = find(p);
+  static const char* const kMood[] = {"calm and cooperative", "nervous", "hostile to police"};
+  static const char* const kTalk[] = {"plainly", "politely", "a lot, more than asked", "in as few words as possible", "sarcastically",
+                                      "in a jittery way, starting sentences over"};
+  std::string s = core::fmt("You are %s %s, %d, %s, a resident of Leonida (a fictional Florida). You are %s and talk %s. ", r.first.c_str(), r.last.c_str(), r.age,
+                            persona::male(p) ? "a man" : "a woman", kMood[std::max(0, std::min(2, r.attitude))], kTalk[std::max(0, std::min(5, r.trait))]);
+  s += c && c->role == Role::Custody ? "A police officer has arrested you and you're in handcuffs. "
+       : c && c->role == Role::Stopped ? (game::inVehicle(p) ? "A police officer has pulled you over; you're sitting in your car. " : "A police officer has stopped you on the street. ")
+                                       : (game::inVehicle(p) ? "You're in a car and a police officer talks to you. " : "You're out on the street and a police officer talks to you. ");
+  if (r.bac >= 0.08f)
+    s += "You're drunk and slur your words. ";
+  else if (r.bac > 0.02f)
+    s += "You had a drink or two. ";
+  // What they'd rather keep to themselves.
+  std::string hides;
+  auto hide = [&](const std::string& t) { hides += (hides.empty() ? "" : "; ") + t; };
+  if (!r.warrant.empty())
+    hide("there's a warrant out for you for " + r.warrant);
+  if (r.license != "Valid")
+    hide("your driver's license is " + r.license);
+  if (r.armed)
+    hide("you're carrying a gun");
+  if (r.contraband)
+  {
+    std::string on;
+    for (const std::string& t : r.pockets)
+      on += (on.empty() ? "" : ", ") + t;
+    hide("in your pockets: " + on);
+  }
+  if (r.priorArrests)
+    hide(core::fmt("you were arrested %d time(s) before", r.priorArrests));
+  if (!hides.empty())
+    s += "What you'd rather not tell the officer, and lie about or dodge unless you're cornered: " + hides + ". ";
+  if (d.fled || d.fledVehicle)
+    s += "You ran from the officer earlier. ";
+  if (d.fought || d.attacked)
+    s += "You fought the officer earlier. ";
+  return s;
+}
+
 bool voiceAction(const Ped& p, const std::vector<std::string>& labels)
 {
   if (!game::exists(p))

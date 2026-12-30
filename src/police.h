@@ -380,6 +380,12 @@ Ped voiceTarget();
 std::vector<std::string> voiceQuestions(const Ped& p);
 bool voiceAsk(const Ped& p, const std::string& text);
 bool voiceAction(const Ped& p, const std::vector<std::string>& labels);
+// For talking in your own words (gemini.h): who somebody is and what they know, the questions they could be asked with their
+// answers, and what their page offers now. voiceHeard: they were asked that question and answered SAID, what follows from it.
+std::string voiceWho(const Ped& p);
+std::vector<std::pair<std::string, std::string>> voiceFacts(const Ped& p);
+std::vector<std::string> voiceLabels(const Ped& p);
+void voiceHeard(const Ped& p, const std::string& question, const std::string& said, const std::string& you);
 // The driver you've stopped who hears you over your police car's loudspeaker (you're in it or beside it, they're within
 // 80 m, still at the wheel); none: an empty handle. moving: on the way to where you sent them.
 Ped loudspeakerTarget(bool* moving = nullptr);

@@ -18,6 +18,7 @@
 #include "pointer.h"
 #include "rawmouse.h"
 #include "evidence.h"
+#include "gemini.h"
 #include "thirdeye.h"
 #include "booking.h"
 #include "fleet.h"
@@ -534,6 +535,14 @@ void openSettings()
                                          [] { voice::setFreeSpeech(!voice::freeSpeech()); }));
               items.back().value = [] { return std::string(voice::freeSpeech() ? "< On >" : "< Off >"); };
               items.back().adjust = [](int) { voice::setFreeSpeech(!voice::freeSpeech()); };
+              items.push_back(ui::section("Talk in your own words (Gemini)"));
+              items.push_back(ui::action("Talk freely", "Hold the talk key and say anything: people answer in their own words and do what you tell them. "
+                                                        "Your voice goes to Google's Gemini, and on its free plan Google may use it to improve its products.",
+                                         [] { gemini::enable(!gemini::enabled()); }));
+              items.back().value = [] { return gemini::state(); };
+              items.push_back(ui::action("Use the key I copied", "Make a free key at aistudio.google.com, copy it, then press this. It's kept in vcpdfr.ini on this PC.", [] {
+                core::notify(gemini::keyFromClipboard() ? "Your Gemini key is set." : "What you copied isn't a Gemini key.");
+              }));
               items.push_back(ui::section("Sounds"));
               items.push_back(ui::toggle("Sounds", &radio::sounds, "Radio chirps, dispatch tones and menu sounds.", [] {
                 duty::save();

@@ -112,6 +112,13 @@ Free speech
 ON: say commands in your own words; what you say is matched to the nearest command. OFF: only the listed wordings.	
 On	
 Off	
+Talk in your own words (Gemini)	
+Talk freely	
+Hold the talk key and say anything: people answer in their own words and do what you tell them. Your voice goes to Google's Gemini, and on its free plan Google may use it to improve its products.	
+Use the key I copied	
+Make a free key at aistudio.google.com, copy it, then press this. It's kept in vcpdfr.ini on this PC.	
+Your Gemini key is set.	
+What you copied isn't a Gemini key.	
 Sounds	
 Radio chirps, dispatch tones and menu sounds.	
 Radio volume	
@@ -1463,6 +1470,17 @@ Another unit takes the suspect to jail.
 Cancel transport	
 The transport unit goes back; your prisoners stay with you.	
 Remove the handcuffs and let the person go.	
+You are %s %s, %d, %s, a resident of Leonida (a fictional Florida). You are %s and talk %s.	
+A police officer has arrested you and you're in handcuffs.	
+A police officer has pulled you over; you're sitting in your car.	
+A police officer has stopped you on the street.	
+You're in a car and a police officer talks to you.	
+You're out on the street and a police officer talks to you.	
+You're drunk and slur your words.	
+You had a drink or two.	
+What you'd rather not tell the officer, and lie about or dodge unless you're cornered: %s.	
+You ran from the officer earlier.	
+You fought the officer earlier.	
 Waypoint set to %s for booking (%s).	
 It took too long.	
 The field test was stopped. %s	
@@ -3129,6 +3147,16 @@ Request the fire department
 A fire truck comes to the fire call, or to a fire near you.	
 Fire department en route	
 Fire crew on scene	
+No key	
+Key refused	
+Used up for now	
+Google didn't accept your Gemini key. Copy it again and set it in Settings.	
+RIFF	
+WAVEfmt	
+SAID SO FAR:\n%s	
+ORDERS (number: what the officer wants):	
+QUESTIONS (number: question -> your answer, as facts; say it in your own words):	
+Now the officer speaks to you:	
 NOT	
 The K9 unit is already with you.	
 Dispatch: no K9 unit can get to you right now.	
@@ -5473,6 +5501,18 @@ one in custody.
 that car	
 drive to %s (%s)	
 cancel that transport, I'll take them in.	
+calm and cooperative	
+hostile to police	
+a lot, more than asked	
+in as few words as possible	
+in a jittery way, starting sentences over	
+a man	
+a woman	
+there's a warrant out for you for %s	
+your driver's license is %s	
+you're carrying a gun	
+in your pockets: %s	
+you were arrested %d time(s) before	
 no longer stopped	
 you're in a vehicle	
 all let go	
@@ -5743,6 +5783,8 @@ something else came up
 gone or too far away	
 right-click	
 fire truck	
+, but not in a way that could be read	
+gemini: %s answered %d in %d ms%s	
 beside them	
 close on the left	
 close on the right	
