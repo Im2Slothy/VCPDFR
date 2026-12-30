@@ -3,25 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Settings (lpdfr.ini) · VCPDFR</title>
-<meta name="description" content="mods\lpdfr\lpdfr.ini holds LPDFR&#x27;s settings. Most are in the in-game Settings menu; the rest are here. Edit the file while the game is closed (or use…">
+<title>Settings (vcpdfr.ini) · VCPDFR</title>
+<meta name="description" content="mods\vcpdfr\vcpdfr.ini holds VCPDFR&#x27;s settings. Most are in the in-game Settings menu; the rest are here. Edit the file while the game is closed (or use…">
 <link rel="canonical" href="https://im2slothy.github.io/VCPDFR/wiki/Settings.html">
-<meta name="theme-color" content="#0e0718">
+<meta name="theme-color" content="#f72fa4">
 <link rel="icon" href="../shots/icon.png">
 <link rel="stylesheet" href="../site/style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
-<header class="top"><div class="wrap">
-<a class="brand" href="../"><img src="../shots/icon.png" alt="" width="40" height="40">VCPDFR</a>
-<nav aria-label="Main"><a href="../#features">Features</a><a href="../#install">Install</a><a href="../#controls">Controls</a><a href="Home.html" aria-current="true">Wiki</a><a href="https://github.com/Im2Slothy/VCPDFR">GitHub</a></nav>
-</div></header>
-<div class="wrap wiki">
+<header class="top">
+<a class="brand" href="../">VCPDFR</a>
+<nav aria-label="Main"><a href="../#install">Install</a><a href="../#keys">Keys</a><a href="Home.html" aria-current="true">Wiki</a><a href="https://discord.gg/hUNj5nTa9g">Discord</a><a href="https://github.com/Im2Slothy/VCPDFR">GitHub</a></nav>
+</header>
+<div class="wiki">
 <nav class="side" aria-label="Wiki pages"><details open><summary>Wiki pages</summary><ul><li><a href="Home.html">Start</a></li><li><a href="FAQ.html">Questions people ask</a></li><li><a href="Installing.html">Installing</a></li><li><a href="Controls.html">Controls</a></li><li><a href="Playing-a-Shift.html">Playing a shift</a></li><li><a href="Backup-and-Units.html">Backup and units</a></li><li><a href="Career-and-BOLOs.html">Career and BOLOs</a></li><li><a href="Neighbourhood.html">The neighbourhood</a></li><li><a href="Voice-Commands.html">Voice commands</a></li><li><a href="On-Screen-UI.html">On-screen UI</a></li><li><a href="Department-Vehicles.html">Department vehicles</a></li><li><a href="Radio-and-Voices.html">Radio and voices</a></li><li><a href="Customising.html">Customising</a></li><li><a href="Translating.html">Translating</a></li><li><a href="Settings.html" aria-current="page">Settings</a></li><li><a href="Troubleshooting.html">Troubleshooting</a></li><li><a href="Building.html">Building</a></li><li><a href="CALLOUTS.html">Callout packs</a></li><li><a href="SDK.html">SDK</a></li><li><a href="Credits.html">Credits</a></li></ul></details></nav>
 <main class="page" id="main">
-<h1>Settings (<code>lpdfr.ini</code>)</h1>
-<p><code>mods\lpdfr\lpdfr.ini</code> holds LPDFR's settings. Most are in the in-game <strong>Settings</strong> menu; the rest are here.
-Edit the file while the game is closed (or use <code>lpdfr reload</code>). <code>1</code> is on, <code>0</code> is off.</p>
+<h1>Settings (<code>vcpdfr.ini</code>)</h1>
+<p><code>mods\vcpdfr\vcpdfr.ini</code> holds VCPDFR's settings. Most are in the in-game <strong>Settings</strong> menu; the rest are here.
+Edit the file while the game is closed (or use <code>vcpdfr reload</code>). <code>1</code> is on, <code>0</code> is off.</p>
 <h2 id="general">General</h2>
 <div class="scroll"><table>
 <thead>
@@ -35,7 +35,7 @@ Edit the file while the game is closed (or use <code>lpdfr reload</code>). <code
 <tr>
 <td><code>auto_start</code></td>
 <td><code>1</code></td>
-<td>Start with the game. <code>0</code>: type <code>lpdfr</code> in the ViceHook console.</td>
+<td>Start with the game. <code>0</code>: type <code>vcpdfr</code> in the ViceHook console.</td>
 </tr>
 <tr>
 <td><code>callsign</code></td>
@@ -65,12 +65,12 @@ Edit the file while the game is closed (or use <code>lpdfr reload</code>). <code
 <tr>
 <td><code>pad_hold</code></td>
 <td><code>1</code></td>
-<td>While LPDFR uses the D-pad, A and B (cross, circle), the game doesn't. <code>1</code>: on a PlayStation controller the game's own actions on them are switched off too, for launchers that read it directly. <code>0</code>: ViceHook's way only. <code>2</code>: only by switching the actions off, on any controller (for testing).</td>
+<td>While VCPDFR uses the D-pad, A and B (cross, circle), the game doesn't. <code>1</code>: on a PlayStation controller the game's own actions on them are switched off too, for launchers that read it directly. <code>0</code>: ViceHook's way only. <code>2</code>: only by switching the actions off, on any controller (for testing).</td>
 </tr>
 <tr>
 <td><code>language</code></td>
 <td><code>en</code></td>
-<td>The translation in use: the name of its file in <code>mods\lpdfr\lang\</code> without <code>.tsv</code> (<a href="Translating.html">Translating</a>).</td>
+<td>The translation in use: the name of its file in <code>mods\vcpdfr\lang\</code> without <code>.tsv</code> (<a href="Translating.html">Translating</a>).</td>
 </tr>
 <tr>
 <td><code>language_missing</code></td>
@@ -449,8 +449,8 @@ Edit the file while the game is closed (or use <code>lpdfr reload</code>). <code
 </tr>
 <tr>
 <td><code>radar_look</code></td>
-<td><code>lpdfr</code></td>
-<td>How the radar and the plate reader look and sound: <code>lpdfr</code> or <code>wraith</code>, a Wraith ARS 2X (also <em>Settings &gt; Radar look</em>).</td>
+<td><code>vcpdfr</code></td>
+<td>How the radar and the plate reader look and sound: <code>vcpdfr</code> or <code>wraith</code>, a Wraith ARS 2X (also <em>Settings &gt; Radar look</em>).</td>
 </tr>
 <tr>
 <td><code>radar_size</code></td>
@@ -542,7 +542,7 @@ Edit the file while the game is closed (or use <code>lpdfr reload</code>). <code
 <tr>
 <td><code>backup_builder</code></td>
 <td><code>1</code></td>
-<td><code>0</code>: backup cars and crews are made on LPDFR's main script, as before (the HUD may flash while a unit is made).</td>
+<td><code>0</code>: backup cars and crews are made on VCPDFR's main script, as before (the HUD may flash while a unit is made).</td>
 </tr>
 <tr>
 <td><code>units_board_in_view</code></td>
@@ -696,12 +696,12 @@ Edit the file while the game is closed (or use <code>lpdfr reload</code>). <code
 <tr>
 <td><code>headlight_fix</code></td>
 <td><code>1</code></td>
-<td>In a car LPDFR built, a tap of the headlight button that the game answers with no change switches the lights on (or off) through the game's own light switch. <code>0</code>: left to the game. Either way the log says what each tap did (<code>headlights:</code> lines).</td>
+<td>In a car VCPDFR built, a tap of the headlight button that the game answers with no change switches the lights on (or off) through the game's own light switch. <code>0</code>: left to the game. Either way the log says what each tap did (<code>headlights:</code> lines).</td>
 </tr>
 <tr>
 <td><code>whole_car_presets</code></td>
 <td><code>0</code></td>
-<td>How agency cars are dressed. <code>0</code>: part by part, from the game's own records; if a car doesn't come out right, LPDFR falls back to <code>1</code> for it. <code>1</code>: the same parts handed to the game as one ready-made look (0.9.9 and older): the game takes such a car's speed away about twice a second. <code>2</code>: the oldest way (the model's own look, then part by part).</td>
+<td>How agency cars are dressed. <code>0</code>: part by part, from the game's own records; if a car doesn't come out right, VCPDFR falls back to <code>1</code> for it. <code>1</code>: the same parts handed to the game as one ready-made look (0.9.9 and older): the game takes such a car's speed away about twice a second. <code>2</code>: the oldest way (the model's own look, then part by part).</td>
 </tr>
 <tr>
 <td><code>light_wash</code></td>
@@ -783,7 +783,7 @@ Edit the file while the game is closed (or use <code>lpdfr reload</code>). <code
 <tr>
 <td><code>voice_log_speech</code></td>
 <td><code>0</code></td>
-<td><code>1</code> writes what free speech heard in <code>lpdfr.log</code>. It is whatever was said in the room: leave it off if you share logs.</td>
+<td><code>1</code> writes what free speech heard in <code>vcpdfr.log</code>. It is whatever was said in the room: leave it off if you share logs.</td>
 </tr>
 <tr>
 <td><code>voice_cache_mb</code></td>
@@ -840,7 +840,7 @@ Edit the file while the game is closed (or use <code>lpdfr reload</code>). <code
 <tr>
 <td><code>radio_volume</code></td>
 <td><code>80</code></td>
-<td>Volume of the dispatcher and LPDFR's sounds (%).</td>
+<td>Volume of the dispatcher and VCPDFR's sounds (%).</td>
 </tr>
 <tr>
 <td><code>elevenlabs_key</code> and others</td>
@@ -1002,8 +1002,8 @@ Edit the file while the game is closed (or use <code>lpdfr reload</code>). <code
 </tr>
 <tr>
 <td><code>discord_app_id</code></td>
-<td>LPDFR's</td>
-<td>The Discord application whose name shows (&quot;Playing LPDFR&quot;). Only change it to use your own.</td>
+<td>VCPDFR's</td>
+<td>The Discord application whose name shows (&quot;Playing VCPDFR&quot;). Only change it to use your own.</td>
 </tr>
 </tbody>
 </table></div>
@@ -1022,7 +1022,7 @@ clears when you close the game.</p>
 <tr>
 <td><code>check_updates</code></td>
 <td><code>1</code></td>
-<td>When the game starts, ask GitHub whether a newer LPDFR is out. If so you get a notification and an <strong>Update available</strong> row at the top of the police menu that opens the download page. Nothing is downloaded for you. <code>0</code> turns it off.</td>
+<td>When the game starts, ask GitHub whether a newer VCPDFR is out. If so you get a notification and an <strong>Update available</strong> row at the top of the police menu that opens the download page. Nothing is downloaded for you. <code>0</code> turns it off.</td>
 </tr>
 </tbody>
 </table></div>
@@ -1039,21 +1039,21 @@ clears when you close the game.</p>
 <tr>
 <td><code>player_count</code></td>
 <td><code>1</code></td>
-<td>Counts you among the people playing LPDFR right now. The number is on the website, in the README and at the end of the Settings page in the police menu. <code>0</code> turns it off.</td>
+<td>Counts you among the people playing VCPDFR right now. The number is on the website, in the README and at the end of the Settings page in the police menu. <code>0</code> turns it off.</td>
 </tr>
 <tr>
 <td><code>player_count_server</code></td>
-<td>LPDFR's</td>
+<td>VCPDFR's</td>
 <td>The address of the counter. Only change it if you run your own (<code>server/count.py</code>).</td>
 </tr>
 </tbody>
 </table></div>
-<p>While you play, LPDFR sends the counter a random number about every 2 minutes. The number is made up when the game starts
+<p>While you play, VCPDFR sends the counter a random number about every 2 minutes. The number is made up when the game starts
 and never saved. No name, no game details and nothing from your PC is sent. Like any website, the counter sees your
 internet address; it keeps it in memory for 5 minutes, only to stop one person faking a crowd, and never writes it down.
 The address goes through Cloudflare, which stands in front of the counter.</p>
-<h2 id="written-by-lpdfr">Written by LPDFR</h2>
-<p>These hold what LPDFR learned and your progress. Leave them alone unless you want to reset something:</p>
+<h2 id="written-by-vcpdfr">Written by VCPDFR</h2>
+<p>These hold what VCPDFR learned and your progress. Leave them alone unless you want to reset something:</p>
 <ul>
 <li><code>saved_cars_&lt;department&gt;</code>: the real police cars it copied (one long line each);</li>
 <li><code>real_cars_&lt;department&gt;</code>, <code>lightbar_preset_&lt;model&gt;</code>, <code>police_liveries</code>, <code>dept_look_*</code>: department vehicles;</li>
@@ -1063,12 +1063,12 @@ The address goes through Cloudflare, which stands in front of the counter.</p>
 </ul>
 </main>
 </div>
-<footer><div class="wrap">
+<footer>
 <p>VCPDFR is a separate project built on <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> and on the
 <a href="https://github.com/TheLinuxChoiceee/VCPDFR">earlier VCPDFR</a> that LPDFR grew out of. VCLS is based on
 <a href="https://github.com/LPDFRMOD/6LS">6LS</a>. All are GPL-3.0, and so is this. <a href="Credits.html">Everyone we thank</a>.</p>
 <p>Not made, endorsed or supported by Rockstar Games or Take-Two Interactive.</p>
-</div></footer>
+</footer>
 <script>if (innerWidth < 832) document.querySelector(".side details").open = false</script>
 </body>
 </html>

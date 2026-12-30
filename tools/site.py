@@ -12,7 +12,7 @@ from markdown_it import MarkdownIt
 
 SITE = "https://im2slothy.github.io/VCPDFR/"
 REPO = "https://github.com/Im2Slothy/VCPDFR"
-DISCORD = "https://discord.gg/hUNj5nTa9g"  # empty: the button says it opens soon
+DISCORD = "https://discord.gg/hUNj5nTa9g"
 COUNT = ""  # the player counter's address, ending in /count. Empty: no number is shown
 
 DOCS = Path("docs")
@@ -26,12 +26,12 @@ PAGES = [  # file, name in the menu
     ("Credits", "Credits"),
 ]
 NAMES = dict(PAGES)
-FOOTER = """<footer><div class="wrap">
+FOOTER = """<footer>
 <p>VCPDFR is a separate project built on <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> and on the
 <a href="https://github.com/TheLinuxChoiceee/VCPDFR">earlier VCPDFR</a> that LPDFR grew out of. VCLS is based on
 <a href="https://github.com/LPDFRMOD/6LS">6LS</a>. All are GPL-3.0, and so is this. <a href="%sCredits.html">Everyone we thank</a>.</p>
 <p>Not made, endorsed or supported by Rockstar Games or Take-Two Interactive.</p>
-</div></footer>"""
+</footer>"""
 
 
 def slug(text):
@@ -95,17 +95,17 @@ def page(name):
 <title>%(title)s</title>
 <meta name="description" content="%(about)s">
 <link rel="canonical" href="%(site)swiki/%(name)s.html">
-<meta name="theme-color" content="#0e0718">
+<meta name="theme-color" content="#f72fa4">
 <link rel="icon" href="../shots/icon.png">
 <link rel="stylesheet" href="../site/style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
-<header class="top"><div class="wrap">
-<a class="brand" href="../"><img src="../shots/icon.png" alt="" width="40" height="40">VCPDFR</a>
-<nav aria-label="Main"><a href="../#features">Features</a><a href="../#install">Install</a><a href="../#controls">Controls</a><a href="Home.html" aria-current="true">Wiki</a><a href="%(repo)s">GitHub</a></nav>
-</div></header>
-<div class="wrap wiki">
+<header class="top">
+<a class="brand" href="../">VCPDFR</a>
+<nav aria-label="Main"><a href="../#install">Install</a><a href="../#keys">Keys</a><a href="Home.html" aria-current="true">Wiki</a><a href="%(discord)s">Discord</a><a href="%(repo)s">GitHub</a></nav>
+</header>
+<div class="wiki">
 <nav class="side" aria-label="Wiki pages"><details open><summary>Wiki pages</summary><ul>%(menu)s</ul></details></nav>
 <main class="page" id="main">
 %(body)s</main>
@@ -115,18 +115,31 @@ def page(name):
 </body>
 </html>
 """ % {"title": html.escape("%s · VCPDFR" % title if "VCPDFR" not in title else title), "about": html.escape(about),
-       "site": SITE, "repo": REPO, "name": name, "menu": menu, "body": body, "footer": FOOTER % ""},
+       "site": SITE, "discord": DISCORD, "repo": REPO, "name": name, "menu": menu, "body": body, "footer": FOOTER % ""},
         encoding="utf-8", newline="\n")
 
 
+def photo(match):
+    """The user's picture docs/shots/NAME.jpg (or .webp, .png) with its description in NAME.txt. Nothing until it's there."""
+    for kind in ("webp", "jpg", "png"):
+        file = DOCS / "shots" / ("%s.%s" % (match[1], kind))
+        if file.exists():
+            words = file.with_suffix(".txt")
+            alt = words.read_text(encoding="utf-8").strip() if words.exists() else "VCPDFR in the game"
+            return '<img class="photo" src="shots/%s" alt="%s" loading="lazy">' % (file.name, html.escape(alt))
+    return ""
+
+
 def index():
-    discord = ('<a class="button quiet" href="%s">Join our Discord</a>' % DISCORD if DISCORD else
-               '<span class="button quiet" aria-disabled="true">Discord opens soon</span>')
     live = '<p class="live" id="live" data-url="%s" hidden><b></b> on duty right now</p>' % COUNT if COUNT else ""
+    plates = "\n".join('<img src="shots/wall/%s" alt="" width="320" height="160" loading="lazy">' % path.name
+                       for path in sorted((DOCS / "shots" / "wall").glob("*.webp")))
     text = (DOCS / "site" / "index.template.html").read_text(encoding="utf-8")
-    for name, value in {"SITE": SITE, "REPO": REPO, "DISCORD": discord, "LIVE": live, "FOOTER": FOOTER % "wiki/",
+    for name, value in {"SITE": SITE, "REPO": REPO, "DISCORD_URL": DISCORD, "LIVE": live, "PLATES": plates,
+                        "FOOTER": FOOTER % "wiki/",
                         "SCRIPT": '<script src="site/count.js" defer></script>' if COUNT else ""}.items():
         text = text.replace("{{%s}}" % name, value)
+    text = re.sub(r"\{\{PHOTO ([\w-]+)\}\}\n", photo, text)
     (DOCS / "index.html").write_text(text, encoding="utf-8", newline="\n")
 
 

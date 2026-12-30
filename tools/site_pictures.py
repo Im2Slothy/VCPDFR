@@ -44,3 +44,30 @@ Image.open("assets/cards/license.png").convert("RGBA").resize((760, 480), Image.
 Image.open("assets/brand/icon.png").resize((256, 256), Image.LANCZOS).save(OUT / "icon.png", optimize=True)
 for name, text in SHOTS.items():
     placeholder(name, text)
+
+
+def stamped(design, text, colour, out, scale=2):
+    """A plate with a number on it, in the characters the mod stamps on them (80 by 152 each, a row a colour)."""
+    letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-"
+    glyphs = Image.open("assets/cards/glyphs.png").convert("RGBA")
+    plate = Image.open("assets/cards/plates/%s.png" % design).convert("RGBA")
+    plate = plate.resize((plate.width * scale, plate.height * scale), Image.LANCZOS)
+    height = round(plate.height * 0.42)
+    width, step = round(height * 80 / 152), round(height * 80 / 152 * 1.06)
+    x, y = (plate.width - step * len(text)) // 2, round(plate.height * 0.335)
+    for letter in text:
+        i = letters.index(letter)
+        glyph = glyphs.crop((i * 80, colour * 152, i * 80 + 80, colour * 152 + 152)).resize((width, height), Image.LANCZOS)
+        plate.alpha_composite(glyph, (x, y))
+        x += step
+    plate.save(OUT / out, quality=90)
+
+
+stamped("LeonidaClassicWhite", "VCPDFR", 1, "plate-vcpdfr.webp")
+
+# Every plate, small, for the wall on the front page.
+WALL = OUT / "wall"
+WALL.mkdir(exist_ok=True)
+for path in sorted(Path("assets/cards/plates").glob("*.png")):
+    if path.stem != "Unknown":
+        Image.open(path).convert("RGBA").resize((320, 160), Image.LANCZOS).save(WALL / (path.stem + ".webp"), quality=80)
