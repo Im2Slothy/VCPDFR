@@ -1,5 +1,5 @@
 // The rules of the neighbourhood (no game calls, so they can be tested on their own): who remembers you, where the
-// trouble builds up, which scenes are worth going back to, and how it's all written to mods\lpdfr\town.txt.
+// trouble builds up, which scenes are worth going back to, and how it's all written to mods\vcpdfr\town.txt.
 #pragma once
 
 #include <algorithm>

@@ -5,7 +5,7 @@
 //  - Rolling backup: now and then another car slows by your traffic stop. Thumbs up and they carry on.
 //  - Flag-downs: somebody waves you over, comes to your window, or flashes their headlights behind you.
 //  - Accidents that really happen, the 911 calls from people who saw it, and dispatch passing it on.
-// lpdfr.ini: smart_traffic, police_presence, flagdowns, accidents (1/0), rolling_backup_chance (30, percent),
+// vcpdfr.ini: smart_traffic, police_presence, flagdowns, accidents (1/0), rolling_backup_chance (30, percent),
 // flagdown_minutes (6), accident_minutes (12).
 #include "police.h"
 #include "fleet.h"

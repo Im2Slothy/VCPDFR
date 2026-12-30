@@ -15,8 +15,8 @@
 
 namespace wash
 {
-bool enabled = true; // lpdfr.ini light_wash
-bool nearby = true;  // lpdfr.ini light_wash_units: the units around you too
+bool enabled = true; // vcpdfr.ini light_wash
+bool nearby = true;  // vcpdfr.ini light_wash_units: the units around you too
 
 namespace
 {

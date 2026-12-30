@@ -116,7 +116,7 @@ Vector3 pos(const Entity& e)
 
 // Headings: the game takes and gives radians in this build (0 north, turning anticlockwise; a value past 2 pi is
 // ignored), as the natives audit found and the radio confirmed (every "heading ..." it ever said was "north").
-// LPDFR works in degrees (0 north, 90 west): converted here, at the game. A value past 2 pi from the game (a build
+// VCPDFR works in degrees (0 north, 90 west): converted here, at the game. A value past 2 pi from the game (a build
 // in degrees) switches the conversion off.
 bool g_headingDegrees = false;
 
@@ -242,7 +242,7 @@ void* g_mainFiber = nullptr;
 double g_waited = 0;
 
 // Around ViceHook's own spawn calls, which wait a few frames for the game: on the main script that wait is counted as
-// one (it isn't work of LPDFR's).
+// one (it isn't work of VCPDFR's).
 struct Waiting
 {
   double from = core::now();
@@ -446,7 +446,7 @@ bool storyPed(const Ped& p)
     return false;
   if (storyModel(model(p)))
     return true;
-  // A mission entity of another script (a story mission's people, the companion): not LPDFR's to use. LPDFR's own
+  // A mission entity of another script (a story mission's people, the companion): not VCPDFR's to use. VCPDFR's own
   // (and another mod's) are mission entities too, but of their script: only another script's count.
   constexpr uint64_t kIsMission = 0xB24B442EEC7E6F09ull, kOurs = 0x341ECCCD9DD4E67Full;
   return has(kIsMission) && has(kOurs) && ENTITY::IS_ENTITY_A_MISSION_ENTITY(p) &&

@@ -1,9 +1,9 @@
-// Player count: "how many people are playing LPDFR right now", for the website, the README and the menu. While you
+// Player count: "how many people are playing VCPDFR right now", for the website, the README and the menu. While you
 // play, a thread of its own sends the counter (server/count.py) a random number every couple of minutes and gets the
 // count back. The number is made up when the game starts and never saved; nothing else is sent. A game not heard from
 // for five minutes stops counting, so closing the game needs no goodbye.
 //
-// lpdfr.ini: player_count=0 turns it off, player_count_server= is for running a counter of your own.
+// vcpdfr.ini: player_count=0 turns it off, player_count_server= is for running a counter of your own.
 #include "police.h"
 
 #include <windows.h>
@@ -18,13 +18,13 @@ namespace playing
 {
 namespace
 {
-const char* kServer = "https://lpdfr.warn.wtf";
-const char* kNumber = "LPDFR_PLAYING"; // this game's number, in the process's environment: it outlives a reload
-const ULONGLONG kAway = 120 * 1000;    // LPDFR not running for this long (`lpdfr off`, minimised): not playing
+const char* kServer = ""; // none yet: nothing is sent until there is one
+const char* kNumber = "VCPDFR_PLAYING"; // this game's number, in the process's environment: it outlives a reload
+const ULONGLONG kAway = 120 * 1000;    // VCPDFR not running for this long (`vcpdfr off`, minimised): not playing
 
 std::string g_server;
 std::atomic<int> g_count{0};
-std::atomic<ULONGLONG> g_seen{0}; // when the game last ran LPDFR
+std::atomic<ULONGLONG> g_seen{0}; // when the game last ran VCPDFR
 std::atomic<bool> g_quit{false};
 HANDLE g_thread = nullptr;
 
@@ -64,7 +64,7 @@ bool ping(const std::string& game, std::string* out)
   while (!path.empty() && path.back() == L'/')
     path.pop_back();
   path += L"/ping";
-  HINTERNET s = WinHttpOpen(L"LPDFR", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME,
+  HINTERNET s = WinHttpOpen(L"VCPDFR", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME,
                             WINHTTP_NO_PROXY_BYPASS, 0);
   if (!s)
     return false;
@@ -115,7 +115,7 @@ void worker()
       wait = std::clamp(field(answer, "next"), 30, 3600);
       missed = 0;
       if (!told)
-        core::log("players: %d playing right now (player_count=0 in lpdfr.ini leaves you out)", g_count.load());
+        core::log("players: %d playing right now (player_count=0 in vcpdfr.ini leaves you out)", g_count.load());
       told = true;
     }
     else
@@ -142,7 +142,11 @@ void tick()
   ini.load(core::iniPath());
   if (ini.geti("player_count", 1) == 0)
     return;
-  g_server = ini.get("player_count_server", kServer);
+  g_server = ini.get("player_count_server", "");
+  if (g_server.empty())
+    g_server = kServer;
+  if (g_server.empty())
+    return;
   HMODULE self = nullptr;
   if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, reinterpret_cast<LPCWSTR>(&playing::tick), &self))
     return;

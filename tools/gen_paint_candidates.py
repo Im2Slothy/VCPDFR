@@ -1,5 +1,5 @@
 """Builds src/paint_candidates.inc: every numbered paint part ("Paint N") each police model can wear, across all its
-kits, from Kerosene's data/vehicle_parts.txt and data/vehicle_model_parts.txt (ACDevkit/Kerosene, MIT). LPDFR asks the
+kits, from Kerosene's data/vehicle_parts.txt and data/vehicle_model_parts.txt (ACDevkit/Kerosene, MIT). VCPDFR asks the
 game for each one's colour (_GET_PURCHASABLE_PAINT_RGB) to find the closest to an agency's colours.
 
     python -I tools/gen_paint_candidates.py <kerosene data dir> > src/paint_candidates.inc

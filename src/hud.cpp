@@ -1,4 +1,4 @@
-// LPDFR's on-screen pieces outside the menu: the Exon status stamp, radio transmissions on a handheld-radio
+// VCPDFR's on-screen pieces outside the menu: the Exon status stamp, radio transmissions on a handheld-radio
 // card, conversations as subtitles, notification cards and the Leonida driver license a person hands you.
 // Everything slides and fades in and out, and text types itself out as it's said.
 #include "hud.h"
@@ -841,7 +841,7 @@ void notify(const std::string& s)
   g_notes.push_back({s, core::now()});
 }
 
-// LPDFR's notifications go to its own cards from the start.
+// VCPDFR's notifications go to its own cards from the start.
 struct RegisterSink
 {
   RegisterSink() { core::setNotifySink(&notify); }

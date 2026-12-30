@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Makes the release zip, build/LPDFR-<version>.zip:
+# Makes the release zip, build/VCPDFR-<version>.zip:
 #   install.bat, install.ps1     the installer (tools/installer)
-#   mods/LPDFR.asi
-#   mods/lpdfr/lang/             the translations in lang/, when there are any
+#   mods/VCPDFR.asi
+#   mods/vcpdfr/lang/             the translations in lang/, when there are any
 #   ViceHook/                    the official ViceHook.dll of the pinned release, unchanged, with its LICENSE and
 #                                NOTICE.md (ViceHook's docs/SHIPPING.md); checked against the release's SHA-256
 #   sdk/                         lpdfr.h, lpdfr.hpp and the examples, docs/SDK.md
@@ -28,11 +28,11 @@ echo "$VH_DLL_SHA *$CACHE/bin/ViceHook.dll" | sha256sum -c -
 
 rm -rf "$OUT"
 mkdir -p "$OUT/mods" "$OUT/ViceHook" "$OUT/sdk/lpdfr" "$OUT/licenses"
-cp build/LPDFR.asi "$OUT/mods/"
+cp build/VCPDFR.asi "$OUT/mods/"
 for tr in lang/*.tsv; do
   case "$tr" in */template.tsv|"lang/*.tsv") continue ;; esac
-  mkdir -p "$OUT/mods/lpdfr/lang"
-  cp "$tr" "$OUT/mods/lpdfr/lang/"
+  mkdir -p "$OUT/mods/vcpdfr/lang"
+  cp "$tr" "$OUT/mods/vcpdfr/lang/"
 done
 cp "$CACHE/bin/ViceHook.dll" "$CACHE/LICENSE" "$CACHE/NOTICE.md" "$OUT/ViceHook/"
 cp tools/installer/install.ps1 tools/installer/install.bat "$OUT/"
@@ -44,7 +44,7 @@ for ex in sdk/lpdfr/examples/*/; do
   mkdir -p "$OUT/sdk/lpdfr/examples/$name"
   find "$ex" -maxdepth 1 -type f -exec cp {} "$OUT/sdk/lpdfr/examples/$name/" \;
 done
-# The Bodycam plugin, built, ready to drop into mods\lpdfr\plugins.
+# The Bodycam plugin, built, ready to drop into mods\vcpdfr\plugins.
 bash sdk/lpdfr/examples/bodycam/build.sh >/dev/null
 mkdir -p "$OUT/plugins"
 cp sdk/lpdfr/examples/bodycam/build/Bodycam.dll "$OUT/plugins/"
@@ -52,7 +52,7 @@ cp sdk/lpdfr/examples/bodycam/build/Bodycam.dll "$OUT/plugins/"
 mkdir -p "$OUT/sdk/vicehook"
 cp -r sdk/vicehook/inc sdk/vicehook/ViceHook.def sdk/vicehook/LICENSE sdk/vicehook/NOTICE.md "$OUT/sdk/vicehook/"
 
-ZIP="build/LPDFR-$VERSION.zip"
+ZIP="build/VCPDFR-$VERSION.zip"
 rm -f "$ZIP"
 # Python's zipfile: forward slashes in the paths (Windows PowerShell's Compress-Archive writes backslashes, which some
 # unzip tools take as part of the file name).

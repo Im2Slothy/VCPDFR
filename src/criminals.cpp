@@ -1,6 +1,6 @@
-// Persistent criminals and BOLOs. Everyone you arrest, cite or lose is kept in mods\lpdfr\criminals.txt. Sentences run
+// Persistent criminals and BOLOs. Everyone you arrest, cite or lose is kept in mods\vcpdfr\criminals.txt. Sentences run
 // in real time; once out (or while still wanted) they can turn up again, on foot, looking the same. You recognise them,
-// they remember you, and a wanted one may bolt. lpdfr.ini: criminals=0 turns reappearances off, criminal_minutes=N how
+// they remember you, and a wanted one may bolt. vcpdfr.ini: criminals=0 turns reappearances off, criminal_minutes=N how
 // often one may turn up (default 8), bolo_delay_minutes=N the soonest a suspect who got away is seen again (15).
 // A BOLO says what they look like (pedlook.cpp), and the map has a circle to look for them in (searcharea.h), not a mark
 // on the person: search_areas=0 for the mark where they were reported.

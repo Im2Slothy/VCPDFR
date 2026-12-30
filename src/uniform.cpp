@@ -108,7 +108,7 @@ bool put(int index)
     return false;
   if (wear(kOptions[index].model, false))
     return true;
-  core::notify("Could not change into this uniform (see lpdfr.log).");
+  core::notify("Could not change into this uniform (see vcpdfr.log).");
   return false;
 }
 
@@ -366,7 +366,7 @@ void takeOff()
   {
     core::log("uniform: the game did not hand your character back");
     game::hide(g_original, true);
-    core::notify("Could not change back (see lpdfr.log).");
+    core::notify("Could not change back (see vcpdfr.log).");
     return;
   }
   Ped officer = g_officer;

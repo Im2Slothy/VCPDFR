@@ -517,7 +517,7 @@ bool occupied(Vector3 at, float r, const Vehicle& self)
 // couldn't steer round what was in front of it drove into it. A unit responding Code 3 now brakes for what it can't
 // get round and overtakes what it can (the oncoming lane too), and doesn't wait at lights. Code 2 drives as traffic
 // does (lights and all) but steers round what stands in its lane.
-// lpdfr.ini backup_style_code3 / backup_style_code2 (hex) change them; backup_chase_manners = 0 leaves the chase
+// vcpdfr.ini backup_style_code3 / backup_style_code2 (hex) change them; backup_chase_manners = 0 leaves the chase
 // task as the game has it.
 int g_style3 = 0x4018023F, g_style2 = 0x001040BF;
 bool g_chaseManners = true, g_holdBuilt = false, g_settingsRead = false;
@@ -532,7 +532,7 @@ bool g_dynamic = true;
 bool g_trouble = false, g_hot = false;
 double g_coolSince = 0, g_nextCrowdWord = 0;
 void readSettings();
-// EMS (lpdfr.ini): ems_animations (medics kneel by a patient who is down), ems_bag (a medical bag carried from the
+// EMS (vcpdfr.ini): ems_animations (medics kneel by a patient who is down), ems_bag (a medical bag carried from the
 // ambulance and set down by the patient), ems_transport (the seriously hurt walk to the ambulance with a medic and are
 // driven to hospital), ems_brief (a medic comes over and tells you what they did before they go), ems_line_up (at a
 // traffic stop or with your car parked along the road, the ambulance pulls up in line behind it as backup does),
@@ -892,7 +892,7 @@ bool moveBehind(const Unit& u, const Vehicle& anchor, float back)
 
 // The chase task's manners: it stays 12 m behind them (25 m left it dropping back at every bend), and it doesn't ram
 // or spin the suspect out. The flags are GTA V's numbers for the chase task (8 can't ram, 16 can't spin out); this build's
-// own table hasn't been read, so they're a best reading: backup_chase_manners = 0 in lpdfr.ini leaves them out.
+// own table hasn't been read, so they're a best reading: backup_chase_manners = 0 in vcpdfr.ini leaves them out.
 void chaseManners(const Ped& driver)
 {
   readSettings();
@@ -1245,7 +1245,7 @@ bool keepUp(Unit& u, const Ped& runner, double now)
 // am_medical.rpf) is made with the ambulance, out of sight, and stowed in it (fixed to it, inside the body). On
 // scene a medic carries it (fixed beside their hand: this build's hand bone isn't known, so it doesn't swing with
 // the arm), sets it down by the patient (let go, it drops the last half metre) and picks it up again before they go.
-// Made on the builder fiber (the game takes a few frames to make a prop). lpdfr.ini ems_bag = 0: no bag.
+// Made on the builder fiber (the game takes a few frames to make a prop). vcpdfr.ini ems_bag = 0: no bag.
 void makeBag(Unit& u)
 {
   const uint64_t key = game::modelKey("prop_am_com_bag_firstaid_01a");
@@ -1373,7 +1373,7 @@ void build(const Plan& p)
   game::keep(u.car);
   if (p.type == Type::Air)
     airlight::fit(u.car);
-  // lpdfr.ini backup_hold_until_built = 1: hidden and still where it was made until every part is on, as your patrol
+  // vcpdfr.ini backup_hold_until_built = 1: hidden and still where it was made until every part is on, as your patrol
   // car is. Off unless asked for: the whole-car preset has nearly every part on in the frame the car is made (128 of
   // 130 in the log, the last two a second or two later), the car is 70 m+ away and out of sight, and a car held in
   // a traffic lane without collision for three seconds can have traffic inside it when it's let go.
@@ -1572,7 +1572,7 @@ bool spawn(Type t, bool forPursuit)
 }
 
 // ---- The game's own police cars ----
-// A police car of the game that is near already joins when you call for a unit: its officers and car are LPDFR's until
+// A police car of the game that is near already joins when you call for a unit: its officers and car are VCPDFR's until
 // the job is over, then they go back to patrol. Which one, and when one is made instead: recruit.h.
 std::vector<Vehicle> g_passed;    // police cars seen lately (the game's list only reaches about 60 m: they drive on)
 std::vector<Vehicle> g_lentLocal; // of these, the ones lent for transport
@@ -2652,7 +2652,7 @@ void busyOnScene(Unit& u, Member& m, double now, float d)
                      kPhone1 = 0x924F0761u, kPhone2 = 0x8EC5546Eu, kPhonePhoto = 0xF7356024u, kCamera = 0x7A36875Au,
                      kArms = 0x03F4C5C7u;
   // Only scenarios whose names say what they are (no unnamed "kneel"/"squat" ones: some are gym moves). Any that
-  // still looks silly can be listed in lpdfr.ini backup_idle_skip=HASH,HASH (the log names each one played).
+  // still looks silly can be listed in vcpdfr.ini backup_idle_skip=HASH,HASH (the log names each one played).
   static std::vector<uint32_t> s_skip;
   static bool s_loaded = false, s_scenarios = false;
   if (!s_loaded)
@@ -5739,7 +5739,7 @@ void tick(double now)
 void clear()
 {
   // The end of the shift: whoever is still with you drives off as released units do (the tick goes on off duty) and is
-  // gone once out of your sight. Otherwise (you died, LPDFR stops) they go now; in your view they are only let go.
+  // gone once out of your sight. Otherwise (you died, VCPDFR stops) they go now; in your view they are only let go.
   const bool endOfShift = g_tickedOnDuty && !duty::on();
   g_tickedOnDuty = false;
   if (endOfShift)

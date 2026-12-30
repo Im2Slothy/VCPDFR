@@ -74,7 +74,7 @@ std::vector<Lost> g_lost; // escaped suspects, remembered for a minute so the ca
 std::string g_reason;
 double g_startedAt = 0;
 bool g_active = false;
-bool g_airSearch = true; // pursuit_air_search in lpdfr.ini
+bool g_airSearch = true; // pursuit_air_search in vcpdfr.ini
 
 constexpr float kVisual = chaseroute::kVisual; // closer than this you see the suspect: the blip follows them
 constexpr float kLoseRange = 480.f; // farther than this for kLoseTime and they got away
@@ -85,7 +85,7 @@ int g_airBlip = 0;
 Vector3 g_airAt{};
 bool g_airRoute = false; // the waypoint is its
 
-// The route to a suspect only a unit sees (pursuit_route in lpdfr.ini), and how many chases have set one.
+// The route to a suspect only a unit sees (pursuit_route in vcpdfr.ini), and how many chases have set one.
 chaseroute::Route g_route;
 bool g_routeOn = true;
 int g_routes = 0;
@@ -423,9 +423,9 @@ void start(const Ped& suspect, const char* reason, bool autoUnits)
   game::keep(suspect);
   game::ignoreWorld(suspect, true);
   // This build's numbers (VISE's 1.0.2.1 tables): combat 65 flee whilst in a vehicle, 75 leave vehicles (off: they
-  // stay in it until LPDFR bails them out); config 69 no panic in a vehicle, 801 no surrender of the game's own (the
+  // stay in it until VCPDFR bails them out); config 69 no panic in a vehicle, 801 no surrender of the game's own (the
   // chase decides when they give up).
-  // Off unless lpdfr.ini has suspect_flags=1: the first chase with them on crashed the game (config flag 801 is
+  // Off unless vcpdfr.ini has suspect_flags=1: the first chase with them on crashed the game (config flag 801 is
   // likely past the end of this build's flag table).
   static int s_flags = -1;
   if (s_flags < 0)
@@ -477,7 +477,7 @@ void start(const Ped& suspect, const char* reason, bool autoUnits)
                        radio::headingWord(game::heading(r.onFoot ? Entity(suspect) : Entity(r.vehicle))),
                        radio::district(at).c_str()));
   // A new pursuit: Code 3 units are sent at once (after dispatch's broadcast). pursuit_auto_backup = 0 in
-  // lpdfr.ini leaves it to you.
+  // vcpdfr.ini leaves it to you.
   if (fresh)
   {
     core::Ini ini;

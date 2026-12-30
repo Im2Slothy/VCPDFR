@@ -8,10 +8,10 @@
 //   3. SET_MOUNTED_WEAPON_TARGET(pilot, person, vehicle, place), one of the three, again and again: only a pilot with the
 //      chase in hand takes it, and every new chase task forgets it
 // and 0xA7EA74E43F9AD851(helicopter, seat, Searchlight, place, on, at once, false) turns the lamp to a place by itself.
-// LPDFR does the same, looks where the lamp really points (the turn of its bone), and turns it by that last call when the
+// VCPDFR does the same, looks where the lamp really points (the turn of its bone), and turns it by that last call when the
 // pilot doesn't.
 //
-// lpdfr.ini: air_one_light = 1 (0: no light).
+// vcpdfr.ini: air_one_light = 1 (0: no light).
 #include "airlight.h"
 
 #include "core.h"
@@ -55,7 +55,7 @@ struct State
   lamprules::Point point = lamprules::Point::Nothing;
   lamprules::Follow follow;
   double lookAt = 0, saidAt = 0;
-  bool turned = false;  // LPDFR turns it, not the pilot
+  bool turned = false;  // VCPDFR turns it, not the pilot
   int says = 0;
 };
 State g;
@@ -167,7 +167,7 @@ void check(Vector3 at, double now)
   if (bone < 0)
   {
     if (!g.saidNone)
-      core::log("air light: the lamp's bone can't be found: LPDFR turns it as well as the pilot");
+      core::log("air light: the lamp's bone can't be found: VCPDFR turns it as well as the pilot");
     g.saidNone = g.turned = true;
     return;
   }
@@ -179,7 +179,7 @@ void check(Vector3 at, double now)
   if (!g.follow.follows() && !g.turned)
   {
     g.turned = true;
-    core::log("air light: the lamp doesn't follow them (%.0f degrees off, turn %.0f %.0f %.0f): LPDFR turns it",
+    core::log("air light: the lamp doesn't follow them (%.0f degrees off, turn %.0f %.0f %.0f): VCPDFR turns it",
               g.follow.off[g.follow.best()], rot.x, rot.y, rot.z);
     g.follow = lamprules::Follow{};
     g.saidAt = now;
@@ -189,7 +189,7 @@ void check(Vector3 at, double now)
     ++g.says;
     g.saidAt = now;
     core::log("air light: %.0f degrees off them (its %s, %s), lamp %.0f m from them, bone %d", g.follow.off[g.follow.best()],
-              kAxisNames[g.follow.best()], g.turned ? "turned by LPDFR" : "by the pilot", game::dist(from, at), bone);
+              kAxisNames[g.follow.best()], g.turned ? "turned by VCPDFR" : "by the pilot", game::dist(from, at), bone);
   }
 }
 

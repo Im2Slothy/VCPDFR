@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Writes src/carlooks.inc: what the game calls each car, and the plain word for the colour of each body paint, so LPDFR can
+# Writes src/carlooks.inc: what the game calls each car, and the plain word for the colour of each body paint, so VCPDFR can
 # say "White Buffalo" (carlook.cpp). Both from the game's own data (build 1.0.2.1), read with vicerpf 0.16:
 #
 #   vicerpf catalog export <game> -o <dir>                       vehicle.json: each model's key and name

@@ -31,7 +31,7 @@ std::string ref(const Entity& e);
 // Waits MS milliseconds (0: one frame). On the main script the HUD goes on being drawn and an open menu keeps the
 // keys, frame by frame; on another fiber it is a plain wait.
 void waitFrame(int ms = 0);
-// Milliseconds the main script has spent in waitFrame so far: the game runs on meanwhile, so it isn't LPDFR's work.
+// Milliseconds the main script has spent in waitFrame so far: the game runs on meanwhile, so it isn't VCPDFR's work.
 double waited();
 // What waitFrame runs each frame; called once from the main script's own fiber.
 void setFrameHook(void (*hook)());
@@ -57,7 +57,7 @@ bool takeControl(const Ped& p);
 
 void keep(const Entity& e);
 void release(const Entity& e);
-// Somebody keeps it already: LPDFR, the story or another mod. (TRUE too where the game can't say.)
+// Somebody keeps it already: VCPDFR, the story or another mod. (TRUE too where the game can't say.)
 bool kept(const Entity& e);
 
 bool isHuman(const Ped& p);
@@ -210,7 +210,7 @@ double deadFor(const Ped& p);
 // Brings a dead or downed ped back on their feet, full health. False if the game wouldn't.
 bool reviveOnFeet(const Ped& p);
 // A dead person made to lie as an animation has them (the coroner's gurney): a body only follows the ragdoll, so to the
-// game they're alive meanwhile, asleep to everything and unhurtable. To all of LPDFR they are dead all along. FALSE: the
+// game they're alive meanwhile, asleep to everything and unhurtable. To all of VCPDFR they are dead all along. FALSE: the
 // game wouldn't do it (yet). layDown: a body again.
 bool layOut(const Ped& p);
 bool laidOut(const Ped& p);
@@ -258,7 +258,7 @@ bool screenPos(Vector3 at, float* x, float* y);
 bool inSight(const Entity& e);
 // Applies one of the model's own presets (a police preset fits the light bar, sirens and livery).
 bool applyPreset(const Vehicle& v, uint32_t preset);
-// A preset of LPDFR's own: the game makes one from a police spec (the model's kit) and a whole part list, and gives
+// A preset of VCPDFR's own: the game makes one from a police spec (the model's kit) and a whole part list, and gives
 // back its number, which applyPreset takes like a preset's hash. 0: the game wouldn't. freePreset gives the game its
 // place back once it has been applied (the game keeps only a few).
 uint32_t makePreset(uint32_t spec, const std::vector<uint32_t>& parts);

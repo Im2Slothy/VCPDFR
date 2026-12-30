@@ -6,9 +6,9 @@
 // siren, and a keyboard key (lightbar_off_key, O) switches everything off from any stage. Pushing the left
 // stick up while driving no longer blips the siren (lightbar_stick_blip = 1 brings the blip back).
 //
-// Ported to C++ for LPDFR from Lightbar by keiranross, https://github.com/keiranross/lightbar
-// (a Luau script for VISE), licensed GPL-3.0 like LPDFR. Changes: settings are read from lpdfr.ini, the
-// off key is read through LPDFR's keyboard helpers and ignored while an LPDFR menu is open, and LPDFR's
+// Ported to C++ for VCPDFR from Lightbar by keiranross, https://github.com/keiranross/lightbar
+// (a Luau script for VISE), licensed GPL-3.0 like VCPDFR. Changes: settings are read from vcpdfr.ini, the
+// off key is read through VCPDFR's keyboard helpers and ignored while an VCPDFR menu is open, and VCPDFR's
 // own "keep the light bar on when you get out" leaves the mute to this module.
 //
 // How it works (game build 1.0.2.1, from Lightbar's notes): a tap of the siren button runs the game's
@@ -56,7 +56,7 @@ const char* const kNames[] = {"off", "lights only", "lights and siren"};
 struct Settings
 {
   bool enabled = true, stickBlip = false, lightsOnly = true, policeOnly = false;
-  bool headlightFix = true; // lpdfr.ini headlight_fix
+  bool headlightFix = true; // vcpdfr.ini headlight_fix
   double quickOff = 0.4;
   int offKey = 'O';
 };
@@ -108,7 +108,7 @@ int keyCode(std::string s)
 void mute(const Vehicle& v, bool muted);
 void giveSirenBack(const Vehicle& v);
 
-// The stages are on: by lpdfr.ini, or because a plugin sounds the siren and goes by them.
+// The stages are on: by vcpdfr.ini, or because a plugin sounds the siren and goes by them.
 bool staged()
 {
   return g_set.lightsOnly || g_sirenTaken;
@@ -151,7 +151,7 @@ bool isEmergency(const Vehicle& v)
       return k.emergency;
   if (g_known.size() >= 64)
     g_known.clear();
-  // The game's police flag, or a police car LPDFR built (built on the model's own kit, the game calls it a plain SUV).
+  // The game's police flag, or a police car VCPDFR built (built on the model's own kit, the game calls it a plain SUV).
   bool e = (game::has(kLawVehicle) && yes(vh::invoke<uint64_t>(kLawVehicle, v))) || fleet::madeHere(v);
   if (!e && !g_set.policeOnly && game::has(kVehicleClass))
     e = int(vh::invoke<uint64_t>(kVehicleClass, v) & 0xFFFFFFFF) == kEmergencyClass;
@@ -282,11 +282,11 @@ bool ready()
   return ok == 1;
 }
 
-// ---- Headlights of a car LPDFR built ----
+// ---- Headlights of a car VCPDFR built ----
 // The headlight button (INPUT_VEH_HEADLIGHT: a tap of B on a pad, holding it ducks) switches a car's lights. On a car
-// LPDFR built, one line goes to the log when you get in (the light switch and the flags behind the lamps with their
+// VCPDFR built, one line goes to the log when you get in (the light switch and the flags behind the lamps with their
 // locks; when the low beams aren't among the flags they are registered again, and a second line says so with what
-// the car's light slots hold), one after each tap (what it changed) and one when the lights change by themselves. A tap the game answers with no change at all is answered here (lpdfr.ini headlight_fix = 0 leaves
+// the car's light slots hold), one after each tap (what it changed) and one when the lights change by themselves. A tap the game answers with no change at all is answered here (vcpdfr.ini headlight_fix = 0 leaves
 // it to the game): the lights go on, or off when they were lit, through the game's own switch (elights.cpp has how
 // the switch works).
 constexpr uint64_t kJustPressed = 0xE224B6D0A7FBE8EFull; // IS_CONTROL_JUST_PRESSED
@@ -367,7 +367,7 @@ void watchHeadlights(double now)
     return;
   if (ui::menuUp() || input::typing() || input::contextHeld())
   {
-    // An LPDFR menu, or LT held for its commands: the button is LPDFR's then, not the game's.
+    // An VCPDFR menu, or LT held for its commands: the button is VCPDFR's then, not the game's.
     h.downAt = h.upAt = -1;
     return;
   }
@@ -408,7 +408,7 @@ void watchHeadlights(double now)
       int unlocked = 0;
       if (elights::setHeadlights(v, !lit, &unlocked))
       {
-        did = core::fmt("; LPDFR switched them %s (headlight_fix%s), now: ", lit ? "off" : "on",
+        did = core::fmt("; VCPDFR switched them %s (headlight_fix%s), now: ", lit ? "off" : "on",
                         unlocked ? core::fmt(", %d lock(s) taken off", unlocked).c_str() : "");
         after = elights::headlights(v, &text);
       }
@@ -552,7 +552,7 @@ void reload()
   g_loaded = false;
 }
 
-// LPDFR stops: the car you drive gets its siren back. (With lights only on it stays muted: the siren would start by
+// VCPDFR stops: the car you drive gets its siren back. (With lights only on it stays muted: the siren would start by
 // itself.)
 void clear()
 {

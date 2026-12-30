@@ -1,5 +1,5 @@
 @echo off
-rem LPDFR - builds build\LPDFR.asi with Visual Studio 2022 (or its Build Tools, C++ workload).
+rem VCPDFR - builds build\VCPDFR.asi with Visual Studio 2022 (or its Build Tools, C++ workload).
 setlocal EnableExtensions
 cd /d "%~dp0"
 echo %CMDCMDLINE% | findstr /I /C:"/c " >nul && set "PAUSE_AT_END=1"
@@ -32,12 +32,12 @@ call "%VCVARS%" >nul 2>&1
 lib /nologo /machine:x64 /def:"%SDK%\ViceHook.def" /out:build\ViceHook.lib >nul
 if errorlevel 1 goto fail
 
-echo Building LPDFR.asi...
-cl /nologo /std:c++17 /O2 /EHsc /MT /LD /utf-8 /W3 /D_CRT_SECURE_NO_WARNINGS /I"%SDK%\inc" /Isrc /Fobuild\ src\*.cpp /link /LIBPATH:build ViceHook.lib user32.lib winmm.lib ole32.lib winhttp.lib shell32.lib gdi32.lib /OUT:build\LPDFR.asi
+echo Building VCPDFR.asi...
+cl /nologo /std:c++17 /O2 /EHsc /MT /LD /utf-8 /W3 /D_CRT_SECURE_NO_WARNINGS /I"%SDK%\inc" /Isrc /Fobuild\ src\*.cpp /link /LIBPATH:build ViceHook.lib user32.lib winmm.lib ole32.lib winhttp.lib shell32.lib gdi32.lib /OUT:build\VCPDFR.asi
 if errorlevel 1 goto fail
 
 echo.
-echo Built build\LPDFR.asi
+echo Built build\VCPDFR.asi
 echo Copy it into the mods folder of your GTA VI port, next to ViceHook.dll.
 goto done
 

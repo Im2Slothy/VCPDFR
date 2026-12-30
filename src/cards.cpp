@@ -76,7 +76,7 @@ int art(const std::string& name)
     return it->second;
   const int id = createTexture((folder() + name + ".png").c_str());
   if (id < 0)
-    core::log("cards: no picture %s.png in mods\\lpdfr\\cards", name.c_str());
+    core::log("cards: no picture %s.png in mods\\vcpdfr\\cards", name.c_str());
   return s_ids[name] = id;
 }
 

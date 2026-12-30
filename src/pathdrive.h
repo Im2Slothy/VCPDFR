@@ -26,7 +26,7 @@ struct Body
   float speed;
   float half;
   bool person;
-  bool ours; // LPDFR's or yours: never passed, only followed
+  bool ours; // VCPDFR's or yours: never passed, only followed
 };
 struct Car
 {
@@ -57,7 +57,7 @@ struct Order
   float speed = 0.f;
   float left = 0.f;           // metres to where it stops
   const char* why = "";       // what sets its speed
-  bool behindOurs = false;    // standing behind one of LPDFR's cars (the end of the line)
+  bool behindOurs = false;    // standing behind one of VCPDFR's cars (the end of the line)
 };
 
 inline float hyp(float x, float y) { return std::sqrt(x * x + y * y); }

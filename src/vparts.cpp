@@ -209,7 +209,7 @@ uint64_t defFor(uint32_t hash)
 std::vector<uint32_t> g_notInCatalog;
 
 // The catalog's mod items by hash, built a slice a frame, by the clock: 12,000 entries a frame took up to 66 ms. It is
-// built soon after LPDFR starts, a little a frame, so it's there before you go on duty; when a car is waiting for it
+// built soon after VCPDFR starts, a little a frame, so it's there before you go on duty; when a car is waiting for it
 // (or you're on duty) the slices are bigger.
 std::unordered_map<uint32_t, uint64_t> g_index;
 uint32_t g_indexAt = 0;

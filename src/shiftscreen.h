@@ -4,7 +4,7 @@
 
 namespace shiftscreen
 {
-bool usable();         // on in lpdfr.ini, and this game build has a camera for it
+bool usable();         // on in vcpdfr.ini, and this game build has a camera for it
 void open();           // from the police menu, or from the sergeant
 bool up();             // open, or on the way from it into the shift
 void tick(double now); // before ui::tick, which works its page

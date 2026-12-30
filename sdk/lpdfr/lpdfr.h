@@ -354,7 +354,9 @@ typedef void (*LpdfrPluginAboutFn)(LpdfrPluginInfo* out);
 /* The table, or NULL while LPDFR isn't loaded (or is older than the version asked for). Cheap: call it whenever. */
 static inline const LpdfrApi* lpdfrApi(void)
 {
-  HMODULE m = GetModuleHandleW(L"LPDFR.asi");
+  HMODULE m = GetModuleHandleW(L"VCPDFR.asi"); /* VCPDFR gives the same table */
+  if (!m)
+    m = GetModuleHandleW(L"LPDFR.asi");
   if (!m)
     return NULL;
   LpdfrGetApiFn get = (LpdfrGetApiFn)(void*)GetProcAddress(m, "LpdfrGetApi");

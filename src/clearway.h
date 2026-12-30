@@ -11,7 +11,7 @@
 
 namespace clearway
 {
-extern bool enabled; // lpdfr.ini backup_clear_traffic (Settings > World)
+extern bool enabled; // vcpdfr.ini backup_clear_traffic (Settings > World)
 void saveSettings();
 // Who asks: what is done is counted apart for each, so each one's line in the log says what was done for it.
 enum Who
@@ -29,7 +29,7 @@ void route(Vector3 from, Vector3 goal, const Vehicle& behind, bool scene);
 void routeFor(Who who, Vector3 from, Vector3 goal, bool scene, bool held);
 // The place a unit is about to stand in (the tow truck's, past the car it loads), asked every tick like a route: a
 // box at AT lying along HEADING (degrees), HALFLENGTH by HALFWIDTH. What stands in it goes, and here a parked car
-// with nobody in it too (the one place a car without a driver is taken; never yours, LPDFR's, a mission's or another
+// with nobody in it too (the one place a car without a driver is taken; never yours, VCPDFR's, a mission's or another
 // mod's, a police car or a wreck). In your view only traffic standing still, once the unit is NEAR; a parked car in
 // your view only with PARKEDINVIEW.
 void spot(Who who, Vector3 at, float heading, float halfLength, float halfWidth, bool unitNear, bool parkedInView,

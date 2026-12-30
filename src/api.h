@@ -1,5 +1,5 @@
 #pragma once
-// LPDFR's plugin API (api.cpp): the table sdk/lpdfr/lpdfr.h describes, the events on ViceHook's bus, plugins' rows
+// VCPDFR's plugin API (api.cpp): the table sdk/lpdfr/lpdfr.h describes, the events on ViceHook's bus, plugins' rows
 // in the police menu and their own callouts.
 
 #include "game.h"
@@ -9,9 +9,9 @@
 
 namespace api
 {
-// LPDFR's script calls this first thing: what runs on it may act at once, anything else is queued for it.
+// VCPDFR's script calls this first thing: what runs on it may act at once, anything else is queued for it.
 void bindScript();
-// Every frame on LPDFR's script: queued plugin requests, status and duty events, plugins that went away.
+// Every frame on VCPDFR's script: queued plugin requests, status and duty events, plugins that went away.
 void tick(double now);
 
 // An event on ViceHook's bus ("lpdfr.<name>", JSON), for plugins and Lua and JS mods.
@@ -23,10 +23,10 @@ bool parseEntity(const std::string& text, Entity* out);
 // Plugins' rows in the police menu (under "Plugins"; nothing when none is registered).
 void addRows(ui::Items& items);
 
-// The plugins in mods\lpdfr\plugins (loaded on the first tick): each with its status, for Settings > Plugins.
+// The plugins in mods\vcpdfr\plugins (loaded on the first tick): each with its status, for Settings > Plugins.
 void addPluginRows(ui::Items& items);
 int pluginCount();
-// Just before a reload unloads LPDFR: each plugin's unload, its scripts and events end.
+// Just before a reload unloads VCPDFR: each plugin's unload, its scripts and events end.
 void unloadPlugins();
 
 // Plugin callouts (callouts.cpp calls these with the index addScripted was given).

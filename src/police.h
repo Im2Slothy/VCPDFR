@@ -193,7 +193,7 @@ void clockOut();
 // ---- For the start-of-shift screen (shiftscreen.cpp) ----
 std::vector<std::string> agencyNames();          // every agency, in full
 std::string codeOf(const std::string& dept);     // its officers' model code
-std::string keyFor(const std::string& dept);     // its key for its cars, and in lpdfr.ini
+std::string keyFor(const std::string& dept);     // its key for its cars, and in vcpdfr.ini
 std::string startAgency();                       // your own department (career mode), else whoever polices here
 void chooseAgency(const std::string& dept);      // the one you're about to work for ("": none)
 std::string startStation(bool* own);             // where its shifts start, and whether that's its own
@@ -227,7 +227,7 @@ std::string jurisdictionKey();
 std::vector<std::pair<std::string, std::string>> departmentList();
 void setGender(int g);
 bool atStation();
-// Close enough to the nearest station to book suspects (booking_range in lpdfr.ini, default 80 m).
+// Close enough to the nearest station to book suspects (booking_range in vcpdfr.ini, default 80 m).
 bool canBook();
 // Where you book suspects at the nearest station that takes them (FALSE: none).
 bool bookingPoint(Vector3* at, std::string* name);
@@ -248,7 +248,7 @@ std::string undercoverChoice();
 bool lowProfile();
 // After the respawn: weapons again, the scene you left is cleared, dispatch says so.
 void onRespawned();
-// The game changed the character you play in the middle of a shift (not LPDFR): the scene is cleared, duty gear again.
+// The game changed the character you play in the middle of a shift (not VCPDFR): the scene is cleared, duty gear again.
 void onCharacterSwitched();
 int stationCount();
 void blipTest();
@@ -539,7 +539,7 @@ std::string hudLine();
 // The coroner's van collects someone EMS couldn't revive (coroner.cpp).
 namespace coroner
 {
-bool enabled(); // lpdfr.ini coroner
+bool enabled(); // vcpdfr.ini coroner
 void request(const Ped& body);
 void tick(double now);
 void clear();
@@ -590,7 +590,7 @@ bool setHeadlights(const Vehicle& v, bool on, int* unlocked = nullptr);
 // When the low beams aren't among the car's light flags, the lights of every part on the car are registered again
 // by the game's own routine. 1: the low beams are among the flags (now), 0: they aren't, -1: can't tell here.
 int registerLights(const Vehicle& v, std::string* text = nullptr);
-// A car LPDFR built: looked at a few times while its parts settle, its lights registered when they're missing.
+// A car VCPDFR built: looked at a few times while its parts settle, its lights registered when they're missing.
 void watch(const Vehicle& v);
 } // namespace elights
 
@@ -656,8 +656,8 @@ void reload();
 struct Sized; // panelsize.h
 namespace platereader
 {
-extern bool enabled; // lpdfr.ini plate_reader
-extern bool tags;    // lpdfr.ini plate_reader_tags: the plate over the car it has just read
+extern bool enabled; // vcpdfr.ini plate_reader
+extern bool tags;    // vcpdfr.ini plate_reader_tags: the plate over the car it has just read
 void saveSettings();
 void start(); // the radar comes on, and goes off
 void stop();
@@ -704,7 +704,7 @@ void reload();
 // Stop (or let go) all traffic within `radius` m of where you stand.
 void stopTraffic(bool on, float radius = 40.f);
 // "Shots fired, 10-99": dispatch is told and two Code 3 units are sent. After shots you're asked ("10-99?"), unless
-// lpdfr.ini shots_fired_backup = 2 (sent at once); it's also a voice command and a radio row.
+// vcpdfr.ini shots_fired_backup = 2 (sent at once); it's also a voice command and a radio row.
 void shotsFired();
 bool offering();                 // the "10-99?" prompt is up
 bool gunfight();                 // someone else has been firing in the last minute and a half
@@ -718,14 +718,14 @@ std::vector<Ped> attackers();
 std::vector<Ped> brawlers();
 bool brawling(const Ped& p);
 void calmed(const Ped& p); // grabbed: no longer one
-// You're in a fist fight, hands empty: LPDFR keeps off the buttons and shows no commands.
+// You're in a fist fight, hands empty: VCPDFR keeps off the buttons and shows no commands.
 bool fistfight();
 } // namespace scene
 
 // Light bar stages on the siren button: lights only, then siren, then off (lightbar.cpp, from Lightbar).
 namespace lightbar
 {
-// LPDFR stops: the siren of the car you drive is the game's again.
+// VCPDFR stops: the siren of the car you drive is the game's again.
 void clear();
 void tick(double now);
 // TRUE when the stages are on: the car's siren mute is this module's to set.
@@ -850,10 +850,10 @@ uint32_t giveTaser(const Ped& p);
 namespace weaponparts
 {
 // Fits the Tactical frame and the Brighthour Compact light on the K17 the ped carries. TRUE when both are on.
-// Waits (script thread). lpdfr.ini duty_weapon_light = 0 turns it off.
+// Waits (script thread). vcpdfr.ini duty_weapon_light = 0 turns it off.
 bool dutyLight(const Ped& p);
 // Turns the light on the K17 in your hands on while you aim and off when you stop (only if it put it on).
-// lpdfr.ini aim_light = 0 turns it off.
+// vcpdfr.ini aim_light = 0 turns it off.
 void aimTick(double now);
 void clear();
 }
@@ -1030,7 +1030,7 @@ void open();
 
 namespace update
 {
-// Asks GitHub once per game start whether a newer LPDFR is out (update.cpp); tells the player if so.
+// Asks GitHub once per game start whether a newer VCPDFR is out (update.cpp); tells the player if so.
 void tick(double now);
 // The newer release's tag ("v0.5.0"), or "" when up to date or not known (yet).
 std::string latest();
@@ -1041,7 +1041,7 @@ void shutdown(bool wait);
 
 namespace playing
 {
-// Counts this game among the people playing LPDFR right now (playing.cpp). Nothing else about you is sent.
+// Counts this game among the people playing VCPDFR right now (playing.cpp). Nothing else about you is sent.
 void tick();
 // How many are playing, you included; 0: not known (yet), or player_count=0.
 int count();
@@ -1082,7 +1082,7 @@ namespace dispatch
 void tick(double now);
 void clear();
 void addRows(ui::Items& items);
-bool enabled();              // lpdfr.ini dispatch_incidents
+bool enabled();              // vcpdfr.ini dispatch_incidents
 bool engaged();              // you're at another unit's scene or in their pursuit
 std::vector<Ped> officers(); // the officer you're helping
 std::vector<Ped> hostiles(); // the ones attacking them

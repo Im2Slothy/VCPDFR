@@ -1,7 +1,7 @@
 #pragma once
 
 // The pieces you put on your patrol car, or took off it, on the go-on-duty screen: what they're called, and the picks kept in
-// lpdfr.ini for each agency's car and each unmarked one. What goes with what is in carbuild.h, the car itself is changed by
+// vcpdfr.ini for each agency's car and each unmarked one. What goes with what is in carbuild.h, the car itself is changed by
 // fleet::customize.
 
 #include "carbuild.h"

@@ -61,11 +61,11 @@ void flushLocked()
   g_logFlushed = now();
 }
 
-// Opens the log. One past 5 MB is kept as lpdfr.log.old first (one old log only; if another copy of LPDFR has the
+// Opens the log. One past 5 MB is kept as vcpdfr.log.old first (one old log only; if another copy of VCPDFR has the
 // file open, it just goes on). The lines carry the time only, so the date goes in once here.
 void openLocked(const SYSTEMTIME& t)
 {
-  const std::wstring path = dataDir() + L"lpdfr.log";
+  const std::wstring path = dataDir() + L"vcpdfr.log";
   WIN32_FILE_ATTRIBUTE_DATA info{};
   if (GetFileAttributesExW(path.c_str(), GetFileExInfoStandard, &info) &&
       (info.nFileSizeHigh || info.nFileSizeLow > 5u * 1024u * 1024u))
@@ -281,6 +281,29 @@ std::string toUtf8(const std::wstring& w)
   return out;
 }
 
+// A folder's files and folders into another. What is there already stays, and so do LPDFR's own settings and log.
+static void copyTree(const std::wstring& from, const std::wstring& to)
+{
+  WIN32_FIND_DATAW f;
+  const HANDLE h = FindFirstFileW((from + L"*").c_str(), &f);
+  if (h == INVALID_HANDLE_VALUE)
+    return;
+  do
+  {
+    const std::wstring name = f.cFileName;
+    if (name == L"." || name == L".." || name.compare(0, 6, L"lpdfr.") == 0 || (f.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT))
+      continue;
+    if (f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+    {
+      CreateDirectoryW((to + name).c_str(), nullptr);
+      copyTree(from + name + L"\\", to + name + L"\\");
+    }
+    else
+      CopyFileW((from + name).c_str(), (to + name).c_str(), TRUE);
+  } while (FindNextFileW(h, &f));
+  FindClose(h);
+}
+
 std::wstring dataDir()
 {
   static std::wstring dir;
@@ -293,19 +316,18 @@ std::wstring dataDir()
     const std::wstring base = slash == std::wstring::npos ? std::wstring() : path.substr(0, slash + 1);
     dir = base + MOD_DIR L"\\";
     CreateDirectoryW(dir.c_str(), nullptr);
-    // First run after VCPDFR: carry the career over (settings and keys start fresh, the old menu key
-    // F5 is VODKA's on-foot mode key).
-    const std::wstring ini = dir + L"lpdfr.ini", old = base + L"vcpdfr\\vcpdfr.ini";
-    if (GetFileAttributesW(ini.c_str()) == INVALID_FILE_ATTRIBUTES &&
-        GetFileAttributesW(old.c_str()) != INVALID_FILE_ATTRIBUTES)
+    // First run after LPDFR, the mod this one grew out of: your career, settings, keys, voices and plugins come along. They
+    // are copied, so going back to LPDFR finds everything as it was. What only makes sense there stays behind.
+    const std::wstring old = base + L"lpdfr\\";
+    if (GetFileAttributesW((dir + L"vcpdfr.ini").c_str()) == INVALID_FILE_ATTRIBUTES &&
+        GetFileAttributesW((old + L"lpdfr.ini").c_str()) != INVALID_FILE_ATTRIBUTES)
     {
-      Ini from, to;
-      from.load(old);
-      for (const char* k : {"career_arrests", "career_citations", "career_callouts", "career_shifts",
-                            "career_stops", "patrol_car_models"})
-        if (!from.get(k).empty())
-          to.set(k, from.get(k));
-      to.save(ini);
+      copyTree(old, dir);
+      Ini ini;
+      ini.load(old + L"lpdfr.ini");
+      ini.set("discord_app_id", "");
+      ini.set("player_count_server", "");
+      ini.save(dir + L"vcpdfr.ini");
     }
   }
   return dir;
@@ -313,7 +335,7 @@ std::wstring dataDir()
 
 std::wstring iniPath()
 {
-  return dataDir() + L"lpdfr.ini";
+  return dataDir() + L"vcpdfr.ini";
 }
 
 bool readable(uint64_t p, size_t n)
@@ -335,7 +357,7 @@ bool readable(uint64_t p, size_t n)
 
 namespace
 {
-// The settings as last read from disk. Dozens of places read lpdfr.ini: the file is only opened again when its time or
+// The settings as last read from disk. Dozens of places read vcpdfr.ini: the file is only opened again when its time or
 // size changed.
 struct IniCache
 {
@@ -439,7 +461,7 @@ bool Ini::save(const std::wstring& path) const
 {
   if (unread)
   {
-    log("settings: lpdfr.ini could not be read, so it is left as it is (this change is not saved)");
+    log("settings: vcpdfr.ini could not be read, so it is left as it is (this change is not saved)");
     return false;
   }
   {
@@ -457,7 +479,7 @@ bool Ini::save(const std::wstring& path) const
   FILE* fp = _wfopen(temp.c_str(), L"w");
   if (!fp)
   {
-    log("settings: could not write lpdfr.ini.tmp (this change is not saved)");
+    log("settings: could not write vcpdfr.ini.tmp (this change is not saved)");
     return false;
   }
   fprintf(fp, "# " MOD_NAME " settings, key bindings and career stats. Edit while the game is closed.\n");
@@ -466,7 +488,7 @@ bool Ini::save(const std::wstring& path) const
   const bool failed = ferror(fp) != 0;
   if (fclose(fp) != 0 || failed || !MoveFileExW(temp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING))
   {
-    log("settings: lpdfr.ini could not be replaced (error %lu; this change is not saved)", GetLastError());
+    log("settings: vcpdfr.ini could not be replaced (error %lu; this change is not saved)", GetLastError());
     DeleteFileW(temp.c_str());
     return false;
   }

@@ -58,7 +58,7 @@ bool curbNear(Vector3 around, Vector3* out);
 // The first model that can be made here, with one of its presets (the same one for the same key, so a
 // department's cars match). Invalid when none could be made.
 // uniform: the agency's officer code ("vb", "lc"...): its learned look is fitted.
-// how: only the drive test asks for one way of dressing it; the others leave it to lpdfr.ini's whole_car_presets.
+// how: only the drive test asks for one way of dressing it; the others leave it to vcpdfr.ini's whole_car_presets.
 enum class Dress
 {
   AsSet,
@@ -88,7 +88,7 @@ uint32_t customRefused(const Vehicle& v);    // the kinds the game wouldn't chan
 const std::vector<uint32_t>& customBase(const Vehicle& v); // the list it was made from, before your picks ({}: not known yet)
 bool roofBar(const Vehicle& v);              // it has a roof light bar by your picks
 
-// What LPDFR would build this car from: UNDER an undercover car (-1: none), else the agency's MODEL. {}: from a car you
+// What VCPDFR would build this car from: UNDER an undercover car (-1: none), else the agency's MODEL. {}: from a car you
 // saved, or not known: customBase has it once the car stands there.
 std::vector<uint32_t> buildList(int under, const std::string& dept, uint64_t model);
 
@@ -108,7 +108,7 @@ bool groundBelow(Vector3 from, float* z);
 void upkeep(double now);
 // No key needed: unlocks the car and clears its immobilizer now and again 1 s and 4 s later (no hotwire, no key clone).
 void keyless(const Vehicle& v);
-// Any car LPDFR builds (patrol car, units): hidden, without collision and frozen where it was made until its parts
+// Any car VCPDFR builds (patrol car, units): hidden, without collision and frozen where it was made until its parts
 // are all on (20 s at most), so nobody sees it half built and it doesn't drive off unfinished. Whoever is seated in
 // it is hidden with it. Call right after spawnVehicle; give the crew their drive once held() is FALSE.
 void holdUntilBuilt(const Vehicle& v);
@@ -118,7 +118,7 @@ void buildHidden(const Vehicle& v);
 bool held(const Vehicle& v);
 // TRUE while the car is still taking its parts (don't move it then).
 bool building(const Vehicle& v);
-// TRUE for a vehicle LPDFR made (your patrol car, units): police cars the game doesn't flag as police (a copy of a
+// TRUE for a vehicle VCPDFR made (your patrol car, units): police cars the game doesn't flag as police (a copy of a
 // real VCPD car is built on the model's own kit, so the game reports it as a plain SUV).
 bool madeHere(const Vehicle& v);
 // After a repair: the parts the car had before it (vparts::list then) that are off or swapped now go back on. How many
@@ -156,7 +156,7 @@ bool driveStraight(const Ped& driver, const Vehicle& car, Vector3 at, float spee
 void lightsOnly(const Vehicle& v);
 
 // ---- The builder: a second script fiber for work that waits ----
-// Making a car or a person waits a few frames for the game (so does handing over a weapon). While LPDFR's main
+// Making a car or a person waits a few frames for the game (so does handing over a weapon). While VCPDFR's main
 // script waits, none of it runs: the HUD and the menu, drawn anew every frame, blink off and the game seems to hang.
 // Such work is handed to the builder instead, a script fiber of its own (ViceHook 0.11.0+): the main script goes on
 // ticking and drawing while the builder waits. Both fibers run on the game's script thread, one after the other, so
@@ -170,11 +170,11 @@ bool builderRunning();
 void inBackground(std::function<void()> job);
 
 // ---- Department cars ----
-// Each department (by its model code: "ha", "vb", "lc"...) drives its own car. LPDFR learns the model from
+// Each department (by its model code: "ha", "vb", "lc"...) drives its own car. VCPDFR learns the model from
 // the police cars it sees in that department's area; you can pick the model and livery in Settings.
 void load(const core::Ini& ini);
 void save(core::Ini& ini);
-// lpdfr.ini's switches (whole_car_presets, backup_builder, drawn_unit_lights) are read again when next needed.
+// vcpdfr.ini's switches (whole_car_presets, backup_builder, drawn_unit_lights) are read again when next needed.
 void reload();
 // Every few seconds on duty: notes what the local police drive.
 void learnTick(double now, const std::string& code);
@@ -202,9 +202,9 @@ void labRandom(int model);
 bool labSave(const std::string& dept);
 bool labCopyNearest(const std::string& dept);
 int savedCount(const std::string& dept);
-// A real police car of the game's (not one LPDFR made) saved whole for a department, as the lab's "copy"
+// A real police car of the game's (not one VCPDFR made) saved whole for a department, as the lab's "copy"
 // does: the game's own cars carry the right livery and paint. FALSE when it isn't a known police model, it
-// was made by LPDFR, the same look is already saved, or the department has kMaxLearned saved cars.
+// was made by VCPDFR, the same look is already saved, or the department has kMaxLearned saved cars.
 constexpr int kMaxLearned = 6;
 // replaceSaved: the department's cars saved before (lab rolls) are dropped first: a real car is the
 // authority on how the department's cars look.

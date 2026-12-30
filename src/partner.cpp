@@ -1,7 +1,7 @@
 // A partner: an officer of your department who rides with you all shift. In the car they take the passenger
 // seat; on foot they stay at your shoulder. On a traffic stop they cover the passenger side of the car you pulled
 // over; when someone fights or shoots they take them on; in a foot chase they run the suspect down. Settings
-// (Partner) or the radio page brings one; they go home when your shift ends. lpdfr.ini: partner=1.
+// (Partner) or the radio page brings one; they go home when your shift ends. vcpdfr.ini: partner=1.
 #include "arrestscene.h"
 #include "police.h"
 #include "radio.h"

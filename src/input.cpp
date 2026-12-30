@@ -72,7 +72,7 @@ double g_repeatAt[256] = {};
 double g_seenAt[256] = {}; // the last event of each key: a held key goes on sending them
 volatile LONG g_keysDown = 0;
 double g_lastKeyboard = -10;
-volatile int g_sharedKey = 0;           // a plugin's key that is held: LPDFR's action on it is a short tap
+volatile int g_sharedKey = 0;           // a plugin's key that is held: VCPDFR's action on it is a short tap
 volatile LONG g_sharedTaps = 0;         // short taps of it since the last frame
 volatile double g_sharedDownAt = 0;
 double g_contextPromptAt = -10;         // a Context prompt was up then
@@ -233,7 +233,7 @@ bool playStationPad()
 }
 
 // ---- Buttons kept from the game ----
-int g_padHold = 1; // lpdfr.ini pad_hold: 0 ViceHook's way only, 1 the game's actions switched off too on a PlayStation pad, 2 only that, on any pad
+int g_padHold = 1; // vcpdfr.ini pad_hold: 0 ViceHook's way only, 1 the game's actions switched off too on a PlayStation pad, 2 only that, on any pad
 padhold::Held g_held;
 constexpr uint64_t kDisableControl = 0xF863094301664992ull; // DISABLE_CONTROL_ACTION
 constexpr uint64_t kJustPressed = 0xE224B6D0A7FBE8EFull;    // IS_CONTROL_JUST_PRESSED
@@ -259,12 +259,12 @@ void switchOff(Buttons buttons, bool menu)
         vh::invoke<void>(kDisableControl, group, h[i], TRUE);
   static bool s_said = false;
   if (!s_said)
-    core::log("pad: %s: the game's own actions on the d-pad, A and B are switched off while LPDFR uses them",
+    core::log("pad: %s: the game's own actions on the d-pad, A and B are switched off while VCPDFR uses them",
               playStationPad() ? "a PlayStation controller" : "pad_hold = 2");
   s_said = true;
 }
 
-// A button of LPDFR's went down by itself and one of the game's actions with it: one that isn't switched off yet.
+// A button of VCPDFR's went down by itself and one of the game's actions with it: one that isn't switched off yet.
 void watch(Buttons pressed)
 {
   static bool s_told[std::size(padhold::kActions)] = {};
@@ -276,11 +276,11 @@ void watch(Buttons pressed)
         (vh::invoke<uint64_t>(kJustPressed, int32_t(0), h[i]) & 0xFF))
     {
       s_told[i] = true;
-      core::log("pad: button %04X is LPDFR's now, and the game took it for %s", unsigned(pressed), padhold::kActions[i].name);
+      core::log("pad: button %04X is VCPDFR's now, and the game took it for %s", unsigned(pressed), padhold::kActions[i].name);
     }
 }
 
-// The d-pad, A and B (or some of them) are LPDFR's in this frame.
+// The d-pad, A and B (or some of them) are VCPDFR's in this frame.
 void keep(Buttons buttons, bool menu)
 {
   if (g_padHold != 2)
@@ -562,9 +562,9 @@ void tick(double now, bool menuOpen)
   if ((b & ~was) || pushed(pad.thumbLX) || pushed(pad.thumbLY) || pushed(pad.thumbRX) || pushed(pad.thumbRY) ||
       pad.leftTrigger > 100 || pad.rightTrigger > 100)
     g_device = Device::Pad;
-  // Holding the modifier: the d-pad, A and B belong to LPDFR, not the game (no phone or weapon wheel). Off duty they
+  // Holding the modifier: the d-pad, A and B belong to VCPDFR, not the game (no phone or weapon wheel). Off duty they
   // stay the game's, but for the menu's own button.
-  // Not B (a punch with someone locked on, a reload while aiming), nor A with no commands up, unless a key of LPDFR's is
+  // Not B (a punch with someone locked on, a reload while aiming), nor A with no commands up, unless a key of VCPDFR's is
   // on them: ViceHook blocks the three together, so nothing is blocked while one of those is down.
   auto ours = [&](Buttons bit) {
     return (g_extraOn && bit == g_extra) || (std::find(std::begin(g_pad), std::end(g_pad), bit) != std::end(g_pad) && !(bit == g_pad[int(Action::Context)] && !g_contextMode));

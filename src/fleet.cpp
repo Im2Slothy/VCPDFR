@@ -9,14 +9,14 @@
 
 namespace elights
 {
-void reload(); // elights.cpp: its lpdfr.ini switch is read again
+void reload(); // elights.cpp: its vcpdfr.ini switch is read again
 }
 
 namespace fleet
 {
 namespace
 {
-// lpdfr.ini whole_car_presets and backup_builder: -1 not read yet (or to be read again, reload()).
+// vcpdfr.ini whole_car_presets and backup_builder: -1 not read yet (or to be read again, reload()).
 int g_wholePresets = -1, g_useBuilder = -1;
 
 constexpr uint64_t kClosestNodeWithHeading = 0x34DBCCABDC3002B3ull;
@@ -38,7 +38,7 @@ struct Look
   // Every other part on the car, from the game's own list (its light bar and sirens among them: they sit in
   // slots outside the known list).
   std::vector<uint32_t> extra;
-  uint32_t preset = 0; // the police preset to build it on (a game recipe's base); 0: LPDFR picks one
+  uint32_t preset = 0; // the police preset to build it on (a game recipe's base); 0: VCPDFR picks one
   // A game recipe's whole car: the model's police spec and every part of it, handed to the game as one preset.
   uint32_t spec = 0;
   std::vector<uint32_t> whole;
@@ -223,7 +223,7 @@ constexpr uint64_t kRemoveModItem = 0xBAF45734DD937C4Eull; // _REMOVE_MOD_ITEM_F
 // Presets you marked as having no working lights (slicktops): never picked again.
 std::vector<uint32_t> g_noLights;
 std::vector<std::pair<std::string, uint32_t>> g_lastPreset; // department -> preset of its last car
-std::vector<std::string> g_forgotten;                        // looks to blank out in lpdfr.ini
+std::vector<std::string> g_forgotten;                        // looks to blank out in vcpdfr.ini
 // Every police livery part seen (the livery slot's item); a preset rolls one of them at random.
 std::vector<uint32_t> g_liveries = {
     0x05945925, 0x0D191472, 0x0F356A32, 0x1C73557D, 0x2345C806, 0x234E1D4F, 0x339344D3, 0x45B1B20F,
@@ -231,7 +231,7 @@ std::vector<uint32_t> g_liveries = {
     0x926AEE6A, 0x99519785, 0x9F460E3C, 0xB0D9AA70, 0xB461449C, 0xB96B3FAB, 0xBFAA7DA1, 0xC0591FC3,
     0xC2EB1A2B, 0xC3CAC7BF, 0xCCDE16F5, 0xDA815EA1, 0xDEC09781, 0xE509D6D6, 0xF5C4D7C1};
 bool g_liveriesChanged = false;
-std::vector<Vehicle> g_ours; // vehicles LPDFR made: never learned from
+std::vector<Vehicle> g_ours; // vehicles VCPDFR made: never learned from
 constexpr uint64_t kAddModItem = 0xF8D9720AB9633C40ull; // _ADD_MOD_ITEM_TO_VEHICLE (VISE): (vehicle, item, false)
 
 // Fits an item as the mod shop does: (vehicle, item, false), four cells. Called with two, the native read its third
@@ -280,7 +280,7 @@ void noteLivery(uint32_t part, bool saved = false)
   {
     g_liveries.push_back(part);
     g_liveriesChanged = true;
-    if (!saved) // (not one read back from lpdfr.ini)
+    if (!saved) // (not one read back from vcpdfr.ini)
       core::log("fleet: new police livery %08X", part);
   }
 }
@@ -346,7 +346,7 @@ struct PendingLook
 };
 std::vector<PendingLook> g_pending;
 
-// Cars dressed with one preset of LPDFR's own (a game recipe's whole part list): looked at a moment later, and
+// Cars dressed with one preset of VCPDFR's own (a game recipe's whole part list): looked at a moment later, and
 // dressed the older way (the model's preset, then slot by slot) if the game didn't take it.
 struct WholeBuild
 {
@@ -367,7 +367,7 @@ std::vector<WholeBuild> g_whole;
 // Cars dressed part by part from a whole part list, on the model's own spec: what a preset does (every part that isn't
 // on the list off, every part that is on), without the car ever wearing one. A car that wears a preset loses all its
 // speed about twice a second, whoever drives it: measured on a ZexM server (Dec 26), where the same car dressed part by
-// part lost none, and in LPDFR's own log it's the police cars that do (all made with a preset) and never the ambulance
+// part lost none, and in VCPDFR's own log it's the police cars that do (all made with a preset) and never the ambulance
 // (made without). Paint included: on its own spec nothing closes the slots the car's paint type parts opened. In the
 // game's data the slots a plain car and a police one start with closed are the same for every part on the lists.
 struct PartsBuild
@@ -564,7 +564,7 @@ std::vector<Vehicle> g_oldPreviews; // given up in your view: taken away once ou
 // ---- Every agency's cars, as the game builds them (agencies.inc) ----
 struct AgencyCar
 {
-  const char* dept;   // LPDFR's department key ("Vice_City_PD")
+  const char* dept;   // VCPDFR's department key ("Vice_City_PD")
   uint64_t model;
   const char* name;
   uint32_t livery;    // its livery part (slot 805D8F10)
@@ -679,7 +679,7 @@ const AgencyPaint kAgencyPaints[] = {
     {"Watson_Bay_PD", 0x9F29DF31FB88898Full, {235, 235, 235}, {235, 235, 235}},
 };
 
-// The agency's builds of this model, as looks LPDFR's builder takes (the livery and light set by slot, then every
+// The agency's builds of this model, as looks VCPDFR's builder takes (the livery and light set by slot, then every
 // other part of the configuration with the game's own add). Made once and kept.
 std::vector<const Look*> agencyLooks(const std::string& dept, uint64_t model)
 {
@@ -1599,9 +1599,9 @@ bool held(const Vehicle& v)
 
 // No key needed: a car the game didn't sell you asks you to hotwire it or clone its key, and its engine won't start
 // till you do. What stops it is the car itself: its lock state and two immobilizer bits (Kerosene's No Key Needed,
-// nokey.cpp, from oakboat/gta6master and VISE, all MIT; checked in game on 1.0.2.1). LPDFR's cars are unlocked when
+// nokey.cpp, from oakboat/gta6master and VISE, all MIT; checked in game on 1.0.2.1). VCPDFR's cars are unlocked when
 // made and again 1 s and 4 s later (the game may lock them in their first frames), and on duty any police car or car
-// of LPDFR's within a few metres of you is unlocked before you get in.
+// of VCPDFR's within a few metres of you is unlocked before you get in.
 constexpr uint64_t kSetLockState = 0xF8A2AA2669087595ull; // SET_VEHICLE_DOORS_LOCKED (vehicle, state)
 constexpr uint64_t kImmobilizerA = 0xE0EF4FFB6A7C23C7ull; // (vehicle, BOOL): FALSE clears bit 13
 constexpr uint64_t kImmobilizerB = 0xEF7185CF3B34C7C6ull; // (vehicle, BOOL): FALSE clears bit 12
@@ -1648,7 +1648,7 @@ void keysTick(double now)
       if (!s_said)
       {
         s_said = true;
-        core::log("keys: LPDFR's cars %s", ok ? "need no key (unlocked, immobilizer cleared)"
+        core::log("keys: VCPDFR's cars %s", ok ? "need no key (unlocked, immobilizer cleared)"
                                               : "can't be unlocked here (the natives are missing)");
       }
       done = !ok || ++j.step >= 3;
@@ -1658,7 +1658,7 @@ void keysTick(double now)
     else
       ++i;
   }
-  // On duty: the police car (or one of LPDFR's) you walk up to.
+  // On duty: the police car (or one of VCPDFR's) you walk up to.
   static double s_next = 0;
   if (now < s_next || !duty::on())
     return;
@@ -2175,7 +2175,7 @@ void upkeep(double now)
     else if (!liveryOn || missing.size() * 4 > w.look.whole.size())
     {
       // Not the department's car: the game didn't take the list. The older way, from the model's preset.
-      core::log("fleet: %s for %s: the preset of LPDFR's own didn't take (%d of %d parts on, livery %08X %s, %d other "
+      core::log("fleet: %s for %s: the preset of VCPDFR's own didn't take (%d of %d parts on, livery %08X %s, %d other "
                 "parts): the model's preset and its slots instead",
                 w.model.name, w.dept.c_str(), int(wanted - int(missing.size())), wanted, livery,
                 liveryOn ? "on" : "not on", others);
@@ -2644,7 +2644,7 @@ bool learnRealCar(const Vehicle& v, const std::string& dept, bool replaceSaved)
   const std::vector<Model> all = choices();
   if (std::none_of(all.begin(), all.end(), [&](const Model& c) { return c.key == m; }))
   {
-    core::log("fleet: %016llX isn't a police model LPDFR knows: not learned", (unsigned long long)m);
+    core::log("fleet: %016llX isn't a police model VCPDFR knows: not learned", (unsigned long long)m);
     return false;
   }
   Look l = snapshot(v, dept);
@@ -3196,7 +3196,7 @@ void dressOld(const Vehicle& car, const Model& m, const Look* pick, const std::s
   }
   else
     core::log("fleet: %s", m.name);
-  // A car you saved (or LPDFR learned): it leaves with the department's preset on (its livery and light bar),
+  // A car you saved (or VCPDFR learned): it leaves with the department's preset on (its livery and light bar),
   // and the saved parts go on only once the game has finished putting the preset on (that takes a few
   // seconds, part by part; fitted any sooner, the preset's late parts wiped them).
   if (fullCopy)
@@ -3246,7 +3246,7 @@ void dressPlain(const Vehicle& car, const Model& m, const Look& look)
   dressOld(car, m, &l, "", "");
 }
 
-// A whole part list (a game recipe's, an undercover car's) goes on as one preset of LPDFR's own: the game switches the
+// A whole part list (a game recipe's, an undercover car's) goes on as one preset of VCPDFR's own: the game switches the
 // car to the police spec, takes off every part the list doesn't have (the stickers and trim it rolled when it made the
 // car among them) and adds the rest itself, as it does with a preset of its own. upkeep looks at the car a moment later
 // and dresses it the older way if the game didn't take the list. FALSE: no such list, or the game made no preset of it.
@@ -3276,7 +3276,7 @@ bool dressPreset(const Vehicle& car, const Model& m, const Look& look, const std
   return true;
 }
 
-// A whole part list onto a car, the way lpdfr.ini's whole_car_presets says: 0 part by part (PartsBuild has why; the
+// A whole part list onto a car, the way vcpdfr.ini's whole_car_presets says: 0 part by part (PartsBuild has why; the
 // preset is there if a car doesn't come out right), 1 as a preset, 2 the older way. FALSE: the older way it is.
 bool dressWhole(const Vehicle& car, const Model& m, const Look& look, const std::string& dept, const std::string& uniform,
                 Dress how = Dress::AsSet)
@@ -3413,7 +3413,7 @@ Vehicle spawnVehicle(const std::vector<Model>& models, Vector3 at, float heading
       continue;
     g_ours.push_back(car);
     keepRolling(car);
-    // A car you saved (or LPDFR learned from a real one) for this department: rebuilt exactly, with no random
+    // A car you saved (or VCPDFR learned from a real one) for this department: rebuilt exactly, with no random
     // preset first (the game puts a preset's parts on over several frames, after ours, and they'd mix).
     std::vector<const Look*> mine;
     for (const Look& l : g_saved)
@@ -3551,7 +3551,7 @@ struct Roller
   double saidAt = -100;
 };
 std::vector<Roller> g_rollers;
-int g_keepRolling = -1;    // lpdfr.ini units_keep_rolling
+int g_keepRolling = -1;    // vcpdfr.ini units_keep_rolling
 
 Roller* rollerOf(const Vehicle& v)
 {
@@ -3856,7 +3856,7 @@ void inBackground(std::function<void()> job)
 {
   if (!job)
     return;
-  // lpdfr.ini backup_builder = 0: everything on the main script, as before (should the builder fiber ever misbehave).
+  // vcpdfr.ini backup_builder = 0: everything on the main script, as before (should the builder fiber ever misbehave).
   if (g_useBuilder < 0)
   {
     core::Ini ini;

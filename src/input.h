@@ -1,6 +1,6 @@
 #pragma once
 
-// Input: rebindable keyboard keys and controller chords for every LPDFR action, menu navigation from the
+// Input: rebindable keyboard keys and controller chords for every VCPDFR action, menu navigation from the
 // keyboard, the d-pad and the left stick, and which device you used last (for on-screen prompts).
 //
 // Keys come from ViceHook's keyboard handler: GetAsyncKeyState goes quiet while the game's keyboard input
@@ -44,11 +44,11 @@ void onKeyboard(DWORD key, WORD repeats, BYTE scan, BOOL ext, BOOL alt, BOOL was
 // Once per frame, before anything asks for input.
 void tick(double now, bool menuOpen);
 
-// Forgets every press so far (made while LPDFR wasn't running, or during a long wait): none of them acts late.
+// Forgets every press so far (made while VCPDFR wasn't running, or during a long wait): none of them acts late.
 void reset();
 // After the menu closed: keeps the key or button that closed it from the game while it's still down. FALSE once it's up.
 bool blockHeldMenuKeys();
-// A menu of LPDFR's is up: the d-pad, A and B are its own in this frame, whatever way the launcher reads the pad.
+// A menu of VCPDFR's is up: the d-pad, A and B are its own in this frame, whatever way the launcher reads the pad.
 void keepPad();
 
 // TRUE once in the frame the action was triggered.
@@ -99,14 +99,14 @@ std::string contextMoveHint(); // up and down as one label
 std::string holdLabel();       // "Hold LT" / "Hold right mouse" ("" with no modifier set)
 
 // For plugins (sdk/lpdfr: getPromptKey, shareKey). The Context prompts say they're up each frame they are; promptKey is
-// the key that answers them, 0 with none up. A shared key is one a plugin has people hold: LPDFR's action on it is then
+// the key that answers them, 0 with none up. A shared key is one a plugin has people hold: VCPDFR's action on it is then
 // done by a short tap, as the key is let go.
 void contextPromptUp();
 int promptKey();
 void shareKey(int vk);
 constexpr double kSharedTap = 0.25; // seconds, LPDFR_SHARED_TAP in lpdfr.h
 
-// A box on the MDT is typed in: the keyboard is its. LPDFR's own keys on it do nothing, and what's typed comes from
+// A box on the MDT is typed in: the keyboard is its. VCPDFR's own keys on it do nothing, and what's typed comes from
 // typed(): UTF-8, a backspace as '\b', once.
 void setTyping(bool on);
 bool typing();

@@ -8,7 +8,7 @@
 // Cars carry their plate at the back, so one coming towards you is read once it has passed: by then it's behind you and
 // driving away. So a marked car is kept from being cleared away by the game until it's dealt with or lost.
 //
-// In career mode it is something you're given once you've made enough stops (career.cpp). lpdfr.ini: plate_reader=0
+// In career mode it is something you're given once you've made enough stops (career.cpp). vcpdfr.ini: plate_reader=0
 // leaves it off, plate_reader_tags=0 leaves out the plate over a car that was just read.
 #include "carlook.h"
 #include "fleet.h"

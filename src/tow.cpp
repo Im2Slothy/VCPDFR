@@ -1,6 +1,6 @@
 // Tow: a flatbed comes for a vehicle (picked from the cars around you, or a stopped driver's), the driver gets out,
 // the car is drawn up onto the deck and the truck takes it away. The flatbed is the game's Yankee ("towtruck") with
-// its car carrier body (see "The flatbed" below). lpdfr.ini tow_body = hook brings the Yankee as the wrecker instead,
+// its car carrier body (see "The flatbed" below). vcpdfr.ini tow_body = hook brings the Yankee as the wrecker instead,
 // the car hung behind it nose up; tow_truck_model and tow_trailer_model another truck, with a car trailer. The unit
 // is made out of sight on a road near the vehicle; every step has a time limit, so a tow always finishes.
 // How it gets there, pulls up and leaves is under "Getting there" below.
@@ -47,13 +47,13 @@ bool g_secured = false; // the car is on the deck (it goes with the truck)
 int g_leaveStalls = 0;
 double g_signalOff = 0; // when the signal it pulls out with goes off (0: it is off)
 
-// lpdfr.ini, how it drives and what is done for it (see "Getting there"): tow_style and tow_style_stuck (hex, the
+// vcpdfr.ini, how it drives and what is done for it (see "Getting there"): tow_style and tow_style_stuck (hex, the
 // game's driving flags), tow_clear_traffic, tow_clear_parked_in_view, tow_clear_held_traffic, tow_reverse,
 // tow_road_spot.
 int g_style = 0x001040BF, g_styleStuck = 0x4018023F;
 bool g_clear = true, g_clearParkedInView = false, g_clearHeld = true, g_reverse = true, g_roadSpot = true;
 
-// lpdfr.ini: the models (comma lists, first that can be made; tow_trailer_model = none for no trailer), where the
+// vcpdfr.ini: the models (comma lists, first that can be made; tow_trailer_model = none for no trailer), where the
 // vehicle sits on the trailer (bed height adjust, metres) and, with no trailer, where it hangs behind the truck
 // (gap and lift in metres, nose lift in degrees).
 std::vector<std::string> g_truckModels, g_trailerModels;
@@ -237,7 +237,7 @@ Vehicle lookedAtVehicle()
 
 // Why a tow truck won't take this vehicle (nullptr: it may): yours (the one you're in or got out of last, your patrol
 // car, the one whose light bar you work), a police car (a light bar or a siren on: the department's, not the tow
-// yard's), a unit LPDFR sent or keeps (backup, the ambulance, the transport, the K9 car, the tow truck itself), one
+// yard's), a unit VCPDFR sent or keeps (backup, the ambulance, the transport, the K9 car, the tow truck itself), one
 // fixed to another vehicle (on a trailer or a carrier already), one with someone at the wheel (unless in custody).
 const char* keptFromTow(const Vehicle& v)
 {
@@ -369,7 +369,7 @@ void drawPicker()
 constexpr uint32_t kFlatbedPreset = 0x689467FEu; // the game's preset with the car carrier body
 constexpr uint32_t kTowSpec = 0xFC6A76CBu;       // the Yankee's kit (the preset's spec)
 constexpr uint32_t kCarBed = 0xE5AD64B7u;        // truckbeds_cartransport_01
-constexpr uint32_t kHookPreset = 0xC9BD063Cu;    // the wrecker (lpdfr.ini tow_body = hook)
+constexpr uint32_t kHookPreset = 0xC9BD063Cu;    // the wrecker (vcpdfr.ini tow_body = hook)
 // Preset 689467FE's own part list (144), should the game not take the preset by its name.
 const uint32_t kFlatbedParts[] = {
     0xF9FE7907u, 0xF2718899u, 0x22935640u, 0xACA2C19Du, 0x56DA48E9u, 0x71031138u, 0x053FE8DDu, 0x1DC5EED7u,
@@ -496,10 +496,10 @@ const BedName kBeds[] = {
 // and 0.45 m shorter: a rough stand-in, not used.)
 constexpr float kDeckZ = 0.28f, kDeckFront = 0.15f, kDeckRear = -5.25f, kGroundZ = -1.0f;
 
-std::string g_body = "flatbed";            // lpdfr.ini tow_body: flatbed, or hook (the wrecker, car hung behind)
-uint32_t g_flatbedPreset = kFlatbedPreset; // lpdfr.ini tow_flatbed_preset (another preset with the car carrier body)
-bool g_loadAnim = true, g_loadTilt = true; // lpdfr.ini tow_load_animation, tow_load_tilt
-float g_deckIni = -99.f;                   // lpdfr.ini tow_deck_height (empty: measured, else the game's data)
+std::string g_body = "flatbed";            // vcpdfr.ini tow_body: flatbed, or hook (the wrecker, car hung behind)
+uint32_t g_flatbedPreset = kFlatbedPreset; // vcpdfr.ini tow_flatbed_preset (another preset with the car carrier body)
+bool g_loadAnim = true, g_loadTilt = true; // vcpdfr.ini tow_load_animation, tow_load_tilt
+float g_deckIni = -99.f;                   // vcpdfr.ini tow_deck_height (empty: measured, else the game's data)
 bool g_wantFlatbed = false;                // this truck was made as the flatbed
 enum class Bed
 {
@@ -596,7 +596,7 @@ Deck measureDeck(const Vehicle& truck)
             "hit the truck, %d on the deck's level; the game's data says %.2f, %.2f to %.2f)%s",
             d.measured ? "measured on the truck" : "from the game's data (too few rays found one flat level)", d.z,
             d.front, d.rear, d.ground, any, rays, best, kDeckZ, kDeckFront, kDeckRear,
-            g_deckIni > -50.f ? "; height from lpdfr.ini tow_deck_height" : "");
+            g_deckIni > -50.f ? "; height from vcpdfr.ini tow_deck_height" : "");
   return d;
 }
 
@@ -717,7 +717,7 @@ void startLoad(double now)
             "middle at y %.2f; animation %s, tilt %s",
             l.len, l.bottom, std::sqrt(p0.x * p0.x + p0.y * p0.y), l.yaw0, p0.x, p0.y, l.pathLen, l.dur,
             int(l.path.size()) - 1, first.y, l.run, l.yaw1 == 0.f ? "nose first" : "backwards", centre,
-            g_loadAnim ? "on" : "off (lpdfr.ini tow_load_animation)", g_loadTilt ? "on" : "off");
+            g_loadAnim ? "on" : "off (vcpdfr.ini tow_load_animation)", g_loadTilt ? "on" : "off");
   g_load = l;
   if (!g_loadAnim)
     g_load.phase = 3;
@@ -811,7 +811,7 @@ bool tickLoad(double now)
 }
 
 // The truck on its way is read once its preset is on: the body in its Truck Bed slot, from its own part list. Not
-// the car carrier: the preset's whole part list is handed to the game as a preset of LPDFR's own (as police cars are
+// the car carrier: the preset's whole part list is handed to the game as a preset of VCPDFR's own (as police cars are
 // built), then the body alone is put on with the game's own add; still not, the truck is swapped for another while
 // it's out of sight, and failing that the car is hung behind it as before.
 void checkTruck(double now)
@@ -850,7 +850,7 @@ void checkTruck(double now)
               "them%s",
               bed->model, bed->part, int(on.size()), listed, kFlatbedPreset, int(std::size(kFlatbedParts)),
               g_bedStep == 0   ? ""
-              : g_bedStep == 1 ? ", after the preset's part list was put on as LPDFR's own preset"
+              : g_bedStep == 1 ? ", after the preset's part list was put on as VCPDFR's own preset"
                                : ", after the body was put on by itself");
     if (g_ownPreset)
       game::freePreset(g_ownPreset);
@@ -870,7 +870,7 @@ void checkTruck(double now)
       game::applyPreset(g_truck, g_ownPreset);
       std::string slots;
       const int reopened = vparts::openSlots(g_truck, list, &slots);
-      core::log("tow: preset %08X's part list put on as a preset of LPDFR's own (number %08X, %d slot(s) opened again%s)",
+      core::log("tow: preset %08X's part list put on as a preset of VCPDFR's own (number %08X, %d slot(s) opened again%s)",
                 kFlatbedPreset, g_ownPreset, reopened, slots.c_str());
     }
     else
@@ -917,7 +917,7 @@ void checkTruck(double now)
     return;
   }
   g_bedKind = Bed::Other;
-  core::log("tow: this truck is not a flatbed (lpdfr.ini tow_flatbed_preset %08X): the car will be hung behind it",
+  core::log("tow: this truck is not a flatbed (vcpdfr.ini tow_flatbed_preset %08X): the car will be hung behind it",
             g_flatbedPreset);
 }
 
@@ -926,7 +926,7 @@ void loadFlatbedSettings(const core::Ini& ini)
   g_body = ini.get("tow_body", "flatbed");
   const std::string preset = ini.get("tow_flatbed_preset");
   const uint32_t given = preset.empty() ? 0 : uint32_t(std::strtoul(preset.c_str(), nullptr, 16));
-  // (C9BD063C was written there by an earlier LPDFR that took the wrecker for the flatbed.)
+  // (C9BD063C was written there by an earlier VCPDFR that took the wrecker for the flatbed.)
   g_flatbedPreset = given && given != kHookPreset ? given : kFlatbedPreset;
   g_loadAnim = ini.geti("tow_load_animation", 1) != 0;
   g_loadTilt = ini.geti("tow_load_tilt", 1) != 0;
@@ -950,9 +950,9 @@ bool loadedOn()
 // ---- Getting there ------------------------------------------------------------------------------------------------
 // The truck is made on a road out of your sight, on the side that brings it up behind the car in the car's own lane
 // when there is such a road, and drives in as Code 2 backup does: with the traffic, stopping for what it can't pass
-// and steering round what stands in its lane (style 001040BF, lpdfr.ini tow_style). The game's traffic between it
+// and steering round what stands in its lane (style 001040BF, vcpdfr.ini tow_style). The game's traffic between it
 // and the car, round the car and in the place it is to stand in is taken out of the world by clearway, under
-// clearway's rules (nothing of yours, LPDFR's, a mission's or another mod's, no police; out of your view).
+// clearway's rules (nothing of yours, VCPDFR's, a mission's or another mod's, no police; out of your view).
 //
 // Its place: past the car the way it comes, on the road's own line there, its tail to the car and the slope's
 // length between them. A car across the road from the truck's side is loaded from the truck's own side (the truck
@@ -1118,7 +1118,7 @@ bool spawnTruck(const Vehicle& target)
         g_wantFlatbed = flatbed;
         g_bedNext = core::now() + 3.0;
         core::log("tow: Yankee made with preset %08X (%s)", pick,
-                  flatbed ? "the flatbed: car carrier body" : "the wrecker, lpdfr.ini tow_body = hook");
+                  flatbed ? "the flatbed: car carrier body" : "the wrecker, vcpdfr.ini tow_body = hook");
       }
     }
     else
@@ -1259,7 +1259,7 @@ void placeSpot(double now)
                   len);
       else
         core::log("tow: its place: %.1f m past the car the way the truck comes (%s; the truck %.0f m off)", g.past,
-                  !g_roadSpot ? "lpdfr.ini tow_road_spot = 0" : "no road's line there to pull up on", len);
+                  !g_roadSpot ? "vcpdfr.ini tow_road_spot = 0" : "no road's line there to pull up on", len);
     }
   }
   // Came in from beyond its place, nose to the car (the last junction was on that side): its place is the other
@@ -1626,7 +1626,7 @@ bool dispatchTruck()
             "traffic in its way %s",
             game::dist2d(game::pos(g_truck), g_drive.spot), g_drive.budget, unsigned(g_drive.style),
             scene::trafficStopped() ? " (the overtaking one: you hold traffic stopped)" : " (with the traffic, steering round)",
-            !g_clear ? "left alone (lpdfr.ini tow_clear_traffic = 0)"
+            !g_clear ? "left alone (vcpdfr.ini tow_clear_traffic = 0)"
                      : !clearway::enabled ? "left alone (Clear traffic for units is off)" : "cleared out of your view");
   return true;
 }
@@ -1895,7 +1895,7 @@ void tick(double now)
       {
         ++g.repaths;
         core::log("tow: stuck (%s): re-pathing with driving style %08X%s", where.c_str(), unsigned(styleNow()),
-                  g.stalls != 2 ? "" : g_reverse ? " (not backed up: moving, or no room behind it)" : " (lpdfr.ini tow_reverse = 0)");
+                  g.stalls != 2 ? "" : g_reverse ? " (not backed up: moving, or no room behind it)" : " (vcpdfr.ini tow_reverse = 0)");
       }
       else
         lastResort(now, toCar, age);

@@ -8,8 +8,8 @@
 //
 // On while you're on duty and driving. Turn it on and off from the radio page, with J (radar_key) or by voice
 // ("radar on"); L (radar_lock_key) or "lock it" locks the front target. The plate reader (platereader.cpp) comes on and
-// goes off with it, and its panel stands on this one. lpdfr.ini: units (imperial or metric, Settings > Units),
-// radar_alert (the alert speed, in those units; 0: no alert), radar_range (m). It has two looks: LPDFR's own, drawn here,
+// goes off with it, and its panel stands on this one. vcpdfr.ini: units (imperial or metric, Settings > Units),
+// radar_alert (the alert speed, in those units; 0: no alert), radar_range (m). It has two looks: VCPDFR's own, drawn here,
 // and a Wraith ARS 2X (radar_look, wraith.cpp).
 #include "carlook.h"
 #include "lang.h"

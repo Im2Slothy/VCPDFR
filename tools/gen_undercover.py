@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Writes src/undercover_cars.inc: the game's own unmarked police cars, as whole part lists LPDFR hands to the game, and
+# Writes src/undercover_cars.inc: the game's own unmarked police cars, as whole part lists VCPDFR hands to the game, and
 # the paints the game rolls for them. Read from the same XML as tools/gen_agency_recipes.py (see there for how).
 #
 #   python tools/gen_undercover.py <xml dir> > src/undercover_cars.inc
@@ -20,7 +20,7 @@
 import glob, os, sys
 import gen_agency_recipes as g
 
-# model -> (name in the menu, police preset to start from: one LPDFR already builds that model's marked cars on, its
+# model -> (name in the menu, police preset to start from: one VCPDFR already builds that model's marked cars on, its
 # police interior: with the laptop, and without the cage where the game has one, a part for the grille and one for the
 # rear bumper where the preset has none: neither has a shape of its own, they only bring the lights)
 CARS = [

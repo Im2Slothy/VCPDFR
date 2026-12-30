@@ -3,7 +3,7 @@
 // arrive (comply / flee / fight weights), what they carry (a gun, a warrant, drink, a stolen car), and twists
 // that change the call while you're on it (event= lines: on arrival, after a while, when you get close, once
 // they're stopped). Definitions come from, in order (a later one with the same [id] replaces an earlier one):
-// LPDFR's built-in calls, mods\lpdfr\callouts.ini, every .ini in mods\lpdfr\callouts\ (callout packs), and
+// VCPDFR's built-in calls, mods\vcpdfr\callouts.ini, every .ini in mods\vcpdfr\callouts\ (callout packs), and
 // other mods through ViceHook's event bus (docs/CALLOUTS.md).
 #include "affairs.h"
 #include "police.h"
@@ -87,7 +87,7 @@ struct Def
   bool gone = false;  // removed: dropped once no call is on
   std::string source; // where it came from (built-in, callouts.ini, a pack, a mod)
   int script = -1;    // Kind::Script: the plugin call's index in api.cpp
-  // Title and details are still LPDFR's own (callouts.ini starts as a copy of them): at a named place they're swapped
+  // Title and details are still VCPDFR's own (callouts.ini starts as a copy of them): at a named place they're swapped
   // for text that fits the place. Someone's own text is left as they wrote it.
   bool stockText = false;
   std::string caseId; // case=: whose story it has ("" its own id's, "none" no investigation)
@@ -95,7 +95,7 @@ struct Def
   bool placesSet = false;
 };
 
-const char* const kDefaults = R"(# LPDFR callouts. Each [section] is one call dispatch can send you.
+const char* const kDefaults = R"(# VCPDFR callouts. Each [section] is one call dispatch can send you.
 # Edit while the game is closed. Add your own sections to make new calls.
 #
 #   title     what dispatch calls it
@@ -121,13 +121,13 @@ const char* const kDefaults = R"(# LPDFR callouts. Each [section] is one call di
 #   title / details / on_scene can hold variants: Burglary|Break-in  (one is picked each time), and
 #             {district} {direction} {distance} {desc} {callsign} {place} are filled in
 #   place     where it happens (people on foot): store, gas, bar, food, bank, park, venue, home, gym or
-#             street, one or several like store,gas (left out: LPDFR's own choice for that call)
+#             street, one or several like store,gas (left out: VCPDFR's own choice for that call)
 #   event     a twist, as many lines as you like:  event=<when> [chance%] -> <what>[:<text>]
 #             when:  arrive | after:<seconds> | near:<metres> | stopped
 #             what:  flee | fight | surrender | comply | arm   (add :all for every suspect)
 #                    accomplice:<fight|flee|comply> | victim_flee | say:<line> | notify:<text>
 #                    radio:<text> | backup | end:<outcome>
-#             A section that replaces one of LPDFR's calls keeps its twists unless it has event= lines
+#             A section that replaces one of VCPDFR's calls keeps its twists unless it has event= lines
 #             of its own (event=none removes them).
 
 [suspicious]
@@ -319,7 +319,7 @@ event=arrive -> backup
 event=after:15 30% -> accomplice:fight
 )";
 
-// LPDFR's newer calls, always loaded (a section with the same [id] in callouts.ini or a pack replaces one; enabled=0
+// VCPDFR's newer calls, always loaded (a section with the same [id] in callouts.ini or a pack replaces one; enabled=0
 // turns one off). Same format as callouts.ini.
 const char* const kExtra = R"(
 [burglary]
@@ -852,7 +852,7 @@ struct Inbox
 {
   std::string name, json;
 };
-std::vector<Inbox> g_inbox; // API requests, handled on LPDFR's own tick
+std::vector<Inbox> g_inbox; // API requests, handled on VCPDFR's own tick
 bool g_busy = false;        // 10-6: you told dispatch you're busy, no calls until 10-8
 bool g_1099 = false;        // 10-99: shots fired; stays until you go 10-8 yourself
 double g_clearAt = 0;       // the last moment anything was going on (a call, a chase, a stop, a prisoner...)
@@ -932,7 +932,7 @@ struct Call
   int sceneBlip = 0;
   bool routedBack = false; // the way back to the scene was put on the map
   std::vector<uint64_t> pedModels, carModels; // what people and cars look like around here
-  // Their models are asked for on the way there, so making them doesn't hold up LPDFR's script (and the HUD it draws).
+  // Their models are asked for on the way there, so making them doesn't hold up VCPDFR's script (and the HUD it draws).
   bool castChosen = false, castLoaded = false;
   double nextPrefetch = 0, castWaitSince = 0;
   std::string officerModel; // "officer needs assistance": who the officer will be
@@ -994,7 +994,7 @@ void openRoad();
 void prefetch(double now);
 bool castReady(double now, float away);
 void startScene();
-bool g_waypoint = false; // LPDFR set the map waypoint for this call
+bool g_waypoint = false; // VCPDFR set the map waypoint for this call
 bool g_ending = false;   // a plugin call's onEnded is running: ending the call from there does nothing more
 std::string g_endHow;    // how the call ended, for a plugin call's onEnded ("Cancelled" when it was just dropped)
 Vector3 g_waypointAt{};
@@ -1621,7 +1621,7 @@ const char* placeArticle(PlaceKind k)
   return k == PlaceKind::Home ? "a residence at" : "";
 }
 
-// What the caller reports at a named place: LPDFR's own text was written for a street (a homeowner hearing someone
+// What the caller reports at a named place: VCPDFR's own text was written for a street (a homeowner hearing someone
 // downstairs, neighbours complaining), which reads wrong at a store, a bank or a bar. {place} is the place's name.
 // FALSE: no text for that call there (the definition's own is used).
 bool placeText(const std::string& id, PlaceKind k, std::string* title, std::string* details)
@@ -1943,7 +1943,7 @@ std::string fill(std::string text)
 
 // Offers call INDEX (FALSE when it can't be set up here). Announced on screen, on the radio and on the bus.
 // The calls offered lately (ids, newest last): held back so the same few don't come round again and again. Kept
-// in lpdfr.ini (recent_calls) so a game restart doesn't forget them: most sessions only see a few calls, and
+// in vcpdfr.ini (recent_calls) so a game restart doesn't forget them: most sessions only see a few calls, and
 // without it the first call of every session was the heaviest one (suspicious person, assault).
 std::vector<std::string> g_recentCalls;
 bool g_recentLoaded = false;

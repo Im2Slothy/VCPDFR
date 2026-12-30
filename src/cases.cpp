@@ -2,7 +2,7 @@
 // person says about it (true or not), a witness, things to find at the scene, on people and on their cars, and a caller
 // dispatch can ring back. You put it together: ask everyone, look things over, put what you found to whoever it points
 // at, then arrest, ticket or let go. When the call is over you're told what really happened and how you did.
-// lpdfr.ini: investigations = 0 turns it off (calls as they were before).
+// vcpdfr.ini: investigations = 0 turns it off (calls as they were before).
 #include "caserules.h"
 #include "police.h"
 #include "radio.h"

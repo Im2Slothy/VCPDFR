@@ -23,7 +23,7 @@ struct Job
   int frames = 0;            // it took to find the place
 };
 
-// lpdfr.ini smart_pull_over (1): FALSE is the old way, the game's side of the road.
+// vcpdfr.ini smart_pull_over (1): FALSE is the old way, the game's side of the road.
 bool on();
 pullrules::Size sizeOf(const Vehicle& v);
 

@@ -26,7 +26,7 @@ constexpr int kSolid = 1 | 16;                        // the map and objects (as
 constexpr double kShare = 1.2;                        // ms a frame
 
 double g_used = 0;    // ms of this frame
-int g_enabled = -1;   // lpdfr.ini units_off_road
+int g_enabled = -1;   // vcpdfr.ini units_off_road
 int g_rays = 0, g_answers = 0, g_hits = 0;
 bool g_raysOff = false; // the game doesn't answer them: trees are found out by driving into them
 

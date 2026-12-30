@@ -3,8 +3,8 @@
 // thread of its own talks to the Discord app over its local pipe (\\.\pipe\discord-ipc-N), so a slow or closed
 // Discord never stalls the game. Closing the pipe clears the status.
 //
-// lpdfr.ini: discord_presence=0 turns it off, discord_off_duty=0 hides it while off duty, discord_app_id= the
-// Discord application whose name shows ("Playing LPDFR"); its pictures come from the repo by URL.
+// vcpdfr.ini: discord_presence=0 turns it off, discord_off_duty=0 hides it while off duty, discord_app_id= the
+// Discord application whose name shows ("Playing VCPDFR"); its pictures come from the repo by URL.
 #include "affairs.h"
 #include "police.h"
 #include "radio.h"
@@ -20,9 +20,9 @@ namespace discord
 {
 namespace
 {
-const char* kDefaultAppId = "1583932418304512012";
-const char* kArt = "https://raw.githubusercontent.com/LPDFRMOD/LPDFR/master/docs/discord/";
-const char* kRepo = "https://github.com/LPDFRMOD/LPDFR";
+const char* kDefaultAppId = "";
+const char* kArt = "https://raw.githubusercontent.com/Im2Slothy/VCPDFR/main/docs/discord/";
+const char* kRepo = "https://github.com/Im2Slothy/VCPDFR";
 
 struct Activity
 {
@@ -170,7 +170,7 @@ std::string activityJson(const Activity& a)
   if (!a.small.empty())
     j += ",\"small_image\":\"" + esc(a.small) + "\",\"small_text\":\"" + esc(fit(a.smallText)) + "\"";
   // Discord allows two buttons: the latest release's download page, and the mod's page.
-  j += "},\"buttons\":[{\"label\":\"Download LPDFR\",\"url\":\"" + std::string(kRepo) +
+  j += "},\"buttons\":[{\"label\":\"Download VCPDFR\",\"url\":\"" + std::string(kRepo) +
        "/releases/latest\"},{\"label\":\"About the mod\",\"url\":\"" + std::string(kRepo) + "\"}]}";
   return j;
 }
@@ -180,7 +180,7 @@ bool send(const Activity* a)
   static unsigned nonce = 0;
   const std::string json = "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":" + std::to_string(GetCurrentProcessId()) +
                            ",\"activity\":" + (a ? activityJson(*a) : std::string("null")) +
-                           "},\"nonce\":\"lpdfr-" + std::to_string(++nonce) + "\"}";
+                           "},\"nonce\":\"vcpdfr-" + std::to_string(++nonce) + "\"}";
   if (!writeFrame(1, json))
     return false;
   for (int i = 0; i < 4; ++i)
@@ -310,11 +310,13 @@ void tick(double now)
     ini.load(core::iniPath());
     enabled = ini.geti("discord_presence", 1) != 0;
     offDuty = ini.geti("discord_off_duty", 1) != 0;
-    g_appId = ini.get("discord_app_id", kDefaultAppId);
+    g_appId = ini.get("discord_app_id", "");
+    if (g_appId.empty())
+      g_appId = kDefaultAppId;
     if (enabled && g_appId.empty())
     {
       enabled = 0;
-      core::log("discord: no discord_app_id in lpdfr.ini, Rich Presence is off");
+      core::log("discord: no discord_app_id in vcpdfr.ini, Rich Presence is off");
     }
     if (enabled)
       start();
@@ -331,8 +333,8 @@ void tick(double now)
   wasOn = on;
 
   Activity a;
-  a.large = art("lpdfr");
-  a.largeText = core::fmt("LPDFR %s \xC2\xB7 Leonida Police Department First Response", MOD_VERSION);
+  a.large = art("vcpdfr");
+  a.largeText = core::fmt("VCPDFR %s \xC2\xB7 Vice City Police Department First Response", MOD_VERSION);
   const Vector3 here = game::pos(game::me());
   const std::string area = radio::district(here);
   bool show = true;

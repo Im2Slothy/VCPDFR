@@ -47,7 +47,7 @@ LONGLONG g_token = 0;
 bool attach()
 {
   wchar_t name[64];
-  swprintf(name, 64, L"Local\\LPDFR.Shared.%lu", GetCurrentProcessId());
+  swprintf(name, 64, L"Local\\VCPDFR.Shared.%lu", GetCurrentProcessId());
   g_mapping = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, sizeof(Shared), name);
   if (!g_mapping)
     return false;
@@ -180,7 +180,7 @@ void openControls()
                 const Action a = Action(i);
                 items.push_back(ui::action(input::actionName(a),
                                            "Select, then press the button you want (held together with the modifier, "
-                                           "pad_modifier in lpdfr.ini).",
+                                           "pad_modifier in vcpdfr.ini).",
                                            [a] {
                                              input::beginCapture(a, true);
                                            }));
@@ -201,8 +201,8 @@ void openControls()
             }});
 }
 
-// Where LPDFR's time goes each frame: every 30 s the average and worst frame, and the parts that cost the most,
-// go to lpdfr.log ("perf: ..."). Measured around each part of the script's loop, without the time spent waiting for the
+// Where VCPDFR's time goes each frame: every 30 s the average and worst frame, and the parts that cost the most,
+// go to vcpdfr.log ("perf: ..."). Measured around each part of the script's loop, without the time spent waiting for the
 // game (WAIT, game::waitFrame).
 namespace Perf
 {
@@ -216,7 +216,7 @@ LARGE_INTEGER g_freq{}, g_frameStart{};
 double g_frameTotal = 0, g_frameWorst = 0, g_nextReport = 0;
 int g_frames = 0, g_menuFrames = 0;
 int* g_kept = nullptr; // frames drawn by the second fiber (hudKeeper)
-int g_gameSlow = 0;         // long frames that weren't LPDFR's, and the longest
+int g_gameSlow = 0;         // long frames that weren't VCPDFR's, and the longest
 double g_gameLongest = 0, g_waitedAtStart = 0;
 const char* g_heavyName = nullptr; // the costliest section of this frame, and its time
 double g_heavyMs = 0;
@@ -240,8 +240,8 @@ void add(const char* name, double v)
   g_slots.push_back({name, v, v});
 }
 
-// Long frames: the time from one script frame to the next (the game's whole frame, LPDFR's work and the game's).
-// One over 120 ms is logged when LPDFR had a part in it (5 ms or more); the game's own are only counted.
+// Long frames: the time from one script frame to the next (the game's whole frame, VCPDFR's work and the game's).
+// One over 120 ms is logged when VCPDFR had a part in it (5 ms or more); the game's own are only counted.
 LARGE_INTEGER g_lastStart{};
 double g_nextSlowLog = 0;
 
@@ -262,7 +262,7 @@ void frameStart()
     else if (gap > 120.0 && now >= g_nextSlowLog)
     {
       g_nextSlowLog = now + 0.5;
-      core::log("slow frame: %.0f ms (LPDFR before it: %s %.1f ms)", gap, g_heavyName ? g_heavyName : "-", g_heavyMs);
+      core::log("slow frame: %.0f ms (VCPDFR before it: %s %.1f ms)", gap, g_heavyName ? g_heavyName : "-", g_heavyMs);
     }
   }
   g_lastStart = g_frameStart;
@@ -328,7 +328,7 @@ struct Scope
     expr;                                                                                                              \
   } while (0)
 
-// Department vehicles: the real cars LPDFR copied (each police car of the game you drive near your station is
+// Department vehicles: the real cars VCPDFR copied (each police car of the game you drive near your station is
 // saved, exactly as it looks). Your patrol car, backup and transport are built like one of them.
 void openVehicles()
 {
@@ -346,7 +346,7 @@ void openVehicles()
                                            ? "Your patrol car, backup and transport are built as the game builds this "
                                              "agency's cars: their livery, light bar, lights and siren. A car you save "
                                              "here (copied from one you drive) is used instead."
-                                           : "Take one of their police cars: LPDFR copies its exact look, and your "
+                                           : "Take one of their police cars: VCPDFR copies its exact look, and your "
                                              "patrol car, backup and transport are built like it."));
               if (fleet::agencyKnown(dept))
                 items.push_back(ui::action("Show their car", "One of this agency's cars, parked in front of you.",
@@ -395,8 +395,8 @@ void openVehicles()
                                              return core::notify("%d cars saved already: delete one first.",
                                                                  fleet::kMaxLearned);
                                            if (!fleet::learnRealCar(v, dept))
-                                             return core::notify("Not saved: it's already saved, it was made by LPDFR, "
-                                                                 "or it isn't a police car LPDFR knows.");
+                                             return core::notify("Not saved: it's already saved, it was made by VCPDFR, "
+                                                                 "or it isn't a police car VCPDFR knows.");
                                            duty::save();
                                            core::notify("Saved (%d saved).", fleet::savedCount(dept));
                                          }));
@@ -417,11 +417,11 @@ void changeUnits()
 void openSettings()
 {
   ui::push({"Settings", [](ui::Items& items) {
-              items.push_back(ui::link("Language", "What LPDFR shows in your language, and how to make a translation yourself.",
+              items.push_back(ui::link("Language", "What VCPDFR shows in your language, and how to make a translation yourself.",
                                        lang::openPage));
               items.back().value = [] { return lang::current(); };
               items.push_back(ui::link(core::fmt("Plugins (%d)", api::pluginCount()),
-                                       "The plugins in mods\\lpdfr\\plugins and whether each one loaded.", [] {
+                                       "The plugins in mods\\vcpdfr\\plugins and whether each one loaded.", [] {
                                          ui::push({"Plugins", [](ui::Items& rows) { api::addPluginRows(rows); }});
                                        }));
               items.push_back(ui::section("Gameplay"));
@@ -475,13 +475,13 @@ void openSettings()
                 duty::setGender(duty::gender() + dir);
               };
               items.push_back(ui::toggle("Start with the game", &duty::autoStart,
-                                         "OFF: LPDFR waits until you type lpdfr in the ViceHook console.", [] {
+                                         "OFF: VCPDFR waits until you type vcpdfr in the ViceHook console.", [] {
                                            duty::save();
                                          }));
               items.push_back(ui::section("Radio & sound"));
               items.push_back(ui::toggle("Dispatcher voice", &radio::voice,
                                          "Dispatch speaks over the radio, radio filtered: your ElevenLabs voice when "
-                                         "elevenlabs_key is set in lpdfr.ini, the Windows voice otherwise.", [] {
+                                         "elevenlabs_key is set in vcpdfr.ini, the Windows voice otherwise.", [] {
                                            radio::resetVoice();
                                            duty::save();
                                          }));
@@ -495,7 +495,7 @@ void openSettings()
                                            duty::save();
                                          }));
               // Voices on or off (it used to cycle three states, two of them shown as "On"). Off is ped_voices=off;
-              // switching on goes back to the default, game (ped_voices=windows from lpdfr.ini also shows as on).
+              // switching on goes back to the default, game (ped_voices=windows from vcpdfr.ini also shows as on).
               items.push_back(ui::action("People talk", "Drivers, suspects and officers say their lines out loud, each in a "
                                                          "voice of their own (ElevenLabs or Windows). OFF: subtitles only.",
                                          [] {
@@ -537,7 +537,7 @@ void openSettings()
                 duty::save();
               }));
               items.push_back(ui::number("Radio volume", &radio::volume, 0, 100, 10, "%",
-                                         "Volume of the dispatcher and all LPDFR sounds.", [] {
+                                         "Volume of the dispatcher and all VCPDFR sounds.", [] {
                                            duty::save();
                                            radio::chirp();
                                          }));
@@ -563,13 +563,13 @@ void openSettings()
                 input::cyclePromptMode();
                 duty::save();
               };
-              items.push_back(ui::action("Units", "Speeds and distances everywhere LPDFR shows or says them: miles "
+              items.push_back(ui::action("Units", "Speeds and distances everywhere VCPDFR shows or says them: miles "
                                                   "per hour, feet and miles, or kilometres per hour, metres and "
                                                   "kilometres. The radar follows it too.",
                                          changeUnits));
               items.back().value = [] { return std::string(core::metric() ? "< KM/H >" : "< MPH >"); };
               items.back().adjust = [](int) { changeUnits(); };
-              items.push_back(ui::action("Radar look", "How the traffic radar and the plate reader look and sound: LPDFR's own "
+              items.push_back(ui::action("Radar look", "How the traffic radar and the plate reader look and sound: VCPDFR's own "
                                        "panels, or a Wraith ARS 2X, the radar known from FiveM.",
                                        [] { wraith::change(); }));
               items.back().value = [] { return "< " + wraith::name() + " >"; };
@@ -587,7 +587,7 @@ void openSettings()
               items.push_back(ui::toggle("Light wash on nearby units", &wash::nearby,
                                          "The same around up to four police cars near you with their lights on.",
                                          [] { wash::saveSettings(); }));
-              items.push_back(ui::link("Department vehicles", "The real police cars LPDFR copied: your patrol car and "
+              items.push_back(ui::link("Department vehicles", "The real police cars VCPDFR copied: your patrol car and "
                                        "units are built like them.", openVehicles));
               items.push_back(ui::action(core::fmt("Use this vehicle as patrol car (%d on file)", motorpool::modelCount()),
                                          "The motor pool hands out cars of this model.", [] {
@@ -609,7 +609,7 @@ void openSettings()
                                            duty::addStationHere();
                                          }));
               items.push_back(ui::action(core::fmt("Reload callouts.ini (%d calls)", callouts::definitionCount()),
-                                         "Read mods\\lpdfr\\callouts.ini again after editing it.", [] {
+                                         "Read mods\\vcpdfr\\callouts.ini again after editing it.", [] {
                                            callouts::load();
                                            core::notify("%d callouts loaded.", callouts::definitionCount());
                                          }));
@@ -619,7 +619,7 @@ void openSettings()
                                          }));
               items.push_back(ui::action(drivetest::on() ? "Stop the drive test" : "Drive test",
                                          "Debug: three patrol cars are driven past you, each dressed another way, and "
-                                         "LPDFR counts how often each one loses its speed. Start it on foot beside a "
+                                         "VCPDFR counts how often each one loses its speed. Start it on foot beside a "
                                          "road; it takes about two minutes.",
                                          [] {
                                            ui::close();
@@ -630,13 +630,13 @@ void openSettings()
               }));
               if (playing::count() > 0)
                 items.push_back(ui::info(
-                    "Playing LPDFR right now",
+                    "Playing VCPDFR right now",
                     [] {
                       const int n = playing::count();
                       return n < 1 ? std::string("Not known") : n == 1 ? std::string("Just you") : core::fmt("%d people", n);
                     },
-                    "Everyone in the game with LPDFR at this moment, you included. To leave yourself out, set "
-                    "player_count=0 in lpdfr.ini."));
+                    "Everyone in the game with VCPDFR at this moment, you included. To leave yourself out, set "
+                    "player_count=0 in vcpdfr.ini."));
             }});
 }
 
@@ -750,7 +750,7 @@ void openRadio()
                                            [] { platereader::saveSettings(); }));
               if (!career::unlocked(careerrules::Kit::PlateReader))
                 career::lockedRows(items, {careerrules::Kit::PlateReader});
-              items.push_back(ui::action("Radar look", "How the traffic radar and the plate reader look and sound: LPDFR's own "
+              items.push_back(ui::action("Radar look", "How the traffic radar and the plate reader look and sound: VCPDFR's own "
                                        "panels, or a Wraith ARS 2X, the radar known from FiveM.",
                                        [] { wraith::change(); }));
               items.back().value = [] { return "< " + wraith::name() + " >"; };
@@ -896,13 +896,13 @@ void buildRoot(ui::Items& items)
 {
   const std::string newer = update::latest();
   if (!newer.empty())
-    items.push_back(ui::colored(ui::action("Update available: LPDFR " + newer,
+    items.push_back(ui::colored(ui::action("Update available: VCPDFR " + newer,
                                            core::fmt("You have %s. Select to open the download page in your browser "
-                                                     "(github.com/LPDFRMOD/LPDFR/releases).",
+                                                     "(github.com/Im2Slothy/VCPDFR/releases).",
                                                      MOD_VERSION),
                                            [] {
                                              update::openDownload();
-                                             core::notify("Opened the LPDFR download page in your browser.");
+                                             core::notify("Opened the VCPDFR download page in your browser.");
                                            }),
                                 ui::kAmber));
   if (!duty::on())
@@ -1156,7 +1156,7 @@ void startThirdEye()
   thirdeye::setSource(s);
 }
 
-// Hold LT (or the right mouse button) on someone close: LPDFR's command list for them on the right of the
+// Hold LT (or the right mouse button) on someone close: VCPDFR's command list for them on the right of the
 // screen. D-pad up / down (arrows) picks a command, A (Enter or 3) does it, d-pad right opens the full menu.
 void handleContext()
 {
@@ -1710,7 +1710,7 @@ void drawWaiting()
   g_drawn = true;
 }
 
-// Started with the game (auto_start=1, the default), or by typing lpdfr in the ViceHook console (` key).
+// Started with the game (auto_start=1, the default), or by typing vcpdfr in the ViceHook console (` key).
 // ViceHook writes every console line to ViceConsole.log, which is read here.
 bool g_active = false;
 bool g_running = false; // the player is in the world and the modules are loaded
@@ -1777,7 +1777,7 @@ void stopWorld()
   ui::close();
 }
 
-// `lpdfr reload`: every module reads its part of lpdfr.ini again.
+// `vcpdfr reload`: every module reads its part of vcpdfr.ini again.
 void reloadSettings()
 {
   core::reloadUnits();
@@ -1815,7 +1815,7 @@ void beforeReload()
   if (!g_running || !owner())
     return;
   g_running = false;
-  core::log("reload: the shift and everything LPDFR made is put away");
+  core::log("reload: the shift and everything VCPDFR made is put away");
   radio::clearLater();
   shutdownWorld();
   ui::close();
@@ -1851,6 +1851,16 @@ void scriptMain()
     for (;;)
       WAIT(1000);
   }
+  // LPDFR does the same jobs on the same people and cars: with both running each would undo the other's work.
+  if (GetModuleHandleW(L"LPDFR.asi"))
+  {
+    core::log("LPDFR.asi is loaded too: this copy does nothing. Take LPDFR.asi out of the mods folder.");
+    while (!game::exists(game::me()))
+      WAIT(500);
+    showNotification("VCPDFR is off: LPDFR is running too. Take LPDFR.asi out of your mods folder.");
+    for (;;)
+      WAIT(1000);
+  }
   InterlockedExchange64(&g_shared->owner, g_token);
   game::blipRegistry(g_shared->blips, 64);
   {
@@ -1868,7 +1878,7 @@ void scriptMain()
     {
       if (g_running)
       {
-        core::log("another LPDFR copy took over: this copy stops");
+        core::log("another VCPDFR copy took over: this copy stops");
         shutdownWorld();
         ui::close();
         g_running = false;
@@ -1885,13 +1895,13 @@ void scriptMain()
       g_nextConsole = t + 0.5;
       for (const std::string& cmd : consoleCommands())
       {
-        if (cmd == "lpdfr" || cmd == "lpdfr on" || cmd == "lpdfr start")
+        if (cmd == "vcpdfr" || cmd == "vcpdfr on" || cmd == "vcpdfr start")
         {
           if (!g_active)
             core::log("console: started");
           g_active = true;
         }
-        else if (cmd == "lpdfr off" || cmd == "lpdfr stop")
+        else if (cmd == "vcpdfr off" || cmd == "vcpdfr stop")
         {
           if (g_active)
           {
@@ -1900,14 +1910,14 @@ void scriptMain()
               stopWorld();
             stopped = g_running;
             g_running = false;
-            showNotification("LPDFR stopped. Type lpdfr in the console to start it again.");
+            showNotification("VCPDFR stopped. Type vcpdfr in the console to start it again.");
           }
           g_active = false;
         }
-        else if (cmd == "lpdfr reload" && g_running)
+        else if (cmd == "vcpdfr reload" && g_running)
         {
           reloadSettings();
-          core::notify("LPDFR settings and %d callouts reloaded.", callouts::definitionCount());
+          core::notify("VCPDFR settings and %d callouts reloaded.", callouts::definitionCount());
         }
       }
     }
@@ -1918,9 +1928,9 @@ void scriptMain()
       {
         told = true;
         game::removeLeftoverBlips();
-        core::log("v%s idle: type lpdfr in the ViceHook console (` key) to start", MOD_VERSION);
+        core::log("v%s idle: type vcpdfr in the ViceHook console (` key) to start", MOD_VERSION);
       }
-      // Stopped with `lpdfr off`: Discord goes on saying you're off duty, not what you did last on shift.
+      // Stopped with `vcpdfr off`: Discord goes on saying you're off duty, not what you did last on shift.
       if (stopped && game::exists(game::me()))
         discord::tick(t);
       WAIT(0);
@@ -1954,7 +1964,7 @@ void scriptMain()
     }
 
     const double now = core::now();
-    // Keys pressed before LPDFR ran, or while it waited for the game, are dropped: they'd open the menu by themselves.
+    // Keys pressed before VCPDFR ran, or while it waited for the game, are dropped: they'd open the menu by themselves.
     if (now - lastTick > 0.5)
       input::reset();
     lastTick = now;
@@ -2067,7 +2077,7 @@ void hudKeeper()
   }
 }
 
-// Loader steps go straight to lpdfr.log (no ViceHook calls under the loader lock), so a crash
+// Loader steps go straight to vcpdfr.log (no ViceHook calls under the loader lock), so a crash
 // during a reload shows how far this plugin got.
 void loaderNote(HMODULE module, const char* what)
 {
@@ -2076,9 +2086,9 @@ void loaderNote(HMODULE module, const char* what)
   if (!n || n >= MAX_PATH)
     return;
   std::wstring file(path, n);
-  file = file.substr(0, file.find_last_of(L"\\/") + 1) + L"lpdfr";
+  file = file.substr(0, file.find_last_of(L"\\/") + 1) + L"vcpdfr";
   CreateDirectoryW(file.c_str(), nullptr);
-  file += L"\\lpdfr.log";
+  file += L"\\vcpdfr.log";
   HANDLE h = CreateFileW(file.c_str(), FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_ALWAYS,
                          FILE_ATTRIBUTE_NORMAL, nullptr);
   if (h == INVALID_HANDLE_VALUE)
@@ -2120,7 +2130,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID reserved)
     if (auto reg = reinterpret_cast<void (*)(HMODULE, void (*)())>(
             GetProcAddress(GetModuleHandleW(L"ViceHook.dll"), "unloadHandlerRegister")))
       reg(module, [] {
-        api::unloadPlugins(); // LPDFR's plugins first: they may still call LPDFR as they go
+        api::unloadPlugins(); // VCPDFR's plugins first: they may still call VCPDFR as they go
         // Inside the game's frame: tell the threads to stop, never wait for them (each holds a reference to this
         // module and lets go of it as its very last step, so nothing is unmapped under them).
         radio::shutdown(false);

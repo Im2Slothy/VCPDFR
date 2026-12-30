@@ -120,7 +120,7 @@ def main():
         add(READERS, 'Four', [0x02BEEEEE])
         for name, p in [('Two', 'cmn_pol_aerial_01_x2'), ('Four', 'cmn_pol_aerial_x4'), ('Six', 'cmn_pol_aerial_x6')][:AERIALS.get(model, 0)]:
             add(AERIAL, name, [joaat(p)])
-        # Whatever the cars LPDFR builds have in one of these slots is on offer too.
+        # Whatever the cars VCPDFR builds have in one of these slots is on offer too.
         known = {p for _, _, put, also in mine for p in put + also}
         for x in built:
             for p in x:

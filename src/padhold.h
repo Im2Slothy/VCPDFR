@@ -1,7 +1,7 @@
 #pragma once
 
 // The game's own actions on the d-pad, A (cross) and B (circle), by the names the game's control file has them under, and
-// how long a button LPDFR used stays kept from the game. Nothing of the game in here: input.cpp switches them off.
+// how long a button VCPDFR used stays kept from the game. Nothing of the game in here: input.cpp switches them off.
 //
 // ViceHook keeps those buttons from the game on pads the launcher reads through XInput or SDL 3. A PlayStation pad the
 // launcher reads by itself (VODKA's and larp's "Native") gets past it: circle in the menu threw a punch, up took out the
@@ -17,8 +17,8 @@ constexpr uint32_t kAll = kDpad | kA | kB;
 enum class When
 {
   Always, // with the modifier (LT) held too
-  Menu,   // only with a menu of LPDFR's open: it may sit on another button as well, which you need while you aim
-  Watch   // never switched off; the log says when one goes down together with a button that's LPDFR's at that moment
+  Menu,   // only with a menu of VCPDFR's open: it may sit on another button as well, which you need while you aim
+  Watch   // never switched off; the log says when one goes down together with a button that's VCPDFR's at that moment
 };
 
 struct GameAction
@@ -112,13 +112,13 @@ constexpr GameAction kActions[] = {
     {0, "INPUT_VEH_PREV_RADIO", When::Watch},
 };
 
-// Whether an action is switched off when these buttons are LPDFR's.
+// Whether an action is switched off when these buttons are VCPDFR's.
 constexpr bool off(const GameAction& a, uint32_t buttons, bool menu)
 {
   return (a.buttons & buttons) && (a.when == When::Always || (a.when == When::Menu && menu));
 }
 
-// The buttons LPDFR used that the game mustn't see yet: down still, or let go a moment ago (the game acts on some presses
+// The buttons VCPDFR used that the game mustn't see yet: down still, or let go a moment ago (the game acts on some presses
 // as the button comes up).
 struct Held
 {
@@ -127,7 +127,7 @@ struct Held
   double until = 0;
   bool menu = false;
 
-  // These buttons are LPDFR's in this frame, and "down" are the ones pressed.
+  // These buttons are VCPDFR's in this frame, and "down" are the ones pressed.
   void take(uint32_t buttons, uint32_t down, bool byMenu, double now)
   {
     if (!(buttons & down))

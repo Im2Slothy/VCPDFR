@@ -23,7 +23,7 @@ const CarName* find(const Vehicle& v)
   return it != std::end(kCarNames) && it->model == model ? &*it : nullptr;
 }
 
-// The parts on it: read by LPDFR itself, or by ViceHook where that isn't possible (another version of the game).
+// The parts on it: read by VCPDFR itself, or by ViceHook where that isn't possible (another version of the game).
 std::vector<uint32_t> partsOf(const Vehicle& v)
 {
   std::vector<uint32_t> parts = vparts::list(v);

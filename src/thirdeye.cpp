@@ -508,7 +508,7 @@ void tick(double now)
     rawmouse::release();
   }
 
-  // One frame at a time, so whatever happens to LPDFR the game gets everything back by itself.
+  // One frame at a time, so whatever happens to VCPDFR the game gets everything back by itself.
   if (g_machine.keepClicks())
   {
     blockGameInput(g_machine.keepCamera() && cursorHeld() ? kBlockPointer : VH_BLOCK_MOUSE);

@@ -57,7 +57,7 @@ struct Lately
   double sinceGun = 1e9, sinceFight = 1e9; // seconds since someone came with a gun, or with their fists
   int officers = 0;                        // of yours, close by
   bool onFoot = true;                      // you are
-  bool hostile = true;                     // lpdfr.ini grudges: 0 nobody gets violent
+  bool hostile = true;                     // vcpdfr.ini grudges: 0 nobody gets violent
   bool guns = true;                        // ...1: no guns
 };
 constexpr double kGunAgain = 2700.0, kFightAgain = 900.0;

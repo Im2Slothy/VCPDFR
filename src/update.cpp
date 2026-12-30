@@ -1,6 +1,6 @@
-// Update check: once per game start, a thread of its own asks GitHub for LPDFR's newest release. When it is newer
+// Update check: once per game start, a thread of its own asks GitHub for VCPDFR's newest release. When it is newer
 // than this build, the game thread tells the player (a notification once they are in the world) and the log says
-// where to get it. Nothing is downloaded or changed. lpdfr.ini: check_updates=0 turns it off.
+// where to get it. Nothing is downloaded or changed. vcpdfr.ini: check_updates=0 turns it off.
 #include "police.h"
 
 #include <windows.h>
@@ -52,14 +52,14 @@ bool newer(const std::string& tag, const std::string& mine)
 bool fetch(std::string* out)
 {
   bool ok = false;
-  HINTERNET s = WinHttpOpen(L"LPDFR-update-check", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME,
+  HINTERNET s = WinHttpOpen(L"VCPDFR-update-check", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME,
                             WINHTTP_NO_PROXY_BYPASS, 0);
   if (!s)
     return false;
   WinHttpSetTimeouts(s, 5000, 5000, 8000, 10000);
   HINTERNET c = WinHttpConnect(s, L"api.github.com", INTERNET_DEFAULT_HTTPS_PORT, 0);
-  // All releases, newest first (LPDFR's are pre-releases, which /releases/latest leaves out).
-  HINTERNET r = c ? WinHttpOpenRequest(c, L"GET", L"/repos/LPDFRMOD/LPDFR/releases?per_page=5", nullptr,
+  // All releases, newest first (VCPDFR's are pre-releases, which /releases/latest leaves out).
+  HINTERNET r = c ? WinHttpOpenRequest(c, L"GET", L"/repos/Im2Slothy/VCPDFR/releases?per_page=5", nullptr,
                                        WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE)
                   : nullptr;
   if (r && WinHttpSendRequest(r, L"Accept: application/vnd.github+json\r\n", DWORD(-1), WINHTTP_NO_REQUEST_DATA, 0,
@@ -115,7 +115,7 @@ void check()
   {
     std::lock_guard<std::mutex> lock(g_mx);
     g_latest = tag;
-    core::log("update: %s is out (you have %s): https://github.com/LPDFRMOD/LPDFR/releases", tag.c_str(),
+    core::log("update: %s is out (you have %s): https://github.com/Im2Slothy/VCPDFR/releases", tag.c_str(),
               MOD_VERSION);
   }
   else
@@ -169,13 +169,13 @@ void tick(double now)
     tag = g_latest;
   }
   if (!tag.empty())
-    core::notify("LPDFR %s is out (you have %s). Get it at github.com/LPDFRMOD/LPDFR/releases", tag.c_str(),
+    core::notify("VCPDFR %s is out (you have %s). Get it at github.com/Im2Slothy/VCPDFR/releases", tag.c_str(),
                  MOD_VERSION);
 }
 
 void openDownload()
 {
-  ShellExecuteW(nullptr, L"open", L"https://github.com/LPDFRMOD/LPDFR/releases", nullptr, nullptr, SW_SHOWNORMAL);
+  ShellExecuteW(nullptr, L"open", L"https://github.com/Im2Slothy/VCPDFR/releases", nullptr, nullptr, SW_SHOWNORMAL);
 }
 
 std::string latest()

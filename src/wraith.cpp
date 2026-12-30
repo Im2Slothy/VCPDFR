@@ -3,7 +3,7 @@
 // two panels into pictures, this puts them on the screen: at 1440 lines the size they have there, and in the same
 // proportion on any other screen. What they show comes from radar.cpp and platereader.cpp.
 //
-// lpdfr.ini: radar_look = wraith (Settings, or the radio page), radar_size (percent, 40 to 160,
+// vcpdfr.ini: radar_look = wraith (Settings, or the radio page), radar_size (percent, 40 to 160,
 // for either look).
 #include "wraith.h"
 #include "police.h"
@@ -63,7 +63,7 @@ template <typename Picture, typename State> struct Panel
       if (texture < 0)
       {
         g_failed = true;
-        core::log("wraith: ViceHook made no picture of %d x %d: LPDFR's own look instead", canvas.w, canvas.h);
+        core::log("wraith: ViceHook made no picture of %d x %d: VCPDFR's own look instead", canvas.w, canvas.h);
         return false;
       }
       if (!drawn)
@@ -145,12 +145,12 @@ void change()
   ini.set("radar_look", look ? "wraith" : "lpdfr");
   ini.save(core::iniPath());
   g_told = false;
-  core::log("wraith: the radar's look is %s", look ? "Wraith ARS 2X" : "LPDFR's own");
+  core::log("wraith: the radar's look is %s", look ? "Wraith ARS 2X" : "VCPDFR's own");
 }
 
 std::string name()
 {
-  return look ? "WRAITH ARS 2X" : "LPDFR";
+  return look ? "WRAITH ARS 2X" : "VCPDFR";
 }
 
 bool on()

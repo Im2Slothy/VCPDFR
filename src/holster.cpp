@@ -8,12 +8,12 @@
 // missing clip) leaves the game's own behaviour in place.
 //
 // Idea from CopHolster by DutchxArms (a VISE script): https://github.com/dutchxarms/GTA6-Copholster
-// This is an independent implementation for LPDFR. lpdfr.ini: duty_holster = 0 turns it off.
+// This is an independent implementation for VCPDFR. vcpdfr.ini: duty_holster = 0 turns it off.
 //
 // And the weapon stays in the holster (keep, below): an animation that empties your hands can make the game lose it from
 // your belt, until you draw it and put it away again. It's hung back there, by the rules in holsterrules.h.
 // The gun's place is the right hip. The game keeps two sidearms on a belt, right and left, and counts the taser as one: it
-// can hang the taser in the gun's holster. Then they change places. lpdfr.ini: holster_keep = 0 turns all that off.
+// can hang the taser in the gun's holster. Then they change places. vcpdfr.ini: holster_keep = 0 turns all that off.
 
 #include "arrestscene.h"
 #include "codefour.h"
@@ -243,12 +243,12 @@ struct Kept
   holsterrules::Keeper keeper;
 };
 Kept g_gun{"sidearm"};
-int g_lastArg = 0;           // SET_CURRENT_PED_WEAPON's last number: LPDFR has always passed 0, the game's scripts pass 4
+int g_lastArg = 0;           // SET_CURRENT_PED_WEAPON's last number: VCPDFR has always passed 0, the game's scripts pass 4
 double g_nextKeep = 0;
 double g_guardUntil = 0;     // just hung back: should it turn up in the hand instead, it's put away at once
 double g_guardFrom = 0;      // (or not before this: held for a moment on purpose)
 uint32_t g_guarded = 0;
-const char* g_after = "nothing LPDFR did";
+const char* g_after = "nothing VCPDFR did";
 double g_afterAt = -100;
 int g_keepLines = 0;
 
@@ -454,7 +454,7 @@ void keep(const Ped& p, uint32_t held, uint32_t hand, uint32_t hip, bool ok, dou
   if (!told && ok)
   {
     told = true;
-    keepLog("holster: bare hands: the game's own number is %08X; %08X, which LPDFR's animations use, is%s a weapon to it",
+    keepLog("holster: bare hands: the game's own number is %08X; %08X, which VCPDFR's animations use, is%s a weapon to it",
             game::has(0x12D191DEF700EF66ull) ? uint32_t(WEAPON::_GET_DEFAULT_UNARMED_WEAPON_HASH(p)) : 0, kUnarmed,
             WEAPON::IS_WEAPON_VALID(kUnarmed) != FALSE ? "" : " NOT");
   }

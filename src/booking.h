@@ -1,7 +1,7 @@
 #pragma once
 
 // At the station: officers of its department come out for your prisoners, take them by the arm and walk them in
-// (booking.cpp, bookrules.h). lpdfr.ini booking_escort = 0: you book them in the menu and they walk in by themselves.
+// (booking.cpp, bookrules.h). vcpdfr.ini booking_escort = 0: you book them in the menu and they walk in by themselves.
 
 #include "game.h"
 

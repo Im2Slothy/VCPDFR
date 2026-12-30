@@ -1,4 +1,4 @@
-// Voice: hold a key and speak. K (lpdfr.ini voice_key) is your radio, to dispatch and nobody else; N (talk_key) is your own
+// Voice: hold a key and speak. K (vcpdfr.ini voice_key) is your radio, to dispatch and nobody else; N (talk_key) is your own
 // voice, to the person near you, and never goes out on the radio. The pad has one button for both (the right stick click R3,
 // voice_pad): there it goes by what you say. Radio commands go to dispatch ("requesting backup", "show me ten six", "shots fired"...), and while
 // someone is in front of you (or the driver you stopped) you talk to them: "license and registration", "step
@@ -8,8 +8,8 @@
 // Recognition is Windows' own speech recogniser (SAPI, offline), listening only while the button is held, for a
 // fixed list of phrases built each time you press it (so it knows the questions for the person you face). The
 // recogniser runs on its own thread; what it heard is carried out on the script thread.
-// lpdfr.ini: voice = 0 turns it off; voice_min_confidence (0-1, default 0.3); voice_log_speech = 1 writes what free
-// speech heard in lpdfr.log (off by default: it's whatever was said in the room, and logs get shared).
+// vcpdfr.ini: voice = 0 turns it off; voice_min_confidence (0-1, default 0.3); voice_log_speech = 1 writes what free
+// speech heard in vcpdfr.log (off by default: it's whatever was said in the room, and logs get shared).
 #include "police.h"
 #include "codefour.h"
 #include "radio.h"
@@ -1662,7 +1662,7 @@ void tick(double now)
     {
       g_toldOff = true;
       core::notify(g_retry ? "Voice commands: no microphone found. Plug one in, or pick another in Settings."
-                           : "Voice commands are off: Windows' speech recognition isn't available (see lpdfr.log).");
+                           : "Voice commands are off: Windows' speech recognition isn't available (see vcpdfr.log).");
     }
     return;
   }

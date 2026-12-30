@@ -1,4 +1,4 @@
-# Writes the README's pictures of LPDFR's in-game UI (docs/ui/*.svg), drawn from the same sizes and colours the
+# Writes the README's pictures of VCPDFR's in-game UI (docs/ui/*.svg), drawn from the same sizes and colours the
 # game uses (src/hud.cpp, src/ui.cpp, src/radar.cpp): the screen is 1600 x 900, positions are the game's 0..1.
 #   python tools/ui_svgs.py docs/ui
 import os

@@ -1,9 +1,9 @@
 // The MDT: the laptop in your patrol car. Parked at the wheel, press I (mdt_key) or pick it in the police menu: the
-// camera goes from your eyes to the laptop's screen and LPDFR draws a working computer on it. Its tabs are the menu's own
+// camera goes from your eyes to the laptop's screen and VCPDFR draws a working computer on it. Its tabs are the menu's own
 // pages (ui.h's Host), so whatever they do, they do here too: calls, names, plates, BOLOs, units, prisoners, court.
 //
 // The arrows, Enter, Esc and Tab work it, and so do the mouse and a pad (the d-pad, A and B, the right stick for the
-// pointer, letters on the screen to type with). Everything else is still yours: the gas, the siren, the radio, LPDFR's
+// pointer, letters on the screen to type with). Everything else is still yours: the gas, the siren, the radio, VCPDFR's
 // other keys. Only while the highlight is on a search box does the keyboard type. Reach for your gun and it gets out of
 // the way: you have your own view back, and the MDT comes back when you let go, unless you fired.
 //
@@ -11,7 +11,7 @@
 // there: the display's corners are looked up on screen and the MDT is drawn between them. In a car without a laptop, or
 // should the camera not do as it's told, the MDT comes up as a panel over the normal view.
 //
-// lpdfr.ini: mdt_key = I (none: only from the menu), mdt_pad = B (with LT held; none), mdt_camera = 1 (0: always the panel).
+// vcpdfr.ini: mdt_key = I (none: only from the menu), mdt_pad = B (with LT held; none), mdt_camera = 1 (0: always the panel).
 
 #include "mdt.h"
 
@@ -396,7 +396,7 @@ bool startCamera()
   const mdtcam::Car* spot = g_useCamera ? mdtcam::car(game::model(g_car)) : nullptr;
   if (!spot || !cameraThere())
   {
-    core::log("mdt: %s: shown as a panel", !g_useCamera ? "the camera is off in lpdfr.ini" : !spot ? "no laptop known in this car" : "no camera");
+    core::log("mdt: %s: shown as a panel", !g_useCamera ? "the camera is off in vcpdfr.ini" : !spot ? "no laptop known in this car" : "no camera");
     return false;
   }
   g_spot = *spot;
@@ -584,7 +584,7 @@ struct Gun
   bool shooting = false;
   bool fire = false;     // RB, which fires in a car
   bool wheel = false;    // LB, the weapon wheel
-  bool chord = false;    // the d-pad, A or B: with LT or LB held that's a command, of LPDFR's or another plugin's
+  bool chord = false;    // the d-pad, A or B: with LT or LB held that's a command, of VCPDFR's or another plugin's
   bool trigger = false;  // you pulled it, as far as that can be told
 };
 Gun gun()
@@ -1040,7 +1040,7 @@ void bootScreen(const Rect& r, double now)
   const float k = g_k, t = std::min(1.f, float((now - g_bootAt) / kBoot));
   const float cx = r.x + r.w * 0.5f, y = r.y + r.h * 0.34f;
   shield(cx - 0.036f * k * 0.8f / windowAspect(), y - 0.095f * k, 0.072f * k);
-  text("LPDFR MDT", cx, y, 0.040f * k, kWhite, 1, 2);
+  text("VCPDFR MDT", cx, y, 0.040f * k, kWhite, 1, 2);
   text(lang::tr("LEONIDA MOBILE DATA TERMINAL"), cx, y + 0.048f * k, 0.0150f * k, kSoft, 1, 3);
   const float w = r.w * 0.30f;
   rounded(cx - w * 0.5f, y + 0.092f * k, w, 0.006f * k, 0.003f * k, 0x1C2A44FF);
@@ -1056,8 +1056,8 @@ void titleBar(const Rect& r)
   rect(r.x, y + h - 0.0016f, r.w, 0.0016f, 0xE8C25AB0);
   shield(r.x + 0.007f, y + 0.007f * k, 0.030f * k);
   float x = r.x + 0.007f + 0.030f * k * 0.8f / windowAspect() + 0.007f;
-  text("LPDFR MDT", x, y + 0.0095f * k, 0.0230f * k, kWhite, 0, 2);
-  x += measure("LPDFR MDT", 0.0230f * k) + 0.008f;
+  text("VCPDFR MDT", x, y + 0.0095f * k, 0.0230f * k, kWhite, 0, 2);
+  x += measure("VCPDFR MDT", 0.0230f * k) + 0.008f;
   // From the right: close, the shift's clock, your status, your callsign.
   const float bw = 0.030f * k / windowAspect() * 1.2f, bx = r.x + r.w - bw - 0.004f;
   const bool on = overIt(What::Close, 0);

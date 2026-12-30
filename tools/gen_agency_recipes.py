@@ -32,13 +32,13 @@
 # ones replacing earlier ones, stand-in parts replaced by their children; and the paint the base record and the
 # department's leave the car with. And a whole part list: the model's police preset (its own department's where the
 # game has one) with those slots replaced, and without what other departments' records put on and neither this
-# department's nor the base record does. LPDFR hands the whole list to the game as a preset of its own (the game's
+# department's nor the base record does. VCPDFR hands the whole list to the game as a preset of its own (the game's
 # scripts do the same with stored cars), and falls back to fitting the slots one by one.
 # --check compares the slots with every police preset the game has for a department; --real with the game-built cars.
 import glob, os, sys
 import xml.etree.ElementTree as ET
 
-DEPTS = {  # department tag -> LPDFR's department key (tags: Save Garage's DEPARTMENTS, read off the livery stickers)
+DEPTS = {  # department tag -> VCPDFR's department key (tags: Save Garage's DEPARTMENTS, read off the livery stickers)
     0xE298A491: 'Vice_City_PD', 0xB9A589A2: 'Vice_Beach_PD', 0x83D1D892: 'Vice_Dale_PD', 0xB9159714: 'Belville_PD',
     0xB59FD30E: 'Capri_PD', 0xA87CA51F: 'Waning_Sands_PD', 0x390D1FC2: 'Ambrosia_PD', 0x48AA3D7A: 'Watson_Bay_PD',
     0x5D68B994: 'Key_Lento_PD', 0xF56A6022: 'Port_Gellhorn_PD', 0xF6DA2BF9: 'Hamlet_PD', 0x3ADC1C3A: 'Highway_Patrol',

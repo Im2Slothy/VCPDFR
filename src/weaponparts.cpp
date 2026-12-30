@@ -7,7 +7,7 @@
 // licenses/Kerosene-LICENSE.txt. The item transaction is from ReSerendipity's and realKarasu's pull requests to Kerosene
 // (with Storm's call details), the add request from Maxello1's. Only game build 1.0.2.1: every function called is first
 // checked against the bytes recorded for it, and nothing is called when one differs.
-// lpdfr.ini: duty_weapon_light = 0 turns it off.
+// vcpdfr.ini: duty_weapon_light = 0 turns it off.
 #include "police.h"
 
 #include <cstddef>
@@ -643,8 +643,8 @@ constexpr uint64_t kWeaponObject = 0x650F4A03C4C6F56Cull; // GET_CURRENT_PED_WEA
 constexpr uint64_t kLightIsOn = 0x0EDAF24C4F42011Dull;    // _IS_FLASHLIGHT_ON_WEAPON_OBJECT(object)
 constexpr uint64_t kSetLight = 0xF293FF178DF6CD4Bull;     // _SET_FLASHLIGHT_ON_WEAPON_OBJECT(object, on)
 
-int g_aimLight = -1;     // lpdfr.ini aim_light, read once
-bool g_weLit = false;    // the light is on because LPDFR put it on (so LPDFR may put it off again)
+int g_aimLight = -1;     // vcpdfr.ini aim_light, read once
+bool g_weLit = false;    // the light is on because VCPDFR put it on (so VCPDFR may put it off again)
 Entity g_litObject{};
 bool g_seenOn = false;   // it was on earlier in this aim
 bool g_leftOff = false;  // you switched it off while aiming: left off until you aim again
@@ -735,7 +735,7 @@ void aimTick(double now)
     }
     return;
   }
-  // Off half a second after you lower the gun (not between shots or a quick re-aim), and only if LPDFR put it on.
+  // Off half a second after you lower the gun (not between shots or a quick re-aim), and only if VCPDFR put it on.
   if (!g_weLit && !g_seenOn && !g_leftOff)
     return;
   if (g_aimEnded == 0)

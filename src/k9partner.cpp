@@ -7,7 +7,7 @@
 //   after a suspect and brings them to the ground, stays where it is, or gets petted.
 //
 // It's never made or taken away in your view. Nothing can hurt it. Unlocked in career mode by arrests.
-// lpdfr.ini: k9_partner = 1 (every shift), k9_name, k9_breed (0 Malinois, 1 German shepherd).
+// vcpdfr.ini: k9_partner = 1 (every shift), k9_name, k9_breed (0 Malinois, 1 German shepherd).
 #include "anim.h"
 #include "arrestscene.h"
 #include "dogrules.h"
@@ -1139,7 +1139,7 @@ void settingsRows(ui::Items& items)
   if (s_names.empty())
     s_names.assign(std::begin(kNames), std::end(kNames));
   if (std::find(s_names.begin(), s_names.end(), g_name) == s_names.end())
-    s_names.push_back(g_name); // (one of your own, from lpdfr.ini)
+    s_names.push_back(g_name); // (one of your own, from vcpdfr.ini)
   if (s_name >= 0 && s_name < int(s_names.size()) && s_shown == g_name && s_names[size_t(s_name)] != g_name)
   {
     g_name = s_names[size_t(s_name)];
@@ -1150,7 +1150,7 @@ void settingsRows(ui::Items& items)
   if (s_breed >= 0 && s_breed != g_breed)
     saveSettings();
   s_breed = g_breed;
-  items.push_back(ui::choice("Its name", s_names, &s_name, "For a name of your own, set k9_name in lpdfr.ini."));
+  items.push_back(ui::choice("Its name", s_names, &s_name, "For a name of your own, set k9_name in vcpdfr.ini."));
   items.push_back(ui::choice("Its breed", {"Belgian Malinois", "German shepherd"}, &g_breed, "From the next time it joins you."));
 }
 

@@ -9,7 +9,7 @@
 // something: the fingers went through them.)
 // Nobody is ever put anywhere: from where they stand they walk over to their place, and round after you when you turn.
 //
-// lpdfr.ini: escort_by_arm = 1 (0: they walk at your side by themselves).
+// vcpdfr.ini: escort_by_arm = 1 (0: they walk at your side by themselves).
 #include "escort.h"
 
 #include <algorithm>

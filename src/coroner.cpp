@@ -568,7 +568,7 @@ void nextBody()
   g_load = Slide{};
 }
 
-// The van, its crew and the gurney: out of the world where you can't see them (FORCE: LPDFR stops; what you see is let
+// The van, its crew and the gurney: out of the world where you can't see them (FORCE: VCPDFR stops; what you see is let
 // go), else the game's.
 void putAway()
 {

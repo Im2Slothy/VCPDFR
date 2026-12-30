@@ -1,6 +1,6 @@
 // Dynamic dispatch: other units work their own incidents at the game's named places, and you hear it on the radio.
 // Some turn into an officer calling for help or a pursuit: get there (Radio menu > Respond sets the route) and the
-// scene is real. lpdfr.ini: dispatch_incidents=0 turns it off, dispatch_minutes=N how often one starts (default 4).
+// scene is real. vcpdfr.ini: dispatch_incidents=0 turns it off, dispatch_minutes=N how often one starts (default 4).
 #include "police.h"
 #include "fleet.h"
 #include "radio.h"

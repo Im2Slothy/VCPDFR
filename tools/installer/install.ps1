@@ -1,4 +1,4 @@
-﻿# LPDFR installer. Puts LPDFR.asi in the game's mods folder, and the ViceHook.dll that comes with LPDFR when the
+﻿# VCPDFR installer. Puts VCPDFR.asi in the game's mods folder, and the ViceHook.dll that comes with VCPDFR when the
 # folder has none or an older official one. As ViceHook's docs/SHIPPING.md asks: a ViceHook that is newer, or that
 # isn't an official release (another mod's build), is left as it is; an older one replaced is kept in ViceHook-backup.
 #   install.bat                      finds or asks for the mods folder
@@ -79,19 +79,19 @@ if (-not $ModsDir) { $ModsDir = Find-ModsDir }
 if (-not $ModsDir -or -not (Test-Path $ModsDir -PathType Container)) { Write-Host 'No mods folder: nothing installed.'; exit 1 }
 Write-Host "Mods folder: $ModsDir"
 
-# LPDFR itself
-Copy-Item (Join-Path $here 'mods\LPDFR.asi') (Join-Path $ModsDir 'LPDFR.asi') -Force
-Write-Host 'LPDFR.asi installed.'
+# VCPDFR itself
+Copy-Item (Join-Path $here 'mods\VCPDFR.asi') (Join-Path $ModsDir 'VCPDFR.asi') -Force
+Write-Host 'VCPDFR.asi installed.'
 
-# The plugins that come with LPDFR (Bodycam), into mods\lpdfr\plugins (turn them off in Settings > Plugins)
-$plugins = Join-Path $ModsDir 'lpdfr\plugins'
+# The plugins that come with VCPDFR (Bodycam), into mods\vcpdfr\plugins (turn them off in Settings > Plugins)
+$plugins = Join-Path $ModsDir 'vcpdfr\plugins'
 New-Item -ItemType Directory -Force $plugins | Out-Null
 Get-ChildItem (Join-Path $here 'plugins') -Filter *.dll -ErrorAction SilentlyContinue | ForEach-Object {
     Copy-Item $_.FullName (Join-Path $plugins $_.Name) -Force
     Write-Host "Plugin $($_.BaseName) installed."
 }
-if (Test-Path (Join-Path $ModsDir 'LPDFR.asi.disabled')) {
-    Write-Host 'Note: LPDFR.asi.disabled is there too (a copy you turned off before). You can delete it.'
+if (Test-Path (Join-Path $ModsDir 'VCPDFR.asi.disabled')) {
+    Write-Host 'Note: VCPDFR.asi.disabled is there too (a copy you turned off before). You can delete it.'
 }
 
 # ViceHook
@@ -115,7 +115,7 @@ if (-not (Test-Path $target)) {
         }
     } else {
         Write-Host 'The ViceHook.dll there is not an official ViceHook release (another mod may have put its own build there): kept as it is.'
-        Write-Host "LPDFR needs ViceHook 0.15.0 or newer. If LPDFR doesn't start, copy ViceHook\ViceHook.dll from this zip over it."
+        Write-Host "VCPDFR needs ViceHook 0.15.0 or newer. If VCPDFR doesn't start, copy ViceHook\ViceHook.dll from this zip over it."
     }
 }
 if ($put) {
@@ -123,4 +123,4 @@ if ($put) {
     Copy-Item (Join-Path $here 'ViceHook\LICENSE') (Join-Path $ModsDir 'ViceHook-LICENSE.txt') -Force
     Copy-Item (Join-Path $here 'ViceHook\NOTICE.md') (Join-Path $ModsDir 'ViceHook-NOTICE.md') -Force
 }
-Write-Host 'Done. Start the game and load story mode: LPDFR starts by itself.'
+Write-Host 'Done. Start the game and load story mode: VCPDFR starts by itself.'

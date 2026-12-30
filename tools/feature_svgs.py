@@ -1,4 +1,4 @@
-# Writes the README's pictures of LPDFR's newer features (docs/ui/*.svg), with the drawing helpers of ui_svgs.py and
+# Writes the README's pictures of VCPDFR's newer features (docs/ui/*.svg), with the drawing helpers of ui_svgs.py and
 # the game's own sizes and colours (src/hud.cpp, src/ui.cpp): the screen is 1600 x 900, positions are the game's 0..1.
 #   python tools/feature_svgs.py docs/ui
 import os
@@ -19,7 +19,7 @@ def menu_card(x, y, w, title, rows, sel, crumbs="Main  \u203a  "):
     b = [rect(x + 0.004, y + 0.008, w, h, 0x00000070, 0.012), rect(x, y, w, h, 0x0A1122F2, 0.012)]
     b.append(vgrad("mh%d" % int(x * 1000), x, y, w, headH, 0x1A3A78F6, 0x0A1834F6, 0.012))
     b.append(shield(x + 0.012, y + 0.011, 0.040, 0xE8C25AFF, 0x0B1A38FF))
-    b.append(text("LPDFR", x + 0.042, y + 0.010, 0.030, 0xFFFFFFFF, 0, F2, "700"))
+    b.append(text("VCPDFR", x + 0.042, y + 0.010, 0.030, 0xFFFFFFFF, 0, F2, "700"))
     b.append(text("LEONIDA POLICE \u00b7 FIRST RESPONSE", x + 0.042, y + 0.041, 0.0115, 0x9FB6E8FF, 0, F2))
     b.append(light_bar(x, y + headH - 0.004, w, 0.004))
     b.append(text(crumbs, x + 0.012, y + headH + 0.009, 0.0165, 0x7F8DA3FF, 0, F2))

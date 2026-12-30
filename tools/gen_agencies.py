@@ -17,7 +17,7 @@ import sys
 
 LIVERY_SLOT, LIGHTS_SLOT, ROOF_SLOT, ROOF_BAR = 0x805D8F10, 0x2964C66A, 0x3B15E7E2, 0xB7EC0DD7
 
-# Save Garage's department keys -> LPDFR's department keys (duty.cpp keyOf(shortName)).
+# Save Garage's department keys -> VCPDFR's department keys (duty.cpp keyOf(shortName)).
 DEPTS = {
     'vcpd': 'Vice_City_PD', 'vbpd': 'Vice_Beach_PD', 'vdpd': 'Vice_Dale_PD', 'belville': 'Belville_PD',
     'capri': 'Capri_PD', 'waning': 'Waning_Sands_PD', 'ambrosia': 'Ambrosia_PD', 'watson': 'Watson_Bay_PD',
@@ -25,7 +25,7 @@ DEPTS = {
     'leonard': 'Leonard_Co__Sheriff', 'lummox': 'Lummox_Co__Sheriff', 'mariana': 'Mariana_Co__Sheriff',
     'kelly': 'Kelly_Co__Sheriff',
 }
-# Models LPDFR spawns (64-bit keys and names as in Kerosene's vehicles.txt). The Police Stockade is left out: its
+# Models VCPDFR spawns (64-bit keys and names as in Kerosene's vehicles.txt). The Police Stockade is left out: its
 # police look has no body in this build (Kerosene's notes).
 MODELS = {
     'buffalo6': (0x006FB8715D528CAE, 'Police Buffalo'),

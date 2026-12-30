@@ -18,9 +18,9 @@
 
 #include "main.h"
 
-#define MOD_NAME "LPDFR"
-#define MOD_VERSION "0.9.11"
-#define MOD_DIR L"lpdfr"
+#define MOD_NAME "VCPDFR"
+#define MOD_VERSION "0.1.0"
+#define MOD_DIR L"vcpdfr"
 
 extern HMODULE g_module;
 
@@ -33,7 +33,7 @@ void log(const char* f, ...);
 // Writes buffered log lines out: at most every 250 ms (called each frame), or now with force (shutdown).
 void flushLog(bool force = false);
 void notify(const char* f, ...);
-// Where notifications go (LPDFR's own cards): set once; none, the game's notification feed.
+// Where notifications go (VCPDFR's own cards): set once; none, the game's notification feed.
 void setNotifySink(void (*sink)(const std::string&));
 
 double now();
@@ -41,10 +41,10 @@ int randInt(int lo, int hi);
 float randFloat(float lo, float hi);
 bool chance(float p);
 
-// Units for everything shown or said (lpdfr.ini units = imperial / metric; imperial by default: mph, feet, miles).
+// Units for everything shown or said (vcpdfr.ini units = imperial / metric; imperial by default: mph, feet, miles).
 bool metric();
 void setMetric(bool on);
-void reloadUnits(); // read from lpdfr.ini again the next time they're asked for
+void reloadUnits(); // read from vcpdfr.ini again the next time they're asked for
 std::string distance(float metres);       // "320 ft", "0.4 mi" / "250 m", "1.2 km"
 std::string spokenDistance(float metres); // "about 300 feet", "about 2.5 miles" / "about 300 metres"
 float speedValue(float ms);               // m/s in mph or km/h
@@ -55,7 +55,7 @@ uint32_t joaat(const char* s);
 uint64_t mix64(uint64_t x);
 
 std::wstring dataDir();
-// Everything LPDFR keeps between sessions: settings, key bindings and career stats.
+// Everything VCPDFR keeps between sessions: settings, key bindings and career stats.
 std::wstring iniPath();
 std::string toUtf8(const std::wstring& w);
 

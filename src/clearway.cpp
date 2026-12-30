@@ -2,9 +2,9 @@
 // so the unit's driver isn't boxed in behind a queue or left to push through it.
 //
 // What may go: a car the game put on the road, moving or queueing, with its driver at the wheel, and nobody aboard
-// who is anybody's. What never goes: your car, anything LPDFR made or keeps (the car you pulled over and the people
+// who is anybody's. What never goes: your car, anything VCPDFR made or keeps (the car you pulled over and the people
 // in it, suspects, prisoners, a call's people and cars, units, the tow truck, the transport, the K9 car), anything a
-// mission or another mod keeps (every one of those is a mission entity, and so is everything LPDFR keeps), the
+// mission or another mod keeps (every one of those is a mission entity, and so is everything VCPDFR keeps), the
 // story's people, police and other emergency vehicles, parked and empty cars, long vehicles and anything with a
 // trailer, whatever is off the road, the car you're aiming at, and anything at all while you hold traffic stopped.
 //
@@ -15,7 +15,7 @@
 // 60 m round you, so the way is cleared round you and the last stretch to you, which is where units got stuck.
 //
 // The tow truck asks too (routeFor, spot), with one thing more: the place it is to stand in, past the car it loads,
-// is cleared of a parked car as well, when nobody is in it and it is nobody's (out of your view, unless lpdfr.ini
+// is cleared of a parked car as well, when nobody is in it and it is nobody's (out of your view, unless vcpdfr.ini
 // tow_clear_parked_in_view says otherwise). A parked car has nobody to delete first: it is made a mission entity and
 // deleted, as an emptied one is.
 #include "clearway.h"
@@ -65,7 +65,7 @@ int g_taken[kWhoCount] = {}, g_total = 0;
 enum Why
 {
   kTake,
-  kKept,     // LPDFR's, a mission's, yours
+  kKept,     // VCPDFR's, a mission's, yours
   kService,  // police or another emergency vehicle
   kBig,      // long, or pulling a trailer
   kNoDriver, // parked or empty
@@ -100,7 +100,7 @@ bool seen(const Vehicle& v)
 }
 
 // Somebody the game put there who is nobody's: not you, not the story's or a mission's, not police, not known to
-// LPDFR in any way.
+// VCPDFR in any way.
 bool nobodys(const Ped& p)
 {
   return game::exists(p) && !game::dead(p) && game::isHuman(p) && !game::isPlayer(p) && !game::claimed(p) &&
@@ -349,7 +349,7 @@ std::string summary(Who who)
     if (l.who == who)
       ++left[l.why], ++all;
   const std::string text =
-      core::fmt("%d car(s) of traffic taken out of the way; %d in the way left alone (%d kept by LPDFR, a mission or "
+      core::fmt("%d car(s) of traffic taken out of the way; %d in the way left alone (%d kept by VCPDFR, a mission or "
                 "you, %d emergency, %d long or towing, %d with nobody driving, %d with somebody's aboard, %d off the "
                 "road)%s",
                 g_taken[who], all, left[kKept], left[kService], left[kBig], left[kNoDriver], left[kSomebody],

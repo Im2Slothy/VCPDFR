@@ -24,7 +24,7 @@ struct Voice
   int age = 0;         // 1 young, 2 middle-aged, 3 old, 0 not said
   bool plain = false;  // recorded talking, not reading an advertisement or a book
 };
-std::vector<Voice> g_male, g_female;       // named in lpdfr.ini
+std::vector<Voice> g_male, g_female;       // named in vcpdfr.ini
 std::vector<Voice> g_accountMen, g_accountWomen; // the account's own: only read when the library can't be used
 std::set<std::string> g_gone;              // voices ElevenLabs doesn't have any more, or not for this account
 bool g_library = true;
@@ -109,7 +109,7 @@ std::string jsonEscape(const std::string& s)
 int request(const wchar_t* verb, const std::wstring& path, const std::string& body, std::string* out)
 {
   int status = 0;
-  HINTERNET s = WinHttpOpen(L"LPDFR", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME,
+  HINTERNET s = WinHttpOpen(L"VCPDFR", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME,
                             WINHTTP_NO_PROXY_BYPASS, 0);
   if (!s)
     return 0;
@@ -320,7 +320,7 @@ void listVoices()
   g_accountWomen = female;
 }
 
-// The voices to choose from: those named in lpdfr.ini, else the library's, else the account's.
+// The voices to choose from: those named in vcpdfr.ini, else the library's, else the account's.
 std::vector<Voice> poolOf(bool male)
 {
   bool ask = false;

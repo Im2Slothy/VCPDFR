@@ -6,7 +6,7 @@
 // What it costs you is real: points off your record, no promotion or transfer for a while, equipment and units withheld until
 // you've served your probation, a rank, and on a final warning your job. From a suspension up, the shift ends then and there.
 //
-// It's all kept in career.ini. lpdfr.ini: career_discipline = 0 turns it off, career_dismissal = 0 never costs you your job.
+// It's all kept in career.ini. vcpdfr.ini: career_discipline = 0 turns it off, career_dismissal = 0 never costs you your job.
 #include "affairs.h"
 
 #include "mdt.h"
@@ -836,7 +836,7 @@ void open()
               if (!career::enabled())
                 return line(items, "Career mode is off", "", "Complaints and hearings are part of career mode.", ui::kGrey);
               if (!g_on)
-                return line(items, "Discipline is off", "", "It's switched off in lpdfr.ini (career_discipline).", ui::kGrey);
+                return line(items, "Discipline is off", "", "It's switched off in vcpdfr.ini (career_discipline).", ui::kGrey);
               const std::string standing = g.finalWarning      ? "Final warning"
                                            : g.probation > 0   ? "On probation"
                                            : g.reprimands > 0  ? core::fmt("%d on file", g.reprimands)

@@ -1,4 +1,4 @@
-﻿# LPDFR's texts. Type your translation after the tab on each line; a line left empty stays English.
+﻿# VCPDFR's texts. Type your translation after the tab on each line; a line left empty stays English.
 # How it works, and how to send yours in: docs/wiki/Translating.md
 # FULL DRAFT: every section is translated (calls, subtitles, stories and long-text pieces included).
 # The scoped zh-CN.tsv is the merge candidate; this file is for reference.
@@ -29,7 +29,7 @@ Press the new one now  (Esc cancels)	现在按新键（Esc 取消）
 Keyboard  (select to change)	键盘（选择更改）
 Select, then press the key you want. Esc cancels.	选择后，按下你想用的键。Esc 取消。
 Controller  (select to change)	手柄（选择更改）
-Select, then press the button you want (held together with the modifier, pad_modifier in lpdfr.ini).	选择此项，然后按下你想用的按键（与修饰键同时按住；修饰键为 lpdfr.ini 里的 pad_modifier）。
+Select, then press the button you want (held together with the modifier, pad_modifier in vcpdfr.ini).	选择此项，然后按下你想用的按键（与修饰键同时按住；修饰键为 vcpdfr.ini 里的 pad_modifier）。
 In menus	在菜单中
 Move	移动
 Up/Down, D-pad, left stick	上/下、方向键、左摇杆
@@ -43,7 +43,7 @@ The agency you're on duty for.	你当前执勤所属的机构。
 The agency whose area you're in.	你所在辖区的机构。
 How it works	说明
 Your patrol car, backup and transport are built as the game builds this agency's cars: their livery, light bar, lights and siren. A car you save here (copied from one you drive) is used instead.	你的巡逻车、支援车和押运车会像游戏生成该部门车辆那样生成：用他们的涂装、灯条、警灯和警报器。如果你在这里保存过一辆车（从你开的车复制而来），则改用那辆车。
-Take one of their police cars: LPDFR copies its exact look, and your patrol car, backup and transport are built like it.	选一辆他们的警车：LPDFR 会复制它的确切外观，你的巡逻车、支援车和押运车都会照它的样子生成。
+Take one of their police cars: VCPDFR copies its exact look, and your patrol car, backup and transport are built like it.	选一辆他们的警车：VCPDFR 会复制它的确切外观，你的巡逻车、支援车和押运车都会照它的样子生成。
 Show their car	查看对方车辆
 One of this agency's cars, parked in front of you.	该机构的一辆汽车停在你面前。
 Get out of your vehicle first.	首先下车。
@@ -61,15 +61,15 @@ Save the car I'm in	保存我当前所在的车辆
 Copy the police car you're sitting in now, wherever you are.	复制你此刻坐着的这辆警车，无论你在哪儿。
 Get in the police car first.	先上警车。
 %d cars saved already: delete one first.	已保存 %d 辆车：先删掉一辆。
-Not saved: it's already saved, it was made by LPDFR, or it isn't a police car LPDFR knows.	未保存：它已经保存过、是由 LPDFR 生成的，或者不是 LPDFR 认识的警车。
+Not saved: it's already saved, it was made by VCPDFR, or it isn't a police car VCPDFR knows.	未保存：它已经保存过、是由 VCPDFR 生成的，或者不是 VCPDFR 认识的警车。
 Saved (%d saved).	已保存（共保存 %d 辆）。
 Swap my patrol car	更换我的巡逻车
 A new one beside you: built like a saved car, or the undercover car you picked.	一辆新车停到你身边：照已保存的车生成，或是你选的便衣车。
 Settings	设置
 Language	语言
-What LPDFR shows in your language, and how to make a translation yourself.	LPDFR 用你的语言显示的文字，以及如何自己制作翻译。
+What VCPDFR shows in your language, and how to make a translation yourself.	VCPDFR 用你的语言显示的文字，以及如何自己制作翻译。
 Plugins (%d)	插件（%d）
-The plugins in mods\\lpdfr\\plugins and whether each one loaded.	mods\\lpdfr\\plugins 里的插件，以及每个是否已加载。
+The plugins in mods\\vcpdfr\\plugins and whether each one loaded.	mods\\vcpdfr\\plugins 里的插件，以及每个是否已加载。
 Plugins	插件
 Gameplay	玩法
 Automatic callouts	自动警情
@@ -95,10 +95,10 @@ Male	男性
 Female	女性
 Random	随机的
 Start with the game	随游戏启动
-OFF: LPDFR waits until you type lpdfr in the ViceHook console.	关闭：LPDFR 会等待，直到你在 ViceHook 控制台中键入 lpdfr。
+OFF: VCPDFR waits until you type vcpdfr in the ViceHook console.	关闭：VCPDFR 会等待，直到你在 ViceHook 控制台中键入 lpdfr。
 Radio & sound	电台与声音
 Dispatcher voice	调度员语音
-Dispatch speaks over the radio, radio filtered: your ElevenLabs voice when elevenlabs_key is set in lpdfr.ini, the Windows voice otherwise.	调度通过电台说话，带电台音效：在 lpdfr.ini 里设置了 elevenlabs_key 时用你的 ElevenLabs 语音，否则用 Windows 语音。
+Dispatch speaks over the radio, radio filtered: your ElevenLabs voice when elevenlabs_key is set in vcpdfr.ini, the Windows voice otherwise.	调度通过电台说话，带电台音效：在 vcpdfr.ini 里设置了 elevenlabs_key 时用你的 ElevenLabs 语音，否则用 Windows 语音。
 Your voice	你的语音
 Your officer says your questions and your radio calls out loud, and the answer comes when you've finished. What you say into the microphone isn't said twice.	你的警员会大声说出你的问题和你的无线电呼叫，说完之后才会得到回答。你对麦克风说的话不会重复说两遍。
 Radio chatter	电台通话
@@ -115,7 +115,7 @@ Off	关
 Sounds	音效
 Radio chirps, dispatch tones and menu sounds.	无线电鸣叫声、调度音和菜单声音。
 Radio volume	电台音量
-Volume of the dispatcher and all LPDFR sounds.	调度语音和所有 LPDFR 声音的音量。
+Volume of the dispatcher and all VCPDFR sounds.	调度语音和所有 VCPDFR 声音的音量。
 Radio check	无线电测试
 Hear the dispatcher.	试听调度语音。
 %s, loud and clear.	%s，响亮而清晰。
@@ -125,7 +125,7 @@ Show what to press along the bottom of the screen.	在屏幕底部显示该按�
 Prompts show	按键提示显示
 Which buttons the prompts show. Automatic follows what you used last.	提示里显示哪套按键。自动：跟随你上一次使用的设备。
 Units	计量单位
-Speeds and distances everywhere LPDFR shows or says them: miles per hour, feet and miles, or kilometres per hour, metres and kilometres. The radar follows it too.	LPDFR 显示或播报速度、距离时统一使用：英里/小时、英尺和英里，或公里/小时、米和公里。雷达也跟随此设置。
+Speeds and distances everywhere VCPDFR shows or says them: miles per hour, feet and miles, or kilometres per hour, metres and kilometres. The radar follows it too.	VCPDFR 显示或播报速度、距离时统一使用：英里/小时、英尺和英里，或公里/小时、米和公里。雷达也跟随此设置。
 MPH	英里/时
 See and change every key and button.	查看并更改每个按键和按钮。
 World	世界
@@ -133,7 +133,7 @@ Light wash	警灯映照
 Red and blue light thrown onto the street around your car when its lights are on (adapted from VIbrant).	警灯亮起时，红蓝灯光会投射到你车周围的路面上（改编自 VIbrant）。
 Light wash on nearby units	附近车辆映警灯
 The same around up to four police cars near you with their lights on.	附近最多四辆亮着警灯的警车也有同样效果。
-The real police cars LPDFR copied: your patrol car and units are built like them.	LPDFR 复制过的真实警车：你的巡逻车和各单位都会照它们的样子生成。
+The real police cars VCPDFR copied: your patrol car and units are built like them.	VCPDFR 复制过的真实警车：你的巡逻车和各单位都会照它们的样子生成。
 Use this vehicle as patrol car (%d on file)	将这辆车用作巡逻车（已存档 %d 辆）
 The motor pool hands out cars of this model.	车队会派发该车型的车辆。
 Forget patrol cars	清除巡逻车记录
@@ -143,15 +143,15 @@ Traffic in the way of a unit coming to you is taken off the road where you aren'
 Add a police station here (%d)	在此添加警察局（%d）
 Stand where the duty sergeant should be. You can go on duty and book suspects there.	站到值班警佐应该在的位置。你可以在那里上班和登记嫌疑人。
 Reload callouts.ini (%d calls)	重新加载 callouts.ini（%d 个警情）
-Read mods\\lpdfr\\callouts.ini again after editing it.	修改 mods\\lpdfr\\callouts.ini 后重新读取。
+Read mods\\vcpdfr\\callouts.ini again after editing it.	修改 mods\\vcpdfr\\callouts.ini 后重新读取。
 %d callouts loaded.	已加载 %d 个警情。
 Blip style test	地图图标样式测试
 Debug: shows every known blip style on the map around you.	调试：在你周围的地图上显示所有已知的图标样式。
 Version	版本
-Playing LPDFR right now	现在正在玩 LPDFR
+Playing VCPDFR right now	现在正在玩 VCPDFR
 Not known	未知
 Just you	只有你
-Everyone in the game with LPDFR at this moment, you included. To leave yourself out, set player_count=0 in lpdfr.ini.	此刻游戏里所有装了 LPDFR 的玩家，包括你自己。想把自己排除，请在 lpdfr.ini 里设 player_count=0。
+Everyone in the game with VCPDFR at this moment, you included. To leave yourself out, set player_count=0 in vcpdfr.ini.	此刻游戏里所有装了 VCPDFR 的玩家，包括你自己。想把自己排除，请在 vcpdfr.ini 里设 player_count=0。
 Request backup	请求支援
 A patrol car with two officers, urgent but no siren.	一辆巡逻车、两名警员，紧急但不鸣警报。
 A patrol car with two officers, lights and siren.	一辆巡逻车、两名警员，鸣警灯警报。
@@ -219,9 +219,9 @@ Stay on duty	继续执勤
 Back to the menu.	返回菜单。
 End my shift	结束班次
 Your units, calls and prisoners are let go, and you change back into your own clothes.	你的单位、警情和囚犯都会被释放，你也会换回自己的衣服。
-Update available: LPDFR %s	可用更新：LPDFR %s
-You have %s. Select to open the download page in your browser (github.com/LPDFRMOD/LPDFR/releases).	你有%s。选择此项会在浏览器中打开下载页（github.com/LPDFRMOD/LPDFR/releases）。
-Opened the LPDFR download page in your browser.	已在浏览器中打开 LPDFR 下载页面。
+Update available: VCPDFR %s	可用更新：VCPDFR %s
+You have %s. Select to open the download page in your browser (github.com/Im2Slothy/VCPDFR/releases).	你有%s。选择此项会在浏览器中打开下载页（github.com/Im2Slothy/VCPDFR/releases）。
+Opened the VCPDFR download page in your browser.	已在浏览器中打开 VCPDFR 下载页面。
 Off duty	下班状态
 Jurisdiction	辖区
 The department whose station is closest: %s.	警局离你最近的部门：%s。
@@ -299,8 +299,8 @@ Take your suspects to %s (%s) or call a transport	把嫌疑人带到 %s（%s）�
 %s is used in the menus: press another key.	%s 已在菜单中使用：请换一个键。
 Binding saved.	绑定已保存。
 Binding saved, but it's also used for: %s.	按键已保存，但它还用于：%s。
-LPDFR stopped. Type lpdfr in the console to start it again.	LPDFR 已停止。在控制台输入 lpdfr 可重新启动。
-LPDFR settings and %d callouts reloaded.	LPDFR 设置与 %d 个警情已重新加载。
+VCPDFR stopped. Type vcpdfr in the console to start it again.	VCPDFR 已停止。在控制台输入 lpdfr 可重新启动。
+VCPDFR settings and %d callouts reloaded.	VCPDFR 设置与 %d 个警情已重新加载。
 %s %s ready. %s (keyboard) or %s (controller) opens the police menu.	%s %s 就绪。按 %s（键盘）或 %s（手柄）打开警务菜单。
 Leonida 0123	雷奥尼达 0123
 Cross	叉键
@@ -350,16 +350,16 @@ Left	左
 Pause	Pause 键
 SPACE	空格
 English	英语
-The file couldn't be written. See lpdfr.log.	该文件无法写入。请参阅 lpdfr.log。
-Your new file is mods\\lpdfr\\lang\\%s.tsv.	你的新文件是 mods\\lpdfr\\lang\\%s.tsv。
+The file couldn't be written. See vcpdfr.log.	该文件无法写入。请参阅 vcpdfr.log。
+Your new file is mods\\vcpdfr\\lang\\%s.tsv.	你的新文件是 mods\\vcpdfr\\lang\\%s.tsv。
 Open it in a text editor or a spreadsheet and type after the English.	在文本编辑器或电子表格中打开它，然后在英文后输入。
 Save it, and the game shows it within two seconds.	保存它，游戏会在两秒钟内显示它。
 %d new texts are in %s.tsv, without a translation yet.	%d 个新文本位于 %s.tsv 中，尚未翻译。
 Your file as it was is %s.tsv.bak.	你原来的文件保存为 %s.tsv.bak。
 English is the only language here so far.	到目前为止，英语是这里唯一的语言。
-Put a translation (.tsv) in mods\\lpdfr\\lang, or start one below.	把翻译文件（.tsv）放进 mods\\lpdfr\\lang，或在下面新建一个。
+Put a translation (.tsv) in mods\\vcpdfr\\lang, or start one below.	把翻译文件（.tsv）放进 mods\\vcpdfr\\lang，或在下面新建一个。
 Translation read again: %d of %d texts done, %d line%s with a problem.	已重新读取翻译：共 %2$d 条文本，完成 %1$d 条，%3$d 行有问题。
-What LPDFR shows on the screen is in this language, as far as its file goes. The voices and voice commands stay English.	LPDFR 在屏幕上显示的文字会使用这种语言（文件里有的部分）。语音和语音指令仍为英语。
+What VCPDFR shows on the screen is in this language, as far as its file goes. The voices and voice commands stay English.	VCPDFR 在屏幕上显示的文字会使用这种语言（文件里有的部分）。语音和语音指令仍为英语。
 Translated	已翻译
 The rest shows in English.	其余部分以英文显示。
 Translated by %s. The rest shows in English.	由 %s 翻译。其余部分以英文显示。
@@ -369,13 +369,13 @@ Lines with a problem	有问题的行
 Line %d	第 %d 行
 Make a translation	制作翻译
 Start a new translation	开始新的翻译
-Writes a file with every text LPDFR shows to mods\\lpdfr\\lang. Type your language after the English on each line; each time you save, the game shows it.	把 LPDFR 显示的所有文本写入 mods\\lpdfr\\lang 里的一个文件。在每行英文后面输入你的语言；每次保存，游戏就会显示。
+Writes a file with every text VCPDFR shows to mods\\vcpdfr\\lang. Type your language after the English on each line; each time you save, the game shows it.	把 VCPDFR 显示的所有文本写入 mods\\vcpdfr\\lang 里的一个文件。在每行英文后面输入你的语言；每次保存，游戏就会显示。
 Add new texts to this file (%d)	将新文本添加到此文件 (%d)
-This version of LPDFR has texts your file has no line for. They're added to it, and your translations stay.	这个版本的 LPDFR 有一些你的文件里没有的文本。它们会被加进去，你的翻译会保留。
+This version of VCPDFR has texts your file has no line for. They're added to it, and your translations stay.	这个版本的 VCPDFR 有一些你的文件里没有的文本。它们会被加进去，你的翻译会保留。
 Note what the file doesn't have	记录文件里缺少的文本
 While you play, texts on the screen with no line in your file are listed in a file of their own beside it, ending in .missing.tsv.	游戏过程中，屏幕上出现而你的文件里没有的文本，会记在旁边另一个以 .missing.tsv 结尾的文件里。
 Open the folder	打开文件夹
-Opens mods\\lpdfr\\lang in Windows (it leaves the game's window).	在 Windows 中打开 mods\\lpdfr\\lang（会离开游戏窗口）。
+Opens mods\\vcpdfr\\lang in Windows (it leaves the game's window).	在 Windows 中打开 mods\\vcpdfr\\lang（会离开游戏窗口）。
 Probationary Officer	见习人员
 Senior Officer	高级警员
 Corporal	下士
@@ -538,15 +538,15 @@ Lummox County Sheriff's Office	卢莫克斯县治安官办公室
 Lummox Co. Sheriff	卢莫克斯县警长
 Mariana Co. Sheriff	马里亚纳郡警长
 Your %s is being parked %s away (marked on the map): ready in a few seconds.	你的 %s 正停在 %s 远处（在地图上标记）：几秒钟后准备就绪。
-Doesn't look like one of theirs? Get into a real one near the station: LPDFR copies its look.	看起来不像他们的车？在警局附近坐进一辆真的：LPDFR 会复制它的外观。
+Doesn't look like one of theirs? Get into a real one near the station: VCPDFR copies its look.	看起来不像他们的车？在警局附近坐进一辆真的：VCPDFR 会复制它的外观。
 Take a patrol car from the station lot.	从警局停车场开走一辆巡逻车。
 There's no room to park your patrol car here. It's parked for you as soon as there is.	这里没有地方停你的巡逻车。一有空位就会为你停好。
-Take a patrol car from the station lot. LPDFR copies its look, and from your next shift a car like it is parked for you.	从警局停车场开一辆巡逻车。LPDFR 会复制它的外观，下一个班次会给你停一辆一样的。
+Take a patrol car from the station lot. VCPDFR copies its look, and from your next shift a car like it is parked for you.	从警局停车场开一辆巡逻车。VCPDFR 会复制它的外观，下一个班次会给你停一辆一样的。
 Got it: %s cars are built like this one now. Your patrol car (from the next shift), backup and transport will match it.	明白了：现在有 %s 辆车按这辆的样子生成。你的巡逻车（下个班次起）、支援车和押送车都会与它一致。
 This look is saved too: %s units now use %d looks.	这个涂装也保存了：%s 的单位现在使用 %d 种涂装。
 Dispatch: %s, %s is 10-8, in service. Stay safe out there.	调度：%s，%s 10-8，恢复执勤。注意安全。
 Copy %s, ten eight, in service in %s.	收到，%s，10-8，%s 恢复执勤。
-No duty weapons could be issued (see lpdfr.log).	无法发放执勤武器（参见 lpdfr.log）。
+No duty weapons could be issued (see vcpdfr.log).	无法发放执勤武器（参见 vcpdfr.log）。
 %s opens the police menu. %s talks to people, %s pulls cars over, %s is your radio.	%s 打开警务菜单。%s 与人交谈，%s 拦车，%s 是电台。
 Sergeant: Good work today. Get some rest.	警佐：今天干得好。休息一下吧。
 Copy %s, ten seven. Good work today.	收到，%s，10-7，今天辛苦了。
@@ -571,11 +571,11 @@ Select to have it parked beside you.	选择将其停在你旁边。
 Select to start your shift in it.	选择后开着它开始班次。
 Go on duty first.	先上班执勤。
 No patrol car could be parked for you here. Try again near a road.	这里不能为你停放巡逻车。在道路附近重试。
-You already have %d stations of your own: remove one from lpdfr.ini first.	你已有 %d 个自设警局：先从 lpdfr.ini 里删掉一个。
+You already have %d stations of your own: remove one from vcpdfr.ini first.	你已有 %d 个自设警局：先从 vcpdfr.ini 里删掉一个。
 Get out of your vehicle and stand where the duty sergeant should be.	下车，站到值班警佐应该在的位置。
 This is too close to %s.	这里离 %s 太近了。
 Station %d	警局 %d
-%s added here. Go on duty and book suspects at any of your stations. Rename it in lpdfr.ini.	已在此添加 %s。上班执勤后可在你的任何警局收押嫌疑人。可在 lpdfr.ini 里改名。
+%s added here. Go on duty and book suspects at any of your stations. Rename it in vcpdfr.ini.	已在此添加 %s。上班执勤后可在你的任何警局收押嫌疑人。可在 vcpdfr.ini 里改名。
 Tell the sergeant you're done	告诉警佐你要下班
 Report to the sergeant	向警佐报到
 Go on duty	上班执勤
@@ -598,7 +598,7 @@ Get out of your vehicle to change into uniform, then go on duty.	下车换上制
 Heading to the %s station...	正前往 %s 警局…
 Changing into a %s uniform...	正在换上 %s 制服…
 That uniform isn't worn in this department: you're in the patrol uniform instead.	这个部门不穿那套制服：你穿的是巡逻制服。
-No %s uniform could be loaded: you go on duty in your own clothes (see lpdfr.log).	无法加载 %s 制服：你将穿便装上班（详见 lpdfr.log）。
+No %s uniform could be loaded: you go on duty in your own clothes (see vcpdfr.log).	无法加载 %s 制服：你将穿便装上班（详见 vcpdfr.log）。
 Who you work for this shift: any police department, sheriff's office or the Highway Patrol. Their uniform, their cars, their backup.	本次班次你效力的单位：任意警察局、治安官办公室或公路巡警。他们的制服、他们的车辆、他们的支援。
 Choose for me	为我选择
 Uniform	制服
@@ -686,10 +686,10 @@ Air unit pilot	直升机驾驶员
 SWAT (light armor)	特警（轻甲）
 SWAT (heavy armor)	特警（重装甲）
 Park ranger (female)	公园护林员（女）
-Could not change into this uniform (see lpdfr.log).	无法换上这套制服（请参阅 lpdfr.log）。
+Could not change into this uniform (see vcpdfr.log).	无法换上这套制服（请参阅 vcpdfr.log）。
 Get out of the vehicle to change.	先下车再换装。
 Your own character could not be restored.	无法还原你自己的角色。
-Could not change back (see lpdfr.log).	无法改回（请参阅 lpdfr.log）。
+Could not change back (see vcpdfr.log).	无法改回（请参阅 vcpdfr.log）。
 Choose your uniform	选择你的制服
 Keep my own clothes	保留便装
 Go on duty as you are.	照你现在的样子去值班吧。
@@ -899,7 +899,7 @@ All units, a crash alarm from a vehicle: two cars in %s.	所有单位，一辆�
 All units, we're getting 911 calls: two-vehicle collision in %s.	所有单位，我们接到 911 电话：%s 发生两车相撞。
 911: collision in %s.	911：%s 发生碰撞。
 Copy %s, code four on that collision.	收到 %s，关于该碰撞的处置完毕。
-%d car(s) of traffic taken out of the way; %d in the way left alone (%d kept by LPDFR, a mission or you, %d emergency, %d long or towing, %d with nobody driving, %d with somebody's aboard, %d off the road)%s	%d 辆汽车被疏导； %d 在路上（%d 由 LPDFR 保留，任务或你，%d 紧急情况，%d 长途或拖车，%d 无人驾驶，%d 有人在车上，%d 离开道路）%s
+%d car(s) of traffic taken out of the way; %d in the way left alone (%d kept by VCPDFR, a mission or you, %d emergency, %d long or towing, %d with nobody driving, %d with somebody's aboard, %d off the road)%s	%d 辆汽车被疏导； %d 在路上（%d 由 VCPDFR 保留，任务或你，%d 紧急情况，%d 长途或拖车，%d 无人驾驶，%d 有人在车上，%d 离开道路）%s
 
 # ---- The laptop (MDT) ----
 Go on duty first to use the MDT.	先开始执勤才能使用车载电脑。
@@ -907,7 +907,7 @@ You're down.	你倒下了。
 The MDT is the laptop in your patrol car: sit at the wheel to use it.	车载电脑就是你巡逻车里的那台笔记本电脑：坐在驾驶位即可使用。
 You changed cars.	你换车了。
 Stop the car to use the MDT.	停车以使用车载电脑。
-LPDFR MDT	LPDFR 车载电脑
+VCPDFR MDT	VCPDFR 车载电脑
 LEONIDA MOBILE DATA TERMINAL	雷奥尼达移动数据终端
 Connecting to %s dispatch	正在连接到 %s 调度
 Signed in as %s	以 %s 身份登录
@@ -2116,7 +2116,7 @@ Dispatch copies.	调度收到。
 That can't be done with them right now.	现在对他们做不了这个。
 You can't ask them that now.	你现在不能问他们这个。
 Voice commands: no microphone found. Plug one in, or pick another in Settings.	语音指令：未找到麦克风，请插入或在设置中选择其他输入设备。
-Voice commands are off: Windows' speech recognition isn't available (see lpdfr.log).	语音指令已关闭：Windows 语音识别不可用（详见 lpdfr.log）。
+Voice commands are off: Windows' speech recognition isn't available (see vcpdfr.log).	语音指令已关闭：Windows 语音识别不可用（详见 vcpdfr.log）。
 
 # ---- Calls ----
 Suspicious person	可疑人员
@@ -2548,7 +2548,7 @@ Pursuit called off	追捕已取消
 %s couldn't be turned on: %s.	%s 无法开启：%s。
 %s is off. Everything it added has been removed.	%s 已停用，它添加的内容已移除。
 No plugins	无插件
-Put LPDFR plugins (.dll) in mods\\lpdfr\\plugins and reload (Insert).	将 LPDFR 插件（.dll）放入 mods\\lpdfr\\plugins 并按 Insert 重新加载。
+Put VCPDFR plugins (.dll) in mods\\vcpdfr\\plugins and reload (Insert).	将 VCPDFR 插件（.dll）放入 mods\\vcpdfr\\plugins 并按 Insert 重新加载。
 By	作者
 %s%s. Select to turn it	%s%s。选择以切换
 Didn't load: %s. %s	未加载：%s。%s
@@ -2685,7 +2685,7 @@ Traffic control ended: you left the area. The road is open.	交通管制结束�
 Traffic stopped within %s. Open the road from the radio page.	已在 %s 内拦停车流，可在电台页面恢复通行。
 I'm holding traffic at my location.	我在我的位置管制交通。
 Fled after assaulting an officer	袭击警员后逃跑
-LPDFR %s is out (you have %s). Get it at github.com/LPDFRMOD/LPDFR/releases	LPDFR %s 已发布（你的是 %s），下载：github.com/LPDFRMOD/LPDFR/releases
+VCPDFR %s is out (you have %s). Get it at github.com/Im2Slothy/VCPDFR/releases	VCPDFR %s 已发布（你的是 %s），下载：github.com/Im2Slothy/VCPDFR/releases
 
 # ---- What people say (subtitles: the voices stay English) ----
 Evening, officer. Is there a problem?	晚上好，警官，有问题吗？
@@ -4779,7 +4779,7 @@ a plugin	一个插件
 couldn't copy it (Windows error %lu)	无法收到它（Windows 错误 %lu）
 needs something that isn't here (Windows error %lu): a newer ViceHook?	需要此处不存在的东西（Windows 错误 %lu）：较新的 ViceHook？
 didn't load (Windows error %lu)	未加载（Windows 错误 %lu）
-not an LPDFR plugin (no LpdfrPluginLoad)	不是 LPDFR 插件（无 LpdfrPluginLoad）
+not an VCPDFR plugin (no LpdfrPluginLoad)	不是 VCPDFR 插件（无 LpdfrPluginLoad）
 turned itself off	自动关闭
 turned off in the menu	在菜单中关闭
 off: everything it added and made is removed.	已关闭：它添加和生成的所有内容都已移除。

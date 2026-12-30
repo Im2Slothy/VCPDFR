@@ -5,8 +5,8 @@
 // The Wraith ARS 2X look of the traffic radar and the plate reader (wraith.cpp).
 namespace wraith
 {
-extern int look; // lpdfr.ini radar_look: 0 LPDFR's own, 1 Wraith ARS 2X
-extern int size; // lpdfr.ini radar_size: percent, for either look
+extern int look; // vcpdfr.ini radar_look: 0 VCPDFR's own, 1 Wraith ARS 2X
+extern int size; // vcpdfr.ini radar_size: percent, for either look
 constexpr int kSmallest = 40, kBiggest = 160;
 void load();
 void saveSize();
@@ -26,7 +26,7 @@ bool radar(const wraithart::Radar& r, Place* at);
 // The plate reader, standing on the radar.
 void reader(const wraithart::Reader& r, const Place& radarAt);
 
-// Its sounds, in place of LPDFR's.
+// Its sounds, in place of VCPDFR's.
 void soundPower(bool on);
 void soundLock(int side, bool closing); // a beep, then "front, closing": side 0 front, 1 rear
 void soundRelease();

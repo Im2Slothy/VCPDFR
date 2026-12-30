@@ -56,7 +56,7 @@ bool route(const Vehicle& anchor, float gap, std::vector<pathdrive::Point>* road
   return pathdrive::route(g_road, a, gap, road, place) || none("no place behind your car on that road (too short, or you turned round)");
 }
 
-// LPDFR's, yours or a mission's: followed, never overtaken.
+// VCPDFR's, yours or a mission's: followed, never overtaken.
 std::vector<Vehicle> g_short; // stopped on the road short of their place
 
 bool ours(const Vehicle& v)

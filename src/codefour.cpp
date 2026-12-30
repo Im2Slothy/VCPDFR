@@ -8,10 +8,10 @@
 // fingers, not a wave.
 //
 // One clip goes in your main task and the other in the second one, which the game lays on top. If the arm doesn't come up
-// that way it's played again the way every other clip of LPDFR is, without the thumb. When it can't be shown at all the
+// that way it's played again the way every other clip of VCPDFR is, without the thumb. When it can't be shown at all the
 // crew understand you anyway.
 //
-// lpdfr.ini: air_one_code4 = 1 (0: only by radio).
+// vcpdfr.ini: air_one_code4 = 1 (0: only by radio).
 #include "codefour.h"
 
 #include "airlight.h"

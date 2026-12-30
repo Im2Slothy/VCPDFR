@@ -1,5 +1,5 @@
 #pragma once
-// LPDFR's on-screen pieces outside the menu (hud.cpp): the status bar along the top, radio transmissions,
+// VCPDFR's on-screen pieces outside the menu (hud.cpp): the status bar along the top, radio transmissions,
 // conversations, notifications and the Leonida driver license a person hands you.
 #include "core.h"
 

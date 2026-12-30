@@ -1,9 +1,9 @@
 // Career: rank from your record, specialist certifications with real effects, commendations, disciplinary hearings for
-// misconduct, and transfers between departments. Kept in mods\lpdfr\career.ini. Career mode is chosen when going on
+// misconduct, and transfers between departments. Kept in mods\vcpdfr\career.ini. Career mode is chosen when going on
 // duty: with it off there are no ranks, perks, hearings or transfers, and the shift doesn't count toward your career.
 // Equipment and special units (the plate reader, spikes, the K9...) open up with your record, cars with your rank:
 // careerrules.h and carranks.h have the lists.
-// lpdfr.ini: career_discipline=0 turns misconduct and hearings off, career_unlocks=0 opens everything from the start.
+// vcpdfr.ini: career_discipline=0 turns misconduct and hearings off, career_unlocks=0 opens everything from the start.
 // What's held against you and what the board does about it is affairs.cpp's; who saw it and films it, witness.cpp's.
 #include "affairs.h"
 #include "carranks.h"

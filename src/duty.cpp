@@ -17,7 +17,7 @@ int calloutMinutes = 3;
 bool showPrompts = true;
 bool neverWantedOnDuty = true;
 bool autoStart = true;
-// A patrol car parked for you when the shift starts (once LPDFR knows what your department's cars look like).
+// A patrol car parked for you when the shift starts (once VCPDFR knows what your department's cars look like).
 bool givePatrolCar = true;
 
 namespace
@@ -242,7 +242,7 @@ bool spawnPatrolCar()
                unmarked ? core::fmt("undercover %s", fleet::undercoverName(under)).c_str() : "patrol car",
                core::distance(game::distTo(g_patrolCar)).c_str());
   if (!unmarked && !fleet::agencyKnown(code) && fleet::savedCount(code) == 0)
-    core::notify("Doesn't look like one of theirs? Get into a real one near the station: LPDFR copies its look.");
+    core::notify("Doesn't look like one of theirs? Get into a real one near the station: VCPDFR copies its look.");
   return true;
 }
 
@@ -251,9 +251,9 @@ Station* homeStation();
 namespace
 {
 
-// At the start of a shift: your car is parked for you once LPDFR has your department's real cars on file
+// At the start of a shift: your car is parked for you once VCPDFR has your department's real cars on file
 // (learned from the station lot, or saved in the livery lab). Until then a made-up car could have any
-// livery and paint, so you take one from the lot, and LPDFR learns from it.
+// livery and paint, so you take one from the lot, and VCPDFR learns from it.
 // TRUE once a real car of the department was learned (lab rolls alone don't count: they can be off).
 bool knowsRealCars(const std::string& code)
 {
@@ -310,7 +310,7 @@ void offerPatrolCar()
       return;
     }
   }
-  core::notify("Take a patrol car from the station lot. LPDFR copies its look, and from your next shift a car "
+  core::notify("Take a patrol car from the station lot. VCPDFR copies its look, and from your next shift a car "
                "like it is parked for you.");
 }
 
@@ -323,7 +323,7 @@ void owedTick(double now)
   g_nextOwed = now + 4.0;
   constexpr uint64_t kLawVehicle = 0x1A222320871FDED3ull;
   const Vehicle in = game::myVehicle();
-  // (A car LPDFR built is a plain one to the game.)
+  // (A car VCPDFR built is a plain one to the game.)
   if (game::exists(in) && !fleet::madeHere(in) &&
       !(game::has(kLawVehicle) && (vh::invoke<uint64_t>(kLawVehicle, in) & 0xFF)))
     return; // (driving somebody's car: when you're out of it)
@@ -368,7 +368,7 @@ void learnTick(double now)
   if (!game::exists(v) || v == s_tried || v == g_patrolCar)
     return;
   // An agency whose cars are known from the game's data isn't learned from cars you get into (a half-built car of
-  // LPDFR's own was once copied that way, and every backup car came out in its factory paint). "Save the car I'm
+  // VCPDFR's own was once copied that way, and every backup car came out in its factory paint). "Save the car I'm
   // in" still saves one on purpose.
   if (fleet::agencyKnown(departmentKey()))
     return;
@@ -458,7 +458,7 @@ std::string g_department;
 // The department you're going on duty for (chosen on the go-on-duty page; the jurisdiction you're in by default).
 std::string g_pendingDept;
 constexpr float kLockerRange = 2.5f;
-constexpr int kMaxStations = 8; // station_1 to station_7 in lpdfr.ini are yours
+constexpr int kMaxStations = 8; // station_1 to station_7 in vcpdfr.ini are yours
 
 Vector3 contactPoint(const Station& s);
 Station* nearest(float* distance, bool anyJurisdiction = false)
@@ -487,7 +487,7 @@ void ensureBlips()
     if (!s.bookable)
       continue;
     // The persistent police style is blue and stays on the minimap's edge, but the pause map
-    // leaves it out; a second blip (style from station_map_style in lpdfr.ini) shows it there.
+    // leaves it out; a second blip (style from station_map_style in vcpdfr.ini) shows it there.
     if (!game::blipExists(s.blip))
     {
       s.blip = game::blipAdd(game::vec(s.x, s.y, s.z), "blip_style_cop_persistent", "blip_wanted_star");
@@ -757,7 +757,7 @@ void set(bool want)
                          radio::district(game::pos(game::me())).c_str()));
     const int n = armory::equip(game::me());
     if (n == 0)
-      core::notify("No duty weapons could be issued (see lpdfr.log).");
+      core::notify("No duty weapons could be issued (see vcpdfr.log).");
     offerPatrolCar();
     core::notify("%s opens the police menu. %s talks to people, %s pulls cars over, %s is your radio.",
                  input::prompt(input::Action::Menu).c_str(), input::prompt(input::Action::Interact).c_str(),
@@ -1133,7 +1133,7 @@ void addStationHere()
 {
   const int yours = int(std::count_if(g_stations.begin(), g_stations.end(), [](const Station& s) { return !s.builtIn; }));
   if (yours >= kMaxStations - 1)
-    return core::notify("You already have %d stations of your own: remove one from lpdfr.ini first.", yours);
+    return core::notify("You already have %d stations of your own: remove one from vcpdfr.ini first.", yours);
   if (game::inVehicle(game::me()))
     return core::notify("Get out of your vehicle and stand where the duty sergeant should be.");
   float d = 0;
@@ -1146,7 +1146,7 @@ void addStationHere()
   g_stations.push_back(s);
   save();
   core::log("station added: %s at %.1f, %.1f, %.1f", s.name.c_str(), at.x, at.y, at.z);
-  core::notify("%s added here. Go on duty and book suspects at any of your stations. Rename it in lpdfr.ini.",
+  core::notify("%s added here. Go on duty and book suspects at any of your stations. Rename it in vcpdfr.ini.",
                s.name.c_str());
 }
 
@@ -1634,7 +1634,7 @@ void clockInHere(const std::string& chosenModel, bool stayHere)
       break;
     }
   if (!dressed)
-    core::notify("No %s uniform could be loaded: you go on duty in your own clothes (see lpdfr.log).", dept.c_str());
+    core::notify("No %s uniform could be loaded: you go on duty in your own clothes (see vcpdfr.log).", dept.c_str());
   g_department = dept;
   const double changed = core::now();
   set(true);

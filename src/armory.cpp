@@ -237,7 +237,7 @@ bool give(const Ped& p, uint32_t w, bool force, bool keepOnly = false)
 // One weapon per slot: the first hash this build accepts.
 // The duty loadout: slots separated by commas, each slot a list of weapon hashes separated by '/' (the game
 // lists most guns twice, as a brand name and a model name, and only one of them may be a weapon in this build).
-// The first one the game gives is kept. duty_loadout in lpdfr.ini changes it.
+// The first one the game gives is kept. duty_loadout in vcpdfr.ini changes it.
 // Slot 1 is the Glock (Klose K17, then its MCD variant, then the Service and Compact pistols: never the plain
 // Pistol). Slot 2 the taser (Coil Shocker / Shocker Stun Gun). The K17 then gets its weapon light
 // (weaponparts.cpp); the handheld flashlight comes too.
@@ -297,7 +297,7 @@ std::vector<std::vector<uint32_t>> parseLoadout(const std::string& text)
   return out;
 }
 
-// lpdfr.ini's duty_loadout, or the one it comes with.
+// vcpdfr.ini's duty_loadout, or the one it comes with.
 std::vector<std::vector<uint32_t>> dutyLoadout()
 {
   core::Ini ini;

@@ -284,7 +284,7 @@ struct Past
   int reprimands = 0;
   int probation = 0;         // shifts of it left
   bool finalWarning = false;
-  bool mayDismiss = true;    // lpdfr.ini career_dismissal
+  bool mayDismiss = true;    // vcpdfr.ini career_dismissal
 };
 inline Sanction sanction(const std::vector<Allegation>& all, const std::vector<Finding>& found, const Past& past)
 {

@@ -346,7 +346,7 @@ void request()
   game::armBasic(g_handler);
   game::seatIn(g_handler, g_car, -1);
   // The dog rides in the back and gets out with its handler (it used to be made beside the car as the unit pulled
-  // up, in front of you). lpdfr.ini k9_dog_rides = 0: as before. A dog that can't be seated is made on arrival.
+  // up, in front of you). vcpdfr.ini k9_dog_rides = 0: as before. A dog that can't be seated is made on arrival.
   g_dogOutBy = 0;
   {
     core::Ini ini;

@@ -2,7 +2,7 @@
 // left: the agency, the uniform, who's in it, the car. The camera goes to what you're choosing. Start the shift and it's
 // that very officer you play and that very car you drive: nothing is picked again.
 //
-// It's all really there: a car the way LPDFR builds your patrol car, at the curb of the road next to you, and an officer
+// It's all really there: a car the way VCPDFR builds your patrol car, at the curb of the road next to you, and an officer
 // standing beside it. The spot is one where the car fits (parking.h), with nobody in the way and nothing between them and
 // the camera. Someone who walks into it is waited for; if they stay, the scene moves to another curb. Where no car fits at
 // all you see the officer alone, and the car is parked at the nearest free curb once you start. Your own character waits out of sight
@@ -15,7 +15,7 @@
 // Customize opens a page of its own with the pieces the car can have (carsetup.h): each one goes on or comes off the car
 // you're looking at, and the camera goes round to it. The picks are kept for each agency's car and each unmarked one.
 //
-// lpdfr.ini: start_screen = 1 (0: the page in the police menu instead), car_parts_<agency>_<model> = your picks.
+// vcpdfr.ini: start_screen = 1 (0: the page in the police menu instead), car_parts_<agency>_<model> = your picks.
 
 #include "shiftscreen.h"
 
@@ -120,7 +120,7 @@ bool locked(const Car& c)
   return c.under >= 0 ? !career::unlocked(careerrules::undercover(c.under)) : !career::holdsRank(c.rank);
 }
 
-// Your picks for the cars of the agency on the page, into lpdfr.ini as soon as you're off the page they're made on.
+// Your picks for the cars of the agency on the page, into vcpdfr.ini as soon as you're off the page they're made on.
 bool g_partsChanged = false;
 void keepParts()
 {

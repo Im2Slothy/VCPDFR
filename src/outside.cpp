@@ -3,7 +3,7 @@
 // the camera, like the game's own sounds), which way they face, whether car windows are between you, and what walls are
 // round them (rays, once a line), and plays it in stereo in short pieces, so it follows them and your camera.
 //
-// lpdfr.ini: voices_outside = 1 (Settings > Voices from where they stand).
+// vcpdfr.ini: voices_outside = 1 (Settings > Voices from where they stand).
 #include "outside.h"
 #include "police.h"
 #include "streetvoice.h"

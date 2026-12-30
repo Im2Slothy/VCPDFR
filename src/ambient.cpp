@@ -3,7 +3,7 @@
 // driver is pulled out of their car. You see it (a notice and a blip) and decide what to do: the stop, the
 // chase and the arrest are the mod's own. Made from people and cars already around you, nothing appears.
 //
-// lpdfr.ini: patrol_events=0 turns them off; patrol_event_minutes=N roughly how often (default 10). None starts until
+// vcpdfr.ini: patrol_events=0 turns them off; patrol_event_minutes=N roughly how often (default 10). None starts until
 // you've been back 10-8 with nothing going on for three minutes (patrol_event_quiet_minutes), so one never lands on top
 // of a call, a stop or a chase, or straight after one.
 #include "api.h"

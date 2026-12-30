@@ -187,7 +187,7 @@ void keep(const Vehicle& v, bool on)
 
 // Emergency lights drawn into the world each frame on Code 3 units near you (DRAW_LIGHT_WITH_RANGE: red and blue
 // light that flashes on the car and the street around it, as TenEight does it), whatever the car's own parts show.
-// lpdfr.ini drawn_unit_lights = 0 turns it off.
+// vcpdfr.ini drawn_unit_lights = 0 turns it off.
 void drawLights(const Vehicle& v, double now)
 {
   constexpr uint64_t kDrawLight = 0xF206D80B2D261FB3ull; // DRAW_LIGHT_WITH_RANGE(pos, r, g, b, range, intensity)
@@ -215,7 +215,7 @@ void drawLights(const Vehicle& v, double now)
   }
 }
 
-int g_drawn = -1; // lpdfr.ini drawn_unit_lights, read once (again after reload)
+int g_drawn = -1; // vcpdfr.ini drawn_unit_lights, read once (again after reload)
 std::vector<Vehicle> g_ownLights; // kept cars whose own light set has a pattern
 void forgetWatched();
 int lightBar(const Vehicle& v);
@@ -254,7 +254,7 @@ void tick(double now)
     }
 }
 
-// lpdfr.ini is read again (called by fleet::reload).
+// vcpdfr.ini is read again (called by fleet::reload).
 void reload()
 {
   g_drawn = -1;
@@ -430,7 +430,7 @@ bool setHeadlights(const Vehicle& v, bool on, int* unlocked)
 // are put there part by part: when a part is fitted, the animations of its light set are added, one entry a light
 // channel (0x03D435D0 -> 0x05362830 -> 0x05362DC0; an entry is found by its channel, 0x0006BD30), and taken out again
 // when the part comes off (0x03818960 -> 0x05DB0030 -> 0x03D40690). The headlights, the brake, reversing and indicator
-// lights are channels of the chassis part's light set and of no other part. On a car LPDFR built, the table held the
+// lights are channels of the chassis part's light set and of no other part. On a car VCPDFR built, the table held the
 // channels of the parts the police preset had added and nothing else (13 flags on a Highway Patrol Buffalo, 14 on a
 // Vice City one: the count of their emergency parts' channels in the game's data; the chassis has 20 more): the
 // parts the car already had when the preset came were not in it, the chassis among them, so the car had no
@@ -546,7 +546,7 @@ void watch(const Vehicle& v)
   g_watch.push_back(w);
 }
 
-// Each car LPDFR built is looked at 1.5, 4, 8 and 15 s after it was made (its parts go on over the first seconds):
+// Each car VCPDFR built is looked at 1.5, 4, 8 and 15 s after it was made (its parts go on over the first seconds):
 // one line says whether the low beams are among its light flags (and how the flags were in the frame the car was
 // dressed, the preset just given), and one more each time they had to be registered.
 void watchTick(double now)

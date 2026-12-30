@@ -6,7 +6,7 @@
 // keep walking, looking around and holding what's in your right hand. Aiming, shooting, fighting, drawing or holstering,
 // climbing and the like need the arm, and come first.
 //
-// lpdfr.ini: radio_animation = 2 on foot and in vehicles, 1 on foot only, 0 never.
+// vcpdfr.ini: radio_animation = 2 on foot and in vehicles, 1 on foot only, 0 never.
 
 #include "arrestscene.h"
 #include "escort.h"

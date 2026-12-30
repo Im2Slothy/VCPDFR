@@ -1411,7 +1411,7 @@ void sendFor(std::vector<Ped> who, const Ped& with)
     if (!backup::lendForTransport(&r->car, &lead, &others, with))
       break;
     r->fromBackup = true;
-    r->spawned = !backup::localUnit(r->car); // made by LPDFR: taken out of the world once it's gone (one of the game's own isn't)
+    r->spawned = !backup::localUnit(r->car); // made by VCPDFR: taken out of the world once it's gone (one of the game's own isn't)
     Hand first;
     first.ped = lead;
     r->crew.push_back(first);

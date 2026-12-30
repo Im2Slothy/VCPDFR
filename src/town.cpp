@@ -1,8 +1,8 @@
 // The neighbourhood remembers. What you did to people (helped, ticketed, held at gunpoint, cuffed for nothing, hurt, locked up
 // or killed someone close to them) is kept, and they come over later to thank you or to have it out (meeting.cpp); places where trouble keeps
 // happening become priority patrol areas; and where there was a shooting you can go back and find officers,
-// investigators, a news crew and onlookers. Kept in mods\lpdfr\town.txt.
-// lpdfr.ini: neighbourhood_memory, hotspots, crime_scenes (1/0), grudges (2 all, 1 nobody comes with a gun, 0 only words), memory_after_minutes (20), scene_after_minutes (30).
+// investigators, a news crew and onlookers. Kept in mods\vcpdfr\town.txt.
+// vcpdfr.ini: neighbourhood_memory, hotspots, crime_scenes (1/0), grudges (2 all, 1 nobody comes with a gun, 0 only words), memory_after_minutes (20), scene_after_minutes (30).
 #include "police.h"
 #include "fleet.h"
 #include "radio.h"
@@ -45,7 +45,7 @@ std::vector<Ped> g_settled; // what you did to them is on file already (still ar
 
 townrules::Resident g_visitor; // who's coming over, or talking to you (meeting.cpp)
 meetrules::Act g_visit = meetrules::Act::Thanks;
-int g_grudges = 2;                                    // lpdfr.ini grudges: 2 everything, 1 no guns, 0 only words
+int g_grudges = 2;                                    // vcpdfr.ini grudges: 2 everything, 1 no guns, 0 only words
 double g_lastVisit = -1e9, g_lastFight = 0, g_lastGun = 0, g_slowSince = 0;
 
 struct Aftermath // a crime scene you've come back to

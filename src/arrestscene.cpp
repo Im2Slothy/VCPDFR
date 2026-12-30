@@ -1,6 +1,6 @@
 // Cuffing, uncuffing and searching someone with the game's own clips (arrestscene.h, cuffing.h).
 //
-// The game's task for an arrest (TASK_ARREST_PED) never starts for LPDFR's officers or for you, so its clips are played on
+// The game's task for an arrest (TASK_ARREST_PED) never starts for VCPDFR's officers or for you, so its clips are played on
 // the two directly. They're made in pairs that only fit together from exact places: the officer is fixed to the suspect
 // for as long as it lasts and moved along the officer's side of the clip.
 //

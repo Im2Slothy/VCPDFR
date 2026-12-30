@@ -10,7 +10,7 @@
 
 namespace affairs
 {
-bool on(); // career mode, with lpdfr.ini career_discipline: misconduct counts
+bool on(); // career mode, with vcpdfr.ini career_discipline: misconduct counts
 // Something to hold against you, dated now, here. (by: who says so; what: "" for the usual words.)
 iarules::Allegation make(iarules::Kind kind, Vector3 at, const std::string& by, const std::string& what = "");
 // It's on its way to Internal Affairs, there in `delay` seconds. The same one again (its id): somebody else came forward.

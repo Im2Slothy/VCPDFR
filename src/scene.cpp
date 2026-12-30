@@ -1,9 +1,9 @@
 // The scene around you while on duty:
 //  - Calm bystanders: the game's "shocking events" (sirens, a drawn gun, a crash, a body) make passers-by panic,
 //    run and drive off wildly. On duty they're suppressed, so the street stays calm around police work.
-//    lpdfr.ini: calm_bystanders = 0 turns it off.
+//    vcpdfr.ini: calm_bystanders = 0 turns it off.
 //  - Shots fired: when you fire a gun (not the taser) or are shot at, you're asked "10-99?". Press the Context
-//    button and two Code 3 units are sent; ignore it and nothing is. lpdfr.ini: shots_fired_backup = 0: never asked,
+//    button and two Code 3 units are sent; ignore it and nothing is. vcpdfr.ini: shots_fired_backup = 0: never asked,
 //    2: not asked, they're sent at once.
 //  - Under fire: anyone in a fight with you or your backup, or who just hurt you, is an attacker. Backup units
 //    on scene take them on, and if they run for it a pursuit starts and the officers go after them.
@@ -301,14 +301,14 @@ void noteFists(const Ped& me, double now)
             game::has(0xE152AEA6B1DF64D3ull) && PED::IS_PED_IN_MELEE_COMBAT(me) != FALSE ? 1 : 0, on.c_str(), game::health(me));
 }
 
-// They take notice of the world again (all of them: LPDFR stops).
+// They take notice of the world again (all of them: VCPDFR stops).
 void strangersTick(double now, bool all)
 {
   for (Stranger& s : g_strangers)
     if (s.calmUntil != 0 && (all || now > s.calmUntil))
     {
       s.calmUntil = 0;
-      // (Someone you've stopped meanwhile, or one of LPDFR's own now, is looked after there.)
+      // (Someone you've stopped meanwhile, or one of VCPDFR's own now, is looked after there.)
       if (game::exists(s.ped) && !game::dead(s.ped) && !contacts::known(s.ped) && !game::claimed(s.ped))
         game::ignoreWorld(s.ped, false);
     }
@@ -370,7 +370,7 @@ void brawlTick(double now)
   bool atYou = false;
   for (const Ped& p : game::nearbyPeds(45.f, 40))
   {
-    // (With a gun in the hand they're an attacker above. One of LPDFR's own people, a witness say, isn't one; someone
+    // (With a gun in the hand they're an attacker above. One of VCPDFR's own people, a witness say, isn't one; someone
     // you've stopped is as soon as they swing.)
     if (!game::exists(p) || game::dead(p) || p == me || game::isPlayer(p) || !game::isHuman(p) || game::isCop(p) ||
         game::armed(p) || game::inVehicle(p) || contacts::inCustody(p) || std::find(ours.begin(), ours.end(), p) != ours.end() ||

@@ -4,7 +4,7 @@
 
 #include <cstdint>
 
-// The licence and the plates, drawn from the pictures in mods\lpdfr\cards with what's on them put on top.
+// The licence and the plates, drawn from the pictures in mods\vcpdfr\cards with what's on them put on top.
 namespace cards
 {
 // Has the pictures ready, so the card doesn't come up a moment before its art.

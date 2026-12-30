@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""LPDFR's player counter: how many games are running the mod right now.
+"""VCPDFR's player counter: how many games are running the mod right now.
 
 A game sends POST /ping every couple of minutes with a random number it made up when it started. A number not heard
 from for GONE seconds stops counting. Everything is kept in memory: nothing is written to disk, nothing is logged,
@@ -68,7 +68,7 @@ players = Players()
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "lpdfr-count"
+    server_version = "vcpdfr-count"
     sys_version = ""
     timeout = 10  # seconds a connection may take
 

@@ -245,11 +245,11 @@ void look()
 }
 
 const char* const kHead =
-    "# LPDFR's texts. Type your translation after the tab on each line and save: the game shows it within two seconds.\r\n"
+    "# VCPDFR's texts. Type your translation after the tab on each line and save: the game shows it within two seconds.\r\n"
     "# A line you leave empty stays English. Save the file as UTF-8. A line that starts with # is a note.\r\n"
     "# %s %d %.1f {place} are gaps the game fills in (a name, a number). Keep them. To change their order, number them:\r\n"
     "# %1$s is the first gap, %2$s the second. One that makes no sense in your language (the s of \"call%s\") may go.\r\n"
-    "# To share it: https://github.com/LPDFRMOD/LPDFR/blob/master/docs/wiki/Translating.md\r\n";
+    "# To share it: https://github.com/Im2Slothy/VCPDFR/blob/main/docs/wiki/Translating.md\r\n";
 
 // A whole file: every text of this version with what OLD has for it, then the lines OLD has that it doesn't know.
 std::string fileText(const std::string& name, const std::string& by, const std::vector<langrules::Line>& old)
@@ -281,7 +281,7 @@ std::string fileText(const std::string& name, const std::string& by, const std::
     if (!known.insert(l.english).second)
       continue;
     if (first)
-      out += "\r\n# ---- Lines this version of LPDFR has none of: your own, or an older version's ----\r\n";
+      out += "\r\n# ---- Lines this version of VCPDFR has none of: your own, or an older version's ----\r\n";
     first = false;
     out += langrules::escaped(l.english) + "\t" + langrules::escaped(has[l.english]) + "\r\n";
   }
@@ -305,18 +305,18 @@ void start()
   if (!writeFile(pathOf(free), fileText(name, "", {})))
   {
     core::log("language: lang\\%s.tsv couldn't be written (error %lu)", free.c_str(), GetLastError());
-    ui::toast("Language", {"The file couldn't be written. See lpdfr.log."});
+    ui::toast("Language", {"The file couldn't be written. See vcpdfr.log."});
     return;
   }
   choose(free);
   look();
-  ui::toast("Language", {core::fmt("Your new file is mods\\lpdfr\\lang\\%s.tsv.", free.c_str()),
+  ui::toast("Language", {core::fmt("Your new file is mods\\vcpdfr\\lang\\%s.tsv.", free.c_str()),
                          "Open it in a text editor or a spreadsheet and type after the English.",
                          "Save it, and the game shows it within two seconds."},
             12.0);
 }
 
-// The texts this version of LPDFR brought, put into the file you use. The file as it was is kept beside it (.bak).
+// The texts this version of VCPDFR brought, put into the file you use. The file as it was is kept beside it (.bak).
 void addNew()
 {
   std::string text;
@@ -328,7 +328,7 @@ void addNew()
   if (!CopyFileW(path.c_str(), (path + L".bak").c_str(), FALSE) || !writeFile(path, fileText(f.language, f.by, f.lines)))
   {
     core::log("language: %s.tsv couldn't be brought up to date (error %lu)", g_code.c_str(), GetLastError());
-    ui::toast("Language", {"The file couldn't be written. See lpdfr.log."});
+    ui::toast("Language", {"The file couldn't be written. See vcpdfr.log."});
     return;
   }
   readNow();
@@ -403,7 +403,7 @@ void step(int by)
 {
   if (g_files.size() < 2)
   {
-    ui::toast("Language", {"English is the only language here so far.", "Put a translation (.tsv) in mods\\lpdfr\\lang, or start one below."});
+    ui::toast("Language", {"English is the only language here so far.", "Put a translation (.tsv) in mods\\vcpdfr\\lang, or start one below."});
     return;
   }
   const int n = int(g_files.size());
@@ -481,7 +481,7 @@ void openPage()
 {
   look();
   ui::push({"Language", [](ui::Items& items) {
-              items.push_back(ui::action("Language", "What LPDFR shows on the screen is in this language, as far as its file goes. "
+              items.push_back(ui::action("Language", "What VCPDFR shows on the screen is in this language, as far as its file goes. "
                                                      "The voices and voice commands stay English.",
                                          [] { step(1); }));
               items.back().value = [] { return "< " + current() + " >"; };
@@ -502,12 +502,12 @@ void openPage()
               }
               items.push_back(ui::section("Make a translation"));
               items.push_back(ui::action("Start a new translation",
-                                         "Writes a file with every text LPDFR shows to mods\\lpdfr\\lang. Type your language after the "
+                                         "Writes a file with every text VCPDFR shows to mods\\vcpdfr\\lang. Type your language after the "
                                          "English on each line; each time you save, the game shows it.",
                                          start));
               if (g_on && g_now.absent > 0)
                 items.push_back(ui::action(core::fmt("Add new texts to this file (%d)", g_now.absent),
-                                           "This version of LPDFR has texts your file has no line for. They're added to it, and your "
+                                           "This version of VCPDFR has texts your file has no line for. They're added to it, and your "
                                            "translations stay.",
                                            addNew));
               if (g_on)
@@ -515,7 +515,7 @@ void openPage()
                                            "While you play, texts on the screen with no line in your file are listed in a file of "
                                            "their own beside it, ending in .missing.tsv.",
                                            save));
-              items.push_back(ui::action("Open the folder", "Opens mods\\lpdfr\\lang in Windows (it leaves the game's window).", [] {
+              items.push_back(ui::action("Open the folder", "Opens mods\\vcpdfr\\lang in Windows (it leaves the game's window).", [] {
                 CreateDirectoryW(dir().c_str(), nullptr);
                 ShellExecuteW(nullptr, L"open", dir().c_str(), nullptr, nullptr, SW_SHOWNORMAL);
               }));

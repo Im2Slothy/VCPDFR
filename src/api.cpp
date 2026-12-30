@@ -1,4 +1,4 @@
-// LPDFR's plugin API: the function table of sdk/lpdfr/lpdfr.h (LpdfrGetApi), LPDFR's events on ViceHook's event
+// VCPDFR's plugin API: the function table of sdk/lpdfr/lpdfr.h (LpdfrGetApi), VCPDFR's events on ViceHook's event
 // bus, the same requests over the bus for Lua and JS mods, plugins' rows in the police menu and their own callouts.
 // docs/SDK.md is the reference.
 #include "api.h"
@@ -35,9 +35,9 @@ namespace api
 namespace
 {
 // ---- Who's calling ----
-// Plugins run their own scripts as fibers on the same thread as LPDFR's: a call from LPDFR's own fiber (one of its
+// Plugins run their own scripts as fibers on the same thread as VCPDFR's: a call from VCPDFR's own fiber (one of its
 // callbacks) can act at once; one from another plugin's script is queued, so it never runs in the middle of
-// something LPDFR's script was doing when it last waited.
+// something VCPDFR's script was doing when it last waited.
 void* g_fiber = nullptr;
 
 bool onLpdfr()
@@ -442,7 +442,7 @@ struct IniCall
 };
 std::vector<IniCall> g_iniCalls;
 HMODULE g_loading = nullptr;     // whose LpdfrPluginLoad is running
-bool isPlugin(HMODULE m);        // one of mods\lpdfr\plugins
+bool isPlugin(HMODULE m);        // one of mods\vcpdfr\plugins
 
 int fRegisterCalloutsIni(const char* ini, const char* source)
 {
@@ -507,7 +507,7 @@ int fOfferCallout(const char* id, char* why, int cap)
     return copyOut("unknown id", why, cap), 0;
   if (!onLpdfr())
   {
-    // Offering builds the scene (it can wait): done on LPDFR's script; the answer comes as an event.
+    // Offering builds the scene (it can wait): done on VCPDFR's script; the answer comes as an event.
     const std::string i = id;
     run([i] { callouts::offerById(i); });
     copyOut("", why, cap);
@@ -609,7 +609,7 @@ void trackIt(HMODULE plugin, const Entity& e, bool vehicle)
   g_made.push_back({plugin, e, vehicle});
 }
 
-// Everything the plugin made goes: people first (out of LPDFR's hands: a stop, custody), then vehicles (not one the
+// Everything the plugin made goes: people first (out of VCPDFR's hands: a stop, custody), then vehicles (not one the
 // player is in: that one is only let go).
 void cleanUp(HMODULE plugin)
 {
@@ -719,7 +719,7 @@ struct Sub
 std::vector<Sub> g_subs;
 
 // ViceHook's bus takes an event's whole name, or "*" for every event. "lpdfr.*" is every event for the bus, and this
-// passes on the ones that begin that way. Never freed before LPDFR goes: the bus may be calling it as it's dropped.
+// passes on the ones that begin that way. Never freed before VCPDFR goes: the bus may be calling it as it's dropped.
 struct Filter
 {
   int id = 0;
@@ -753,7 +753,7 @@ int fSubscribe(HMODULE plugin, const char* event, void (*handler)(const char*, c
     if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
                             reinterpret_cast<LPCWSTR>(handler), &f->owner))
       return 0;
-    // Under LPDFR's name: the code the bus calls is LPDFR's, so it goes when LPDFR does.
+    // Under VCPDFR's name: the code the bus calls is VCPDFR's, so it goes when VCPDFR does.
     f->id = sub(g_module, "*", onFiltered, f.get());
     if (f->id <= 0)
       return 0;
@@ -764,7 +764,7 @@ int fSubscribe(HMODULE plugin, const char* event, void (*handler)(const char*, c
   }
   int id = sub(plugin ? plugin : g_module, event, handler, ctx);
   if (id <= 0 && plugin && plugin != g_module)
-    id = sub(g_module, event, handler, ctx); // a module ViceHook didn't load itself: held under LPDFR's name
+    id = sub(g_module, event, handler, ctx); // a module ViceHook didn't load itself: held under VCPDFR's name
   if (id > 0)
     g_subs.push_back({id, plugin});
   return id;
@@ -853,7 +853,7 @@ const LpdfrApi kApi = {
     fIsTyping,
 };
 
-// ---- Plugins: the DLLs in mods\lpdfr\plugins\ ----
+// ---- Plugins: the DLLs in mods\vcpdfr\plugins\ ----
 struct Plugin
 {
   std::wstring file;  // "MyPlugin.dll"
@@ -915,7 +915,7 @@ std::string lowerName(const std::wstring& w)
   return s;
 }
 
-// The plugins turned off in the menu: lpdfr.ini plugins_off=a.dll,b.dll
+// The plugins turned off in the menu: vcpdfr.ini plugins_off=a.dll,b.dll
 std::vector<std::string> offList()
 {
   core::Ini ini;
@@ -987,7 +987,7 @@ void loadOne(Plugin& pl)
   const bool ran = load && load(&kApi, m);
   g_loading = nullptr;
   if (!load)
-    pl.status = "not an LPDFR plugin (no LpdfrPluginLoad)";
+    pl.status = "not an VCPDFR plugin (no LpdfrPluginLoad)";
   else if (!ran)
     pl.status = "turned itself off";
   else
@@ -1037,7 +1037,7 @@ void loadPlugins()
   CreateDirectoryW(g_pluginDir.c_str(), nullptr);
   wchar_t tmp[MAX_PATH] = {};
   GetTempPathW(MAX_PATH, tmp);
-  g_copyDir = std::wstring(tmp) + L"LPDFR\\";
+  g_copyDir = std::wstring(tmp) + L"VCPDFR\\";
   CreateDirectoryW(g_copyDir.c_str(), nullptr);
   g_copyDir += L"plugins\\";
   CreateDirectoryW(g_copyDir.c_str(), nullptr);
@@ -1081,7 +1081,7 @@ void loadPlugins()
     g_plugins.push_back(pl);
   }
   if (!files.empty())
-    core::log("plugins: %d in mods\\lpdfr\\plugins, %d loaded", int(files.size()),
+    core::log("plugins: %d in mods\\vcpdfr\\plugins, %d loaded", int(files.size()),
               int(std::count_if(g_plugins.begin(), g_plugins.end(), [](const Plugin& p) { return p.module != nullptr; })));
 }
 
@@ -1098,7 +1098,7 @@ void setPluginOn(size_t i, bool on)
   }
   else if (!on && pl.module)
   {
-    // A call of LPDFR's own that the plugin had replaced comes back (loading ends a call in progress, so not then).
+    // A call of VCPDFR's own that the plugin had replaced comes back (loading ends a call in progress, so not then).
     if (unloadOne(pl, "turned off in the menu") && !callouts::active() && !callouts::pending())
       callouts::load();
     pl.status = "off";
@@ -1257,9 +1257,9 @@ bool g_ready = false;
 int g_lastStatus = -1;
 bool g_wasOnDuty = false;
 double g_nextPrune = 0;
-bool g_gone = false; // a reload has taken this LPDFR apart; it's only still mapped until its threads end
+bool g_gone = false; // a reload has taken this VCPDFR apart; it's only still mapped until its threads end
 
-// The table of another LPDFR in the process, or nullptr.
+// The table of another VCPDFR in the process, or nullptr.
 const LpdfrApi* otherTable(uint32_t version)
 {
   static HMODULE s_found = nullptr;
@@ -1355,7 +1355,7 @@ void tick(double now)
     g_ready = true;
     subscribe();
     core::log("plugin API %d ready (LpdfrGetApi; events on the bus as lpdfr.*)", LPDFR_API_VERSION);
-    loadPlugins(); // on LPDFR's script: what they register takes effect at once
+    loadPlugins(); // on VCPDFR's script: what they register takes effect at once
     emit("lpdfr.ready", core::fmt("{\"version\":%s,\"api\":%d}", json(MOD_VERSION).c_str(), LPDFR_API_VERSION));
   }
   // Requests over the bus, then what plugins' scripts asked for since the last frame.
@@ -1409,10 +1409,10 @@ void tick(double now)
 
 void unloadPlugins()
 {
-  // Just before a reload unloads LPDFR: every plugin is taken away with all it added and made.
+  // Just before a reload unloads VCPDFR: every plugin is taken away with all it added and made.
   for (Plugin& pl : g_plugins)
     unloadOne(pl, "reload");
-  // What .asi plugins subscribed to by a prefix runs through LPDFR's code: it ends with it. They subscribe again on
+  // What .asi plugins subscribed to by a prefix runs through VCPDFR's code: it ends with it. They subscribe again on
   // the next lpdfr.ready.
   for (const std::unique_ptr<Filter>& f : g_filters)
     if (f->handler)
@@ -1427,7 +1427,7 @@ void addPluginRows(ui::Items& items)
   if (g_plugins.empty())
   {
     items.push_back(ui::info("No plugins", [] { return std::string(); },
-                             "Put LPDFR plugins (.dll) in mods\\lpdfr\\plugins and reload (Insert)."));
+                             "Put VCPDFR plugins (.dll) in mods\\vcpdfr\\plugins and reload (Insert)."));
     return;
   }
   for (size_t i = 0; i < g_plugins.size(); ++i)
@@ -1571,8 +1571,8 @@ bool calloutAutoEnd(int i)
 }
 } // namespace api
 
-// The one export plugins look up: GetProcAddress(GetModuleHandleW(L"LPDFR.asi"), "LpdfrGetApi"). Just after a reload
-// that finds the old LPDFR while its threads are still ending: it then answers with the new one's table.
+// The one export plugins look up: GetProcAddress(GetModuleHandleW(L"VCPDFR.asi"), "LpdfrGetApi"). Just after a reload
+// that finds the old VCPDFR while its threads are still ending: it then answers with the new one's table.
 extern "C" __declspec(dllexport) const LpdfrApi* LpdfrGetApi(uint32_t version)
 {
   return api::table(version);

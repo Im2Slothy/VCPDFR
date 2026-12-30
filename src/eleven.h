@@ -1,5 +1,5 @@
 #pragma once
-// ElevenLabs voices for the dispatcher and for people (optional): set elevenlabs_key in lpdfr.ini. Lines are
+// ElevenLabs voices for the dispatcher and for people (optional): set elevenlabs_key in vcpdfr.ini. Lines are
 // turned into speech by ElevenLabs' text-to-speech API, kept on disk (lpdfr\voices) so a line said again
 // costs nothing, and the Windows voices take over whenever ElevenLabs can't answer.
 
@@ -11,7 +11,7 @@
 namespace eleven
 {
 // Reads elevenlabs_key, elevenlabs_model, elevenlabs_dispatcher_voice, elevenlabs_male_voices,
-// elevenlabs_female_voices, elevenlabs_library and elevenlabs (0 turns it off with a key set) from lpdfr.ini.
+// elevenlabs_female_voices, elevenlabs_library and elevenlabs (0 turns it off with a key set) from vcpdfr.ini.
 void load(const core::Ini& ini);
 // There's a key and it's switched on. (Lines said before are on the disk: they can be heard even while enabled() is FALSE.)
 bool known();
@@ -38,7 +38,7 @@ std::vector<float> speak(const std::string& text, const std::string& voiceId, Mo
 // TRUE: ElevenLabs refused that voice (it's gone, or not in the account's plan). Ask for one again: it'll be another.
 bool lost(const std::string& voiceId);
 // An American voice for a person of that age (the same one for the same seed), or for the dispatcher: real people's from
-// ElevenLabs' library, or the account's own where the library can't be used. Voices named in lpdfr.ini come first.
+// ElevenLabs' library, or the account's own where the library can't be used. Voices named in vcpdfr.ini come first.
 // Worker threads only: the first call may read your account's voices.
 // met: somebody on the street. They keep the voice they got, and nobody new gets one you've heard lately.
 std::string voiceFor(uint64_t seed, bool male, int age = 40, bool met = false);

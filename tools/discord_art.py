@@ -44,7 +44,7 @@ def big():
                '<rect x="0" y="0" width="256" height="26" fill="#ff3b3b"/><rect x="256" y="0" width="256" height="26" fill="#3d7bff"/></g>'
                + shield(256, 70, 250) +
                '<text x="256" y="420" font-family="%s" font-weight="700" font-size="104" fill="#fff" '
-               'text-anchor="middle" letter-spacing="6">LPDFR</text>'
+               'text-anchor="middle" letter-spacing="6">VCPDFR</text>'
                '<text x="256" y="466" font-family="%s" font-size="28" fill="#9fb6e8" text-anchor="middle" '
                'letter-spacing="3">LEONIDA POLICE</text>' % (FONT, FONT))
 

@@ -23,6 +23,6 @@ uint32_t keepOutfit(const Ped& p);
 bool wearOutfit(const Ped& p, uint32_t outfit); // waits up to 5 s: only from a job in the background
 void dropOutfit(uint32_t& outfit);
 
-// lpdfr.ini search_areas: a circle to search on the map, not a mark on the wanted person themselves.
+// vcpdfr.ini search_areas: a circle to search on the map, not a mark on the wanted person themselves.
 bool searchAreas();
 } // namespace pedlook

@@ -1,4 +1,4 @@
-# Writes docs/menu.svg: LPDFR's police menu as it looks in game, cycling through its pages.
+# Writes docs/menu.svg: VCPDFR's police menu as it looks in game, cycling through its pages.
 import sys
 
 out = sys.argv[1]
@@ -200,7 +200,7 @@ p.append('<path d="M%d %d a%d %d 0 0 1 %d -%d H%d a%d %d 0 0 1 %d %d V%d H%d Z" 
 p.append('<path d="M%d %d a%d %d 0 0 1 %d -%d H%d a%d %d 0 0 1 %d %d V%d H%d Z" fill="#fff" opacity="0.06"/>'
          % (MX + 3, MY + CR + 2, CR - 2, CR - 2, CR - 2, CR - 2, MX + MW - CR, CR - 2, CR - 2, CR - 2, CR - 2, MY + HEAD * 0.42, MX + 3))
 p.append(shield(MX + 18, MY + 13, 40))
-p.append('<text x="%d" y="%d" font-family="%s" font-size="40" font-weight="700" font-stretch="condensed" fill="#fff">LPDFR</text>' % (MX + 62, MY + 44, FONT_B))
+p.append('<text x="%d" y="%d" font-family="%s" font-size="40" font-weight="700" font-stretch="condensed" fill="#fff">VCPDFR</text>' % (MX + 62, MY + 44, FONT_B))
 p.append('<text x="%d" y="%d" font-family="%s" font-size="12.5" fill="#c9d6ea" letter-spacing="1.5">LEONIDA POLICE  ·  FIRST RESPONSE</text>' % (MX + 63, MY + 61, FONT_B))
 p.append(light_bar(MX, MY + HEAD - 4, MW, 4))
 

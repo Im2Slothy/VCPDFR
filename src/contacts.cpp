@@ -888,7 +888,7 @@ void writeNotes(double seconds)
 // Someone booked used to vanish from your back seat (or from beside you) the moment you booked them. They now get
 // out of your car and walk to the station's booking point, cuffed, and are taken out of the world once you can't see
 // them (or two minutes later, standing at the door). The paperwork is done at once, as before.
-// lpdfr.ini booking_walk_in = 0: taken away at once, as before.
+// vcpdfr.ini booking_walk_in = 0: taken away at once, as before.
 struct Booked
 {
   Ped ped;
@@ -1235,7 +1235,7 @@ void openCharges(const Ped& p)
 
 namespace
 {
-// A police car: one the game knows as such, yours, or one LPDFR built (plain cars to the game). Not its ambulances and
+// A police car: one the game knows as such, yours, or one VCPDFR built (plain cars to the game). Not its ambulances and
 // tow trucks.
 bool forPrisoners(const Vehicle& v)
 {
@@ -1453,7 +1453,7 @@ namespace
 // What somebody you've stopped does when it dawns on them how this ends (runrules.h has the odds): their name is run,
 // they hear dispatch's answer, they're told to step out, they're about to be searched, you reach for the cuffs. Not
 // for a high-risk stop, nor for the people of a call (callouts.cpp decides for those).
-// lpdfr.ini suspects_run = 0: they all go along with it.
+// vcpdfr.ini suspects_run = 0: they all go along with it.
 bool suspectsRun()
 {
   static int on = -1;
@@ -3892,7 +3892,7 @@ bool voiceAction(const Ped& p, const std::vector<std::string>& labels)
 
 namespace
 {
-bool g_bookingWaypoint = false; // LPDFR set the map waypoint to the station for booking
+bool g_bookingWaypoint = false; // VCPDFR set the map waypoint to the station for booking
 double g_nextBookingCheck = 0;
 
 // Someone in custody sitting in your car: the waypoint goes to the nearest station for booking (once), and

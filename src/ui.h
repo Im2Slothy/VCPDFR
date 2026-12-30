@@ -71,7 +71,7 @@ struct Host
   std::function<void()> block;
 };
 void setHost(const Host* host); // nullptr: the panel on the left again
-// The police menu itself is up, not a host's pages: LPDFR's other keys wait. (On the MDT they work.)
+// The police menu itself is up, not a host's pages: VCPDFR's other keys wait. (On the MDT they work.)
 bool menuUp();
 void keepFromGame(); // the block above, for a frame ui::tick doesn't draw
 int opened();        // goes up each time the police menu is opened, over a host's pages too

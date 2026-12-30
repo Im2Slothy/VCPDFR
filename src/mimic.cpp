@@ -294,7 +294,7 @@ bool can(const Vehicle& theirs, std::string* why)
     return false;
   };
   if (!on())
-    return no("Copy my car is switched off in lpdfr.ini.");
+    return no("Copy my car is switched off in vcpdfr.ini.");
   const Vehicle mine = game::myVehicle();
   if (!game::exists(mine) || !(game::driverOf(mine) == game::me()) || !lightbar::policeCar(mine))
     return no("Get behind the wheel of your police car first: they copy what it does.");
