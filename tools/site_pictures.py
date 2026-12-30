@@ -41,9 +41,9 @@ def placeholder(name, text):
 OUT.mkdir(exist_ok=True)
 plates()
 Image.open("assets/cards/license.png").convert("RGBA").resize((760, 480), Image.LANCZOS).save(OUT / "license.webp", quality=88)
-Image.open("assets/brand/icon.png").resize((256, 256), Image.LANCZOS).save(OUT / "icon.png", optimize=True)
+Image.open("assets/brand/seal.png").convert("RGBA").resize((512, 512), Image.LANCZOS).save(OUT / "icon.png", optimize=True)
 Image.open("assets/brand/logo.png").convert("RGBA").resize((600, 110), Image.LANCZOS).save(OUT / "logo.webp", quality=92)
-Image.open("assets/brand/seal-white.png").convert("RGBA").resize((640, 640), Image.LANCZOS).save(OUT / "seal.webp", quality=90)
+Image.open("assets/brand/seal-white.png").convert("RGBA").resize((900, 900), Image.LANCZOS).save(OUT / "seal.webp", quality=90)
 Image.open("assets/brand/social.png").convert("RGB").save(OUT / "social.png", optimize=True)
 for name, text in SHOTS.items():
     placeholder(name, text)
