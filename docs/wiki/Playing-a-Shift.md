@@ -50,7 +50,7 @@ near 300-550 m, medium 550-1100 m, far 1000-1800 m). Press **T** (**LT + D-pad â
 - **Calling a 10-99** after shots (you're asked, or use the radio page) puts you **10-99** (red on the status bar): backup comes Code 3 and nothing new comes until you
   pick **10-8: back in service** on the radio page. **10-8** puts you back in
   service. Both are on the radio page.
-- Want a particular call? **Choose a callout...** in the police menu lists every call A to Z; pick one and
+- Want a particular call? **Choose a callout...** on the radio lists every call A to Z; pick one and
   dispatch sends it to you. **Request a callout** gets you a random one now.
 - 59 calls ship with VCPDFR, and dispatch won't give you the same few over and over. Add your own: [Customising](Customising.md).
 
@@ -244,14 +244,13 @@ position when you can't.
 
 ### Patching up
 
-The police menu has a section **You and your car**:
+Two rows in the police menu, or the third eye on your patrol car:
 
-- **Repair vehicle** fixes the car you're in, or your patrol car when you stand near it: damage, tires, windows and
+- **Repair the car** fixes the car you're in, or your patrol car when you stand near it: damage, tires, windows and
   dirt. Stop first. The screen goes dark for about three seconds, and you can't be hurt while it is. A wreck can't be
   repaired: **Swap my patrol car** (Settings, Department vehicles) gets you a new one.
-- **Refill ammo** fills every weapon you carry, the taser too. With no weapon on you, you're issued the duty weapons.
-- **Refill health** brings you back to full health.
-- Ammo and health can only be refilled while you sit in a vehicle.
+- **Refill ammo and health** fills every weapon you carry, the taser too, and brings you back to full health. With no weapon on
+  you, you're issued the duty weapons. You have to sit in a vehicle or stand at your patrol car.
 
 ## 6. Arrests, transport and booking
 Cuff the suspect. Someone standing is cuffed on their feet; someone lying there (tased, knocked down) is rolled over and
@@ -285,7 +284,7 @@ every case of the game is under **Court cases** on the radio page. Convictions a
 **traffic control** (stop all traffic around you). Everything about them: [Backup and units](Backup-and-Units.md).
 
 ## 8. The end of a shift
-- The **police computer** lists everyone and every vehicle you ran.
+- The **police computer** (police menu, My shift) lists everyone and every vehicle you ran.
 - The **shift report** shows this shift's stats and your career.
 - **Dying on duty** puts you back at the station as a new officer, with your duty weapons.
 - **Go off duty** from the menu (it asks first) to get back into your own clothes.

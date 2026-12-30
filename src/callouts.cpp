@@ -7,6 +7,7 @@
 // other mods through ViceHook's event bus (docs/CALLOUTS.md).
 #include "affairs.h"
 #include "police.h"
+#include "input.h"
 #include "radio.h"
 #include "fleet.h"
 #include "places.inc"
@@ -4530,11 +4531,28 @@ void clear1099()
 
 void requestCall(const std::string& id);
 
-void addRows(ui::Items& items)
+// The one row for calls on the police menu's first page; the radio has the rest.
+void addNext(ui::Items& items)
+{
+  if (g_busy)
+    items.push_back(ui::colored(ui::action("10-8: back in service", "You're 10-6. Tell dispatch you're available for calls again.",
+                                           [] { setBusy(false); }),
+                                ui::kGreen));
+  else
+    items.push_back(ui::action("Request a callout", "Ask dispatch for a call close to you. To pick one, or for backup and transport, open the radio: " +
+                                                        input::prompt(input::Action::Radio) + ".", [] {
+      radio::call("I'm available. Got anything for me?", [] { request(); });
+    }));
+}
+
+void addRows(ui::Items& items, bool status)
 {
   // Your status first: 10-99 (shots fired), 10-6 (busy, no calls) or 10-8 (available).
-  items.push_back(ui::section("Status"));
-  if (g_1099)
+  if (status)
+    items.push_back(ui::section("Status"));
+  if (!status)
+    ;
+  else if (g_1099)
     items.push_back(ui::colored(ui::action("10-8: back in service", "You're 10-99. Once the scene is safe, tell dispatch "
                                                                    "you're back in service.",
                                            [] { clear1099(); }),

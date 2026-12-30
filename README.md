@@ -50,8 +50,8 @@ Thanks to everyone who made it possible to pick this up and make it my own. [Ful
 car, press the **right mouse button**, and pick what to do from a short list that fits the moment: ask for ID, run the
 plate, order them out, cuff them, search the car.
 
-No menu to dig through and no list of keys to learn. You don't have to use it, because everything is in the police menu
-too, but we highly recommend it.
+No menu to dig through and no list of keys to learn. You don't have to use it, because everything has a key, a button or a
+menu too, but we highly recommend it.
 
 <p align="center"><img src="docs/shots/third-eye.webp" alt="Holding Alt at a bus stop: the eye points at a man, a short list opens, Ask for ID is picked and his Leonida licence slides in" width="90%"></p>
 

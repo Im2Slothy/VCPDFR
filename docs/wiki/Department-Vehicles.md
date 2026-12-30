@@ -103,7 +103,7 @@ Bison 1800 and Gauntlet. No livery, numbers, roof bar, push bar, searchlight or 
 the windscreen and the rear window, and on most of them in the grille and bumpers too; the siren and the
 [MDT](On-Screen-UI.md#the-mdt) work as in a marked car.
 
-- **Police menu > Undercover cars** (on duty) parks the one you pick beside you. **Undercover car** on the go-on-duty page
+- **Police menu > My shift > Undercover cars** (on duty) parks the one you pick beside you. **Undercover car** on the go-on-duty page
   starts your shift in it. **A marked car** goes back to your department's own. Your pick is remembered.
 - **Colour:** black, graphite, grey, silver, white, slate blue, navy or dark red, the paints the game gives its own
   unmarked police cars. Pick the colour, then the car.

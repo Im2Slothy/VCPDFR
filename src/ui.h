@@ -39,6 +39,7 @@ struct Page
 {
   std::string title;
   std::function<void(Items&)> build;
+  std::function<std::string()> line = {}; // under the title: the police menu's first page has your department and unit
 };
 
 void open(const Page& root);

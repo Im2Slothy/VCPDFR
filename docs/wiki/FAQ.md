@@ -52,7 +52,7 @@ open more cars. [Your career](Career-and-BOLOs.md).
 
 ## Settings and trouble
 
-**How do I change the keys or buttons?** Open the police menu, then **Controls**: pick an action and press the new key.
+**How do I change the keys or buttons?** Open the police menu, then **Settings > Controls**: pick an action and press the new key.
 [Rebinding](Controls.md#rebinding).
 
 **How do I change the language, or translate VCPDFR?** Settings, then **Language**. Yours isn't there? You can make it

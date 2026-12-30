@@ -242,41 +242,25 @@ Stay on duty
 Back to the menu.	
 End my shift	
 Your units, calls and prisoners are let go, and you change back into your own clothes.	
+On duty	
+Off duty	
+Undercover cars	
+Drive an unmarked car: no livery, no roof bar, the lights hidden. It's parked beside you.	
 Update available: VCPDFR %s	
 You have %s. Select to open the download page in your browser (github.com/Im2Slothy/VCPDFR/releases).	
 Opened the VCPDFR download page in your browser.	
-Off duty	
-Jurisdiction	
-The department whose station is closest: %s.	
-Unit	
-Your callsign on the radio.	
 Go on duty...	
 Pick your agency (%s here, or any other), your uniform and your car, and start your shift.	
 Choose a uniform and go on duty	
 Pick any uniform in the locker room.	
 Your career statistics.	
-Keys and buttons.	
-Callouts, prompts and keys.	
-Patrol	
-Search the vehicle	
-Look through %s's car and the trunk.	
-Interact: %s	
-The driver in front of you.	
-The person you are aiming at or facing.	
-Interact	
-Face a person, aim at them, or drive behind a car to interact.	
-Traffic stop: %s	
-The driver you pulled over.	
-In custody (%d)	
+Callouts, prompts, keys and buttons.	
+Your suspects (%d)	
 Suspects you have arrested.	
-MDT	
-Keyboard: %s.	
-Controller: %s.	
-The computer in your car: names, plates, BOLOs, calls and units on the laptop's screen.%s%s	
 Backup, pursuit units, transport.	
-Shift	
-Undercover cars	
-Drive an unmarked car: no livery, no roof bar, the lights hidden. It's parked beside you.	
+MDT	
+The computer in your car: names, plates, BOLOs, calls and units on the laptop's screen.	
+Your report, your career, who you ran and undercover cars.	
 Go off duty	
 End your shift and change back into your own clothes.	
 Main	
@@ -292,6 +276,8 @@ Backup officer
 Bag the evidence	
 Dust for fingerprints	
 Impound the vehicle	
+Repair the car	
+Refill ammo and health	
 More...	
 With you	
 Choose	
@@ -314,6 +300,7 @@ Shots fired: officer needs assistance
 %s  ·  go 10-8 from the radio page when it's over	
 Case still open	
 Felony stop: %s	
+Traffic stop: %s	
 Detained: %s	
 Person detained	
 %s  ·  calls held	
@@ -353,6 +340,7 @@ D-pad down
 D-pad left	
 D-pad right	
 Police menu	
+Interact	
 Traffic stop / pursuit	
 Radio (dispatch)	
 Action (world prompts)	
@@ -472,7 +460,7 @@ Crime Scene Expert: 50 Good Finds
 Commendation	
 Unlocked: %s.	
 Unlocked: %s	
-Your record unlocked %d things: see Career in the police menu.	
+Your record unlocked %d things: see My shift in the police menu.	
 Unlocked	
 You've made %s.	
 You can now drive: %s.	
@@ -792,20 +780,11 @@ It's a wreck: there's nothing left to repair.
 Your car is still being put together. Try again in a moment.	
 Stop the vehicle first.	
 This version of the game can't repair vehicles.	
-Get in a vehicle to refill your health.	
-Your health is full again.	
-Your health is full already.	
-Get in a vehicle to refill your ammo.	
-You carry no weapon that takes ammo.	
-Your ammo is full already.	
-Your ammo is full again.	
-You and your car	
-Repair vehicle	
+Get in a vehicle, or stand at your patrol car.	
+Your ammo and health are full again.	
+Your ammo and health are full already.	
 The car you're in, or your patrol car when you stand near it: damage, tyres, windows and dirt. Stop first.	
-Refill ammo	
-Every weapon you carry, the taser too. Only in a vehicle.	
-Refill health	
-Brings you back to full health. Only in a vehicle.	
+Every weapon you carry, the taser too, and your health.	
 
 # ---- On the screen: status bar, cards, radar, plate reader ----
 ON PATROL	
@@ -989,7 +968,6 @@ Mobile data terminal
 Connecting to %s dispatch	
 Signed in as %s	
 Close	
-On duty	
 Take the call	
 Press %s to type	
 Go up here to search	
@@ -1347,6 +1325,7 @@ They refused the field test.
 The field test wasn't clear.	
 Something about the way they hold their jacket.	
 They seem nervous.	
+Search the vehicle	
 They keep glancing at the car.	
 They were driving without a valid license.	
 Let go with a warning	
@@ -2712,8 +2691,11 @@ Copy %s, ten six.
 Copy %s, ten eight, back in service.	
 10-8: back in service after the 10-99.	
 10-8: back in service	
-You're 10-99. Once the scene is safe, tell dispatch you're back in service.	
 You're 10-6. Tell dispatch you're available for calls again.	
+Request a callout	
+Ask dispatch for a call close to you. To pick one, or for backup and transport, open the radio: %s.	
+I'm available. Got anything for me?	
+You're 10-99. Once the scene is safe, tell dispatch you're back in service.	
 10-6: busy, hold my calls	
 Dispatch sends you no callouts until you go 10-8.	
 Respond: %s	
@@ -2726,9 +2708,7 @@ Close the road here
 Hold the traffic around where you stand.	
 Code 4: end the call	
 End this callout now.	
-Request a callout	
 Ask dispatch for a call close to you.	
-I'm available. Got anything for me?	
 Choose a callout...	
 Pick the call you want and dispatch sends it to you.	
 Choose a callout	
@@ -5255,7 +5235,6 @@ can you send a partner to ride with me?
 can someone bring my dog out to me?	
 my units can clear. Thanks, guys.	
 traffic's moving again.	
-nobody near	
 ·  scene %s	
 on foot	
 k9 partner	
@@ -5317,9 +5296,8 @@ you left
 the police menu was opened	
 your character changed	
 engine %.2f, body %.1f, tank %.1f, %d flat tyre(s)	
-no car near	
 a wreck	
-get in a vehicle	
+health %d %%	
 mph	
 in a %.0f  ·  %.0f over	
 over the alert speed	

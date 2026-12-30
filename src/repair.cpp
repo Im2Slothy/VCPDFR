@@ -27,6 +27,7 @@ constexpr uint64_t kVital = 0x8A0D044446E8FB87ull, kVitalMax = 0x9B2B5774602469A
 constexpr uint64_t kCleanBlood = 0x5A5BA7E8701DD98Aull;
 
 constexpr float kNear = 40.f;     // on foot: your patrol car from this far
+constexpr float kReach = 6.f;      // and this close to take ammo and first aid out of it
 constexpr float kStanding = 3.f;  // m/s: rolling out at a stop is fine, driving isn't
 constexpr double kFadeIn = 0.25, kFadeOut = 0.6;
 constexpr double kDark = 2.4;     // the shortest the window stays dark: long enough to read the line
@@ -200,6 +201,57 @@ void lightUp(double now, bool done)
   core::notify("Your vehicle is repaired.");
 }
 
+int healthPart()
+{
+  const Ped p = game::me();
+  const int most = ENTITY::GET_ENTITY_MAX_HEALTH(p, FALSE);
+  return most > 0 ? std::max(0, std::min(100, (game::health(p) * 100 + most / 2) / most)) : 100;
+}
+
+// Ammo and health come out of the car: any vehicle you sit in, or your patrol car when you stand at it.
+bool atCar()
+{
+  const Vehicle mine = duty::patrolCar();
+  return game::exists(game::myVehicle()) || (game::exists(mine) && !game::dead(mine) && game::distTo(mine) < kReach);
+}
+
+// Each says whether there was something to fill.
+bool refillHealth(const Ped& p)
+{
+  const int most = ENTITY::GET_ENTITY_MAX_HEALTH(p, FALSE), was = game::health(p);
+  if (most > 0 && was < most)
+    ENTITY::SET_ENTITY_HEALTH(p, most, Entity{}, FALSE, FALSE);
+  // Stamina and the others, and the armour of whoever wears a vest: each of the six has its own full (Kerosene's Heal &
+  // Restore Vitals); one you haven't got has none. An officer has none of them (they read -1 of -1 in the game), so on
+  // duty this is health alone, and the menu promises no more than that.
+  std::string vitals;
+  bool more = false;
+  if (game::has(kVital) && game::has(kVitalMax) && game::has(kSetVital))
+    for (int i = 0; i < 6; ++i)
+    {
+      const float full = PED::VI_GET_PED_VITAL_MAX(p, i), have = PED::VI_GET_PED_VITAL(p, i);
+      vitals += core::fmt(" %.0f/%.0f", have, full);
+      if (full > 0.f && full < 100000.f && have < full)
+      {
+        PED::VI_SET_PED_VITAL(p, full, i);
+        more = more || have < full * 0.98f;
+      }
+    }
+  if (game::has(kCleanBlood))
+    PED::CLEAR_PED_BLOOD_DAMAGE(p);
+  core::log("health: %d of %d -> %d; vitals before:%s", was, most, game::health(p), vitals.empty() ? " not here" : vitals.c_str());
+  return was < most || more;
+}
+
+bool refillAmmo(const Ped& p)
+{
+  int filled = 0;
+  if (armory::refill(p, &filled) == 0)
+    return armory::equip(p) > 0; // you carried nothing that takes ammo: issued (it says what)
+  return filled > 0;
+}
+} // namespace
+
 void start()
 {
   if (up() || shiftscreen::up())
@@ -227,86 +279,33 @@ void start()
   g_began = g_since;
 }
 
-int healthPart()
-{
-  const Ped p = game::me();
-  const int most = ENTITY::GET_ENTITY_MAX_HEALTH(p, FALSE);
-  return most > 0 ? std::max(0, std::min(100, (game::health(p) * 100 + most / 2) / most)) : 100;
-}
-
-// Ammo and health come out of the car: any vehicle you sit in.
-bool inCar()
-{
-  return game::exists(game::myVehicle());
-}
-
-void refillHealth()
+void refill()
 {
   const Ped p = game::me();
   if (!game::exists(p) || game::dead(p))
     return;
-  if (!inCar())
-    return core::notify("Get in a vehicle to refill your health.");
-  const int most = ENTITY::GET_ENTITY_MAX_HEALTH(p, FALSE), was = game::health(p);
-  if (most > 0 && was < most)
-    ENTITY::SET_ENTITY_HEALTH(p, most, Entity{}, FALSE, FALSE);
-  // Stamina and the others, and the armour of whoever wears a vest: each of the six has its own full (Kerosene's Heal &
-  // Restore Vitals); one you haven't got has none. An officer has none of them (they read -1 of -1 in the game), so on
-  // duty this is health alone, and the menu promises no more than that.
-  std::string vitals;
-  bool more = false;
-  if (game::has(kVital) && game::has(kVitalMax) && game::has(kSetVital))
-    for (int i = 0; i < 6; ++i)
-    {
-      const float full = PED::VI_GET_PED_VITAL_MAX(p, i), have = PED::VI_GET_PED_VITAL(p, i);
-      vitals += core::fmt(" %.0f/%.0f", have, full);
-      if (full > 0.f && full < 100000.f && have < full)
-      {
-        PED::VI_SET_PED_VITAL(p, full, i);
-        more = more || have < full * 0.98f;
-      }
-    }
-  if (game::has(kCleanBlood))
-    PED::CLEAR_PED_BLOOD_DAMAGE(p);
-  core::log("health: %d of %d -> %d; vitals before:%s", was, most, game::health(p), vitals.empty() ? " not here" : vitals.c_str());
-  core::notify(was < most || more ? "Your health is full again." : "Your health is full already.");
+  if (!atCar())
+    return core::notify("Get in a vehicle, or stand at your patrol car.");
+  const bool ammo = refillAmmo(p), health = refillHealth(p);
+  core::notify(ammo || health ? "Your ammo and health are full again." : "Your ammo and health are full already.");
 }
 
-void refillAmmo()
-{
-  const Ped p = game::me();
-  if (!game::exists(p) || game::dead(p))
-    return;
-  if (!inCar())
-    return core::notify("Get in a vehicle to refill your ammo.");
-  int filled = 0;
-  const int guns = armory::refill(p, &filled);
-  if (guns == 0)
-  {
-    if (armory::equip(p) == 0) // (says what it issued)
-      core::notify("You carry no weapon that takes ammo.");
-  }
-  else if (filled == 0)
-    core::notify("Your ammo is full already.");
-  else
-    core::notify("Your ammo is full again.");
-}
-} // namespace
-
+// Two rows, while there's a car to use them on.
 void addRows(ui::Items& items)
 {
-  items.push_back(ui::section("You and your car"));
-  items.push_back(ui::action("Repair vehicle",
-                             "The car you're in, or your patrol car when you stand near it: damage, tyres, windows and dirt. Stop first.",
-                             start));
-  items.back().value = [] {
-    const Vehicle v = carHere();
-    return std::string(!game::exists(v) ? "no car near" : game::dead(v) ? "a wreck" : "");
-  };
-  items.push_back(ui::action("Refill ammo", "Every weapon you carry, the taser too. Only in a vehicle.", refillAmmo));
-  items.back().value = [] { return std::string(inCar() ? "" : "get in a vehicle"); };
-  items.push_back(ui::action("Refill health", "Brings you back to full health. Only in a vehicle.", refillHealth));
-  items.back().value = [] { return inCar() ? core::fmt("%d %%", healthPart()) : std::string("get in a vehicle"); };
+  if (const Vehicle v = carHere(); game::exists(v))
+  {
+    items.push_back(ui::action("Repair the car",
+                               "The car you're in, or your patrol car when you stand near it: damage, tyres, windows and dirt. Stop first.",
+                               start));
+    if (game::dead(v))
+      items.back().value = [] { return std::string("a wreck"); };
+  }
+  if (atCar())
+  {
+    items.push_back(ui::action("Refill ammo and health", "Every weapon you carry, the taser too, and your health.", refill));
+    items.back().value = [] { return core::fmt("health %d %%", healthPart()); };
+  }
 }
 
 bool up()

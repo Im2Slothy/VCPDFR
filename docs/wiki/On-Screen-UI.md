@@ -79,12 +79,16 @@ the likeliest first. See [Controls](Controls.md#the-command-panel).
 
 ## The police menu
 
-Tabs for duty, the radio, the police computer, settings and controls. Rows show their value on the right
-(change it with ← →), and a description of the selected row shows underneath.
+Short on purpose. Under the title are your department, your callsign and whether you're on duty. On duty the first page has what's
+happening right now (a call, a pursuit, your dog, who you arrested), then a callout, repairs, refills and evidence, one press each.
+**My shift** has your report, your career, the police computer and undercover cars. The radio (**T**) and the MDT (**I**) have keys of
+their own, so they're only in the menu when you take the key away.
+
+Rows show their value on the right (change it with ← →), and a description of the selected row shows underneath.
 
 ## The MDT
 
-The laptop in your patrol car works. Park, press **I** (on a pad **LT + B**, or pick **MDT** in the police menu) and the
+The laptop in your patrol car works. Park, press **I** (on a pad **LT + B**, or give it another key) and the
 camera goes from your eyes to its screen. Its tabs:
 
 - **Dispatch**: your status, the call waiting for you and the one you're on, other units' calls.

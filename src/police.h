@@ -439,7 +439,8 @@ std::vector<Person> people();
 int suspectsLeft(); // suspects of the call you're on who aren't dealt with yet
 // You order a fighting suspect to give up at gunpoint. TRUE when they do.
 bool demandSurrender(const Ped& p);
-void addRows(ui::Items& items);
+void addNext(ui::Items& items); // the one row on the police menu's first page: ask for a call, or go back in service
+void addRows(ui::Items& items, bool status = true); // status: with the row that tells dispatch you're busy or back
 std::string hudLine(uint32_t* color);
 bool wrappingUp(); // the suspects are dealt with, the case is still open
 // The call for the status bar: 0 none, 1 waiting for you, 2 en route, 3 on scene; its title, how far, where, Code 3.

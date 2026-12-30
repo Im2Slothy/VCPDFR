@@ -4,6 +4,7 @@
 #include <cmath>
 #include <unordered_map>
 
+#include "cards.h"
 #include "lang.h"
 #include "langrules.h"
 #include "menurows.h"
@@ -32,7 +33,8 @@ struct Cmd
     kRect,
     kText,
     kPoly,
-    kLine
+    kLine,
+    kSeal
   } kind;
   float a = 0, b = 0, c = 0, d = 0, e = 0;
   uint32_t color = 0;
@@ -53,6 +55,7 @@ void run(const Cmd& c)
     else
       drawText(c.text.c_str(), c.a, c.b, c.c, c.color, c.align);
     break;
+  case Cmd::kSeal: cards::picture("seal", c.a, c.b, c.c, c.d, float(c.color & 0xFF) / 255.f); break;
   case Cmd::kPoly: drawPoly(c.points.data(), int(c.points.size() / 2), c.color); break;
   case Cmd::kLine: drawLine(c.a, c.b, c.c, c.d, c.e, c.color); break;
   }
@@ -129,11 +132,11 @@ void arrow(float x, float y, float size, int way, uint32_t color)
   line(x, y, x - dx, y + size, 0.0030f, color);
 }
 
-void shield(float x, float y, float h)
+void seal(float x, float y, float h)
 {
-  const float w = across(h * 0.8f), m = h * 0.2f;
-  poly({x, y, x + w, y, x + w, y + h * 0.62f, x + w * 0.5f, y + h, x, y + h * 0.62f}, kGold);
-  rect(x + across(m), y + m, w - 2.f * across(m), h * 0.36f, 0x0B1A38FF);
+  Cmd c{Cmd::kSeal};
+  c.a = x, c.b = y, c.c = across(h), c.d = h, c.color = kWhite;
+  put(std::move(c));
 }
 
 // ---- Text, measured once ----
@@ -272,7 +275,7 @@ void draw(const ui::View& view, const Info& info, float shade, double now)
   const bool sub = view.path.size() > 1; // a page behind the first
 
   // Who you are on the radio.
-  shield(x, kTop, 0.034f);
+  seal(x, kTop, 0.034f);
   text(lang::tr(sub ? view.path.back() : "Start of shift"), x + across(0.040f), kTop + 0.0065f, 0.0200f, kSoft);
   text(info.callsign, right, kTop + 0.0050f, 0.0235f, kGold, 2, 2);
 
@@ -403,7 +406,7 @@ void cover(const Cover& c, float alpha, double now)
   measuredTick();
   rect(0.f, 0.f, 1.f, 1.f, faded(0x04070EFF, alpha));
   const float x = across(kLeft);
-  shield(x, 0.780f, 0.050f * std::min(1.f, alpha * 1.2f));
+  seal(x, 0.780f, 0.050f * std::min(1.f, alpha * 1.2f));
   text(lang::tr(c.title), x + across(0.056f), 0.772f, 0.0480f, faded(kWhite, alpha), 0, 2);
   text(c.callsign, x + across(0.056f), 0.826f, 0.0270f, faded(kGold, alpha), 0, 2);
   const std::string s = lang::tr(c.line);

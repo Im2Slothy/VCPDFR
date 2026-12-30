@@ -83,7 +83,7 @@ Edit the file while the game is closed (or use `vcpdfr reload`). `1` is on, `0` 
 ## The MDT
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `mdt_key` | `I` | Key that opens the MDT, parked in a police car (`none` for no key: it's in the police menu too). |
+| `mdt_key` | `I` | Key that opens the MDT, parked in a police car (`none` for no key: then it's a row in the police menu). |
 | `mdt_pad` | `B` | The pad button that opens it, held with the modifier (LT): `A`, `X`, `Y`, `RB`, `LS`... or `none`. |
 | `mdt_camera` | `1` | The camera goes to the laptop in the car. `0`: the MDT is a panel over the normal view. |
 

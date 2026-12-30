@@ -52,7 +52,7 @@ pinned official ViceHook (downloaded once and checked against the release's SHA-
 | `shiftscreen.cpp` | The start of shift screen: finds a curb with a clear view, puts the officer and the car there, and starts the shift with them. |
 | `parking.cpp`, `roomrules.h` | Finds a curb near you with room for a car: nobody and nothing in the way. |
 | `shiftpanel.cpp`, `shiftstage.h` | How that screen looks, and where everything stands and what its cameras see. |
-| `repair.cpp` | "You and your car" in the menu: the car repaired behind a dark screen, ammo and health refilled. |
+| `repair.cpp` | Repairs and refills in the menu and the third eye: the car repaired behind a dark screen, ammo and health refilled. |
 | `armory.cpp`, `weaponparts.cpp`, `holster.cpp`, `holsterrules.h` | Duty weapons, the K17's weapon light, holster animations, and the gun kept in the holster until you draw it. |
 | `contacts.cpp`, `persona.cpp`, `questions.cpp`, `records.cpp` | Stops, people, questions, records, arrests and booking. |
 | `callouts.cpp` | Calls and the callouts API. |

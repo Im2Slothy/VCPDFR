@@ -22,6 +22,7 @@ namespace
 {
 const char* kDefaultAppId = "1587690983619829812";
 const char* kArt = "https://raw.githubusercontent.com/Im2Slothy/VCPDFR/main/docs/discord/";
+constexpr int kArtVersion = 2; // Discord keeps what it once loaded from an address: raise it when a picture changes
 const char* kInvite = "https://discord.gg/hUNj5nTa9g";
 
 struct Activity
@@ -289,7 +290,7 @@ void start()
 
 std::string art(const char* name)
 {
-  return std::string(kArt) + name + ".png";
+  return std::string(kArt) + name + ".png?v=" + std::to_string(kArtVersion);
 }
 
 std::string plural(int n, const char* one)

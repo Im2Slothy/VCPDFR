@@ -905,6 +905,25 @@ void openGoOffDuty()
             }});
 }
 
+// Under the menu's name: where you are and who.
+std::string rootLine()
+{
+  return duty::shortName(duty::jurisdiction()) + "  \xC2\xB7  " + radio::callsign() + "  \xC2\xB7  " + lang::tr(duty::on() ? "On duty" : "Off duty");
+}
+
+// What's about you and your shift, on a page of its own.
+void openMyShift()
+{
+  ui::push({"My shift", [](ui::Items& items) {
+              items.push_back(ui::link("Shift report", "Arrests, citations, calls and pursuits.", openReport));
+              items.push_back(ui::link("Career", "Rank, certifications, commendations and transfers.", [] { career::open(); }));
+              items.push_back(ui::link("Police computer", "People and vehicles you ran this shift.", [] { records::open(); }));
+              items.push_back(ui::link("Undercover cars", "Drive an unmarked car: no livery, no roof bar, the lights hidden. It's parked beside you.",
+                                       [] { duty::openUndercover(); }));
+              items.back().value = [] { return duty::undercoverChoice(); };
+            }});
+}
+
 void buildRoot(ui::Items& items)
 {
   const std::string newer = update::latest();
@@ -920,16 +939,6 @@ void buildRoot(ui::Items& items)
                                 ui::kAmber));
   if (!duty::on())
   {
-    items.push_back(ui::section("Off duty"));
-    items.push_back(ui::info(
-        "Jurisdiction",
-        [] {
-          return duty::shortName(duty::jurisdiction());
-        },
-        "The department whose station is closest: " + duty::jurisdiction() + "."));
-    items.push_back(ui::info("Unit", [] {
-      return radio::callsign();
-    }, "Your callsign on the radio."));
     items.push_back(ui::colored(ui::action("Go on duty...",
                                            "Pick your agency (" + duty::shortName(duty::jurisdiction()) +
                                                " here, or any other), your uniform and your car, and start your shift.",
@@ -944,91 +953,59 @@ void buildRoot(ui::Items& items)
       }));
       career::modeRow(items, {});
     }
-    items.push_back(ui::link("Shift report", "Your career statistics.", openReport));
+    items.push_back(ui::section(""));
     items.push_back(ui::link("Career", "Rank, certifications, commendations and transfers.", [] { career::open(); }));
-    items.push_back(ui::link("Controls", "Keys and buttons.", openControls));
-    items.push_back(ui::link("Settings", "Callouts, prompts and keys.", openSettings));
+    items.push_back(ui::link("Shift report", "Your career statistics.", openReport));
+    items.push_back(ui::link("Settings", "Callouts, prompts, keys and buttons.", openSettings));
     api::addRows(items);
     return;
   }
 
-  callouts::addRows(items);
+  // What's happening right now comes first: your call, a chase, somebody who needs help, your dog, who you arrested. Talking,
+  // traffic stops and searches aren't here: they have the third eye, their own key and button, and a prompt.
+  const bool call = callouts::pending() || callouts::active() || callouts::in1099();
+  if (call)
+    callouts::addRows(items, callouts::in1099());
   pursuit::addRows(items);
   dispatch::addRows(items);
   k9partner::addRows(items);
-
-  items.push_back(ui::section("Patrol"));
+  if (const int n = contacts::custodyCount(); n > 0)
   {
-    Vehicle car;
-    const Ped owner = contacts::vehicleToSearch(&car);
-    if (owner.valid())
-      items.push_back(ui::colored(ui::action("Search the vehicle",
-                                             "Look through " + persona::name(owner) + "'s car and the trunk.",
-                                             [] {
-                                               contacts::searchVehicleHere();
-                                             }),
-                                  ui::kAmber));
+    items.push_back(ui::section("In custody"));
+    if (duty::canBook())
+      items.push_back(ui::colored(ui::action(core::fmt("Book all suspects (%d)", n), "Hand everyone in custody over at the station.",
+                                             [] { contacts::bookAll(); }),
+                                  ui::kGreen));
+    items.push_back(ui::link(core::fmt("Your suspects (%d)", n), "Suspects you have arrested.", openCustodyList));
   }
-  const Ped target = contacts::interactionTarget();
-  if (target.valid())
-    items.push_back(ui::link(core::fmt("Interact: %s", persona::name(target).c_str()),
-                             game::inVehicle(target) ? "The driver in front of you." : "The person you are aiming at or facing.",
-                             [target] {
-                               contacts::openFor(target);
-                             }));
-  else
-    items.push_back(ui::info(
-        "Interact",
-        [] {
-          return std::string("nobody near");
-        },
-        "Face a person, aim at them, or drive behind a car to interact."));
-  const Ped driver = contacts::stoppedDriverNear(60.f);
-  if (driver.valid() && driver != target)
-    items.push_back(ui::link(core::fmt("Traffic stop: %s", persona::name(driver).c_str()),
-                             "The driver you pulled over.", [driver] {
-                               contacts::openFor(driver);
-                             }));
-  if (contacts::custodyCount() > 0)
-    items.push_back(ui::link(core::fmt("In custody (%d)", contacts::custodyCount()), "Suspects you have arrested.",
-                             openCustodyList));
-  if (contacts::custodyCount() > 0 && duty::canBook())
-    items.push_back(ui::colored(ui::action(core::fmt("Book all suspects (%d)", contacts::custodyCount()),
-                                           "Hand everyone in custody over at the station.", [] {
-                                             contacts::bookAll();
-                                           }),
-                                ui::kGreen));
-  if (mdt::usable())
-    items.push_back(ui::action("MDT", "The computer in your car: names, plates, BOLOs, calls and units on the laptop's screen." +
-                                          (mdt::key() ? " Keyboard: " + input::keyName(mdt::key()) + "." : std::string()) +
-                                          (!mdt::padName().empty() ? " Controller: " + mdt::padName() + "." : std::string()),
-                               [] {
-                                 ui::close();
-                                 mdt::open();
-                               }));
-  items.push_back(ui::link("Radio", "Backup, pursuit units, transport.", openRadio));
-  items.push_back(ui::link("Police computer", "People and vehicles you ran this shift.", [] {
-    records::open();
-  }));
+  if (!items.empty())
+    items.push_back(ui::section(""));
+
+  // Then what you use during a shift, one press each. The radio and the MDT have a key and a button of their own: they're
+  // only here for whoever took it off them.
+  const bool pad = input::device() == input::Device::Pad;
+  if (!call)
+    callouts::addNext(items);
+  if (pad ? input::padName(input::Action::Radio) == "none" : input::key(input::Action::Radio) == 0)
+    items.push_back(ui::link("Radio", "Backup, pursuit units, transport.", openRadio));
+  if (mdt::usable() && (pad ? mdt::padName().empty() : mdt::key() == 0))
+    items.push_back(ui::action("MDT", "The computer in your car: names, plates, BOLOs, calls and units on the laptop's screen.", [] {
+      ui::close();
+      mdt::open();
+    }));
+  repair::addRows(items);
   items.push_back(ui::link("Evidence", "Bags, their analysis and impounded cars.", [] { evidence::open(); }));
 
-  repair::addRows(items);
-
-  items.push_back(ui::section("Shift"));
-  items.push_back(ui::link("Undercover cars", "Drive an unmarked car: no livery, no roof bar, the lights hidden. It's parked beside you.",
-                           [] { duty::openUndercover(); }));
-  items.back().value = [] { return duty::undercoverChoice(); };
-  items.push_back(ui::link("Shift report", "Arrests, citations, calls and pursuits.", openReport));
-  items.push_back(ui::link("Career", "Rank, certifications, commendations and transfers.", [] { career::open(); }));
-  items.push_back(ui::link("Controls", "Keys and buttons.", openControls));
-  items.push_back(ui::link("Settings", "Callouts, prompts and keys.", openSettings));
-  api::addRows(items); // plugins' rows
+  items.push_back(ui::section(""));
+  items.push_back(ui::link("My shift", "Your report, your career, who you ran and undercover cars.", openMyShift));
+  items.push_back(ui::link("Settings", "Callouts, prompts, keys and buttons.", openSettings));
   items.push_back(ui::link("Go off duty", "End your shift and change back into your own clothes.", openGoOffDuty));
+  api::addRows(items); // plugins' rows
 }
 
 void openInteraction(const Ped& p)
 {
-  ui::open({"Main", buildRoot});
+  ui::open({"Main", buildRoot, rootLine});
   contacts::openFor(p);
 }
 
@@ -1083,7 +1060,7 @@ void handleKeys()
       callouts::accept();
     else
     {
-      ui::open({"Main", buildRoot});
+      ui::open({"Main", buildRoot, rootLine});
       openRadio();
     }
   }
@@ -1177,6 +1154,11 @@ void startThirdEye()
       out.push_back({"Dust for fingerprints", [v] { evidence::dust(v); }});
     if (evidence::impoundable(v))
       out.push_back({"Impound the vehicle", [v] { evidence::impound(v); }});
+    if (v == duty::patrolCar())
+    {
+      out.push_back({"Repair the car", repair::start});
+      out.push_back({"Refill ammo and health", repair::refill});
+    }
     return out;
   };
   thirdeye::setSource(s);
@@ -1992,7 +1974,7 @@ void scriptMain()
       k9partner::load();
       motorpool::load();
       callouts::load();
-      ui::open({"Main", buildRoot});
+      ui::open({"Main", buildRoot, rootLine});
       ui::close();
       setMdtTabs();
       core::log("v%s ready (game %u, ViceHook %06X): %s opens the menu", MOD_VERSION, getGameVersion(),

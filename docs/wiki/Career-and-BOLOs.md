@@ -26,7 +26,7 @@ turn into a call for help or a pursuit.
 - **Pursuit:** get close and a driver near you becomes their suspect, and the chase is yours.
 
 ## Career
-**Police menu > Career.**
+**Police menu > My shift > Career** (off duty it's on the first page).
 
 Career mode is **your choice each time you go on duty** (the *Career mode* row on the *Start of shift* screen, also
 shown in the station locker room; your last choice is remembered). With it off there are no ranks, certification
@@ -71,7 +71,7 @@ your career. Criminals, BOLOs and other units work either way.
   | Lieutenant | Riot | Gauntlet |
 
   You only get your own department's marked cars. Where none of them is a Stanier, the lowest one on its list is open from
-  the first day (the Landstalker in Capri, the Montagne in the Highway Patrol). **Career** in the police menu lists your
+  the first day (the Landstalker in Capri, the Montagne in the Highway Patrol). **Career** (police menu, My shift) lists your
   department's cars and the rank each takes. The motor pool officer goes by your rank too; a police car you find on the
   street or on a lot you can always get into.
 
@@ -122,7 +122,7 @@ Aim at a witness and it's on the video, as a complaint of its own. That goes for
 phone, too. You're also reported for booking someone with nothing to charge them with, and for charges a judge finds
 nothing behind.
 
-**The hearing.** Every complaint goes on your file: the MDT's **Discipline** tab, or *Police menu > Career > Discipline*.
+**The hearing.** Every complaint goes on your file: the MDT's **Discipline** tab, or *Police menu > My shift > Career > Discipline*.
 Three points and Internal Affairs opens a case, a few minutes later dispatch calls you. **You attend on the MDT**: park a
 police car, open the laptop and pick *Attend the hearing*. The board reads each allegation and shows you the evidence,
 and you answer:

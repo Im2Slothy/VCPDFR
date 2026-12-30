@@ -1,5 +1,6 @@
 #include "ui.h"
 
+#include "cards.h"
 #include "hud.h"
 #include "lang.h"
 #include "menurows.h"
@@ -29,10 +30,11 @@ int g_opened = 0;
 float g_hintLevel = 0.f; // of the button prompts: 0 none, 1 all there
 
 constexpr float kX = 0.015f, kY = 0.20f, kW = 0.25f;
-constexpr float kHeaderH = 0.043f, kSubH = 0.030f, kRowH = 0.031f;
-constexpr int kVisible = 13; // rows of one line; fewer when some take more
-constexpr float kLineH = 0.0228f; // each further line of a row
-constexpr float kText = 0.0205f;
+constexpr float kHeaderH = 0.066f, kRowH = 0.0345f, kHeadRowH = 0.034f, kGapH = 0.014f; // (a heading; a gap without words)
+constexpr int kVisible = 12; // rows of one line; fewer when some take more
+constexpr float kLineH = 0.0215f; // each further line of a row
+constexpr float kText = 0.0190f;
+constexpr float kEdge = 0.014f; // from the card's side to what's in it
 // Segoe UI's capitals stand low in their line (1.08 above the baseline, 0.70 tall): up by this and they're in the
 // middle of the row, and of its highlight.
 constexpr float kTextUp = kText * 0.229f;
@@ -46,6 +48,7 @@ constexpr uint32_t kSelText = 0x0A1A3FFF;
 constexpr uint32_t kHeadRow = 0x0E1A33E6;
 constexpr uint32_t kShadow = 0x00000070;
 constexpr uint32_t kPanel = 0x0B1220E0;
+constexpr uint32_t kCard = 0x0C1118F4, kSoftText = 0x93A0B4FF, kLine = 0xFFFFFF14, kBrand = 0x8B5CF6FF; // the police menu
 
 struct Hint
 {
@@ -1208,13 +1211,17 @@ void tick(double)
         s.value = lang::tr(s.value);
       const std::string label = lang::tr(it.label);
       s.row = &rowOf(it.select ? withoutDots(label) : label, s.toggle || s.link ? std::string() : s.value,
-                     s.toggle ? 0.040f : s.link ? 0.012f : 0.f, kW - 0.014f - 0.016f);
+                     s.toggle ? 0.030f : s.link ? 0.012f : 0.f, kW - kEdge * 2.f);
       heights[size_t(i)] = std::min(listH, kRowH + kLineH * float(s.row->lines - 1));
     }
+    else
+      heights[size_t(i)] = it.label.empty() ? kGapH : kHeadRowH;
     allH += heights[size_t(i)];
   }
-  const int visible = menurows::window(heights, headings, top.sel, listH, &top.scroll);
+  int visible = menurows::window(heights, headings, top.sel, listH, &top.scroll);
   const bool more = visible < n;
+  while (more && visible > 1 && top.scroll + visible < n && headings[size_t(top.scroll + visible - 1)] && top.sel < top.scroll + visible - 1)
+    --visible; // a heading at the bottom without its rows
   float shownH = 0.f;
   for (int i = top.scroll; i < top.scroll + visible; ++i)
     shownH += heights[size_t(i)];
@@ -1228,66 +1235,47 @@ void tick(double)
   const float openT = std::min(1.f, float(now - s_openAt) / 0.2f);
   const float slide = 1.f - (1.f - openT) * (1.f - openT) * (1.f - openT);
   const float X = kX - (1.f - slide) * 0.035f;
-  const float footH = 0.032f;
-  constexpr float descSize = 0.0158f, descLineH = 0.019f;
+  const float footH = 0.036f;
+  constexpr float descSize = 0.0152f, descLineH = 0.0195f;
   const auto* description = n > 0 && !items[size_t(top.sel)].desc.empty()
-      ? &wrapped(lang::tr(items[size_t(top.sel)].desc), descSize, kW - 0.028f)
+      ? &wrapped(lang::tr(items[size_t(top.sel)].desc), descSize, kW - kEdge * 2.f)
       : nullptr;
-  const float descH = description ? descLineH * float(description->size()) + 0.014f : 0.f;
-  const float rowsTop = kY + kHeaderH + kSubH;
-  const float totalH = kHeaderH + kSubH + shownH + 0.006f + footH + descH;
-  const float r = 0.008f;
+  const float descH = description ? descLineH * float(description->size()) + 0.012f : 0.f;
+  const float rowsTop = kY + kHeaderH + 0.004f;
+  const float totalH = kHeaderH + 0.004f + shownH + 0.008f + descH + footH;
+  const float r = 0.010f;
 
   // Card and its shadow.
-  rounded(X + 0.004f, kY + 0.007f, kW, totalH, r, 0x00000070);
-  rounded(X, kY, kW, totalH, r, 0x0A1122F2);
-
-  // Keep the shield as a compact identifier above the page title.
-  rounded(X, kY, kW, kHeaderH, r, 0x10203BF6);
+  for (int i = 3; i > 0; --i)
   {
-    const float bh = 0.024f, bw = bh * 0.8f * aspect(), bx = X + 0.014f, by = kY + (kHeaderH - bh) * 0.5f;
-    const float pts[10] = {bx, by, bx + bw, by, bx + bw, by + bh * 0.62f, bx + bw * 0.5f, by + bh, bx, by + bh * 0.62f};
-    drawPoly(pts, 5, 0xE8C25AFF);
-    const float m = bh * 0.2f;
-    drawRect(bx + m * aspect(), by + m, bw - 2.f * m * aspect(), bh * 0.36f, 0x0B1A38FF);
-    drawTextFont(MOD_NAME, bx + bw + 0.009f, kY + 0.010f, 0.023f, kWhite, 0, 2);
+    const float o = 0.0022f * float(i);
+    rounded(X - o * aspect(), kY - o + 0.002f, kW + 2.f * o * aspect(), totalH + 2.f * o, r + o, 0x00000022);
   }
+  rounded(X, kY, kW, totalH, r, kCard);
 
-  // Keep the breadcrumb and position on the same line.
-  float y = kY + kHeaderH;
-  drawRect(X, y, kW, kSubH, 0x070C18F4);
+  // The seal, the page and, under it, where you are: your department and unit on the first page, the pages before it on others.
   {
-    int selectable = 0, selIndex = 0;
-    for (int i = 0; i < n; ++i)
-      if (!items[size_t(i)].header)
-      {
-        ++selectable;
-        if (i <= top.sel)
-          selIndex = selectable;
-      }
-    const std::string count = core::fmt("%d / %d", selIndex, selectable);
-    constexpr float countSize = 0.0135f;
-    const float cw = measure(count, countSize);
-    drawText(count.c_str(), X + kW - 0.012f, y + (kSubH - countSize) * 0.5f, countSize, 0xA9B6C8FF, 2);
-    std::string crumbs;
+    constexpr float sealH = 0.044f, titleSize = 0.0225f, lineSize = 0.0142f;
+    const bool first = g_stack.size() == 1;
+    cards::picture("seal", X + kEdge - 0.002f, kY + (kHeaderH - sealH) * 0.5f, sealH * aspect(), sealH, 1.f);
+    const float tx = X + kEdge + sealH * aspect() + 0.006f, room = X + kW - kEdge - tx;
+    std::string line = first ? (top.page.line ? top.page.line() : std::string(MOD_NAME)) : std::string();
     for (size_t k = 0; k + 1 < g_stack.size(); ++k)
-      crumbs += lang::tr(g_stack[k].page.title) + "  \xE2\x80\xBA  ";
-    const float room = kW - cw - 0.034f;
-    const std::string title = fit(lang::tr(top.page.title), 0.0165f, room);
-    std::string trail = crumbs;
-    while (!trail.empty() && textWidth(trail + title, 0.0165f) > room)
+      line += (line.empty() ? "" : "  \xE2\x80\xBA  ") + (g_stack[k].page.line ? std::string(MOD_NAME) : lang::tr(g_stack[k].page.title));
+    while (line.size() > 8 && measure(line, lineSize) > room)
     {
       // Cut from the front on a whole character (the "›" between pages is three bytes).
-      size_t cut = std::min(trail.size(), size_t(6));
-      while (cut < trail.size() && (static_cast<unsigned char>(trail[cut]) & 0xC0) == 0x80)
-        ++cut;
-      trail = trail.size() > 8 ? ".." + trail.substr(cut) : std::string();
+      size_t at = std::min(line.size(), size_t(line.rfind("..", 0) == 0 ? 3 : 1));
+      while (at < line.size() && (static_cast<unsigned char>(line[at]) & 0xC0) == 0x80)
+        ++at;
+      line = ".." + line.substr(at);
     }
-    drawTextFont(trail.c_str(), X + 0.012f, y + (kSubH - 0.0165f) * 0.5f, 0.0165f, 0x7F8DA3FF, 0, 3);
-    drawTextFont(title.c_str(), X + 0.012f + (trail.empty() ? 0.f : getTextWidth(trail.c_str(), 0.0165f) * 0.92f),
-                 y + (kSubH - 0.0165f) * 0.5f, 0.0165f, kWhite, 0, 2);
+    const std::string title = fit(first && top.page.line ? std::string(MOD_NAME) : lang::tr(top.page.title), titleSize, room);
+    drawTextFont(title.c_str(), tx, kY + 0.0125f, titleSize, kWhite, 0, 2);
+    drawTextFont(line.c_str(), tx, kY + 0.0375f, lineSize, kSoftText, 0, 3);
+    drawRect(X + kEdge, kY + kHeaderH - 0.001f, kW - kEdge * 2.f, 0.0010f, kLine);
   }
-  y += kSubH;
+  float y = rowsTop;
 
   // Bind the highlight to the current row, including after paging or wrapping.
   float selTarget = rowsTop;
@@ -1297,7 +1285,8 @@ void tick(double)
   if (n > 0 && !items[size_t(top.sel)].header)
   {
     const float w = kW - 0.012f - (more ? 0.006f : 0.f);
-    rounded(X + 0.006f, selTarget + 0.002f, w, selH - 0.004f, 0.005f, 0x2855A8F4);
+    rounded(X + 0.006f, selTarget + 0.001f, w, selH - 0.002f, 0.006f, 0xFFFFFF1C);
+    rounded(X + 0.006f, selTarget + 0.0075f, 0.0020f, selH - 0.015f, 0.002f, kBrand);
   }
 
   for (int i = top.scroll; i < top.scroll + visible; ++i)
@@ -1307,44 +1296,37 @@ void tick(double)
     const bool sel = i == top.sel;
     if (it.header)
     {
-      // A section: small caps and a fine rule.
+      // A section: small caps with room above, no line.
       const std::string caps = lang::upper(lang::tr(it.label));
-      const float hs = 0.0128f;
+      const float hs = 0.0122f;
       if (!caps.empty())
-      {
-        drawTextFont(caps.c_str(), X + 0.014f, y + (kRowH - hs) * 0.5f + 0.002f, hs, 0x6F9CFFFF, 0, 2);
-        const float lx = X + 0.020f + textWidth(caps, hs) * 0.85f;
-        drawRect(lx, y + kRowH * 0.5f + 0.002f, X + kW - 0.014f - lx, 0.0010f, 0x6F9CFF30);
-      }
-      else
-        drawRect(X + 0.014f, y + kRowH * 0.5f, kW - 0.028f, 0.0010f, 0xFFFFFF14);
+        drawTextFont(caps.c_str(), X + kEdge, y + rowH - hs - 0.0065f, hs, kSoftText, 0, 2);
     }
     else
     {
       const uint32_t col = sel ? kWhite : (it.color ? it.color : 0xD6DEEAFF);
-      const float right = X + kW - (more ? 0.016f : 0.012f);
+      const float right = X + kW - kEdge;
       const Shown& s = rows[size_t(i)];
       const float text = y + (kRowH - kText) * 0.5f - kTextUp;
       for (size_t k = 0; k < s.row->label.size(); ++k)
-        drawText(s.row->label[k].c_str(), X + 0.014f, text + kLineH * float(k), kText, col, 0);
+        drawText(s.row->label[k].c_str(), X + kEdge, text + kLineH * float(k), kText, col, 0);
       if (s.toggle)
       {
         const bool onv = s.value == "ON";
-        const float pw = 0.036f, ph = 0.019f, px = right - pw, py = y + (rowH - ph) * 0.5f;
-        rounded(px, py, pw, ph, ph * 0.5f, onv ? 0x2FBF71FF : 0x3A4456FF);
-        drawTextFont(lang::tr(s.value).c_str(), px + pw * 0.5f, py + (ph - 0.0118f) * 0.5f - 0.0004f, 0.0118f,
-                     onv ? 0x06140CFF : 0xB8C4D6FF, 1, 2);
+        const float ph = 0.0165f, pw = ph * 1.9f * aspect(), px = right - pw, py = y + (rowH - ph) * 0.5f, k = ph * 0.5f;
+        rounded(px, py, pw, ph, k, onv ? 0x7C3AEDFF : 0x3A4350FF);
+        circle(onv ? px + pw - k * aspect() : px + k * aspect(), py + k, k - 0.0024f, onv ? kWhite : 0xAEB8C6FF);
       }
       else if (s.link)
       {
         const float cx = right - 0.004f, cy = y + rowH * 0.5f, k = 0.0055f;
-        drawLine(cx - k * aspect() * 1.2f, cy - k, cx, cy, 0.0022f, sel ? kWhite : 0x7F8DA3FF);
-        drawLine(cx, cy, cx - k * aspect() * 1.2f, cy + k, 0.0022f, sel ? kWhite : 0x7F8DA3FF);
+        drawLine(cx - k * aspect() * 1.2f, cy - k, cx, cy, 0.0022f, sel ? kWhite : 0x5F6B7DFF);
+        drawLine(cx, cy, cx - k * aspect() * 1.2f, cy + k, 0.0022f, sel ? kWhite : 0x5F6B7DFF);
       }
       else
         for (size_t k = 0; k < s.row->value.size(); ++k)
           drawText(s.row->value[k].c_str(), right, text + kLineH * float(s.row->valueFrom + int(k)), kText,
-                   sel ? 0xE6ECF5FF : 0x9FB0C8FF, 2);
+                   sel ? kWhite : kSoftText, 2);
       // A fine line under a row of several lines: where the next one begins.
       if (s.row->lines > 1 && !sel && i + 1 < top.scroll + visible && !items[size_t(i + 1)].header && i + 1 != top.sel)
         drawRect(X + 0.014f, y + rowH, kW - 0.030f, 0.0010f, 0xFFFFFF14);
@@ -1361,9 +1343,22 @@ void tick(double)
     drawRect(X + kW - 0.007f, trackY, 0.0022f, trackH, 0xFFFFFF14);
     const float thumbH = std::max(0.02f, trackH * shownH / allH);
     const float thumbY = trackY + (trackH - thumbH) * above / std::max(0.001f, allH - shownH);
-    rounded(X + kW - 0.0075f, thumbY, 0.0032f, thumbH, 0.002f, 0x6F9CFFC0);
+    rounded(X + kW - 0.0075f, thumbY, 0.0032f, thumbH, 0.002f, 0xFFFFFF50);
   }
-  y = rowsTop + shownH + 0.006f;
+  y = rowsTop + shownH + 0.008f;
+  drawRect(X + kEdge, y - 0.002f, kW - kEdge * 2.f, 0.0010f, kLine);
+
+  // What the row does, then the buttons.
+  if (description)
+  {
+    float ly = y + 0.007f;
+    for (const std::string& line : *description)
+    {
+      drawText(line.c_str(), X + kEdge, ly, descSize, 0xB4BFCEFF, 0);
+      ly += descLineH;
+    }
+    y += descH;
+  }
 
   // Button help for the device you're using.
   const bool canAdjust = n > 0 && items[size_t(top.sel)].adjust;
@@ -1371,30 +1366,13 @@ void tick(double)
   if (canAdjust)
     help.push_back({input::promptAdjust(), lang::tr("change")});
   {
-    constexpr float icon = 0.020f, size = 0.0145f;
-    drawRect(X + 0.010f, y, kW - 0.020f, 0.0010f, 0xFFFFFF14);
-    float total = 0.f;
-    for (const auto& hp : help)
-      total += buttonIcons(hp.first, 0.f, 0.f, icon, false) + 0.004f + measure(hp.second, size) + 0.014f;
-    total -= 0.014f;
-    float hx = X + (kW - total) * 0.5f;
+    constexpr float icon = 0.0185f, size = 0.0138f;
+    float hx = X + kEdge;
     for (const auto& hp : help)
     {
       hx += buttonIcons(hp.first, hx, y + (footH - icon) * 0.5f, icon, true) + 0.004f;
-      drawTextFont(hp.second.c_str(), hx, y + (footH - size) * 0.5f, size, 0x9FB0C8FF, 0, 3);
-      hx += measure(hp.second, size) + 0.014f;
-    }
-    y += footH;
-  }
-
-  if (description)
-  {
-    drawRect(X + 0.010f, y, kW - 0.020f, 0.001f, 0xFFFFFF14);
-    float ly = y + 0.006f;
-    for (const std::string& line : *description)
-    {
-      drawText(line.c_str(), X + 0.014f, ly, descSize, 0xB8C4D6FF, 0);
-      ly += descLineH;
+      drawTextFont(hp.second.c_str(), hx, y + (footH - size) * 0.5f, size, kSoftText, 0, 3);
+      hx += measure(hp.second, size) + 0.012f;
     }
   }
 }
