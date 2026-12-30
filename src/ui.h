@@ -16,6 +16,7 @@ struct Item
   uint32_t color = 0; // label colour, 0 = default
   std::string* text = nullptr; // a row you type in (only on a screen that takes typing: the MDT)
   std::string hint;            // what it says while it's empty
+  std::function<float()> bar;  // 0 to 1: drawn as a bar in place of the value (the MDT; elsewhere the value shows)
 };
 
 using Items = std::vector<Item>;

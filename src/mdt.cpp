@@ -1262,6 +1262,13 @@ void rows(const ui::View& v, float x, float w, float top, float room, double now
       line(cx - dx, cy - d, cx, cy, 0.0022f * k, sel ? kWhite : kDim);
       line(cx, cy, cx - dx, cy + d, 0.0022f * k, sel ? kWhite : kDim);
     }
+    else if (it.bar)
+    {
+      const float bw = w * 0.52f, bh = 0.0115f * k, by = y + (h - bh) * 0.5f, full = std::max(0.f, std::min(1.f, it.bar()));
+      rounded(right - bw, by, bw, bh, bh * 0.5f, 0x33434FFF);
+      if (full > 0.03f)
+        rounded(right - bw, by, bw * full, bh, bh * 0.5f, kAccent);
+    }
     else
     {
       float vw = 0.f;

@@ -612,7 +612,7 @@ void patDown(const Ped& p)
     if (r.armed)
       persona::conduct(p).weaponFound = true;
     foundOn(p, r.pockets);
-    evidence::seized(p, r.pockets, "their pockets");
+    evidence::seized(p, r.pockets, "in their pockets");
   }
   ui::toast("Pat down: " + persona::name(p), lines, 9.0);
 }
@@ -701,7 +701,7 @@ void searchVehicle(const Ped& p, Contact* c)
     lines.push_back("You found contraband in the vehicle.");
     persona::conduct(p).contrabandFound = true;
     foundOn(p, r.trunk);
-    evidence::seized(p, r.trunk, "their car");
+    evidence::seized(p, r.trunk, "in their car");
   }
   ui::toast("Vehicle search", lines, 9.0);
 }
@@ -2117,6 +2117,7 @@ std::vector<ContextAction> baseActions(const Ped& p)
       out.push_back({"Cuff", [p] { arrest(p); }});
       out.push_back({"Pat down", [p] { searchPerson(p); }});
       out.push_back({"Scan fingerprint", [p] { evidence::scan(p); }});
+      out.push_back({"Test for gunshot residue", [p] { evidence::swab(p); }});
       if (!c->highRisk && wasDriving(p, *c) && persona::conduct(p).fieldTest == sobrietyrules::Result::None)
         out.push_back({"Field sobriety test", [p] { fieldTest(p); }});
     }
@@ -2135,6 +2136,7 @@ std::vector<ContextAction> baseActions(const Ped& p)
                  }});
   out.push_back({"Ask questions", [p] { openQuestions(p); }});
   out.push_back({"Scan fingerprint", [p] { evidence::scan(p); }});
+  out.push_back({"Test for gunshot residue", [p] { evidence::swab(p); }});
   out.push_back({"Charges", [p] { openCharges(p); }});
   out.push_back({"Uncuff", [p] { uncuffPerson(p); }});
   if (game::exists(vehicleFor(p)))
@@ -3682,6 +3684,12 @@ void buildPerson(const Ped& p, ui::Items& items)
                                      [car] {
                                        tow::call(car);
                                      }));
+        if (evidence::dustable(car))
+          items.push_back(ui::action("Dust for fingerprints", "The prints on the driver's door, for the laptop to compare.",
+                                     [car] {
+                                       ui::close();
+                                       evidence::dust(car);
+                                     }));
         if (evidence::impoundable(car))
           items.push_back(ui::action("Impound the vehicle", "Towed to the lot, with a reason and a list of what's in it. What shouldn't be there is seized.",
                                      [car] {
@@ -3726,6 +3734,9 @@ void buildPerson(const Ped& p, ui::Items& items)
     items.push_back(ui::action("Scan fingerprint", "Tells you who they are without ID, if they've been arrested before.", [p] {
       ui::close();
       evidence::scan(p);
+    }));
+    items.push_back(ui::action("Test for gunshot residue", "A swab of their hands: positive if they fired a gun in the last 15 minutes.", [p] {
+      evidence::swab(p);
     }));
   }
 

@@ -1,15 +1,20 @@
 // Evidence. Where somebody fires, dies or drops a gun, and where a call's story left something, a numbered marker stands on
-// the ground. Bag what's there (the third eye, or the button when you stand over it), send the bags to the lab from the
-// laptop, and what comes back can lead to somebody: a case with bags behind it is dropped less often (court.cpp).
+// the ground. Bag what's there (the third eye, or the button when you stand over it), dust an empty car for prints, test
+// hands for gunshot residue; then analyze it on the laptop, where each bag has its sheet. What matches somebody stands
+// behind the case against them, which is dropped less often (court.cpp).
+// How it works follows noobsystems' "evidences" for FiveM (GPL-3.0-or-later, github.com/noobsystems/evidences): what is
+// left behind and by what, the sheet and its analysis, and the scanner that only knows who is on file. Written anew here.
 // The fingerprint scanner tells you who somebody is without ID, when the state has their prints; and everyone you scan or
 // arrest is on file from then on, which can match what the lab already had.
 // Impounding: the tow truck (tow.cpp), with a reason and a list of what was in the car.
 // vcpdfr.ini: evidence = 0 turns the markers off.
 #include "evidence.h"
 
+#include "cards.h"
 #include "evidencerules.h"
 #include "hud.h"
 #include "lang.h"
+#include "phone.h"
 #include "radio.h"
 #include "ui.h"
 
@@ -28,6 +33,7 @@ constexpr size_t kMostMarks = 12;
 constexpr float kReach = 2.4f;       // m from it to bag it
 constexpr double kKeep = 20 * 60.0;  // s a marker stands
 constexpr double kBagging = 3.0;     // s on your knee
+constexpr double kAnalysis = 4.0;    // s an analysis takes
 constexpr double kReading = 2.6, kShown = 7.0; // s the scanner reads, and shows what it found
 
 struct Mark
@@ -47,6 +53,14 @@ std::vector<std::pair<int, Ped>> g_whose; // bag number, who it leads to
 std::set<std::string> g_taken;            // names whose prints were taken this session
 std::vector<Ped> g_bled;
 int g_nextId = 1, g_nextBag = 1, g_news = 0;
+std::vector<std::pair<Ped, double>> g_fired; // who fired, and when last
+struct Dusted
+{
+  Vehicle car;
+  double at = 0;
+};
+std::vector<Dusted> g_dusted; // cars you've taken prints from
+Vehicle g_dusting;            // ... and the one you're at
 int g_bagging = 0; // the marker you're kneeling over
 double g_bagUntil = 0;
 bool g_loaded = false, g_on = true;
@@ -65,7 +79,7 @@ struct Scan
   Ped who;
   double from = 0, until = 0;
   bool read = false, hit = false;
-  std::string name, line;
+  std::string name, born, line;
   uint32_t color = 0;
 } g_scan;
 
@@ -129,7 +143,7 @@ void holdAgainst(const Bag& b)
   const auto who = std::find_if(g_whose.begin(), g_whose.end(), [&](const std::pair<int, Ped>& w) { return w.first == b.number; });
   if (who == g_whose.end() || !game::exists(who->second) || persona::realName(who->second) != b.owner)
     return;
-  const char* what = b.kind == Kind::Casings ? "Shell casings with their prints" : b.kind == Kind::Weapon ? "A firearm with their prints" : nullptr;
+  const char* what = b.kind == Kind::Casings ? "Shell casings with their prints" : b.kind == Kind::Weapon ? "A firearm with their prints" : b.kind == Kind::Prints ? "Their prints on the car" : nullptr;
   if (!what)
     return;
   std::vector<std::string>& found = persona::conduct(who->second).found;
@@ -142,12 +156,28 @@ std::string bagName(const Bag& b)
   return core::fmt(lang::tr("Bag %d: %s").c_str(), b.number, lang::tr(b.what).c_str());
 }
 
-int bag(Kind kind, const std::string& what, const std::string& where, const std::string& owner, const Ped& whose)
+std::string clock()
+{
+  SYSTEMTIME t;
+  GetLocalTime(&t);
+  return core::fmt("%d:%02d %s", t.wHour % 12 ? t.wHour % 12 : 12, t.wMinute, t.wHour < 12 ? "AM" : "PM");
+}
+
+std::string bornAs(const Ped& p)
+{
+  const persona::Record r = persona::of(p);
+  return core::fmt("%02d/%02d/%d, ", r.month, r.day, r.year) + lang::tr(persona::male(p) ? "male" : "female");
+}
+
+int bag(Kind kind, const std::string& what, const std::string& where, const std::string& note, const std::string& owner, const Ped& whose)
 {
   Bag b;
   b.number = g_nextBag++;
   b.kind = kind, b.what = what, b.where = where, b.owner = owner;
-  if (kind == Kind::Seized)
+  b.when = clock(), b.note = note;
+  if (whose.valid() && game::exists(whose))
+    b.born = bornAs(whose);
+  if (kind == Kind::Seized || kind == Kind::Residue)
     b.stage = Stage::Back, b.matched = true;
   g_bags.push_back(b);
   if (g_bags.size() > 40)
@@ -178,34 +208,47 @@ void enrol(const std::string& name)
   core::log("evidence: %d bag(s) match %s", int(hits.size()), name.c_str());
 }
 
-void sendToLab()
+Bag* bagOf(int number)
 {
-  int n = 0;
-  const double now = core::now();
   for (Bag& b : g_bags)
-    if (b.stage == Stage::Bagged)
-      b.stage = Stage::AtLab, b.due = now + core::randFloat(60.f, 110.f) + 6.0 * n++;
-  if (!n)
-    return core::notify("There's nothing to send to the lab.");
-  radio::call("I'm sending evidence to the lab.", [n] {
-    radio::say(core::fmt(n == 1 ? "Copy %s, the lab has your evidence." : "Copy %s, the lab has all of it.", radio::callsignSpoken().c_str()));
-  });
-  core::log("evidence: %d bag(s) to the lab", n);
+    if (b.number == number)
+      return &b;
+  return nullptr;
 }
 
-void labTick(double now)
+void analyze(Bag& b, double wait = 0)
+{
+  if (b.stage != Stage::Bagged)
+    return;
+  b.stage = Stage::Working;
+  b.began = core::now() + wait;
+  b.due = b.began + kAnalysis;
+}
+
+void analyzeAll()
+{
+  double wait = 0;
+  for (Bag& b : g_bags)
+    if (b.stage == Stage::Bagged)
+      analyze(b, wait), wait += 1.5;
+}
+
+void analysisTick(double now)
 {
   for (Bag& b : g_bags)
   {
-    if (b.stage != Stage::AtLab || now < b.due)
+    if (b.stage != Stage::Working || now < b.due)
       continue;
     const auto who = std::find_if(g_whose.begin(), g_whose.end(), [&](const std::pair<int, Ped>& w) { return w.first == b.number; });
     evidencerules::finish(b, stateHas(who == g_whose.end() ? Ped{} : who->second, b.owner));
     if (b.matched)
       holdAgainst(b);
-    ++g_news;
-    ui::toast("Lab: " + bagName(b), {evidencerules::report(b)}, 9.0);
-    core::log("evidence: bag %d is back: %s", b.number, b.matched ? "a match" : "no match");
+    if (!ui::isOpen()) // (you see it on the sheet)
+    {
+      ++g_news;
+      ui::toast(bagName(b), {evidencerules::report(b)}, 8.0);
+    }
+    core::log("evidence: bag %d analyzed: %s", b.number, b.matched ? "a match" : "no match");
     return; // one at a time
   }
 }
@@ -265,6 +308,19 @@ void lotTick(double now)
               g_lot.end());
 }
 
+// The car's prints: whoever you know was at the wheel, else its owner's.
+void dusted(const Vehicle& v)
+{
+  g_dusted.push_back({v, core::now()});
+  if (g_dusted.size() > 20)
+    g_dusted.erase(g_dusted.begin());
+  const Ped p = contacts::ownerOf(v);
+  const std::string plate = contacts::plateOf(v), owner = p.valid() ? persona::realName(p) : persona::vehicle(v, Ped{}).owner;
+  const int n = bag(Kind::Prints, "Fingerprints", radio::district(game::pos(v)),
+                    plate.empty() ? lang::tr("on the driver's door") : core::fmt(lang::tr("on the driver's door, plate %s").c_str(), plate.c_str()), owner, p);
+  ui::toast(core::fmt(lang::tr("Evidence bag %d").c_str(), n), {"Fingerprints", "Analyze it on the laptop, under Evidence."}, 6.0);
+}
+
 void finishScan()
 {
   g_scan.read = true;
@@ -277,6 +333,7 @@ void finishScan()
   {
     contacts::fingerprinted(p); // you know who they are now, and it's on the police computer
     g_scan.name = name;
+    g_scan.born = bornAs(p);
   }
   g_scan.color = !g_scan.hit ? ui::kAmber : r.warrant.empty() ? ui::kGreen : ui::kRed;
   g_scan.line = !g_scan.hit         ? (held ? "Not on file until now" : "Not on file. Ask for ID.")
@@ -316,14 +373,23 @@ void tick(double now)
       g_marks.erase(g_marks.begin() + (m - g_marks.data()));
       const std::string place = radio::district(was.at);
       if (was.kind == Kind::Trace)
-        bag(was.kind, cases::takeTrace(), place, was.owner, was.by); // (your notes show what it is)
+        bag(was.kind, cases::takeTrace(), place, "at the scene", was.owner, was.by); // (your notes show what it is)
       else
       {
         const std::string what = was.kind == Kind::Casings ? evidencerules::casings(was.shots) : was.kind == Kind::Weapon ? "A handgun, unloaded" : "A blood sample";
-        const int n = bag(was.kind, what, place, was.owner, was.by);
-        ui::toast(core::fmt(lang::tr("Evidence bag %d").c_str(), n), {what, "Send it to the lab from the laptop: Evidence."}, 6.0);
+        const int n = bag(was.kind, what, place, "on the ground", was.owner, was.by);
+        ui::toast(core::fmt(lang::tr("Evidence bag %d").c_str(), n), {what, "Analyze it on the laptop, under Evidence."}, 6.0);
       }
     }
+  }
+  if (g_dusting.valid() && now >= g_bagUntil)
+  {
+    const Vehicle v = g_dusting;
+    g_dusting = Vehicle{};
+    if (!game::inVehicle(game::me()))
+      game::clearTasks(game::me(), false);
+    if (game::exists(v))
+      dusted(v);
   }
   if (g_scan.until != 0)
   {
@@ -336,6 +402,8 @@ void tick(double now)
       finishScan();
     else if (g_scan.read && now >= g_scan.until)
       g_scan = Scan{};
+    if (g_scan.until == 0)
+      phone::use(game::me(), phone::Use::None);
   }
   // Standing over one: the button bags it (the third eye does from further off).
   if (!g_bagging && !game::inVehicle(game::me()))
@@ -360,7 +428,7 @@ void tick(double now)
   s_next = now + 0.5;
   if (g_on)
     traceTick(), bloodTick();
-  labTick(now);
+  analysisTick(now);
   lotTick(now);
   const Vector3 cam = game::camPos();
   for (Mark& m : g_marks)
@@ -377,8 +445,12 @@ void tick(double now)
 
 void clear()
 {
-  if (g_bagging && !game::inVehicle(game::me()))
+  if ((g_bagging || g_dusting.valid()) && !game::inVehicle(game::me()))
     game::clearTasks(game::me(), false);
+  if (g_scan.until != 0)
+    phone::drop(game::me());
+  g_dusting = Vehicle{};
+  g_dusted.clear(), g_fired.clear();
   g_marks.clear(), g_bags.clear(), g_whose.clear(), g_bled.clear(), g_lot.clear();
   g_scan = Scan{};
   g_bagging = g_news = 0;
@@ -391,6 +463,13 @@ void shot(const Ped& by)
   if (!g_on)
     return;
   const double now = core::now();
+  const auto who = std::find_if(g_fired.begin(), g_fired.end(), [&](const std::pair<Ped, double>& f) { return f.first == by; });
+  if (who != g_fired.end())
+    who->second = now;
+  else
+    g_fired.push_back({by, now});
+  if (g_fired.size() > 40)
+    g_fired.erase(g_fired.begin());
   const Vector3 at = game::pos(by);
   for (Mark& m : g_marks)
     if (m.kind == Kind::Casings && m.by == by && game::dist2d(m.at, at) < 6.f)
@@ -421,7 +500,46 @@ void seized(const Ped& from, const std::vector<std::string>& things, const char*
   for (const Bag& b : g_bags)
     if (b.kind == Kind::Seized && b.owner == owner && b.what == what)
       return; // searched twice
-  bag(Kind::Seized, what, where, owner, from);
+  bag(Kind::Seized, what, radio::district(game::pos(game::me())), where, owner, from);
+}
+
+void swab(const Ped& p)
+{
+  if (!game::exists(p) || game::dead(p))
+    return;
+  if (game::inVehicle(game::me()))
+    return core::notify("Get out of your car first.");
+  if (game::distTo(p) > 3.f)
+    return core::notify("Walk up to %s first.", persona::name(p).c_str());
+  const auto f = std::find_if(g_fired.begin(), g_fired.end(), [&](const std::pair<Ped, double>& x) { return x.first == p; });
+  const bool found = f != g_fired.end() && evidencerules::residue(f->second, core::now());
+  core::log("evidence: residue test on %s: %s", game::ref(p).c_str(), found ? "positive" : "negative");
+  if (!found)
+    return ui::toast("Gunshot residue: negative", {"Nothing on their hands."}, 6.0);
+  const std::string name = persona::realName(p);
+  std::vector<std::string>& on = persona::conduct(p).found;
+  if (std::find(on.begin(), on.end(), "Gunshot residue on their hands") == on.end())
+  {
+    on.push_back("Gunshot residue on their hands");
+    bag(Kind::Residue, "Gunshot residue", radio::district(game::pos(p)), "on their hands", name, p);
+  }
+  ui::toast("Gunshot residue: positive", {"They fired a gun not long ago. It's in your evidence."}, 8.0);
+}
+
+bool dustable(const Vehicle& v)
+{
+  return tow::allowed(v) && !g_dusting.valid() && !g_bagging && std::none_of(g_dusted.begin(), g_dusted.end(), [&](const Dusted& d) { return d.car == v; });
+}
+
+void dust(const Vehicle& v)
+{
+  if (!dustable(v) || game::inVehicle(game::me()))
+    return;
+  if (game::distTo(v) > 4.f)
+    return core::notify("Walk up to it first.");
+  game::scenario(game::me(), game::scene::kKneelInspectGround);
+  g_dusting = v;
+  g_bagUntil = core::now() + kBagging;
 }
 
 int at(float x, float y, float reach)
@@ -457,7 +575,7 @@ std::string name(int id)
 void collect(int id)
 {
   const Mark* m = find(id);
-  if (!m || g_bagging)
+  if (!m || g_bagging || g_dusting.valid())
     return;
   if (game::inVehicle(game::me()))
     return core::notify("Get out of your car first.");
@@ -486,6 +604,7 @@ void scan(const Ped& p)
   g_scan.who = p;
   g_scan.from = core::now();
   g_scan.until = g_scan.from + kReading + kShown;
+  phone::use(game::me(), phone::Use::Read); // a handset in your hand, and you look at it
   radio::sfx(radio::Sfx::Open);
 }
 
@@ -530,7 +649,7 @@ void impound(const Vehicle& v)
       for (const std::string& t : r.trunk)
         persona::conduct(owner).found.push_back(t);
     }
-    seized(owner, r.trunk, "the impounded car");
+    seized(owner, r.trunk, "in the impounded car");
   }
   c.asked = core::now();
   g_lot.push_back(c);
@@ -552,33 +671,68 @@ int news()
   return g_news;
 }
 
+// One bag's sheet: what it is, where and when, then its analysis.
+void openSheet(int number)
+{
+  ui::push({core::fmt(lang::tr("Bag %d").c_str(), number), [number](ui::Items& items) {
+              const Bag* b = bagOf(number);
+              if (!b)
+                return;
+              auto line = [&](const char* label, const std::string& value) {
+                items.push_back(ui::info(label, [value] { return value; }));
+              };
+              line("Evidence", lang::tr(b->what));
+              line("Scene", b->where);
+              line("Collected", b->when);
+              line("Where it was", lang::tr(b->note));
+              items.push_back(ui::section("Analysis"));
+              if (b->stage == Stage::Bagged)
+                items.push_back(ui::action("Start the analysis", "Compares it with everybody the state has on file.", [number] {
+                  if (Bag* mine = bagOf(number))
+                    analyze(*mine);
+                }));
+              else if (b->stage == Stage::Working)
+              {
+                const float done = float((core::now() - b->began) / kAnalysis);
+                ui::Item bar = ui::info(b->kind == Kind::Blood ? "Matching DNA..." : "Matching fingerprints...",
+                                        [done] { return core::fmt("%d%%", int(std::max(0.f, std::min(1.f, done)) * 100.f)); });
+                bar.bar = [done] { return done; };
+                items.push_back(bar);
+              }
+              else if (b->matched && !b->owner.empty())
+              {
+                const std::string who = b->owner, born = b->born;
+                items.push_back(ui::colored(ui::info(b->kind == Kind::Seized ? "Taken from" : "Match", [who] { return who; }, evidencerules::report(*b)), ui::kGreen));
+                if (!born.empty())
+                  line("Born", born);
+              }
+              else
+                items.push_back(ui::colored(ui::info("No match", [] { return std::string(); }, evidencerules::report(*b)), ui::kAmber));
+            }});
+}
+
 void open()
 {
   g_news = 0;
   ui::push({"Evidence", [](ui::Items& items) {
-              const double now = core::now();
-              const int waiting = int(std::count_if(g_bags.begin(), g_bags.end(), [](const Bag& b) { return b.stage == Stage::Bagged; }));
-              if (waiting)
-                items.push_back(ui::colored(ui::action("Send everything to the lab", "Prints and DNA. It takes a minute or two, and you're told what they find.",
-                                                       [] { sendToLab(); }),
-                                            ui::kAmber));
+              if (std::count_if(g_bags.begin(), g_bags.end(), [](const Bag& b) { return b.stage == Stage::Bagged; }) > 1)
+                items.push_back(ui::colored(ui::action("Analyze everything", "Prints and DNA, compared with everybody the state has on file.", [] { analyzeAll(); }), ui::kAmber));
               items.push_back(ui::section("Evidence bags"));
               if (g_bags.empty())
                 items.push_back(ui::info("No evidence yet", [] { return std::string(); },
-                                         "Look for the numbered yellow markers at a scene and bag what's there. What you find in a search is added by itself."));
+                                         "Bag what's at the numbered yellow markers of a scene, dust empty cars for prints, test hands for residue. What you find in a search is added by itself."));
               for (auto it = g_bags.rbegin(); it != g_bags.rend(); ++it)
               {
                 const Bag& b = *it;
-                const std::string state = b.kind == Kind::Seized ? "Seized"
-                                          : b.stage == Stage::Bagged ? "Bagged"
-                                          : b.stage == Stage::AtLab  ? core::fmt(lang::tr("At the lab, %d s").c_str(), std::max(1, int(b.due - now)))
-                                          : b.matched                ? "Match"
-                                                                     : "No match";
-                const std::string about = b.stage == Stage::Back     ? evidencerules::report(b)
-                                          : b.stage == Stage::AtLab ? std::string("The lab is working on it.")
-                                                                    : "Found in " + b.where + ". Not sent to the lab yet.";
-                items.push_back(ui::colored(ui::info(bagName(b), [state] { return state; }, about),
-                                            b.stage != Stage::Back ? 0u : b.matched ? ui::kGreen : ui::kAmber));
+                const std::string state = b.kind == Kind::Seized     ? "Seized"
+                                          : b.stage == Stage::Bagged  ? "Not analyzed"
+                                          : b.stage == Stage::Working ? "Analyzing"
+                                          : b.matched                 ? "Match"
+                                                                      : "No match";
+                const std::string about = b.stage == Stage::Back ? evidencerules::report(b) : core::fmt(lang::tr("Found in %s at %s.").c_str(), b.where.c_str(), b.when.c_str());
+                ui::Item row = ui::info(bagName(b), [state] { return state; }, about);
+                row.select = [n = b.number] { openSheet(n); };
+                items.push_back(ui::colored(row, b.stage != Stage::Back ? 0u : b.matched ? ui::kGreen : ui::kAmber));
               }
               items.push_back(ui::section("Impounded"));
               if (g_lot.empty())
@@ -617,68 +771,78 @@ void marker(const Mark& m, int number)
   drawText(std::to_string(number).c_str(), x, y - h * 0.44f - size * 0.729f, size, 0x15120AFF, 1);
 }
 
-// The scanner: a small black handset with a screen, a finger on its glass, and what came back.
+void rounded(float x, float y, float w, float h, float r, uint32_t c)
+{
+  const float a = shape();
+  float xy[40];
+  for (int i = 0; i < 20; ++i)
+  {
+    const int corner = i / 5;
+    const float u = (float(corner) + float(i % 5) / 4.f) * 1.5707963f;
+    const float px = corner == 0 || corner == 3 ? w - r * a : r * a, py = corner < 2 ? h - r : r;
+    xy[i * 2] = x + px + std::cos(u) * r * a, xy[i * 2 + 1] = y + py + std::sin(u) * r;
+  }
+  drawPoly(xy, 20, c);
+}
+
+// The scanner: a black handset, upright, with a green screen: the print and a bar going over it, then who it is.
 void scanner(double now)
 {
-  const float a = shape(), h = 0.30f, w = 0.34f * a, x = 0.5f - w * 0.5f, t = float(now - g_scan.from);
-  const float in = std::min(1.f, t / 0.18f), y = 0.60f + (1.f - in) * 0.05f;
-  auto rect = [&](float px, float py, float pw, float ph, uint32_t c) { drawRect(x + px * a, y + py, pw * a, ph, c); };
-  auto text = [&](const std::string& s, float px, float py, float size, uint32_t c, int align) {
-    drawText(s.c_str(), x + px * a, y + py - size * 0.729f, size, c, align);
+  constexpr uint32_t kGreen = 0x39E07FFF, kDim = 0x7FA892FF, kText = 0xEAF6EFFF;
+  const float a = shape(), h = 0.36f, wide = 0.205f, w = wide * a, x = 0.5f + 0.09f, t = float(now - g_scan.from);
+  const float in = std::min(1.f, t / 0.2f), y = 0.55f + (1.f - in) * (1.f - in) * 0.08f, mid = x + w * 0.5f;
+  auto text = [&](const std::string& s, float px, float py, float size, uint32_t c, int align) { drawText(s.c_str(), px, y + py - size * 0.729f, size, c, align); };
+  // As big as fits, no bigger than SIZE.
+  auto fit = [&](const std::string& s, float size, float room) {
+    const float got = getTextWidth(s.c_str(), size);
+    return got > room ? size * room / got : size;
   };
-  drawRect(x, y, w, h, 0x0B0D11F4);
-  rect(0.012f, 0.012f, 0.316f, 0.034f, 0x171B22FF);
-  text("LeoScan ID", 0.022f, 0.029f, 0.0165f, 0xC9D1DBFF, 0);
-  rect(0.300f, 0.024f, 0.010f, 0.010f, g_scan.read ? g_scan.color : (int(t * 6.f) & 1 ? 0x3FA9F5FF : 0x1B4A6BFF));
-  rect(0.012f, 0.052f, 0.316f, 0.236f, 0x10202BFF);
-  // The print: ridges round a centre a little below the middle, drawn as far as the scanner has read.
-  const float cx = 0.085f, cy = 0.172f, read = g_scan.read ? 1.f : std::min(1.f, t / float(kReading));
-  const float bottom = 0.066f + 0.208f * read;
-  const uint32_t ink = g_scan.read ? g_scan.color : 0x5FD0F0FF;
-  for (int ring = 1; ring <= 8; ++ring)
-  {
-    const float rx = 0.0068f * float(ring), ry = 0.0108f * float(ring);
-    for (int i = 0; i < 26; ++i)
-    {
-      if ((i * 7 + ring * 5) % 13 == 0)
-        continue; // a break in the ridge
-      const float u = 6.2831853f * float(i) / 26.f, v = 6.2831853f * float(i + 1) / 26.f;
-      const float wob = 0.0012f * std::sin(float(ring) * 1.7f);
-      const float x0 = cx + std::cos(u) * rx + wob, y0 = cy + std::sin(u) * ry * (std::sin(u) > 0.f ? 1.1f : 0.92f);
-      const float x1 = cx + std::cos(v) * rx + wob, y1 = cy + std::sin(v) * ry * (std::sin(v) > 0.f ? 1.1f : 0.92f);
-      if (y0 < bottom && y1 < bottom)
-        drawLine(x + x0 * a, y + y0, x + x1 * a, y + y1, 0.0021f, ink);
-    }
-  }
+  rounded(x - 0.004f * a, y - 0.004f, w + 0.008f * a, h + 0.008f, 0.021f, 0x2A2E33FF);
+  rounded(x, y, w, h, 0.018f, 0x0A0C0EFF);
+  drawRect(x + 0.010f * a, y + 0.030f, w - 0.020f * a, h - 0.062f, 0x06120CFF);
+  rounded(mid - 0.018f * a, y + 0.0125f, 0.036f * a, 0.005f, 0.0025f, 0x2A2E33FF); // the speaker
+  rounded(mid - 0.011f * a, y + h - 0.0255f, 0.022f * a, 0.018f, 0.006f, 0x1A1E22FF); // the button
+  text(lang::tr("SCANNER"), x + 0.018f * a, 0.046f, 0.0150f, kGreen, 0);
+  text(clock(), x + w - 0.018f * a, 0.046f, 0.0150f, kDim, 2);
+  drawRect(x + 0.018f * a, y + 0.0585f, w - 0.036f * a, 0.0010f, 0x1F4A33FF);
   if (!g_scan.read)
   {
-    rect(0.022f, bottom, 0.126f, 0.0028f, 0xBFF1FFFF);
-    text(lang::tr("Reading"), 0.165f, 0.140f, 0.022f, 0xFFFFFFFF, 0);
-    text(lang::tr("Hold still..."), 0.165f, 0.172f, 0.0165f, 0x9FB4C2FF, 0);
+    const float pw = 0.118f, ph = 0.1475f, px = mid - pw * 0.5f * a, py = y + 0.082f;
+    cards::picture("print-read", px, py, pw * a, ph, 0.55f);
+    const float at = py + ph * (0.5f - 0.5f * std::cos(t * 4.2f));
+    for (int i = 0; i < 5; ++i) // the bar, soft at its edges
+      drawRect(px - 0.008f * a, at - 0.0022f * float(5 - i), (pw + 0.016f) * a, 0.0044f * float(5 - i), 0x39E07F00u | uint32_t(26 + i * 14));
+    text(lang::tr("Reading"), mid, 0.262f, 0.0185f, kText, 1);
+    text(lang::tr("Hold still..."), mid, 0.286f, 0.0150f, kDim, 1);
     return;
   }
-  // The name over two lines when it's long, then what there is on them.
-  const std::string who = g_scan.name.empty() ? lang::tr("No match") : g_scan.name;
-  const size_t gap = who.find(' ');
-  text(who.substr(0, gap), 0.165f, 0.096f, 0.0235f, 0xFFFFFFFF, 0);
-  if (gap != std::string::npos)
-    text(who.substr(gap + 1), 0.165f, 0.126f, 0.0235f, 0xFFFFFFFF, 0);
-  std::string line, all = lang::tr(g_scan.line) + " ";
-  float ly = 0.166f;
-  std::string word;
-  for (char c : all)
+  const char* art = g_scan.color == ui::kRed ? "print-wanted" : g_scan.color == ui::kAmber ? "print-none" : "print-read";
+  cards::picture(art, mid - 0.030f * a, y + 0.074f, 0.060f * a, 0.075f, 1.f);
+  const float room = w - 0.036f * a;
+  const std::string head = lang::tr(g_scan.name.empty() || !g_scan.hit ? "NO MATCH" : "MATCH");
+  text(head, mid, 0.172f, 0.0150f, g_scan.color, 1);
+  float ly = 0.200f;
+  if (!g_scan.name.empty())
+  {
+    text(g_scan.name, mid, ly, fit(g_scan.name, 0.0225f, room), kText, 1);
+    text(g_scan.born, mid, ly + 0.024f, fit(g_scan.born, 0.0150f, room), kDim, 1);
+    ly += 0.052f;
+  }
+  // What there is on them, over as many lines as it takes.
+  std::string row, word;
+  for (char c : lang::tr(g_scan.line) + " ")
   {
     if (c != ' ')
     {
       word += c;
       continue;
     }
-    if (!line.empty() && getTextWidth((line + " " + word).c_str(), 0.0165f) > 0.155f * a)
-      text(line, 0.165f, ly, 0.0165f, g_scan.color, 0), ly += 0.022f, line.clear();
-    line += (line.empty() ? "" : " ") + word;
+    if (!row.empty() && getTextWidth((row + " " + word).c_str(), 0.0165f) > room)
+      text(row, mid, ly, 0.0165f, g_scan.color, 1), ly += 0.021f, row.clear();
+    row += (row.empty() ? "" : " ") + word;
     word.clear();
   }
-  text(line, 0.165f, ly, 0.0165f, g_scan.color, 0);
+  text(row, mid, ly, 0.0165f, g_scan.color, 1);
 }
 } // namespace
 

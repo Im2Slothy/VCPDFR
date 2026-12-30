@@ -209,7 +209,7 @@ Another unit takes everyone in custody to jail.
 Police computer	
 People and vehicles you ran this shift.	
 Evidence	
-Bags, the lab and impounded cars.	
+Bags, their analysis and impounded cars.	
 Court cases	
 What happened to the people you arrested.	
 BOLOs and criminal files	
@@ -283,6 +283,7 @@ Call the coroner
 Call medic	
 Backup officer	
 Bag the evidence	
+Dust for fingerprints	
 Impound the vehicle	
 More...	
 With you	
@@ -1285,6 +1286,7 @@ Get on your knees
 Cuff	
 Pat down	
 Scan fingerprint	
+Test for gunshot residue	
 Field sobriety test	
 Take out	
 Let go	
@@ -1421,6 +1423,7 @@ The person gets out and waits beside it.
 Look through the car and the trunk.	
 Tow the vehicle	
 A tow truck comes and takes their car away.	
+The prints on the driver's door, for the laptop to compare.	
 Towed to the lot, with a reason and a list of what's in it. What shouldn't be there is seized.	
 Ask for identification	
 Check their ID and run their name for warrants.	
@@ -1433,6 +1436,7 @@ Test their blood alcohol.
 Order the person to raise their hands.	
 Search the person for weapons and contraband.	
 Tells you who they are without ID, if they've been arrested before.	
+A swab of their hands: positive if they fired a gun in the last 15 minutes.	
 Call a medic for them	
 An ambulance takes them to hospital with a police escort; they're booked there.	
 An ambulance for this person.	
@@ -3016,15 +3020,16 @@ Finish what you're doing first, then start the drive test.
 No road close enough for the drive test. Try again beside one.	
 Shell casings with their prints	
 A firearm with their prints	
+Their prints on the car	
 Bag %d: %s	
+AM	
+PM	
 Evidence match: %s	
-There's nothing to send to the lab.	
-I'm sending evidence to the lab.	
-Copy %s, the lab has your evidence.	
-Copy %s, the lab has all of it.	
-Lab: %s	
 %s is at the impound lot.	
 The vehicle	
+Fingerprints	
+Evidence bag %d	
+Analyze it on the laptop, under Evidence.	
 Not on file until now	
 Not on file. Ask for ID.	
 WANTED: %s	
@@ -3032,27 +3037,41 @@ No warrants. Arrested before: %d
 No warrants	
 A handgun, unloaded	
 A blood sample	
-Evidence bag %d	
-Send it to the lab from the laptop: Evidence.	
 The scanner lost their finger. Stay close to them.	
-Not now: the scene isn't safe yet.	
+Gunshot residue: negative	
+Nothing on their hands.	
+Gunshot residue on their hands	
+Gunshot residue	
+Gunshot residue: positive	
+They fired a gun not long ago. It's in your evidence.	
 Walk up to it first.	
+Not now: the scene isn't safe yet.	
 That vehicle can't be impounded.	
 Impound: %s	
 Nothing in it.	
 In it: %s	
-Send everything to the lab	
-Prints and DNA. It takes a minute or two, and you're told what they find.	
+Bag %d	
+Scene	
+Collected	
+Where it was	
+Analysis	
+Start the analysis	
+Compares it with everybody the state has on file.	
+Matching DNA...	
+Matching fingerprints...	
+Taken from	
+Match	
+Born	
+No match	
+Analyze everything	
+Prints and DNA, compared with everybody the state has on file.	
 Evidence bags	
 No evidence yet	
-Look for the numbered yellow markers at a scene and bag what's there. What you find in a search is added by itself.	
+Bag what's at the numbered yellow markers of a scene, dust empty cars for prints, test hands for residue. What you find in a search is added by itself.	
 Seized	
-Bagged	
-At the lab, %d s	
-Match	
-No match	
-The lab is working on it.	
-Found in %s. Not sent to the lab yet.	
+Not analyzed	
+Analyzing	
+Found in %s at %s.	
 Impounded	
 No vehicles	
 Look at an empty car with the third eye, or pick it under Commands: Impound the vehicle.	
@@ -3060,9 +3079,11 @@ In the lot
 Waiting for the truck	
 Owner: %s.	
 In it: %s.	
-LeoScan ID	
+SCANNER	
 Reading	
 Hold still...	
+NO MATCH	
+MATCH	
 1 shell casing	
 %s shell casings	
 Shell casings	
@@ -3070,11 +3091,13 @@ Dropped weapon
 Blood	
 Something left behind	
 Seized property	
-Taken from	
+Seized.	
+Taken from %s.	
+%s fired a gun not long ago.	
 DNA	
 A print on a casing	
 Prints	
-Nothing on it the lab can use.	
+Nothing on it that can be used.	
 %s, but nobody on file. If you scan the fingerprints of whoever it belongs to, it will match.	
 Stolen: held for its owner	
 Held as evidence	
@@ -5366,6 +5389,7 @@ digital scale
 small bills	
 burner phones	
 shell casings	
+gunshot residue	
 someone else's wallet	
 catalytic converters	
 credit cards	
@@ -5402,14 +5426,14 @@ no wants, prior arrests on file.
 clear, no wants or warrants.	
 with an active warrant for %s. Use caution.	
 can you run a name for me? %s %s.	
-their pockets	
+in their pockets	
 , registration %s	
 , no insurance on file	
 . Be advised, the vehicle is reported stolen. Felony stop.	
 , no stolen report.	
 run a car for me. It has no plate on it.	
 run a plate for me. %s.	
-their car	
+in their car	
 (That's not what they said before.)	
 into the vehicle	
 , stolen car	
@@ -5705,8 +5729,16 @@ the hand is needed for someone else
 too far off	
 the shift is over	
 let go	
-the impounded car	
+on the driver's door	
+on the driver's door, plate %s	
+at the scene	
+on the ground	
+on their hands	
+in the impounded car	
 no plate	
+print-read	
+print-wanted	
+print-none	
 something else came up	
 gone or too far away	
 right-click	

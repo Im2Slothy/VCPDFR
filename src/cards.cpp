@@ -122,6 +122,15 @@ void ready(const std::string& name)
     preloadTextures(&id, 1);
 }
 
+bool picture(const std::string& name, float x, float y, float w, float h, float alpha)
+{
+  const int id = art(name);
+  if (id < 0)
+    return false;
+  drawImage(id, x, y, w, h, alpha);
+  return true;
+}
+
 std::string design(uint32_t style)
 {
   if (const auto it = added().find(style); it != added().end())

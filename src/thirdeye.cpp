@@ -651,7 +651,7 @@ void icon(const std::string& label, float cx, float cy, uint32_t c)
     box(-1.8f, -6, 3.6f, 12), box(-6, -1.8f, 12, 3.6f);
   else if (is({"Bag the"})) // a bag
     frame(-5, -4, 10, 10), line(-2.5f, -4, -2.5f, -6.5f), line(-2.5f, -6.5f, 2.5f, -6.5f), line(2.5f, -6.5f, 2.5f, -4);
-  else if (is({"fingerprint"}))
+  else if (is({"fingerprint", "residue"}))
     ring(cx, cy, px(6.5f), th, c), ring(cx, cy, px(3.9f), th, c), ring(cx, cy, px(1.4f), th, c);
   else if (is({"Search", "Pat down", "Look"})) // a magnifying glass
     ring(cx - px(1.5f) * a, cy - px(1.5f), px(4.2f), th, c), line(1.7f, 1.7f, 6, 6);

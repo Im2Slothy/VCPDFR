@@ -14,12 +14,14 @@ enum class Kind
   Weapon,  // dropped when they gave up
   Blood,   // where somebody died
   Trace,   // something the call's own story left at the scene
+  Prints,  // dusted off a car
+  Residue, // gunshot residue, off somebody's hands: whose it is needs no lab
   Seized   // taken off somebody or out of their car: whose it is needs no lab
 };
 enum class Stage
 {
   Bagged,
-  AtLab,
+  Working, // being analyzed
   Back
 };
 
@@ -29,9 +31,12 @@ struct Bag
   Kind kind = Kind::Trace;
   std::string what;  // "4 shell casings"
   std::string where; // "Ocean Drive"
+  std::string when;  // "9:41 PM"
+  std::string note;  // "on the ground", "on the driver's door, plate QWE 4RT"
+  std::string born;  // the owner's date of birth and sex, for the match
   std::string owner; // who it really leads to ("" nobody): only told once it's matched
   Stage stage = Stage::Bagged;
-  double due = 0;    // when the lab is done
+  double began = 0, due = 0; // the analysis
   bool matched = false;
 };
 
@@ -54,31 +59,41 @@ inline const char* named(Kind k)
   case Kind::Weapon: return "Dropped weapon";
   case Kind::Blood: return "Blood";
   case Kind::Trace: return "Something left behind";
+  case Kind::Prints: return "Fingerprints";
+  case Kind::Residue: return "Gunshot residue";
   default: return "Seized property";
   }
 }
 
-// What the lab writes back.
+// How long residue stays on somebody's hands.
+inline bool residue(double lastShot, double now)
+{
+  return lastShot > 0 && now - lastShot < 15 * 60.0;
+}
+
+// What the analysis says.
 inline std::string report(const Bag& b)
 {
   if (b.kind == Kind::Seized)
-    return "Taken from " + b.owner + ".";
+    return b.owner.empty() ? std::string("Seized.") : "Taken from " + b.owner + ".";
+  if (b.kind == Kind::Residue)
+    return b.owner + " fired a gun not long ago.";
   const std::string found = b.kind == Kind::Blood ? "DNA" : b.kind == Kind::Casings ? "A print on a casing" : "Prints";
   if (b.owner.empty())
-    return "Nothing on it the lab can use.";
+    return "Nothing on it that can be used.";
   if (!b.matched)
     return found + ", but nobody on file. If you scan the fingerprints of whoever it belongs to, it will match.";
   return found + (b.kind == Kind::Blood ? " from " : " of ") + b.owner + ".";
 }
 
-// The lab is done with it. onFile: the state already has the owner's prints.
+// The analysis is done. onFile: the state already has the owner's prints.
 inline void finish(Bag& b, bool ownerOnFile)
 {
   b.stage = Stage::Back;
   b.matched = !b.owner.empty() && ownerOnFile;
 }
 
-// NAME's prints were taken: what is back from the lab without a match gets one. Returns the numbers of those bags.
+// NAME's prints were taken: what was analyzed without a match gets one. Returns the numbers of those bags.
 inline std::vector<int> enrol(std::vector<Bag>& bags, const std::string& name)
 {
   std::vector<int> out;

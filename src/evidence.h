@@ -1,6 +1,6 @@
 #pragma once
 
-// Evidence at a scene, the lab, the fingerprint scanner and impounded cars (evidence.cpp).
+// Evidence at a scene and its analysis, the fingerprint scanner and impounded cars (evidence.cpp).
 #include "police.h"
 
 namespace evidence
@@ -20,6 +20,11 @@ bool where(int id, Vector3* pos);
 std::string name(int id);
 void collect(int id);
 
+// Off an empty car's door, and off somebody's hands.
+bool dustable(const Vehicle& v);
+void dust(const Vehicle& v);
+void swab(const Ped& p);
+
 // The fingerprint scanner: who they are, if the state has their prints.
 void scan(const Ped& p);
 bool scanning();
@@ -29,6 +34,6 @@ bool impoundable(const Vehicle& v);
 void impound(const Vehicle& v);
 
 int backing(const std::string& name); // bags that stand behind a case against them
-int news();                           // lab results you haven't looked at
-void open();                          // the page: bags, the lab, impounded cars
+int news();                           // results you haven't looked at
+void open();                          // the page: bags, their sheets, impounded cars
 } // namespace evidence

@@ -798,7 +798,7 @@ void openRadio()
               items.push_back(ui::link("Police computer", "People and vehicles you ran this shift.", [] {
                 records::open();
               }));
-  items.push_back(ui::link("Evidence", "Bags, the lab and impounded cars.", [] { evidence::open(); }));
+  items.push_back(ui::link("Evidence", "Bags, their analysis and impounded cars.", [] { evidence::open(); }));
               items.push_back(ui::link("Court cases", "What happened to the people you arrested.", [] {
                 court::open();
               }));
@@ -1001,7 +1001,7 @@ void buildRoot(ui::Items& items)
   items.push_back(ui::link("Police computer", "People and vehicles you ran this shift.", [] {
     records::open();
   }));
-  items.push_back(ui::link("Evidence", "Bags, the lab and impounded cars.", [] { evidence::open(); }));
+  items.push_back(ui::link("Evidence", "Bags, their analysis and impounded cars.", [] { evidence::open(); }));
 
   repair::addRows(items);
 
@@ -1164,6 +1164,8 @@ void startThirdEye()
   s.spotActions = [](int id) { return std::vector<contacts::ContextAction>{{"Bag the evidence", [id] { evidence::collect(id); }}}; };
   s.carActions = [](const Vehicle& v) {
     std::vector<contacts::ContextAction> out;
+    if (evidence::dustable(v))
+      out.push_back({"Dust for fingerprints", [v] { evidence::dust(v); }});
     if (evidence::impoundable(v))
       out.push_back({"Impound the vehicle", [v] { evidence::impound(v); }});
     return out;

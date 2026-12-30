@@ -124,6 +124,11 @@ Registry<Conduct> g_conduct;
 Registry<VehicleOverride> g_vehicleOverrides;
 }
 
+bool male(const Ped& p)
+{
+  return isMale(p);
+}
+
 Record of(const Ped& p)
 {
   uint64_t s = core::mix64(p.a ^ core::mix64(p.b) ^ game::model(p));

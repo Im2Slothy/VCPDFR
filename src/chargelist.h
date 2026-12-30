@@ -204,6 +204,7 @@ inline unsigned facts(const std::string& text)
       {"mushrooms", Drugs}, {"codeine", Drugs}, {"cocaine", Drugs | Deal}, {"marijuana", Drugs | Deal},
       {"pill press", Drugs | Deal}, {"digital scale", Deal}, {"small bills", Deal}, {"burner phones", Deal},
       {"shell casings", Shots | Gun | Weapon}, {"handgun", Gun | Weapon},
+      {"gunshot residue", Shots | Gun},
       {"stolen", Goods}, {"someone else's wallet", Goods}, {"catalytic converters", Goods}, {"credit cards", Forged},
       {"gift cards", Forged}, {"counterfeit", Forged}, {"fake driver", Forged}, {"skimmer", Forged},
       {"stolen license plates", Forged}, {"lock picks", Tools}, {"slim jim", Tools}, {"shaved car keys", Tools},

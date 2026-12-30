@@ -39,6 +39,7 @@ std::string name(const Ped& p);
 // Their name whether you know it or not (records, dispatch replies, booking).
 std::string realName(const Ped& p);
 bool identified(const Ped& p);
+bool male(const Ped& p);
 void identify(const Ped& p);
 std::string randomWarrant();
 
