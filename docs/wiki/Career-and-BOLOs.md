@@ -47,6 +47,18 @@ your career. Criminals, BOLOs and other units work either way.
   | Air support | 15 pursuits |
   | SWAT | 20 calls |
 
+- **Evidence tools go by your rank.** The **fingerprint scanner** comes with Officer, your own **crime lab** on the laptop with
+  Senior Officer. Until then the county lab analyzes your evidence, which takes three minutes. Lose the rank and you lose them.
+- **Good evidence earns points,** once it leads to somebody you dealt with, for three bags a person at most:
+
+  | What | Points |
+  | --- | --- |
+  | Shell casings, a dropped weapon, something left at the scene | 5 |
+  | Fingerprints off a car, gunshot residue | 3 |
+  | Something illegal you seized | 2 |
+  | A conviction your evidence stood behind | 10 |
+
+  There are commendations for 10 and for 50 good finds.
 - **Cars go by your rank,** marked and [unmarked](Department-Vehicles.md#undercover-cars). Lose the rank and you lose the car:
 
   | Rank | Marked cars | Undercover cars |

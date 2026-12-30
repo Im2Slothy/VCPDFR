@@ -453,6 +453,10 @@ An unmarked pickup truck with lights all round.
 Undercover Gauntlet	
 An unmarked muscle car with lights all round: the fastest of them.	
 Your own police dog: it rides with you, sniffs out drugs and brings runners down. Turn it on in Settings, or ask for it on the radio page.	
+Fingerprint scanner	
+Hold it to somebody's finger: who they are without ID, if the state has their prints.	
+Crime lab	
+Analyze evidence yourself on the laptop, in seconds. Until then the county lab does it, which takes a few minutes.	
 First Arrest	
 25 Arrests	
 Centurion: 100 Arrests	
@@ -463,6 +467,8 @@ Manhunter: 10 BOLO Apprehensions
 Backed a Brother Officer	
 Meritorious Service: 10 Assists	
 20 Shifts Served	
+Evidence Technician: 10 Good Finds	
+Crime Scene Expert: 50 Good Finds	
 Commendation	
 Unlocked: %s.	
 Unlocked: %s	
@@ -508,7 +514,7 @@ Rank
 Department	
 Where the go-on-duty page starts you.	
 Record	
-BOLO arrests %d. Assists %d. Reprimands %d.	
+BOLO arrests %d. Assists %d. Good evidence %d. Reprimands %d.	
 Equipment and units	
 Department cars	
 Pick it when you go on duty.	
@@ -1105,6 +1111,7 @@ Fined $%d
 Pleaded guilty%s	
 Found guilty at trial.	
 Your evidence backed it up.	
++%d career points.	
 Court: %s	
 No cases yet	
 Book someone at the station (or have a transport take them) and their case comes up a few minutes later.	
@@ -3042,6 +3049,7 @@ Their prints on the car
 Bag %d: %s	
 AM	
 PM	
++%d career points	
 Evidence match: %s	
 %s is at the impound lot.	
 The vehicle	
@@ -3064,6 +3072,7 @@ Gunshot residue: positive
 They fired a gun not long ago. It's in your evidence.	
 Walk up to it first.	
 Not now: the scene isn't safe yet.	
+Fingerprint scanner: %s	
 That vehicle can't be impounded.	
 Impound: %s	
 Nothing in it.	
@@ -3074,7 +3083,10 @@ Collected
 Where it was	
 Analysis	
 Start the analysis	
+Send it to the county lab	
 Compares it with everybody the state has on file.	
+The result comes back in a few minutes. Make Senior Officer to analyze it yourself.	
+At the county lab	
 Matching DNA...	
 Matching fingerprints...	
 Taken from	
@@ -3082,12 +3094,14 @@ Match
 Born	
 No match	
 Analyze everything	
+Send everything to the county lab	
 Prints and DNA, compared with everybody the state has on file.	
 Evidence bags	
 No evidence yet	
 Bag what's at the numbered yellow markers of a scene, dust empty cars for prints, test hands for residue. What you find in a search is added by itself.	
 Seized	
 Not analyzed	
+County lab	
 Analyzing	
 Found in %s at %s.	
 Impounded	
@@ -5261,6 +5275,7 @@ the judge
 a judge found nothing behind your charge of %s	
 withheld by the board for one more shift.	
 withheld by the board for %d more shifts.	
+unlocks when you make %s.	
 that car takes the rank of %s.	
 unlocks at %d %s, you have %d.	
 %d of %d %s	

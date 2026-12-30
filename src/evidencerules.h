@@ -37,7 +37,8 @@ struct Bag
   std::string owner; // who it really leads to ("" nobody): only told once it's matched
   Stage stage = Stage::Bagged;
   double began = 0, due = 0; // the analysis
-  bool matched = false;
+  bool county = false;       // done by the county lab: you don't have your own yet
+  bool matched = false, counted = false; // counted: it has had its points
 };
 
 // Whose prints and DNA the state has: anyone arrested before or wanted, and everyone you've taken them from.
@@ -109,6 +110,35 @@ inline int backing(const std::vector<Bag>& bags, const std::string& name)
   return int(std::count_if(bags.begin(), bags.end(), [&](const Bag& b) {
     return b.matched && b.owner == name && b.kind != Kind::Blood;
   }));
+}
+
+// ---- What it does for your career ----
+constexpr int kPerPerson = 3; // bags that earn points, for each person they lead to
+constexpr int kVerdict = 10;  // a conviction your evidence stood behind
+// Points for a bag that leads to somebody you had to do with. (Blood says who died: nothing to be earned there.)
+inline int worth(Kind k)
+{
+  switch (k)
+  {
+  case Kind::Casings:
+  case Kind::Weapon:
+  case Kind::Trace: return 5;
+  case Kind::Prints:
+  case Kind::Residue: return 3;
+  case Kind::Seized: return 2;
+  default: return 0;
+  }
+}
+// Marks bag NUMBER as counted and returns its points. THEIRS: somebody you had to do with, not only a name on a car.
+inline int count(std::vector<Bag>& bags, int number, bool theirs)
+{
+  const auto it = std::find_if(bags.begin(), bags.end(), [&](const Bag& b) { return b.number == number; });
+  if (it == bags.end() || it->counted || !it->matched || !theirs || worth(it->kind) == 0)
+    return 0;
+  if (std::count_if(bags.begin(), bags.end(), [&](const Bag& b) { return b.counted && b.owner == it->owner; }) >= kPerPerson)
+    return 0;
+  it->counted = true;
+  return worth(it->kind);
 }
 
 // The chance (in 100) that a prosecutor drops the case, with that much behind it: each bag takes a third off, three at most.

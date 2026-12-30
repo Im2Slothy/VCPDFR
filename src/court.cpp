@@ -3,6 +3,7 @@
 // how serious the charges are and the person's record. The cases of this game are on the police computer.
 #include "evidence.h"
 #include "evidencerules.h"
+#include "evidencerules.h"
 #include "api.h"
 #include "police.h"
 
@@ -140,7 +141,11 @@ void decide(Case& c)
   c.detail = plea ? "Pleaded guilty" + std::string(heard.stand.size() > 1 ? " to the main charge, the rest dropped." : ".")
                   : "Found guilty at trial.";
   if (bags > 0)
+  {
     c.detail += " Your evidence backed it up.";
+    if (const int earned = career::evidence(evidencerules::kVerdict, 0))
+      c.detail += core::fmt(" +%d career points.", earned);
+  }
   c.detail += thrownOut;
 }
 } // namespace
@@ -156,6 +161,7 @@ int severity(const std::vector<std::string>& charges)
 void file(const std::string& name, const std::vector<std::string>& charges, int priors,
           std::vector<chargelist::Proof> proof)
 {
+  evidence::booked(name); // (their prints are taken at the station, charged or not)
   // Nothing to answer for: released at the station, no case.
   if (charges.empty() || (charges.size() == 1 && charges[0].rfind("No charges", 0) == 0))
     return;

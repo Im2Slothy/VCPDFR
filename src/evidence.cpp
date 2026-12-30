@@ -6,6 +6,8 @@
 // left behind and by what, the sheet and its analysis, and the scanner that only knows who is on file. Written anew here.
 // The fingerprint scanner tells you who somebody is without ID, when the state has their prints; and everyone you scan or
 // arrest is on file from then on, which can match what the lab already had.
+// In career mode evidence that leads to somebody earns points, and so does a conviction it stood behind. The scanner comes
+// with the rank of Officer and the lab on your laptop with Senior Officer: until then the county lab does it, slower.
 // Impounding: the tow truck (tow.cpp), with a reason and a list of what was in the car.
 // vcpdfr.ini: evidence = 0 turns the markers off.
 #include "evidence.h"
@@ -34,6 +36,7 @@ constexpr float kReach = 2.4f;       // m from it to bag it
 constexpr double kKeep = 20 * 60.0;  // s a marker stands
 constexpr double kBagging = 3.0;     // s on your knee
 constexpr double kAnalysis = 4.0;    // s an analysis takes
+constexpr double kCounty = 180.0;    // ... at the county lab
 constexpr double kReading = 2.6, kShown = 7.0; // s the scanner reads, and shows what it found
 
 struct Mark
@@ -169,6 +172,18 @@ std::string bornAs(const Ped& p)
   return core::fmt("%02d/%02d/%d, ", r.month, r.day, r.year) + lang::tr(persona::male(p) ? "male" : "female");
 }
 
+// The career's points for a bag that has led to somebody.
+int credit(int number)
+{
+  const auto who = std::find_if(g_whose.begin(), g_whose.end(), [&](const std::pair<int, Ped>& w) { return w.first == number; });
+  return career::evidence(evidencerules::count(g_bags, number, who != g_whose.end()), 1);
+}
+
+std::string points(int n)
+{
+  return core::fmt(lang::tr("+%d career points").c_str(), n);
+}
+
 int bag(Kind kind, const std::string& what, const std::string& where, const std::string& note, const std::string& owner, const Ped& whose)
 {
   Bag b;
@@ -187,6 +202,7 @@ int bag(Kind kind, const std::string& what, const std::string& where, const std:
   if (g_whose.size() > 40)
     g_whose.erase(g_whose.begin());
   core::log("evidence: bag %d: %s", b.number, what.c_str());
+  credit(b.number); // (what needs no lab)
   return b.number;
 }
 
@@ -203,6 +219,11 @@ void enrol(const std::string& name)
   for (const Bag& b : g_bags)
     if (std::find(hits.begin(), hits.end(), b.number) != hits.end())
       lines.push_back(bagName(b)), holdAgainst(b);
+  int earned = 0;
+  for (const int n : hits)
+    earned += credit(n);
+  if (earned)
+    lines.push_back(points(earned));
   ++g_news;
   ui::toast("Evidence match: " + name, lines, 10.0);
   core::log("evidence: %d bag(s) match %s", int(hits.size()), name.c_str());
@@ -222,7 +243,8 @@ void analyze(Bag& b, double wait = 0)
     return;
   b.stage = Stage::Working;
   b.began = core::now() + wait;
-  b.due = b.began + kAnalysis;
+  b.county = !career::unlocked(careerrules::Kit::Lab);
+  b.due = b.began + (b.county ? kCounty : kAnalysis);
 }
 
 void analyzeAll()
@@ -243,10 +265,14 @@ void analysisTick(double now)
     evidencerules::finish(b, stateHas(who == g_whose.end() ? Ped{} : who->second, b.owner));
     if (b.matched)
       holdAgainst(b);
-    if (!ui::isOpen()) // (you see it on the sheet)
+    const int earned = credit(b.number);
+    if (!ui::isOpen() || b.county) // (you see your own lab's on the sheet)
     {
       ++g_news;
-      ui::toast(bagName(b), {evidencerules::report(b)}, 8.0);
+      std::vector<std::string> lines = {evidencerules::report(b)};
+      if (earned)
+        lines.push_back(points(earned));
+      ui::toast(bagName(b), lines, 8.0);
     }
     core::log("evidence: bag %d analyzed: %s", b.number, b.matched ? "a match" : "no match");
     return; // one at a time
@@ -590,8 +616,15 @@ void collect(int id)
   g_bagUntil = core::now() + kBagging;
 }
 
+void booked(const std::string& name)
+{
+  enrol(name);
+}
+
 void scan(const Ped& p)
 {
+  if (!career::unlocked(careerrules::Kit::Scanner))
+    return core::notify("Fingerprint scanner: %s", career::unlockText(careerrules::Kit::Scanner).c_str());
   if (g_scan.until != 0 && !g_scan.read)
     return;
   if (!game::exists(p) || game::dead(p))
@@ -687,14 +720,20 @@ void openSheet(int number)
               line("Where it was", lang::tr(b->note));
               items.push_back(ui::section("Analysis"));
               if (b->stage == Stage::Bagged)
-                items.push_back(ui::action("Start the analysis", "Compares it with everybody the state has on file.", [number] {
-                  if (Bag* mine = bagOf(number))
-                    analyze(*mine);
-                }));
+              {
+                const bool lab = career::unlocked(careerrules::Kit::Lab);
+                items.push_back(ui::action(lab ? "Start the analysis" : "Send it to the county lab",
+                                           lab ? "Compares it with everybody the state has on file."
+                                               : "The result comes back in a few minutes. Make Senior Officer to analyze it yourself.",
+                                           [number] {
+                                             if (Bag* mine = bagOf(number))
+                                               analyze(*mine);
+                                           }));
+              }
               else if (b->stage == Stage::Working)
               {
-                const float done = float((core::now() - b->began) / kAnalysis);
-                ui::Item bar = ui::info(b->kind == Kind::Blood ? "Matching DNA..." : "Matching fingerprints...",
+                const float done = float((core::now() - b->began) / (b->due - b->began));
+                ui::Item bar = ui::info(b->county ? "At the county lab" : b->kind == Kind::Blood ? "Matching DNA..." : "Matching fingerprints...",
                                         [done] { return core::fmt("%d%%", int(std::max(0.f, std::min(1.f, done)) * 100.f)); });
                 bar.bar = [done] { return done; };
                 items.push_back(bar);
@@ -716,7 +755,7 @@ void open()
   g_news = 0;
   ui::push({"Evidence", [](ui::Items& items) {
               if (std::count_if(g_bags.begin(), g_bags.end(), [](const Bag& b) { return b.stage == Stage::Bagged; }) > 1)
-                items.push_back(ui::colored(ui::action("Analyze everything", "Prints and DNA, compared with everybody the state has on file.", [] { analyzeAll(); }), ui::kAmber));
+                items.push_back(ui::colored(ui::action(career::unlocked(careerrules::Kit::Lab) ? "Analyze everything" : "Send everything to the county lab", "Prints and DNA, compared with everybody the state has on file.", [] { analyzeAll(); }), ui::kAmber));
               items.push_back(ui::section("Evidence bags"));
               if (g_bags.empty())
                 items.push_back(ui::info("No evidence yet", [] { return std::string(); },
@@ -726,7 +765,7 @@ void open()
                 const Bag& b = *it;
                 const std::string state = b.kind == Kind::Seized     ? "Seized"
                                           : b.stage == Stage::Bagged  ? "Not analyzed"
-                                          : b.stage == Stage::Working ? "Analyzing"
+                                          : b.stage == Stage::Working ? (b.county ? "County lab" : "Analyzing")
                                           : b.matched                 ? "Match"
                                                                       : "No match";
                 const std::string about = b.stage == Stage::Back ? evidencerules::report(b) : core::fmt(lang::tr("Found in %s at %s.").c_str(), b.where.c_str(), b.when.c_str());

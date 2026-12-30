@@ -24,7 +24,7 @@ using careerrules::Kit;
 
 struct State
 {
-  int bolo = 0, assists = 0, bonus = 0, penalty = 0, rankSeen = -1;
+  int bolo = 0, assists = 0, evidence = 0, bonus = 0, penalty = 0, rankSeen = -1;
   int certs = 0, awards = 0; // bits
   int kit = -1;              // bits: what's been unlocked (-1: a career from before there was anything to unlock)
   int transferShift = -100;
@@ -72,6 +72,7 @@ void load()
   core::Ini c;
   c.load(path());
   g.bolo = c.geti("bolo", 0), g.assists = c.geti("assists", 0);
+  g.evidence = c.geti("evidence", 0);
   g.bonus = c.geti("bonus", 0), g.penalty = c.geti("penalty", 0);
   g.rankSeen = c.geti("rank_seen", -1);
   g.certs = c.geti("certs", 0), g.awards = c.geti("awards", 0);
@@ -90,6 +91,7 @@ void save()
   core::Ini c;
   c.load(path());
   c.seti("bolo", g.bolo), c.seti("assists", g.assists);
+  c.seti("evidence", g.evidence);
   c.seti("bonus", g.bonus), c.seti("penalty", g.penalty);
   c.seti("rank_seen", g.rankSeen);
   c.seti("certs", g.certs), c.seti("awards", g.awards), c.seti("unlocked", g.kit);
@@ -120,6 +122,7 @@ careerrules::Sheet sheet()
   out.arrests = s.arrests, out.citations = s.citations, out.warnings = s.warnings, out.callouts = s.callouts;
   out.stops = s.stops, out.pursuits = s.pursuits, out.shifts = s.shifts;
   out.bolo = g.bolo, out.assists = g.assists, out.commendations = awardCount();
+  out.evidence = g.evidence;
   out.bonus = g.bonus, out.penalty = g.penalty;
   return out;
 }
@@ -145,6 +148,19 @@ std::vector<RankedCar> carsOf(const std::string& key)
   std::vector<RankedCar> out;
   for (size_t i = 0; i < names.size(); ++i)
     out.push_back({names[i], need[i]});
+  return out;
+}
+
+// The equipment that opens with the ranks FROM to TO.
+std::string gearFrom(int from, int to)
+{
+  std::string out;
+  for (int i = 0; i < int(Kit::Count); ++i)
+  {
+    const careerrules::Issue& k = careerrules::issue(Kit(i));
+    if (!careerrules::isUndercover(Kit(i)) && careerrules::byRank(Kit(i)) && k.rank >= from && k.rank <= to)
+      out += (out.empty() ? "" : ", ") + std::string(k.name);
+  }
   return out;
 }
 
@@ -201,8 +217,8 @@ void progress()
   std::string gives;
   for (int i = 0; i < int(Kit::Count); ++i)
   {
-    if (careerrules::isUndercover(Kit(i)) || (g.kit >> i) & 1 || !careerrules::reached(Kit(i), s, 0))
-      continue; // (cars go by your rank: below)
+    if (careerrules::byRank(Kit(i)) || (g.kit >> i) & 1 || !careerrules::reached(Kit(i), s, 0))
+      continue; // (what goes by your rank: below)
     g.kit |= 1 << i;
     changed = true;
     const careerrules::Issue& k = careerrules::issue(Kit(i));
@@ -230,6 +246,8 @@ void progress()
     std::vector<std::string> lines = {std::string("You've made ") + careerrules::rank(r).name + "."};
     if (const std::string cars = carsFrom(g.rankSeen + 1, r); g_unlocks && !cars.empty())
       lines.push_back(core::fmt("You can now drive: %s.", cars.c_str()));
+    if (const std::string gear = gearFrom(g.rankSeen + 1, r); g_unlocks && !gear.empty())
+      lines.push_back(core::fmt("Unlocked: %s.", gear.c_str()));
     g.rankSeen = r;
     changed = true;
     ui::toast("Promotion", lines, 10.0);
@@ -495,7 +513,7 @@ bool unlocked(Kit k)
     return false;
   if (!g_mode || !g_unlocks)
     return true;
-  if (careerrules::isUndercover(k))
+  if (careerrules::byRank(k))
     return careerrules::reached(k, sheet(), rankNow());
   return (g.kit >= 0 && ((g.kit >> int(k)) & 1)) || careerrules::reached(k, sheet(), 0);
 }
@@ -528,6 +546,8 @@ std::string unlockText(Kit k)
   if (const int left = affairs::withheld(k))
     return left == 1 ? std::string("withheld by the board for one more shift.") : core::fmt("withheld by the board for %d more shifts.", left);
   const careerrules::Issue& i = careerrules::issue(k);
+  if (i.rank >= 0 && !careerrules::isUndercover(k))
+    return core::fmt("unlocks when you make %s.", careerrules::rank(i.rank).name);
   if (i.rank >= 0)
     return core::fmt("that car takes the rank of %s.", careerrules::rank(i.rank).name);
   return core::fmt("unlocks at %d %s, you have %d.", i.need, i.unit, sheet().*(i.stat));
@@ -632,6 +652,18 @@ void recovered()
   save();
 }
 
+int evidence(int points, int finds)
+{
+  load();
+  if (!g_mode || points <= 0)
+    return 0;
+  g.bonus += points;
+  g.evidence += finds;
+  core::log("career: %d points for evidence", points);
+  save();
+  return points;
+}
+
 bool has(Cert c)
 {
   load();
@@ -695,7 +727,7 @@ int shiftsDone()
 
 bool earned(Kit k)
 {
-  if (careerrules::isUndercover(k))
+  if (careerrules::byRank(k))
     return !g_unlocks || careerrules::reached(k, sheet(), rankNow());
   return !g_unlocks || (g.kit >= 0 && ((g.kit >> int(k)) & 1));
 }
@@ -755,7 +787,7 @@ void open()
               text("Department", g.department.empty() ? std::string("-") : duty::shortName(g.department),
                    "Where the go-on-duty page starts you.", 0u);
               text("Record", core::fmt("%d points", points),
-                   core::fmt("BOLO arrests %d. Assists %d. Reprimands %d.", s.bolo, s.assists, affairs::reprimands()), 0u);
+                   core::fmt("BOLO arrests %d. Assists %d. Good evidence %d. Reprimands %d.", s.bolo, s.assists, s.evidence, affairs::reprimands()), 0u);
               affairs::rows(items);
               if (g_unlocks)
               {
@@ -773,6 +805,7 @@ void open()
                   if (Kit(i) == Kit::K9)
                     kit(Kit::K9Partner);
                 }
+                kit(Kit::Scanner), kit(Kit::Lab);
                 if (const std::vector<RankedCar> cars = carsOf(duty::keyFor(g.department)); !g.department.empty() && !cars.empty())
                 {
                   items.push_back(ui::section("Department cars"));

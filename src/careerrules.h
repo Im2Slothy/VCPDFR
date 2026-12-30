@@ -11,6 +11,7 @@ struct Sheet
 {
   int arrests = 0, citations = 0, warnings = 0, callouts = 0, stops = 0, pursuits = 0, shifts = 0;
   int bolo = 0, assists = 0, commendations = 0;
+  int evidence = 0;           // things you collected that led to somebody (their points are in the bonus)
   int bonus = 0, penalty = 0; // points added by commendations' work, taken by hearings
 };
 
@@ -80,7 +81,8 @@ inline bool eligible(Cert c, const Sheet& s, int r)
 
 // ---- Equipment and units you're given as you go ----
 // Each opens once your record has enough of one thing, and is yours for good; a hearing can withhold it for a while. The
-// undercover cars go by your rank, as the marked ones do (carranks.h): lose the rank and they're gone.
+// undercover cars, the fingerprint scanner and the crime lab go by your rank, as the marked cars do (carranks.h): lose the
+// rank and they're gone.
 enum class Kit
 {
   PlateReader,
@@ -94,6 +96,8 @@ enum class Kit
   // keeps what's unlocked by these places.
   Undercover,
   K9Partner = Undercover + 8,
+  Scanner,
+  Lab,
   Count
 };
 constexpr int kUndercover = int(Kit::K9Partner) - int(Kit::Undercover);
@@ -112,7 +116,7 @@ struct Issue
   int Sheet::* stat;
   int need;
   const char* unit; // what is counted, more than one of them
-  int rank = -1;    // the undercover cars: open to this rank and up, whatever the record says
+  int rank = -1;    // open to this rank and up, whatever the record says
 };
 inline const Issue& issue(Kit k)
 {
@@ -136,9 +140,17 @@ inline const Issue& issue(Kit k)
       {"Undercover Gauntlet", "An unmarked muscle car with lights all round: the fastest of them.", &Sheet::shifts, 0, "shifts", 5},
       {"K9 partner", "Your own police dog: it rides with you, sniffs out drugs and brings runners down. Turn it on in Settings, or ask "
                      "for it on the radio page.",
-       &Sheet::arrests, 15, "arrests"}};
+       &Sheet::arrests, 15, "arrests"},
+      {"Fingerprint scanner", "Hold it to somebody's finger: who they are without ID, if the state has their prints.", &Sheet::shifts, 0,
+       "shifts", 1},
+      {"Crime lab", "Analyze evidence yourself on the laptop, in seconds. Until then the county lab does it, which takes a few minutes.",
+       &Sheet::shifts, 0, "shifts", 2}};
   static_assert(sizeof(kList) / sizeof(kList[0]) == size_t(Kit::Count), "one row for each kit");
   return kList[int(k) % int(Kit::Count)];
+}
+inline bool byRank(Kit k)
+{
+  return issue(k).rank >= 0;
 }
 inline bool reached(Kit k, const Sheet& s, int rankNow)
 {
@@ -155,7 +167,7 @@ struct Award
   int Sheet::* stat;
   int need;
 };
-constexpr int kAwards = 10;
+constexpr int kAwards = 12;
 inline const Award& award(int i)
 {
   static const Award k[kAwards] = {{"arrest1", "First Arrest", &Sheet::arrests, 1},
@@ -167,7 +179,9 @@ inline const Award& award(int i)
                                    {"bolo10", "Manhunter: 10 BOLO Apprehensions", &Sheet::bolo, 10},
                                    {"assist1", "Backed a Brother Officer", &Sheet::assists, 1},
                                    {"assist10", "Meritorious Service: 10 Assists", &Sheet::assists, 10},
-                                   {"shift20", "20 Shifts Served", &Sheet::shifts, 20}};
+                                   {"shift20", "20 Shifts Served", &Sheet::shifts, 20},
+                                   {"evidence10", "Evidence Technician: 10 Good Finds", &Sheet::evidence, 10},
+                                   {"evidence50", "Crime Scene Expert: 50 Good Finds", &Sheet::evidence, 50}};
   return k[std::max(0, std::min(kAwards - 1, i))];
 }
 

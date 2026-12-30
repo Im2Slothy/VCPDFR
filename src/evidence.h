@@ -25,6 +25,9 @@ bool dustable(const Vehicle& v);
 void dust(const Vehicle& v);
 void swab(const Ped& p);
 
+// Booked: their prints are on file, which can match what the lab already had.
+void booked(const std::string& name);
+
 // The fingerprint scanner: who they are, if the state has their prints.
 void scan(const Ped& p);
 bool scanning();

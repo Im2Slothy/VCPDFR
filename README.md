@@ -115,14 +115,11 @@ ask, and Air One keeps its light on whoever you lost.
 <p align="center"><img src="docs/shots/pursuit.svg" alt="Screenshot coming: a pursuit with Air One overhead" width="90%"></p>
 
 ### Build a career, or don't
-Turn on career mode to earn ranks, cars and units, answer for your mistakes at a hearing, and meet the same criminals again.
+Turn on career mode to earn ranks, cars, units, the fingerprint scanner and your own crime lab, answer for your mistakes at a hearing, and meet the same criminals again.
 Leave it off and everything is open from the start.
 
 **Also in it:** traffic radar and plate reader, a partner or your own K9, court cases, shift reports, translations, and a
 Discord status that shows what you're doing.
-
-### Coming later
-Conversations with AI, evidence, a fingerprint scanner and impounding cars. These are planned and **not in the mod yet**.
 
 ## Install
 

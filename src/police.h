@@ -1128,6 +1128,8 @@ bool refused(careerrules::Kit k); // locked: TRUE, and you're told so
 int carRank(const std::string& key, const std::string& name);
 bool holdsRank(int need);
 bool mayDrive(uint64_t model); // ...for a police car of the department you're working for
+// Evidence that led to somebody (FINDS of it), or that held up in court. The points it gave: 0 with career mode off.
+int evidence(int points, int finds);
 void recovered();                 // a stolen car you found went back to its owner
 int pursuitUnits();
 float surrenderBonus();

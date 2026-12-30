@@ -2116,7 +2116,8 @@ std::vector<ContextAction> baseActions(const Ped& p)
       }
       out.push_back({"Cuff", [p] { arrest(p); }});
       out.push_back({"Pat down", [p] { searchPerson(p); }});
-      out.push_back({"Scan fingerprint", [p] { evidence::scan(p); }});
+      if (career::unlocked(careerrules::Kit::Scanner))
+        out.push_back({"Scan fingerprint", [p] { evidence::scan(p); }});
       out.push_back({"Test for gunshot residue", [p] { evidence::swab(p); }});
       if (!c->highRisk && wasDriving(p, *c) && persona::conduct(p).fieldTest == sobrietyrules::Result::None)
         out.push_back({"Field sobriety test", [p] { fieldTest(p); }});
@@ -2135,7 +2136,8 @@ std::vector<ContextAction> baseActions(const Ped& p)
                      setHold(p, cc->hold == Hold::Drag ? Hold::Stay : Hold::Drag);
                  }});
   out.push_back({"Ask questions", [p] { openQuestions(p); }});
-  out.push_back({"Scan fingerprint", [p] { evidence::scan(p); }});
+  if (career::unlocked(careerrules::Kit::Scanner))
+    out.push_back({"Scan fingerprint", [p] { evidence::scan(p); }});
   out.push_back({"Test for gunshot residue", [p] { evidence::swab(p); }});
   out.push_back({"Charges", [p] { openCharges(p); }});
   out.push_back({"Uncuff", [p] { uncuffPerson(p); }});
@@ -3731,10 +3733,12 @@ void buildPerson(const Ped& p, ui::Items& items)
     items.push_back(ui::action("Pat down", "Search the person for weapons and contraband.", [p] {
       searchPerson(p);
     }));
-    items.push_back(ui::action("Scan fingerprint", "Tells you who they are without ID, if they've been arrested before.", [p] {
-      ui::close();
-      evidence::scan(p);
-    }));
+    if (career::unlocked(careerrules::Kit::Scanner))
+      items.push_back(ui::action("Scan fingerprint", "Tells you who they are without ID, if they've been arrested before.", [p] {
+        ui::close();
+        evidence::scan(p);
+      }));
+    career::lockedRows(items, {careerrules::Kit::Scanner});
     items.push_back(ui::action("Test for gunshot residue", "A swab of their hands: positive if they fired a gun in the last 15 minutes.", [p] {
       evidence::swab(p);
     }));

@@ -94,6 +94,12 @@ On people and cars, from the third eye or their page:
 - **Dust for fingerprints:** on an empty car's door.
 - **Impound the vehicle:** a tow truck takes it, and it's listed on the laptop.
 
+Everyone you book has their prints on file from then on, which can match a bag that had no match before.
+
+In [career mode](Career-and-BOLOs.md) good evidence earns points. The scanner comes with the rank of Officer and your own lab
+with Senior Officer. Until then you send your bags to the county lab from the same page, and the result comes back in three
+minutes. With career mode off you have both from the start.
+
 ## Crimes on patrol
 Between calls (when you have no call, stop or prisoner), now and then something happens near you that nobody
 called in, made from the people and cars already around: a **speeder**, a **drunk driver** running a light, a
