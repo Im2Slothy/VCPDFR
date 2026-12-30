@@ -1498,6 +1498,8 @@ void findHints()
     hint(input::Action::Radio, "Pursuit units");
   else if (cases::nothingLeft() && !callouts::pending())
     hint(input::Action::Radio, "Code 4: close the call");
+  else if (callouts::in1099() && !callouts::active() && !callouts::pending() && !scene::gunfight())
+    hint(input::Action::Radio, "10-8: back in service");
   const Ped target = contacts::interactionTarget();
   bool trafficHint = false;
   if (game::inVehicle(self))
@@ -1593,7 +1595,7 @@ void findStatus()
     // 10-99 until you say 10-8 (the radio page).
     s.state = hud::State::Emergency;
     s.title = "Shots fired: officer needs assistance";
-    s.where = radio::district(here) + "  \xC2\xB7  go 10-8 from the radio page when it's over";
+    s.where = radio::district(here) + "  \xC2\xB7  say or press 10-8 when it's over";
   }
   else if (call == 1)
   {

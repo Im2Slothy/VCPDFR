@@ -52,8 +52,8 @@ near 300-550 m, medium 550-1100 m, far 1000-1800 m). Press **T** (**LT + D-pad â
   chase, on a traffic stop (**10-11**), have someone detained or in custody (**10-15**) or are **10-6**, and for a
   minute after the last of it ends (dispatch then says "show you ten eight").
 - **Calling a 10-99** after shots (you're asked, or use the radio page) puts you **10-99** (red on the status bar): backup comes Code 3 and nothing new comes until you
-  pick **10-8: back in service** on the radio page. **10-8** puts you back in
-  service. Both are on the radio page.
+  say "show me ten eight" or pick **10-8: back in service** on the radio page. Calling **Code 4** on your call
+  clears it too.
 - Want a particular call? **Choose a callout...** on the radio lists every call A to Z; pick one and
   dispatch sends it to you. **Request a callout** gets you a random one now.
 - 59 calls ship with VCPDFR, and dispatch won't give you the same few over and over. Add your own: [Customising](Customising.md).
@@ -76,7 +76,7 @@ there may be lying about it, and sometimes nobody did anything wrong.
 - **An arrest doesn't close the case.** Had to chase one of them down first? You can still question them in your cuffs,
   talk to the witness and the victim, and search the scene. The status bar says what to do next ("Go to the scene, then search
   it"), whoever has something to tell you is marked green, and the scene is marked on the map when you're away from it. The
-  call stays open until you call **Code 4** (radio page). The people of the call wait for you meanwhile.
+  call stays open until you call **Code 4** (say it, or use the radio page). The people of the call wait for you meanwhile.
 - **Case closed** tells you what really happened, how much of it you found out, and whether you got it right.
 
 **Drivers** keep driving when you arrive. Get behind them with your lights on, or signal them, and they pull over; when

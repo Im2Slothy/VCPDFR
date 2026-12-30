@@ -432,7 +432,11 @@ void load();
 // 10-6 (busy: dispatch holds your calls) and 10-8 (back in service).
 void setBusy(bool busy);
 bool busy();
-// 10-99 (shots fired): set by the scene, cleared only by you going 10-8 from the radio page.
+// You say you're 10-8: clears 10-6 and 10-99, and dispatch always answers.
+void tenEight();
+// You say code 4: closes your call. False: with a suspect still out there it stays open, and dispatch says so.
+bool codeFour();
+// 10-99 (shots fired): set by the scene, cleared by you: 10-8, or code 4 on your call.
 void set1099();
 bool in1099();
 void clear1099();

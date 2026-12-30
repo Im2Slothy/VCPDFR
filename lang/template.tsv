@@ -295,6 +295,7 @@ Talk
 Talk  ·  %s	
 Pursuit units	
 Code 4: close the call	
+10-8: back in service	
 Pull over %s	
 Commands: %s	
 Stop right there	
@@ -303,7 +304,7 @@ Traffic stop: loudspeaker
 Traffic stop	
 Police menu: search the vehicle	
 Shots fired: officer needs assistance	
-%s  ·  go 10-8 from the radio page when it's over	
+%s  ·  say or press 10-8 when it's over	
 Felony stop: %s	
 Traffic stop: %s	
 Detained: %s	
@@ -2739,9 +2740,13 @@ Move them back
 INJURED	
 Call a medic	
 WITNESS	
+Copy %s, still ten six.	
 Copy %s, ten six.	
 Copy %s, ten eight, back in service.	
-10-8: back in service	
+%s, your call is still open. Call code four when it's done.	
+Copy %s. No calls while %s.	
+Copy %s, ten eight.	
+%s, we still show a suspect out there. Your call stays open.	
 You're 10-6. Tell dispatch you're available for calls again.	
 Request a callout	
 Ask dispatch for a call close to you. To pick one, or for backup and transport, open the radio: %s.	

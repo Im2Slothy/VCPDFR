@@ -4357,6 +4357,9 @@ void finish(const char* how)
 {
   if (g.state == State::None || g_ending)
     return;
+  // You called it: the shooting is over too (dispatch says you're back in service).
+  if (strcmp(how, "Code 4") == 0)
+    g_1099 = g_owe108 = false;
   // Everyone dealt with, or statements taken, when you call it: that's a call you handled.
   if (strcmp(how, "Code 4") == 0 && g.state == State::OnScene)
   {
@@ -4483,7 +4486,11 @@ std::vector<Ped> hostiles()
 void setBusy(bool busy)
 {
   if (g_busy == busy)
+  {
+    if (busy) // (said again: dispatch still answers)
+      radio::say(core::fmt("Copy %s, still ten six.", radio::callsignSpoken().c_str()), true);
     return;
+  }
   g_busy = busy;
   if (busy)
   {
@@ -4528,11 +4535,47 @@ void clear1099()
 {
   if (!g_1099)
     return;
-  g_1099 = false;
+  g_1099 = g_busy = false;
   g_clearAt = core::now() - 60.0; // you said you're clear: no minute's wait on top
   g_owe108 = false;
   radio::call("ten eight, scene is code four.");
   radio::say(core::fmt("Copy %s, ten eight, back in service.", radio::callsignSpoken().c_str()), true);
+}
+
+void tenEight()
+{
+  if (!duty::on())
+    return;
+  const std::string me = radio::callsignSpoken();
+  if (active())
+  {
+    if (cases::nothingLeft())
+      return finish("Code 4");
+    return radio::say(core::fmt("%s, your call is still open. Call code four when it's done.", me.c_str()), true);
+  }
+  if (g_1099)
+    return clear1099();
+  if (g_busy)
+    return setBusy(false);
+  if (core::now() - g_clearAt < 60.0)
+    g_clearAt = core::now() - 60.0; // you said you're clear: no minute's wait on top
+  g_owe108 = false;
+  if (const char* why = holdReason())
+    return radio::say(core::fmt("Copy %s. No calls while %s.", me.c_str(), why), true);
+  radio::say(core::fmt("Copy %s, ten eight.", me.c_str()), true);
+}
+
+bool codeFour()
+{
+  if (!active())
+    return false;
+  if (suspectsLeft() > 0)
+  {
+    radio::say(core::fmt("%s, we still show a suspect out there. Your call stays open.", radio::callsignSpoken().c_str()), true);
+    return false;
+  }
+  finish("Code 4");
+  return true;
 }
 
 void requestCall(const std::string& id);

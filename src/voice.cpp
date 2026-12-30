@@ -17,6 +17,7 @@
 #include "radio.h"
 #include "input.h"
 #include "hud.h"
+#include "saycodes.h"
 
 #include <sapi.h>
 
@@ -53,6 +54,7 @@ enum Cmd
   kShots,
   kBusy,
   kAvailable,
+  kRelease,
   kCode4,
   kCancel,
   kRespond,
@@ -173,13 +175,16 @@ const std::vector<RadioCmd>& radioCmds()
         "I'm unavailable", "show me on a break", "I'm on break", "ten seven", "show me ten seven",
         "show me on a report", "I'm writing a report"}},
       {kAvailable,
-       {"ten eight", "show me ten eight", "I'm ten eight", "show me available", "I'm available", "back in service",
+       {"ten eight", "show me ten eight", "I'm ten eight", "go ten eight", "put me ten eight", "mark me ten eight",
+        "show me back ten eight", "show me available", "I'm available", "back in service",
         "show me back in service", "I'm back in service", "show me in service", "in service", "available for calls",
         "I'm available for calls", "ready for calls", "I'm ready for calls", "send me calls", "clear for calls",
         "show me clear", "I'm clear"}},
       {kCode4,
        {"code four", "show me code four", "I'm code four", "we're code four", "all units code four",
-        "scene is code four", "situation is code four", "release the units", "release units", "release my units",
+        "scene is code four", "situation is code four", "close the call", "end the call"}},
+      {kRelease,
+       {"release the units", "release units", "release my units",
         "units can clear", "you can clear", "you guys can clear", "units are clear", "units can go back in service",
         "units return to patrol", "all units clear", "clear the scene", "situation under control",
         "everything's under control", "the scene is secure", "scene secure", "no further assistance needed",
@@ -1084,15 +1089,13 @@ std::string spoken(const std::string& text)
   std::string out;
   for (char c : text)
   {
-    if (c == '?' || c == '.' || c == '!' || c == ',')
+    if (c == '?' || c == '.' || c == '!' || c == ',' || c == '-')
       c = ' ';
     if (c == ' ' && (out.empty() || out.back() == ' '))
       continue;
     out += char(std::tolower(static_cast<unsigned char>(c)));
   }
-  while (!out.empty() && out.back() == ' ')
-    out.pop_back();
-  return out;
+  return saycodes::line(out); // ("10-8" is "ten eight")
 }
 
 // Words that don't tell commands apart (fillers, openers, closers).
@@ -1297,13 +1300,18 @@ void runRadio(int id)
   case kCallBack: cases::callBack(); break;
   case kNotes: cases::openNotes(); break;
   case kBusy: callouts::setBusy(true); break;
-  case kAvailable: callouts::setBusy(false); break;
+  case kAvailable: callouts::tenEight(); break;
   case kCode4:
+  case kRelease:
   {
+    // Code 4 closes your call as well, as the button does. (Still a suspect out there: everything stays as it is.)
+    const bool call = Cmd(id) == kCode4 && callouts::active();
+    if (call && !callouts::codeFour())
+      break;
     const int air = codefour::sign() ? 1 : 0; // four fingers up: Air One goes by itself after that
     if (backup::count() + backup::emsCount() > air) // an ambulance alone too
       backup::dismiss();
-    else if (air == 0)
+    else if (air == 0 && !call) // (closing the call, dispatch has answered already)
       radio::say(core::fmt("Copy %s, code four.", radio::callsignSpoken().c_str()), true);
     break;
   }
@@ -1606,7 +1614,7 @@ const std::pair<Cmd, const char*> kRadioOrders[] = {
     {kBackup3, "send backup, lights and sirens"}, {kBackup2, "send backup, no rush"}, {kSwat, "send SWAT"}, {kAir, "send the helicopter"},
     {kEms, "send an ambulance"}, {kTransport, "send a transport unit for a prisoner"}, {kTow, "send a tow truck"},
     {kShots, "shots fired, officer needs help"}, {kCallBack, "call the caller back"}, {kBusy, "show the officer busy"},
-    {kAvailable, "show the officer available"}, {kCode4, "code 4: all is well, no more units needed"}, {kCancel, "cancel the units"},
+    {kAvailable, "show the officer available"}, {kCode4, "code 4: all is well, close the call"}, {kRelease, "release the units, no more needed"}, {kCancel, "cancel the units"},
     {kDecline, "turn down the waiting call"}, {kRespond, "take the waiting call"}, {kOnScene, "show the officer on scene"},
     {kTrafficStop, "a traffic stop on the car in front"}, {kRunPlate, "run this car's plate"}, {kRunName, "run this person's name"},
     {kPursuitUnits, "send units for the chase"}, {kStopTraffic, "stop the traffic here"}, {kOpenRoad, "open the road again"}};
