@@ -5,6 +5,7 @@
 <p align="center"><b>A free police mod for GTA VI story mode</b><br><sub>Forked from <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> by LPDFRMOD</sub></p>
 
 <p align="center">
+  <a href="https://im2slothy.github.io/VCPDFR/"><b>Website</b></a> ·
   <a href="https://github.com/Im2Slothy/VCPDFR/releases"><b>Download</b></a> ·
   <a href="#install">Install</a> ·
   <a href="#what-you-can-do">Features</a> ·
