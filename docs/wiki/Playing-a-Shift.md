@@ -82,6 +82,18 @@ venue, a domestic at a residence, a break-in at a store or bank, a drug deal in 
 958 named places (dispatch names it: "report of a shoplifter at 247 Gas - Belville, Belville"). Driving calls
 happen on the road.
 
+### Evidence and prints
+Shootings and fights leave things behind: casings, a dropped weapon, blood. Yellow **numbered markers** show where. Look at one
+with the third eye and collect it, then open **Evidence** on your laptop: each bag has a sheet with what it is, where and when
+you found it, and **Start the analysis** tells you whose it is, if they're on file. What you've proved counts in court.
+
+On people and cars, from the third eye or their page:
+- **Scan fingerprint:** a scanner in your hand reads their finger. *Match* names them, *No match* means they've never been
+  printed, and it warns you when they're wanted.
+- **Test for gunshot residue:** shows whether they fired a gun in the last 15 minutes.
+- **Dust for fingerprints:** on an empty car's door.
+- **Impound the vehicle:** a tow truck takes it, and it's listed on the laptop.
+
 ## Crimes on patrol
 Between calls (when you have no call, stop or prisoner), now and then something happens near you that nobody
 called in, made from the people and cars already around: a **speeder**, a **drunk driver** running a light, a

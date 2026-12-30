@@ -1,7 +1,8 @@
 # Voice commands
 
 Hold **K** (controller: click and hold the right stick, **R3**) and speak. Let go when you're done. VCPDFR
-uses Windows' own speech recognition, offline, and only listens while you hold the button.
+uses Windows' own speech recognition, offline, and only listens while you hold the button. (Only if you add a Gemini key does
+what you say leave your PC: see [Say anything](#say-anything-gemini-optional).)
 
 ## Talking to dispatch
 "I need backup" (Code 3), "send a unit code two", "get me SWAT", "get a bird up", "roll an ambulance",
@@ -38,6 +39,21 @@ own wording works too. Anything that isn't a command counts as **roleplay**:
 - with nobody in front of you, dispatch acknowledges on the radio.
 
 "Didn't catch that" shows when it couldn't make out what you said.
+
+## Say anything (Gemini, optional)
+With a key for Google's **Gemini**, you can talk to people and to dispatch in your own words. They know who they are, what they're
+hiding, what happened at the call and what you both said before. Tell them to do something, however you word it, and they do it.
+
+1. Go to [aistudio.google.com](https://aistudio.google.com/apikey), sign in and make a key. You don't need a payment method.
+2. Copy it.
+3. In the game: **Settings → Talk in your own words (Gemini) → Use the key I copied**.
+
+- **Your voice goes to Google.** What you say while you hold the button is sent as sound, with a description of the person in
+  the game. On the free plan, Google may use it to improve its products. Don't say anything private while you hold the button.
+- **It's free up to a limit per day**, which Google sets and changes. When it's used up, or there's no connection, voice commands
+  work as they do without a key. If you've turned on billing for that key's project at Google, Google can charge you.
+- Plain commands Windows is sure of are done at once and aren't sent.
+- The key is stored in `vcpdfr.ini` on your PC, as readable text. Don't share that file.
 
 ## Settings
 - **Settings → Voice commands → Microphone:** any Windows recording device. It switches at once.

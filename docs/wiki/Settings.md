@@ -171,6 +171,10 @@ Edit the file while the game is closed (or use `vcpdfr reload`). `1` is on, `0` 
 | `voice_min_confidence` | `0.3` | How sure the recognizer must be (0 to 1). |
 | `investigations` | `1` | Every call has a story to work out: witnesses, evidence, people who lie, and what really happened at the end. `0`: calls without it. |
 | `voice_log_speech` | `0` | `1` writes what free speech heard in `vcpdfr.log`. It is whatever was said in the room: leave it off if you share logs. |
+| `gemini_key` | | Your own Google Gemini key, for talking in your own words ([how](Voice-Commands.md#say-anything-gemini-optional)). Empty: off. |
+| `gemini` | `1` | `0` switches it off and keeps the key. |
+| `gemini_model` | | Another Gemini model to try first. |
+| `evidence` | `1` | Evidence markers at scenes. `0`: none. |
 | `voice_cache_mb` | `300` | Disk space for saved ElevenLabs lines, in MB. Past it, those not heard for longest are deleted at start. `0`: no limit. |
 | `voice_takes` | `3` | How many recordings ElevenLabs makes of a line you hear often, so it isn't the same every time (1 to 5). `1` costs the fewest credits. |
 

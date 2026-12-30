@@ -39,7 +39,7 @@ plate, order them out, cuff them, search the car.
 No menu to dig through and no list of keys to learn. You don't have to use it, because everything is in the police menu
 too, but we highly recommend it.
 
-<p align="center"><img src="docs/shots/third-eye.svg" alt="Screenshot coming: the third eye pointing at a driver" width="90%"></p>
+<p align="center"><img src="docs/shots/third-eye.webp" alt="Holding Alt at a bus stop: the eye points at a man, a short list opens, Ask for ID is picked and his Leonida licence slides in" width="90%"></p>
 
 ## What you can do
 
@@ -47,7 +47,7 @@ too, but we highly recommend it.
 Work for any of Leonida's **16 agencies**, from the Vice City police to the Highway Patrol, in their uniform and their cars.
 Pick your officer, your car and the parts on it, then start at the station or right where you are.
 
-<p align="center"><img src="docs/shots/duty.svg" alt="Screenshot coming: going on duty" width="90%"></p>
+<p align="center"><img src="docs/shots/duty.webp" alt="A Vice-Dale patrol car and a Vice City one parked by a painted wall" width="90%"></p>
 
 ### Pull people over
 Get behind a car, signal it, and the driver finds a safe place to stop. Ask questions out loud or from a list, run them
@@ -55,6 +55,8 @@ through the sobriety tests, search the car, then write a ticket, give a warning 
 
 When you ask for ID, they hand you a **Leonida driver licence** with their own details on it. Run the plate and you see the
 **plate that's on the car**: there are about 100 designs, from oranges and flamingos to out-of-state ones.
+
+<p align="center"><img src="docs/shots/traffic-stop.webp" alt="A traffic stop in the rain: the pickup's flamingo plate on a card, the radio call and the siren box" width="90%"></p>
 
 <p align="center">
   <img src="docs/shots/license.webp" alt="The mod's blank Leonida driver licence" width="44%">
@@ -66,17 +68,25 @@ When you ask for ID, they hand you a **Leonida driver licence** with their own d
 Hold **N** to speak to the person in front of you, and **K** to speak on the radio. Two keys, so a question to a driver never
 goes out to dispatch. No microphone? Every line is in the menus too.
 
+Want real conversations? Add your own free **Google Gemini** key and say anything you like: people answer in their own words,
+remember what was said, lie when they have something to hide, and do what you tell them. It's off until you add a key.
+
+### Evidence and prints
+After a shooting or a fight, **numbered markers** show what was left behind: casings, a dropped gun, blood. Bag it, take it to
+your laptop and run the analysis. Scan a stranger's **fingerprint** when they won't say who they are, test hands for gunshot
+residue, dust a car's door, and have the car impounded.
+
 ### Lights and sirens: VCLS
 **Vice City Lights & Sirens** is built in: a WAILEN control box on your screen, with lights in stages, siren tones you step
 through, a manual siren and an air horn. It's also made to work without VCPDFR.
 
-<p align="center"><img src="docs/shots/vcls.svg" alt="Screenshot coming: the VCLS control box" width="90%"></p>
+<p align="center"><img src="docs/shots/vcls.webp" alt="The WAILEN box on the screen: buttons along the top, a lights slider on Code 2 and a siren knob on standby" width="55%"></p>
 
 ### Patrol CAD
 A new computer for your patrol car, dark and made for the mouse. Set your status with one press, run names and plates, take
 calls and send for units.
 
-<p align="center"><img src="docs/shots/mdt.svg" alt="Screenshot coming: Patrol CAD" width="90%"></p>
+<p align="center"><img src="docs/shots/mdt.webp" alt="Patrol CAD on the laptop in the car: five status buttons, nine tabs and the Dispatch page" width="90%"></p>
 
 ### Take calls
 **59 kinds of call**, and each one can go differently. The people there may lie, confess, run or fight. Question the

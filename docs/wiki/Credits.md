@@ -65,6 +65,11 @@ Their work is in VCPDFR too. This is LPDFR's own list, so "LPDFR" here means LPD
   GPL-3.0): the police modules every patrol car carries (siren speaker, scanner, radio, light set), as found in
   game, used with the roof light bar to build a police car of a model the game has no police build for (Watson
   Bay's Bison 900).
+- **evidences** by noobsystems ([noobsystems/evidences](https://github.com/noobsystems/evidences), GPL-3.0-or-later), a
+  FiveM resource: how evidence works in VCPDFR. What a scene leaves behind, collecting it, the fingerprint scanner you hold and
+  the analysis on the laptop follow it (`src/evidence.cpp`). The code and the pictures are VCPDFR's own.
+- **Material Symbols** by Google ([google/material-design-icons](https://github.com/google/material-design-icons), Apache-2.0,
+  `licenses/MaterialSymbols-LICENSE.txt`): the fingerprint on the scanner's screen.
 - **Wraith ARS 2X** by WolfKnight ([WolfKnight98/wk_wars2x](https://github.com/WolfKnight98/wk_wars2x), MIT,
   `licenses/WraithARS2X-LICENSE.txt`): the second look of the radar and the plate reader. Its layout, colours, panel
   pictures and sounds are the original's, drawn by LPDFR's own code (`src/wraithart.h`). The letters come from **Heebo**,
