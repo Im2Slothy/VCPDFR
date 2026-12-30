@@ -1,8 +1,9 @@
 # Credits and licences
 
-VCPDFR is licensed under **GPL-3.0-or-later** (see `LICENSE`). It is a separate project, built on:
+VCPDFR is licensed under **GPL-3.0-or-later** (see `LICENSE`). It is a fork of LPDFR, and
+builds on:
 
-- **[LPDFR](https://github.com/LPDFRMOD/LPDFR)** (GPL-3.0): VCPDFR started from its version 0.9.11.
+- **[LPDFR](https://github.com/LPDFRMOD/LPDFR)** (GPL-3.0): by LPDFRMOD. VCPDFR is forked from its version 0.9.11.
 - **[The earlier VCPDFR](https://github.com/TheLinuxChoiceee/VCPDFR)** (GPL-3.0): the mod LPDFR itself grew out of. It has
   the same name as ours, but it's another project.
 - **[6LS](https://github.com/LPDFRMOD/6LS)** (GPL-3.0): what VCLS, our Vice City Lights & Sirens, is based on.

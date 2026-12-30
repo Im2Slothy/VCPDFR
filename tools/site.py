@@ -27,7 +27,7 @@ PAGES = [  # file, name in the menu
 ]
 NAMES = dict(PAGES)
 FOOTER = """<footer><div class="wrap">
-<p>VCPDFR is a separate project built on <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> and on the
+<p>VCPDFR is a fork of <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> by LPDFRMOD, and carries on from the
 <a href="https://github.com/TheLinuxChoiceee/VCPDFR">earlier VCPDFR</a> that LPDFR grew out of. VCLS is based on
 <a href="https://github.com/LPDFRMOD/6LS">6LS</a>. All are GPL-3.0, and so is this. <a href="%sCredits.html">Everyone we thank</a>.</p>
 <p>Not made, endorsed or supported by Rockstar Games or Take-Two Interactive.</p>
