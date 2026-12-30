@@ -26,7 +26,8 @@
 <li>A suspect who <strong>gets away</strong> (lost, or you call the pursuit off) is <strong>wanted</strong>, and stays wanted until
 someone brings them in (the BOLO lapses after 14 days).</li>
 <li>An <strong>arrested</strong> suspect is locked up for a real-time sentence, from about 20 minutes to many hours,
-depending on the charges.</li>
+depending on the charges. If the court drops the case, or it ends in a fine or probation, they're out. The verdict is on
+their file.</li>
 <li>Once out, or while still wanted, they can <strong>turn up again</strong> on foot near you, looking the same. Wanted
 ones are called in as a possible sighting. Get close and you recognise each other; a wanted one may run.</li>
 <li><strong>Looking for someone.</strong> BOLOs on suspects who got away, and calls about a wanted person or a stolen car, come with a
@@ -52,6 +53,64 @@ shown in the station locker room; your last choice is remembered). With it off t
 perks, hearings, suspensions or transfers, all equipment and units are open, and nothing you do that shift counts toward
 your career. Criminals, BOLOs and other units work either way.</p>
 <ul>
+<li>
+<p><strong>What counts.</strong> A <strong>shift</strong> counts after ten minutes on duty. A <strong>pursuit</strong> counts when somebody was caught, not when you
+lost them or called it off. An <strong>arrest</strong> counts when there's something behind at least one charge.</p>
+</li>
+<li>
+<p><strong>What earns points:</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>An arrest</td>
+<td>10. With only your word behind it: 4 now, 6 more if they're convicted.</td>
+</tr>
+<tr>
+<td>Someone who was wanted</td>
+<td>25 more. Not in the first half hour after you called off their chase yourself.</td>
+</tr>
+<tr>
+<td>Helping another unit</td>
+<td>20</td>
+</tr>
+<tr>
+<td>A stolen car found</td>
+<td>10</td>
+</tr>
+<tr>
+<td>A call handled</td>
+<td>8</td>
+</tr>
+<tr>
+<td>A pursuit</td>
+<td>6</td>
+</tr>
+<tr>
+<td>A ticket</td>
+<td>3</td>
+</tr>
+<tr>
+<td>A warning</td>
+<td>2</td>
+</tr>
+<tr>
+<td>A stop</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ten stops, and eight tickets and warnings together, earn points in any 45 minutes. More than that still go on your record.</p>
+</li>
+<li>
+<p><strong>It's all kept when you quit,</strong> in <code>mods\vcpdfr</code>: your record in <code>career.ini</code>, court cases in <code>court.txt</code>, your evidence bags in
+<code>evidence.txt</code>. Your settings are another file, <code>vcpdfr.ini</code>: you can delete that and keep your career.</p>
+</li>
 <li>
 <p><strong>Equipment and units you unlock.</strong> They open with your record and stay yours. A hearing can
 withhold some of them for a few shifts:</p>
@@ -327,7 +386,7 @@ shift. Don't turn up, or leave before it's over, and they decide without you, ha
 </tr>
 <tr>
 <td>Demotion</td>
-<td>You lose a rank, every special unit and the undercover cars for 5 shifts, and you're on a final warning.</td>
+<td>200 points. You lose a rank, every special unit and the undercover cars for 5 shifts, and you're on a final warning.</td>
 </tr>
 <tr>
 <td>Dismissal</td>
@@ -337,7 +396,8 @@ shift. Don't turn up, or leave before it's over, and they decide without you, ha
 </table></div>
 <p>On <strong>probation</strong> there's no promotion and no transfer, any complaint goes straight to the board, and what the misconduct was
 about is withheld: SWAT, the K9 and your K9 partner for force; PIT, spikes and the undercover cars for driving; the plate
-reader for paperwork; and the certificates that go with them. A shift counts after ten minutes on duty.</p>
+reader for paperwork; and the certificates that go with them. A shift counts after ten minutes on duty; the one
+you were sentenced in doesn't.</p>
 <p>With career mode off none of this happens. While you're suspended you can still play: turn the <em>Career mode</em> row off, on the
 <em>Start of shift</em> screen or at the top of the <strong>Career</strong> page, and go on duty.</p>
 <p>Settings for all of this are in <a href="Settings.html">Settings</a>.</p>
