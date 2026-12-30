@@ -19,7 +19,7 @@
 #include "main.h"
 
 #define MOD_NAME "VCPDFR"
-#define MOD_VERSION "0.1.0"
+#define MOD_VERSION "0.1.0-rc1"
 #define MOD_DIR L"vcpdfr"
 
 extern HMODULE g_module;

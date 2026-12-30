@@ -9,10 +9,17 @@ $from = Join-Path $here 'mods'
 if (-not (Test-Path (Join-Path $from 'VCPDFR.asi'))) { Write-Host 'Unpack the whole zip first, then run install.bat from the unpacked folder.'; exit 1 }
 
 function Find-ModsDir {
-    # The usual place, the folder this was unpacked in, else one the player picks.
-    foreach ($d in @((Join-Path $env:LOCALAPPDATA 'tequila-n\mods'), (Split-Path $here -Parent))) {
-        if ($d -and (Test-Path (Join-Path $d 'ViceHook.dll'))) { return $d }
+    # The launchers' own places (with several, the one played last), the folder this was unpacked in, else one the player picks.
+    $known = foreach ($n in 'vodka-continued', 'tequila-n') {
+        $d = Join-Path $env:LOCALAPPDATA "$n\mods"
+        if (Test-Path (Join-Path $d 'ViceHook.dll')) {
+            $log = Get-Item (Join-Path $d 'ViceHook.log') -ErrorAction SilentlyContinue
+            [pscustomobject]@{ Dir = $d; Played = $(if ($log) { $log.LastWriteTime } else { [datetime]::MinValue }) }
+        }
     }
+    if ($known) { return ($known | Sort-Object Played -Descending | Select-Object -First 1).Dir }
+    $d = Split-Path $here -Parent
+    if ($d -and (Test-Path (Join-Path $d 'ViceHook.dll'))) { return $d }
     Add-Type -AssemblyName System.Windows.Forms
     $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
     $dlg.Description = 'Pick the game''s mods folder (where ViceHook.dll and .asi mods go)'
