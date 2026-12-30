@@ -1,5 +1,6 @@
-// Voice: hold the push-to-talk button (K on the keyboard, the right stick click R3 on a pad; lpdfr.ini voice_key / voice_pad) and
-// speak. Radio commands go to dispatch ("requesting backup", "show me ten six", "shots fired"...), and while
+// Voice: hold a key and speak. K (lpdfr.ini voice_key) is your radio, to dispatch and nobody else; N (talk_key) is your own
+// voice, to the person near you, and never goes out on the radio. The pad has one button for both (the right stick click R3,
+// voice_pad): there it goes by what you say. Radio commands go to dispatch ("requesting backup", "show me ten six", "shots fired"...), and while
 // someone is in front of you (or the driver you stopped) you talk to them: "license and registration", "step
 // out of the vehicle", "hands up", "you're under arrest", and any question on their questions page, said as
 // written ("How much have you had to drink tonight?").
@@ -920,7 +921,14 @@ void recogniser()
 
 // ---- Script thread ----
 bool g_loaded = false, g_enabled = true;
-int g_key = 'K';
+int g_key = 'K', g_talkKey = 'N';
+enum class Way
+{
+  Either, // the pad's one button: by what you say
+  Radio,
+  Person
+};
+Way g_way = Way::Either; // how you spoke last
 WORD g_padButton = 0x0080; // right stick click (R3)
 float g_minConfidence = 0.3f;
 bool g_held = false;
@@ -983,6 +991,10 @@ void loadSettings()
   g_enabled = ini.geti("voice", 1) != 0;
   const std::string key = ini.get("voice_key", "K");
   g_key = key.size() == 1 ? std::toupper(static_cast<unsigned char>(key[0])) : 'K';
+  const std::string talk = ini.get("talk_key", "N");
+  g_talkKey = talk.size() == 1 ? std::toupper(static_cast<unsigned char>(talk[0])) : 0;
+  if (g_talkKey == g_key)
+    g_talkKey = 0; // one key for both, as it was
   g_padButton = padBit(ini.get("voice_pad", "RS"));
   g_minConfidence = float(std::atof(ini.get("voice_min_confidence", "0.3").c_str()));
   g_freeSpeech = ini.geti("voice_free_speech", 1) != 0;
@@ -996,26 +1008,39 @@ void loadSettings()
 
 // ViceHook passes no keys on while its console is open: a K typed there isn't push to talk. So the press itself has to
 // have come through ViceHook, not only the key be down.
-std::atomic<bool> g_keyCame{false};
+std::atomic<bool> g_keyCame{false}, g_talkCame{false};
 bool g_keysAsked = false;
 
 void onKey(DWORD key, WORD, BYTE, BOOL, BOOL, BOOL, BOOL isUp)
 {
   if (int(key) == g_key)
     g_keyCame = !isUp;
+  if (g_talkKey && int(key) == g_talkKey)
+    g_talkCame = !isUp;
 }
 
-bool pttHeld()
+// WAY: which of them it is.
+bool pttHeld(Way* way)
 {
   if (!g_keysAsked)
   {
     g_keysAsked = true;
     keyboardHandlerRegister(onKey);
   }
-  bool held = g_key && game::gameFocused() && game::keyDown(g_key);
+  bool held = g_key && input::keyHeld(g_key);
   if (!held)
     g_keyCame = false; // its release may have gone to the console
   held = held && g_keyCame && !input::typing();
+  *way = held && g_talkKey ? Way::Radio : Way::Either;
+  if (!held && g_talkKey)
+  {
+    held = input::keyHeld(g_talkKey);
+    if (!held)
+      g_talkCame = false;
+    held = held && g_talkCame && !input::typing();
+    if (held)
+      *way = Way::Person;
+  }
   // The pad button, unless it's VODKA turning a key you hold into pad buttons (that kept push to talk on while you
   // ran or crouched on the keyboard).
   if (!held && g_padButton && game::gameFocused() && padFn() && !input::keyboardEcho())
@@ -1116,18 +1141,26 @@ bool radioIntent(const std::string& said)
   return false;
 }
 
+bool toDog(int id);
+
+// Can this command be given the way you're speaking? (Your dog hears you either way.)
+bool fits(int id)
+{
+  return g_way == Way::Either || toDog(id) || (id >= kRadioCount) == (g_way == Way::Person);
+}
+
 int nearest(const std::string& said, std::string* phrase, float* score)
 {
   const std::vector<std::string> a = keyWords(said);
   if (a.empty())
     return -1;
-  const bool radioOnly = radioIntent(said);
+  const bool radioOnly = g_way == Way::Either && radioIntent(said);
   const std::string whole = " " + spoken(said) + " ";
   int best = -1;
   float bestScore = 0.f;
   for (const Known& k : g_known)
   {
-    if (k.words.empty() || (radioOnly && k.id >= kRadioCount))
+    if (k.words.empty() || (radioOnly && k.id >= kRadioCount) || !fits(k.id))
       continue;
     // One telling word isn't enough ("in" isn't "in you go", "down" isn't "get down"): the whole phrase was said.
     if (k.words.size() == 1 && whole.find(" " + k.text + " ") == std::string::npos)
@@ -1150,11 +1183,13 @@ void buildGrammar(bool log = true)
   std::vector<Known> known;
   auto add = [&](const std::string& text, int id, int group) {
     const std::string k = spoken(text);
-    if (k.empty() || std::find(seen.begin(), seen.end(), k) != seen.end())
+    if (k.empty())
+      return;
+    known.push_back({keyWords(k), id, k}); // (all of them: the key you hold says which one is meant)
+    if (std::find(seen.begin(), seen.end(), k) != seen.end())
       return;
     seen.push_back(k);
     list.push_back({widen(k), id, group});
-    known.push_back({keyWords(k), id, k});
   };
   g_talkingTo = contacts::voiceTarget();
   g_loudTo = contacts::loudspeakerTarget(&g_loudMoving);
@@ -1361,7 +1396,9 @@ void handToRadio()
 bool rpReply(const std::string& said)
 {
   const std::string t = " " + spoken(said) + " ";
-  const bool toRadio = radioIntent(said);
+  const bool toRadio = g_way == Way::Radio || (g_way == Way::Either && radioIntent(said));
+  if (g_way == Way::Person && !facingSomeone())
+    return false; // nobody near enough to hear it, and it's not for the radio
   int words = 0;
   for (size_t i = 1; i < t.size(); ++i)
     words += t[i] == ' ' && t[i - 1] != ' ' ? 1 : 0;
@@ -1474,8 +1511,23 @@ void carryOut(Heard h)
     h.level = 0;
   }
   else
+  {
     core::log("voice: heard \"%s\" (command %d, confidence %.2f, level %d)", h.text.c_str(), h.id, h.confidence,
               h.level);
+    // The same words can be an order to someone and a radio call: the key you hold decides.
+    if (h.id >= 0 && !fits(h.id))
+    {
+      std::string phrase;
+      float score = 0.f;
+      h.id = nearest(h.text, &phrase, &score);
+      if (h.id < 0)
+      {
+        if ((h.level < 0 && h.confidence < g_minConfidence) || !rpReply(h.text))
+          hud::heard("", false);
+        return;
+      }
+    }
+  }
   if (h.id < 0 || (h.level < 0 && h.confidence < g_minConfidence))
   {
     hud::heard("", false);
@@ -1525,6 +1577,13 @@ void tick(double now)
     g_held = g_listen = false; // or the radio would wait for you to finish for good
   if (!g_enabled)
     return;
+  // On duty the key is push to talk only: some launchers have the camera on it too (Tequila: K looks down).
+  if (g_key && g_state == 1 && duty::on() && input::canKeepKeys() && !ui::menuUp() && !input::typing())
+  {
+    blockGameKey(g_key);
+    if (g_talkKey)
+      blockGameKey(g_talkKey); // (Tequila has the car's horn on N)
+  }
   if (wasStalled)
   {
     if (g_held)
@@ -1582,8 +1641,8 @@ void tick(double now)
       g_toldOff = false;
       std::lock_guard<std::mutex> lock(g_mx);
       g_loggedFailure.clear();
-      core::log("voice: ready, microphone: %s, free speech %s (hold %c or the pad's push-to-talk button and speak)",
-                g_micName.c_str(), g_freeSpeech ? "on" : "off", g_key);
+      core::log("voice: ready, microphone: %s, free speech %s (hold %c for the radio, %c to talk to someone)",
+                g_micName.c_str(), g_freeSpeech ? "on" : "off", g_key, g_talkKey ? g_talkKey : g_key);
     }
     else
     {
@@ -1598,7 +1657,8 @@ void tick(double now)
   if (g_state != 1)
   {
     // Said once: the button does nothing, and why.
-    if (g_state == -1 && !g_toldOff && duty::on() && pttHeld())
+    Way way;
+    if (g_state == -1 && !g_toldOff && duty::on() && pttHeld(&way))
     {
       g_toldOff = true;
       core::notify(g_retry ? "Voice commands: no microphone found. Plug one in, or pick another in Settings."
@@ -1607,7 +1667,10 @@ void tick(double now)
     return;
   }
 
-  const bool held = duty::on() && pttHeld();
+  Way way = Way::Either;
+  bool held = duty::on() && pttHeld(&way);
+  if (held && g_held && way != g_way)
+    held = false; // the other key without letting go of the first: that ends this one
   // The phrase list is kept ready while you're on duty (rebuilt when the person in front of you changes), so
   // listening starts the moment you press: building it on the press lost your first words.
   // (Not while the last words are still being heard after you let go: swapping the list then lost the end of the
@@ -1620,7 +1683,8 @@ void tick(double now)
   }
   if (held && !g_held)
   {
-    g_toRadio = false;
+    g_way = way;
+    g_toRadio = way == Way::Radio;
     {
       std::lock_guard<std::mutex> lock(g_mx);
       g_guess.clear();
@@ -1628,12 +1692,13 @@ void tick(double now)
     if (listStale(contacts::voiceTarget()))
       buildGrammar(true);
     g_listen = true;
-    radio::chirp();
+    if (way == Way::Radio || (way == Way::Either && !facingSomeone()))
+      radio::chirp();
   }
   if (!held && g_held)
     g_stopAt = now + 0.8; // the end of what you said
   g_held = held;
-  if (held && !g_toRadio && facingSomeone())
+  if (held && g_way == Way::Either && !g_toRadio && facingSomeone())
   {
     std::string guess;
     {
@@ -1643,7 +1708,11 @@ void tick(double now)
     g_toRadio = !guess.empty() && soundsLikeRadio(guess);
   }
   if (held)
-    hud::listening(game::exists(g_talkingTo) && !g_toRadio ? persona::name(g_talkingTo) : std::string(), g_level.load());
+  {
+    const Ped to = game::exists(g_talkingTo) ? g_talkingTo : g_way == Way::Person ? g_loudTo : Ped{};
+    const bool out = onRadio();
+    hud::listening(!out && game::exists(to) ? persona::name(to) : std::string(), g_level.load(), out);
+  }
   else
     g_level = 0;
   // Let go: the last words are still heard. Not when the menu opened or you left the game's window.
@@ -1744,7 +1813,7 @@ bool transmitting()
 
 bool onRadio()
 {
-  return g_held && (g_toRadio || !facingSomeone());
+  return g_held && g_way != Way::Person && (g_toRadio || !facingSomeone());
 }
 
 void setFreeSpeech(bool on)

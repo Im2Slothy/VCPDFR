@@ -13,7 +13,8 @@ menu's own button is.
 | Pull over the car in front of you, or open the traffic stop (from your car: the loudspeaker) | **B** | **LT + D-pad ←** |
 | Radio: answer a call, backup, pursuit units, transport | **T** | **LT + D-pad ↓** |
 | Prompts in the world (locker room, motor pool) | **E** | **LT + A** |
-| Push to talk: speak to dispatch or the person in front of you | hold **K** | hold **R3** |
+| Radio: speak to dispatch | hold **K** | hold **R3** |
+| Talk to the person near you | hold **N** | hold **R3** |
 | Lights and siren off at once (in an emergency vehicle) | **O** | |
 | [MDT](On-Screen-UI.md#the-mdt), the laptop in your patrol car (parked, on duty) | **I** | **LT + B** |
 | Traffic radar and plate reader on / off (driving, on duty) | **J** | radio page, or say "radar on" |

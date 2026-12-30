@@ -2,3 +2,6 @@ build/
 .idea/
 .claude/
 sdk/lpdfr/examples/*/build/
+affairs.exp
+affairs.lib
+__pycache__/

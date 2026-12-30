@@ -10,6 +10,7 @@
 //  - Traffic control: from the radio page, stop all traffic within a radius of where you stand (shown on the
 //    map); drivers wait until you open the road again or walk well away.
 #include "api.h"
+#include "calmrules.h"
 #include "outofit.h"
 #include "police.h"
 #include "radio.h"
@@ -57,6 +58,15 @@ std::vector<Attacker> g_brawlers, g_grabbed; // grabbed: just grabbed (seen: whe
 double g_nextBrawl = 0, g_fistsUntil = 0, g_nextFistNote = 0;
 int g_brawlHealth = -1, g_fistNotes = 0;
 
+// Strangers who go for you for nothing: talked down
+struct Stranger
+{
+  Ped ped;
+  calmrules::Stranger rule;
+  double calmUntil = 0; // they take no notice of the world until then (0: given back)
+};
+std::vector<Stranger> g_strangers;
+
 // Traffic control
 bool g_trafficStopped = false;
 Vector3 g_trafficAt{};
@@ -101,11 +111,7 @@ void offerShots(double now)
   if (g_shotsBackup == 2)
     return scene::shotsFired();
   if (now >= g_offerUntil)
-  {
-    core::log("shots fired: asking about a 10-99");
-    ui::toast("10-99?", {input::prompt(input::Action::Context) + ": officer needs assistance",
-                         "Ignore it to handle this yourself"}, kOfferFor);
-  }
+    core::log("shots fired: asking about a 10-99"); // (offerTick shows it: one line at the bottom, not a card as well)
   g_offerUntil = now + kOfferFor;
 }
 
@@ -295,11 +301,57 @@ void noteFists(const Ped& me, double now)
             game::has(0xE152AEA6B1DF64D3ull) && PED::IS_PED_IN_MELEE_COMBAT(me) != FALSE ? 1 : 0, on.c_str(), game::health(me));
 }
 
+// They take notice of the world again (all of them: LPDFR stops).
+void strangersTick(double now, bool all)
+{
+  for (Stranger& s : g_strangers)
+    if (s.calmUntil != 0 && (all || now > s.calmUntil))
+    {
+      s.calmUntil = 0;
+      // (Someone you've stopped meanwhile, or one of LPDFR's own now, is looked after there.)
+      if (game::exists(s.ped) && !game::dead(s.ped) && !contacts::known(s.ped) && !game::claimed(s.ped))
+        game::ignoreWorld(s.ped, false);
+    }
+  g_strangers.erase(std::remove_if(g_strangers.begin(), g_strangers.end(),
+                                   [&](const Stranger& s) {
+                                     return all || !game::exists(s.ped) || (s.calmUntil == 0 && now - s.rule.last > calmrules::kForget);
+                                   }),
+                    g_strangers.end());
+}
+
+// P goes for you and you have nothing to do with them. TRUE: it's being seen to, no fight.
+bool talkDown(const Ped& p, bool struck, double now)
+{
+  if (!g_calm || contacts::known(p) || pursuit::involves(p))
+    return false;
+  auto it = std::find_if(g_strangers.begin(), g_strangers.end(), [&](const Stranger& s) { return s.ped == p; });
+  if (it == g_strangers.end())
+    it = g_strangers.insert(g_strangers.end(), Stranger{p});
+  const calmrules::Do what = calmrules::step(it->rule, game::has(kDamagedBy) && game::damagedBy(p, game::me()), now);
+  if (what == calmrules::Do::Fight)
+  {
+    if (it->calmUntil != 0)
+      game::ignoreWorld(p, false), it->calmUntil = 0;
+    return false;
+  }
+  if (what == calmrules::Do::Calm)
+  {
+    game::clearTasks(p, false);
+    game::ignoreWorld(p, true);
+    game::wander(p);
+    it->calmUntil = now + calmrules::kKeepCalm;
+    core::log("calm: %s went for you for nothing%s, %.0f m off: sent on their way (try %d)", game::ref(p).c_str(),
+              struck ? " and hit you" : "", game::distTo(p), it->rule.tries);
+  }
+  return true;
+}
+
 void brawlTick(double now)
 {
   if (now < g_nextBrawl || !game::has(kInCombatWith))
     return;
   g_nextBrawl = now + 0.25;
+  strangersTick(now, false);
   g_brawlers.erase(std::remove_if(g_brawlers.begin(), g_brawlers.end(),
                                   [now](const Attacker& a) {
                                     return !game::exists(a.ped) || game::dead(a.ped) || contacts::inCustody(a.ped) ||
@@ -337,6 +389,8 @@ void brawlTick(double now)
       continue;
     if (struck && game::has(0xB23102F044E65382ull))
       ENTITY::CLEAR_ENTITY_LAST_DAMAGE_ENTITY(me); // seen to: the next scrape isn't put on them again
+    if (you && talkDown(p, struck, now))
+      continue;
     atYou = atYou || (you && d < 8.f);
     auto it = std::find_if(g_brawlers.begin(), g_brawlers.end(), [&](const Attacker& a) { return a.ped == p; });
     if (it != g_brawlers.end())
@@ -583,6 +637,7 @@ void clear()
   stopTraffic(false);
   g_attackers.clear();
   g_brawlers.clear();
+  strangersTick(0, true);
   g_watch.clear();
   g_offerUntil = g_lastAttackerShot = -1e9;
   g_lastHealth = g_brawlHealth = -1;

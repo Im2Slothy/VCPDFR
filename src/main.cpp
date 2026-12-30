@@ -15,6 +15,9 @@
 #include "repair.h"
 #include "shiftscreen.h"
 #include "sobriety.h"
+#include "pointer.h"
+#include "rawmouse.h"
+#include "thirdeye.h"
 #include "booking.h"
 #include "fleet.h"
 #include "clearway.h"
@@ -61,6 +64,7 @@ bool owner()
 void shutdownWorld()
 {
   shiftscreen::clear(); // first: you're yourself again, where you stood
+  thirdeye::clear();
   repair::clear();
   mdt::clear();
   ambient::clear();
@@ -1115,6 +1119,43 @@ Ped officerTarget()
   return best;
 }
 
+// What you can do with someone now: the command panel's rows, and the third eye's.
+std::vector<contacts::ContextAction> actionsFor(const Ped& p)
+{
+  std::vector<contacts::ContextAction> out;
+  if (backup::canDismiss(p))
+  {
+    out.push_back({"Dismiss this unit", [p] { backup::dismissUnit(p); }});
+    out.push_back({"Dismiss all backup", [] { backup::dismiss(true); }});
+  }
+  else if (game::dead(p))
+    out.push_back({backup::pronounced(p) ? "Call the coroner" : "Call medic", [p] { backup::medic(p); }});
+  else
+    out = contacts::contextActions(p);
+  return out;
+}
+
+// What you're being asked right now ("Close the road"), kept for the third eye: it's the first row there too.
+std::vector<contacts::ContextAction> g_offered;
+
+void startThirdEye()
+{
+  thirdeye::Source s;
+  s.actions = [](const Ped& p) {
+    std::vector<contacts::ContextAction> out = g_offered;
+    for (contacts::ContextAction& a : actionsFor(p))
+      out.push_back(std::move(a));
+    return out;
+  };
+  s.hasMore = [](const Ped& p) { return !backup::canDismiss(p) && !game::dead(p); }; // as the command panel
+  s.more = [](const Ped& p) {
+    radio::sfx(radio::Sfx::Open);
+    openInteraction(p);
+  };
+  s.name = [](const Ped& p) { return backup::canDismiss(p) ? std::string("Backup officer") : persona::name(p); };
+  thirdeye::setSource(s);
+}
+
 // Hold LT (or the right mouse button) on someone close: LPDFR's command list for them on the right of the
 // screen. D-pad up / down (arrows) picks a command, A (Enter or 3) does it, d-pad right opens the full menu.
 void handleContext()
@@ -1125,6 +1166,14 @@ void handleContext()
   static panelrules::Guard s_guard;
   const Ped self = game::me();
   const double now = core::now();
+  if (thirdeye::up()) // one list at a time
+  {
+    g_offered = prompt::take();
+    input::setContextMode(false);
+    s_for = Ped{};
+    return;
+  }
+  g_offered.clear();
 
   Ped facing;
   if (duty::on() && !ui::isOpen() && !game::inVehicle(self) && input::contextHeld() && !scene::fistfight())
@@ -1172,16 +1221,8 @@ void handleContext()
     return;
 
   const bool officer = backup::canDismiss(facing);
-  if (officer)
-  {
-    acts.push_back({"Dismiss this unit", [p = facing] { backup::dismissUnit(p); }});
-    acts.push_back({"Dismiss all backup", [] { backup::dismiss(true); }});
-  }
-  else if (game::dead(facing))
-    acts.push_back({backup::pronounced(facing) ? "Call the coroner" : "Call medic", [p = facing] { backup::medic(p); }});
-  else
-    for (contacts::ContextAction& a : contacts::contextActions(facing))
-      acts.push_back(std::move(a));
+  for (contacts::ContextAction& a : actionsFor(facing))
+    acts.push_back(std::move(a));
   const bool body = officer || game::dead(facing); // a body or your own officer has no full menu
   const int n = int(acts.size()) + (body ? 0 : 1); // the commands, then "More..."
   auto labelOf = [&](int i) { return i < int(acts.size()) ? acts[size_t(i)].label : std::string("More..."); };
@@ -1315,6 +1356,9 @@ void drawPlates()
   for (Tagged& tag : g_plates)
   {
     if (!game::exists(tag.ped))
+      continue;
+    // (The third eye names who you look at; the plate of someone on your call stays.)
+    if (!tag.onCall && thirdeye::up())
       continue;
     const float d = game::distTo(tag.ped);
     ui::Plate& pl = tag.plate;
@@ -1799,6 +1843,7 @@ void bindingNotices()
 void scriptMain()
 {
   api::bindScript();
+  startThirdEye();
   game::setFrameHook(drawWaiting);
   if (!g_shared && !attach())
   {
@@ -1971,10 +2016,12 @@ void scriptMain()
                                          callouts::active() || pursuit::active() || callouts::pending() ||
                                              contacts::stoppedCount() > 0 || contacts::custodyCount() > 0 ||
                                              voice::transmitting()));
+      PERF("thirdeye", thirdeye::tick(now));
       PERF("context", handleContext());
       if (!repair::up()) // (the window is dark)
         PERF("keys", handleKeys());
-      PERF("hints", addHints(now));
+      if (!thirdeye::up())
+        PERF("hints", addHints(now));
       PERF("keeplights", keepLightBar(now));
     }
     PERF("radio", radio::tick(now));
@@ -1995,6 +2042,7 @@ void scriptMain()
     PERF("hudDraw", hud::draw(now));
     if (!repair::up())
       PERF("hintsDraw", ui::drawHints());
+    thirdeye::draw(now);
     g_drawn = true;
     Perf::frameEnd(now);
     WAIT(0);
@@ -2080,6 +2128,8 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID reserved)
         discord::shutdown(false);
         update::shutdown(false);
         playing::shutdown();
+        pointer::shutdown();
+        rawmouse::shutdown();
         beforeReload(); // after the radio is stopped: signing off starts no sound or download
       });
     keyboardHandlerRegister(input::onKeyboard);

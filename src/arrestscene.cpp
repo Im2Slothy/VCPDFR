@@ -16,8 +16,10 @@
 #include <vector>
 
 #include "anim.h"
+#include "cliprules.h"
 #include "cuffing.h"
 #include "fleet.h"
+#include "input.h"
 #include "police.h"
 #include "sobriety.h"
 #include "codefour.h"
@@ -87,6 +89,7 @@ struct Scene
   bool held = false;   // the officer is fixed to them
   bool stiff[2] = {};  // can't be knocked over for now: the officer, the suspect
   bool measured = false, cuffsShown = false;
+  cliprules::Lost hisLost, theirsLost;
 };
 
 std::vector<Scene> g_scenes;
@@ -522,6 +525,45 @@ void measure(Scene& s)
 }
 
 // ---- Each frame ----
+// A clip of the two that something knocked out is played again from here. FALSE: it won't, and that's that.
+bool keepPlaying(Scene& s, bool officer, double now)
+{
+  const Ped& p = officer ? s.officer : s.suspect;
+  const anim::Clip c = officer ? s.his : s.theirs;
+  if (!c.name)
+    return true;
+  cliprules::Lost& l = officer ? s.hisLost : s.theirsLost;
+  switch (cliprules::step(l, anim::playing(p, c), (s.move->seconds - s.t) / std::max(0.1f, s.rate), now))
+  {
+  case cliprules::Do::GiveUp:
+    return false;
+  case cliprules::Do::Again:
+  {
+    const bool gun = officer && game::armed(p);
+    if (gun)
+      holster::emptyHands(p); // (it came up again: that's what ends the clip most of the time)
+    core::log("arrest scene %s: %s clip was knocked out %.1f s into it%s: played on from there (%d)", game::ref(s.suspect).c_str(),
+              officer ? "the officer's" : "the suspect's", s.t, gun ? ", a gun in hand" : "", l.tries);
+    playOn(s, officer, c, 0.12f, std::min(0.98f, s.t / s.full), s.rate);
+    return true;
+  }
+  default:
+    return true;
+  }
+}
+
+// While you cuff someone your hands are full: clicks, the wheel and the keys that move you or draw a gun are kept from
+// the game. One frame at a time, so it's all yours again the moment it's over.
+void keepYouAtIt()
+{
+  if (!input::canKeepKeys())
+    return;
+  blockGameInput(VH_BLOCK_MOUSE);
+  for (int vk : {int('W'), int('A'), int('S'), int('D'), int('F'), int('R'), int('Q'), int('X'), int('C'), int('G'), VK_SPACE, VK_TAB,
+                 VK_SHIFT, VK_LSHIFT, VK_CONTROL, VK_LCONTROL})
+    blockGameKey(vk);
+}
+
 // Time goes on: by the game's own clock for the clip, when it has one that makes sense. FALSE: it doesn't play (any more).
 bool advance(Scene& s, bool officerLeads, bool both, float until, double now, float dt)
 {
@@ -556,8 +598,11 @@ void ground(Scene& s, double now, bool rolled)
 void run(Scene& s, double now, float dt)
 {
   const bool kneeling = s.stage == Stage::Kneel;
-  if (!advance(s, kneeling, !kneeling, s.move->seconds, now, dt))
+  advance(s, kneeling, !kneeling, s.move->seconds, now, dt);
+  if (!keepPlaying(s, true, now) || (!kneeling && !keepPlaying(s, false, now)))
     return finish(s, now, "the clips don't play");
+  if (s.officer == game::me())
+    keepYouAtIt();
   place(s, now);
   if (cuffsOn(s) && !s.cuffsShown && s.stage == Stage::Ground)
   {

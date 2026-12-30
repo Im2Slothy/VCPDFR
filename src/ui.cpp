@@ -29,10 +29,13 @@ int g_opened = 0;
 float g_hintLevel = 0.f; // of the button prompts: 0 none, 1 all there
 
 constexpr float kX = 0.015f, kY = 0.20f, kW = 0.25f;
-constexpr float kHeaderH = 0.064f, kSubH = 0.030f, kRowH = 0.031f;
+constexpr float kHeaderH = 0.043f, kSubH = 0.030f, kRowH = 0.031f;
 constexpr int kVisible = 13; // rows of one line; fewer when some take more
 constexpr float kLineH = 0.0228f; // each further line of a row
 constexpr float kText = 0.0205f;
+// Segoe UI's capitals stand low in their line (1.08 above the baseline, 0.70 tall): up by this and they're in the
+// middle of the row, and of its highlight.
+constexpr float kTextUp = kText * 0.229f;
 
 constexpr uint32_t kNavy = 0x0A1A3FF2;
 constexpr uint32_t kBar = 0x070B16F2;
@@ -138,20 +141,6 @@ void shadow(float x, float y, float w, float h)
 {
   drawRect(x + 0.0045f, y + 0.006f, w, h, 0x00000040);
   drawRect(x + 0.0025f, y + 0.0035f, w, h, kShadow);
-}
-
-// A vertical gradient from `top` to `bottom` in thin bands.
-void gradient(float x, float y, float w, float h, uint32_t top, uint32_t bottom, int steps = 10)
-{
-  auto ch = [](uint32_t c, int s) { return int((c >> s) & 0xFF); };
-  for (int i = 0; i < steps; ++i)
-  {
-    const float t = float(i) / float(steps - 1);
-    uint32_t c = 0;
-    for (int s : {24, 16, 8, 0})
-      c |= uint32_t(int(float(ch(top, s)) + (float(ch(bottom, s)) - float(ch(top, s))) * t) & 0xFF) << s;
-    drawRect(x, y + h * float(i) / float(steps), w, h / float(steps) + 0.0005f, c);
-  }
 }
 
 // The light bar: red and blue halves that flash in turn, like a patrol car's.
@@ -1238,39 +1227,38 @@ void tick(double)
   // ---- Drawing ----
   const double now = core::now();
   static double s_lastFrame = 0, s_openAt = 0;
-  static float s_selY = -1.f, s_selH = kRowH;
-  static std::string s_page;
   if (now - s_lastFrame > 0.3)
-    s_openAt = now, s_selY = -1.f; // just opened: slide in, put the highlight in place
+    s_openAt = now;
   s_lastFrame = now;
   const float openT = std::min(1.f, float(now - s_openAt) / 0.2f);
   const float slide = 1.f - (1.f - openT) * (1.f - openT) * (1.f - openT);
   const float X = kX - (1.f - slide) * 0.035f;
   const float footH = 0.032f;
+  constexpr float descSize = 0.0158f, descLineH = 0.019f;
+  const auto* description = n > 0 && !items[size_t(top.sel)].desc.empty()
+      ? &wrapped(lang::tr(items[size_t(top.sel)].desc), descSize, kW - 0.028f)
+      : nullptr;
+  const float descH = description ? descLineH * float(description->size()) + 0.014f : 0.f;
   const float rowsTop = kY + kHeaderH + kSubH;
-  const float totalH = kHeaderH + kSubH + shownH + 0.006f + footH;
-  const float r = 0.012f;
+  const float totalH = kHeaderH + kSubH + shownH + 0.006f + footH + descH;
+  const float r = 0.008f;
 
   // Card and its shadow.
   rounded(X + 0.004f, kY + 0.007f, kW, totalH, r, 0x00000070);
   rounded(X, kY, kW, totalH, r, 0x0A1122F2);
 
-  // Header: as the banner and the status bar: the gold shield, LPDFR, the light bar.
-  rounded(X, kY, kW, kHeaderH, r, 0x1A3A78F6);
-  gradient(X, kY + kHeaderH * 0.45f, kW, kHeaderH * 0.55f, 0x12285AF6, 0x0A1834F6, 6);
-  rounded(X + 0.002f, kY + 0.0015f, kW - 0.004f, kHeaderH * 0.42f, r, 0xFFFFFF10);
+  // Keep the shield as a compact identifier above the page title.
+  rounded(X, kY, kW, kHeaderH, r, 0x10203BF6);
   {
-    const float bh = 0.040f, bw = bh * 0.8f * aspect(), bx = X + 0.014f, by = kY + 0.011f;
+    const float bh = 0.024f, bw = bh * 0.8f * aspect(), bx = X + 0.014f, by = kY + (kHeaderH - bh) * 0.5f;
     const float pts[10] = {bx, by, bx + bw, by, bx + bw, by + bh * 0.62f, bx + bw * 0.5f, by + bh, bx, by + bh * 0.62f};
     drawPoly(pts, 5, 0xE8C25AFF);
     const float m = bh * 0.2f;
     drawRect(bx + m * aspect(), by + m, bw - 2.f * m * aspect(), bh * 0.36f, 0x0B1A38FF);
-    drawTextFont(MOD_NAME, bx + bw + 0.010f, kY + 0.006f, 0.036f, kWhite, 0, 2);
-    drawTextFont(lang::tr("LEONIDA POLICE  \xC2\xB7  FIRST RESPONSE").c_str(), bx + bw + 0.011f, kY + 0.043f, 0.0118f, 0xC9D6EAFF, 0, 3);
+    drawTextFont(MOD_NAME, bx + bw + 0.009f, kY + 0.010f, 0.023f, kWhite, 0, 2);
   }
-  lightBar(X, kY + kHeaderH - 0.004f, kW, 0.004f);
 
-  // Where you are: the pages you came through, the count as a pill.
+  // Keep the breadcrumb and position on the same line.
   float y = kY + kHeaderH;
   drawRect(X, y, kW, kSubH, 0x070C18F4);
   {
@@ -1283,9 +1271,9 @@ void tick(double)
           selIndex = selectable;
       }
     const std::string count = core::fmt("%d / %d", selIndex, selectable);
-    const float cw = textWidth(count, 0.0135f) + 0.012f;
-    rounded(X + kW - cw - 0.010f, y + (kSubH - 0.020f) * 0.5f, cw, 0.020f, 0.010f, 0x1C2A44FF);
-    drawText(count.c_str(), X + kW - 0.010f - cw * 0.5f, y + (kSubH - 0.0135f) * 0.5f, 0.0135f, 0xA9B6C8FF, 1);
+    constexpr float countSize = 0.0135f;
+    const float cw = measure(count, countSize);
+    drawText(count.c_str(), X + kW - 0.012f, y + (kSubH - countSize) * 0.5f, countSize, 0xA9B6C8FF, 2);
     std::string crumbs;
     for (size_t k = 0; k + 1 < g_stack.size(); ++k)
       crumbs += lang::tr(g_stack[k].page.title) + "  \xE2\x80\xBA  ";
@@ -1306,20 +1294,15 @@ void tick(double)
   }
   y += kSubH;
 
-  // The highlight glides to the selected row (it jumps on a new page).
+  // Bind the highlight to the current row, including after paging or wrapping.
   float selTarget = rowsTop;
   for (int i = top.scroll; i < top.sel && i < n; ++i)
     selTarget += heights[size_t(i)];
   const float selH = n > 0 ? heights[size_t(top.sel)] : kRowH;
-  if (s_page != top.page.title || s_selY < 0.f)
-    s_selY = selTarget, s_selH = selH, s_page = top.page.title;
-  s_selY += (selTarget - s_selY) * 0.38f;
-  s_selH += (selH - s_selH) * 0.38f;
   if (n > 0 && !items[size_t(top.sel)].header)
   {
     const float w = kW - 0.012f - (more ? 0.006f : 0.f);
-    rounded(X + 0.006f, s_selY + 0.003f, w, s_selH - 0.006f, 0.008f, 0x2D63D8F4);
-    rounded(X + 0.006f, s_selY + 0.003f, w, (kRowH - 0.006f) * 0.48f, 0.008f, 0xFFFFFF16);
+    rounded(X + 0.006f, selTarget + 0.002f, w, selH - 0.004f, 0.005f, 0x2855A8F4);
   }
 
   for (int i = top.scroll; i < top.scroll + visible; ++i)
@@ -1346,7 +1329,7 @@ void tick(double)
       const uint32_t col = sel ? kWhite : (it.color ? it.color : 0xD6DEEAFF);
       const float right = X + kW - (more ? 0.016f : 0.012f);
       const Shown& s = rows[size_t(i)];
-      const float text = y + (kRowH - kText) * 0.5f;
+      const float text = y + (kRowH - kText) * 0.5f - kTextUp;
       for (size_t k = 0; k < s.row->label.size(); ++k)
         drawText(s.row->label[k].c_str(), X + 0.014f, text + kLineH * float(k), kText, col, 0);
       if (s.toggle)
@@ -1409,32 +1392,14 @@ void tick(double)
     y += footH;
   }
 
-  // What the selected row does, on a card below.
-  if (n > 0 && !items[size_t(top.sel)].desc.empty())
+  if (description)
   {
-    const std::vector<std::string>& lines = wrapped(lang::tr(items[size_t(top.sel)].desc), 0.0158f, kW - 0.030f - 0.012f);
-    const float lh = 0.019f;
-    const float h = lh * float(lines.size()) + 0.016f;
-    y += 0.008f;
-    rounded(X + 0.003f, y + 0.005f, kW, h, 0.010f, 0x00000060);
-    rounded(X, y, kW, h, 0.010f, 0x0A1122EE);
-    const float ix = X + 0.016f, iy = y + 0.009f + 0.0065f;
+    drawRect(X + 0.010f, y, kW - 0.020f, 0.001f, 0xFFFFFF14);
+    float ly = y + 0.006f;
+    for (const std::string& line : *description)
     {
-      float pts[40];
-      for (int k = 0; k < 20; ++k)
-      {
-        const float t = 6.2831853f * float(k) / 20.f;
-        pts[k * 2] = ix + std::cos(t) * 0.0075f * aspect();
-        pts[k * 2 + 1] = iy + std::sin(t) * 0.0075f;
-      }
-      drawPoly(pts, 20, 0x3D7BFFFF);
-    }
-    drawTextFont("i", ix, iy - 0.0062f, 0.0125f, kWhite, 1, 2);
-    float ly = y + 0.008f;
-    for (const std::string& l : lines)
-    {
-      drawText(l.c_str(), X + 0.030f, ly, 0.0158f, 0xB8C4D6FF, 0);
-      ly += lh;
+      drawText(line.c_str(), X + 0.014f, ly, descSize, 0xB8C4D6FF, 0);
+      ly += descLineH;
     }
   }
 }

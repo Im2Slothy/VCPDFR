@@ -326,6 +326,7 @@ std::vector<Ped> withYou();
 // The plate a car has, and running it, or someone whose name you know, on the MDT: no radio, straight on file.
 std::string plateOf(const Vehicle& v);
 void runPlateOnScreen(const Vehicle& v);
+void runPlateByRadio(const Vehicle& v); // the same, asked of dispatch: any car, with nobody stopped
 void runOnScreen(const Ped& p);
 // Those in custody who are not in your vehicle.
 std::vector<Ped> custodyOnFoot();

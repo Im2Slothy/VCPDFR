@@ -50,8 +50,8 @@ void dialogue(const std::string& speaker, int mood, const std::string& line, con
               const std::vector<std::string>& notes = {});
 
 // Push to talk: call each frame while it's held. to: the person you're talking to ("" the radio); level: the
-// microphone's level, 0..100.
-void listening(const std::string& to, int level);
+// microphone's level, 0..100. radio: it goes out to dispatch.
+void listening(const std::string& to, int level, bool radio);
 // What push to talk heard (understood false: it couldn't make it out).
 void heard(const std::string& text, bool understood);
 
@@ -63,7 +63,9 @@ struct IdCard
 {
   std::string first, last, number, street, city, dob, issued, expires, sex, height, eyes, cls;
   bool donor = false;
-  std::string status; // "Valid", "Suspended"... (not printed: read through dispatch)
+  std::string status;   // "Valid", "Suspended"... (not printed: read through dispatch)
+  std::string document; // the card's own number
+  std::string until21;  // the day they turn 21, on the card of someone younger
 };
 void idCard(const IdCard& c, double seconds = 10.0);
 
@@ -75,6 +77,7 @@ struct PlateCard
   std::string month;     // the sticker: "DEC"
   int year = 2027;
   bool expired = false;
+  std::string design;    // which of the game's plates it is (cards.cpp)
 };
 void plateCard(const PlateCard& p, double seconds = 9.0);
 // The driver license or the plate is on screen (they take the right side: other panels move out of their way).

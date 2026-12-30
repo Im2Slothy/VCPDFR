@@ -86,6 +86,9 @@ bool contextMode();          // the command panel is up: A and the d-pad are its
 // menu's own button is pressed with it.
 void setBlockWhileHeld(bool on);
 bool contextHeld();          // LT / right mouse held
+// A key held, also while it's kept from the game (blockGameKey), where GetAsyncKeyState says it's up.
+bool keyHeld(int vk);
+bool canKeepKeys(); // keyHeld can tell: this ViceHook has what it takes (0.32.0+)
 // A key is down, or was a moment ago: pad buttons now may be VODKA turning keys into pad buttons, not a pad.
 bool keyboardEcho();
 bool contextPressed(int slot); // 0..3, once

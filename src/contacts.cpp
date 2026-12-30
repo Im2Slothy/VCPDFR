@@ -404,6 +404,12 @@ hud::IdCard leonidaCard(const Ped& p, const persona::Record& r)
   c.cls = r.license == "None" ? "ID" : "E";
   c.donor = roll(100) < 45;
   c.status = r.license;
+  c.document = core::fmt("%c%02d%04d%06d", initial, roll(100), roll(10000), roll(1000000));
+  SYSTEMTIME today{};
+  GetLocalTime(&today);
+  const int from = (r.year + 21) * 10000 + r.month * 100 + r.day, day = today.wYear * 10000 + today.wMonth * 100 + today.wDay;
+  if (from > day)
+    c.until21 = core::fmt("%02d/%02d/%04d", r.month, r.day, r.year + 21);
   return c;
 }
 
@@ -547,10 +553,7 @@ void showId(const Ped& p, Contact& c)
     if (r.warrant.empty())
       spoken += r.priorArrests ? " no wants, prior arrests on file." : " clear, no wants or warrants.";
     else
-    {
       spoken += " with an active warrant for " + r.warrant + ". Use caution.";
-      core::notify("Dispatch: %s %s has an ACTIVE WARRANT for %s.", r.first.c_str(), r.last.c_str(), r.warrant.c_str());
-    }
     radio::say(spoken);
     // Beside them, they hear it too. (Back at your car they don't.)
     if (!r.warrant.empty())
@@ -612,25 +615,24 @@ void patDown(const Ped& p)
   ui::toast("Pat down: " + persona::name(p), lines, 9.0);
 }
 
-void runVehicle(const Ped& p, Contact* c)
+// P: whose it is, as far as you know (none: nobody about).
+void runCar(const Vehicle& v, const Ped& p, Contact* c)
 {
-  const Vehicle v = carOf(p, c);
   if (!game::exists(v))
     return core::notify("There is no vehicle to run.");
   const persona::VehicleRecord r = persona::vehicle(v, p);
   persona::vehicleRead(v, p);
   if (c)
     c->vehicleChecked = true;
-  if (r.stolen)
+  if (r.stolen && p.valid())
     persona::conduct(p).stolenVehicle = true;
   // The plate as you read it off the car; dispatch's answer comes over the radio.
   const hud::PlateCard card = plates::card(v, r.registration == "Valid");
   const std::string plate = card.text;
   if (!plate.empty())
     hud::plateCard(card, 9.0);
-  const Ped who = p;
   const Vehicle car = v;
-  auto result = [who, car, r, plate] {
+  auto result = [car, r, plate] {
     records::addVehicleRecord(r, car, plate);
     std::string spoken = core::fmt("%s, vehicle comes back registered to %s", radio::callsignSpoken().c_str(), r.owner.c_str());
     if (r.registration != "Valid")
@@ -638,23 +640,22 @@ void runVehicle(const Ped& p, Contact* c)
     if (r.insurance != "Insured")
       spoken += ", no insurance on file";
     if (r.stolen)
-    {
       spoken += ". Be advised, the vehicle is reported stolen. Felony stop.";
-      core::notify("Dispatch: the vehicle is reported stolen. Treat the driver as a felony suspect.");
-    }
     else
       spoken += ", no stolen report.";
     if (!r.ownerWanted.empty())
-    {
-      spoken += " Be advised, the registered owner is wanted: " + r.ownerWanted + ".";
-      core::notify("Dispatch: the registered owner is wanted: %s. Check who is driving.", r.ownerWanted.c_str());
-    }
+      spoken += " Be advised, the registered owner is wanted: " + r.ownerWanted + ". Check who is driving.";
     radio::say(spoken);
   };
   radio::call(plate.empty() ? std::string("run a car for me. It has no plate on it.") : "run a plate for me. " + radio::phonetic(plate) + ".", [result] {
     radio::chirp();
     radio::later(core::randFloat(2.5f, 4.0f), result);
   });
+}
+
+void runVehicle(const Ped& p, Contact* c)
+{
+  runCar(carOf(p, c), p, c);
 }
 
 // A car the plate reader read before you stopped it: its plate has been run, and what was wrong with it comes back up.
@@ -3352,6 +3353,15 @@ std::vector<Ped> withYou()
 std::string plateOf(const Vehicle& v)
 {
   return plates::of(v);
+}
+
+void runPlateByRadio(const Vehicle& v)
+{
+  if (!game::exists(v))
+    return core::notify("That car is gone.");
+  const Ped owner = ownerOf(v);
+  const Ped p = owner.valid() ? owner : game::driverOf(v);
+  runCar(v, p, find(p));
 }
 
 void runPlateOnScreen(const Vehicle& v)

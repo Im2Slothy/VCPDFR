@@ -415,7 +415,6 @@ void tickRoller(double now)
         g_roller.since = now;
         game::cruiseSpeed(o, 1.f);
         radio::unit(g_roller.unit, "You good over there?");
-        ui::toast(g_roller.unit + ": you good?", {input::prompt(input::Action::Context) + ": thumbs up"}, 9.0);
         return;
       }
       if (now >= g_roller.next && !fleet::held(g_roller.car))

@@ -5003,7 +5003,6 @@ void request(Type t)
   }
   if (!spawn(t, false))
   {
-    core::notify("Dispatch: no %s available right now.", kNames[int(t)]);
     radio::say(core::fmt("%s, negative, no units available at this time.", radio::callsignSpoken().c_str()));
     return;
   }

@@ -163,7 +163,8 @@ Edit the file while the game is closed (or use `lpdfr reload`). `1` is on, `0` i
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `voice` | `1` | Voice commands. |
-| `voice_key` | `K` | Push-to-talk key. |
+| `voice_key` | `K` | Radio key: hold it to speak to dispatch. |
+| `talk_key` | `N` | Talk key: hold it to speak to the person near you, off the radio. |
 | `voice_pad` | `RS` | Push-to-talk pad button (`RS`, `LS`, `LB`, `RB`, `VIEW`...). |
 | `voice_mic` | | The microphone (set it in the menu). Empty: Windows' default. |
 | `voice_free_speech` | `1` | Match free speech to the nearest command; roleplay replies. |

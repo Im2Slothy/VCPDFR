@@ -869,6 +869,26 @@ void setContextMode(bool on)
   g_contextMode = on;
 }
 
+namespace
+{
+using KeyIsDownFn = BOOL (*)(int);
+KeyIsDownFn keyIsDownFn()
+{
+  static const KeyIsDownFn fn = reinterpret_cast<KeyIsDownFn>(GetProcAddress(GetModuleHandleW(L"ViceHook.dll"), "keyIsDown"));
+  return fn;
+}
+} // namespace
+
+bool canKeepKeys()
+{
+  return keyIsDownFn() != nullptr;
+}
+
+bool keyHeld(int vk)
+{
+  return keyIsDownFn() ? game::gameFocused() && keyIsDownFn()(vk) != FALSE : game::keyDown(vk);
+}
+
 bool contextMode()
 {
   return g_contextMode;
@@ -975,7 +995,8 @@ std::string capturedClash(const core::Ini& ini)
   static const struct
   {
     const char *key, *def, *what;
-  } kOthers[] = {{"voice_key", "K", "Push to talk"},
+  } kOthers[] = {{"voice_key", "K", "Radio (push to talk)"},
+                 {"talk_key", "N", "Talk to people"},
                  {"radar_key", "J", "Traffic radar"},
                  {"radar_lock_key", "L", "Radar lock"},
                  {"lightbar_off_key", "O", "Lights off"},
