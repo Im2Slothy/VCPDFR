@@ -481,7 +481,7 @@ void fled(const Ped& ped)
   g_running.push_back({ped, p});
 }
 
-void escaped(const Ped& ped)
+void escaped(const Ped& ped, bool calledOff)
 {
   load();
   const Person* snap = running(ped);
@@ -503,7 +503,7 @@ void escaped(const Ped& ped)
   if (p.warrant.empty())
     p.warrant = now.warrant.empty() ? std::string("Evading police") : now.warrant;
   const long long delay = (long long)(g_delayMinutes * 60.f * core::randFloat(1.f, 3.f));
-  rapsheet::escaped(p, wall(), now.severity, delay, district);
+  rapsheet::escaped(p, wall(), now.severity, delay, district, calledOff);
   unbind(ped);
   if (g_out.ped == ped)
     dropOut();
@@ -531,7 +531,7 @@ void booked(const Ped& ped, const std::vector<std::string>& charges)
   Person now = describe(ped);
   now.named = true; // fingerprinted
   Person& p = file(ped, now);
-  const bool wasWanted = p.status == Status::Wanted;
+  const bool wasWanted = p.status == Status::Wanted, bounty = rapsheet::bounty(p, wall());
   if (!wasWanted && (charges.empty() || charges.front().rfind("No charges", 0) == 0))
   {
     ++p.meetings;
@@ -557,11 +557,21 @@ void booked(const Ped& ped, const std::vector<std::string>& charges)
   pedlook::dropOutfit(p.outfit); // (they'll have something else on when they're out)
   p.look.clear(), p.car.clear();
   if (wasWanted)
-    career::boloArrest(p.first + " " + p.last);
+    career::boloArrest(p.first + " " + p.last, bounty);
   unbind(ped);
   forgetRunner(ped);
   if (g_out.ped == ped)
     dropOut();
+  save();
+}
+
+void verdict(const std::string& name, const std::string& outcome, bool out)
+{
+  load();
+  Person* p = rapsheet::accused(g_people, name);
+  if (!p)
+    return;
+  rapsheet::judged(*p, wall(), outcome, out);
   save();
 }
 

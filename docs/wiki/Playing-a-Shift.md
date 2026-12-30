@@ -292,7 +292,7 @@ With career mode off, the court takes your word for them. With it on, a judge wa
 
 **Court.** A few minutes after booking (or a transport taking them), the case is heard: charges dropped, a plea
 deal, a fine, probation, jail or prison, depending on the charges and their prior arrests. You get a notice, and
-every case of the game is under **Court cases** on the radio page. Convictions are in the shift report.
+every case is under **Court cases** on the radio page. Convictions are in the shift report.
 
 ## 7. Help on the radio
 **T** (**LT + D-pad ↓**) for patrol units (Code 2 or 3), SWAT, air support, EMS, transport, a tow truck, and

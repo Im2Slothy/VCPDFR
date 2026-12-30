@@ -745,8 +745,7 @@ void set(bool want)
   {
     g_shift = Stats{};
     g_shiftStart = core::now();
-    ++g_career.shifts;
-    career::shiftStarted();
+    career::shiftStarted(); // (it counts after ten minutes: countShift)
     game::storyPaused(true);
     if (g_department.empty())
       g_department = jurisdiction();
@@ -1907,6 +1906,15 @@ Stats& shift()
   return g_shift;
 }
 
+void countShift()
+{
+  ++g_career.shifts;
+  ++g_shift.shifts;
+  save();
+  career::counted(&Stats::shifts);
+}
+
+// (The career has its own say on an arrest: career::booked.)
 void countArrest()
 {
   ++g_career.arrests;
@@ -1919,6 +1927,7 @@ void countCitation()
   ++g_career.citations;
   ++g_shift.citations;
   save();
+  career::counted(&Stats::citations);
 }
 
 void countCallout()
@@ -1926,6 +1935,7 @@ void countCallout()
   ++g_career.callouts;
   ++g_shift.callouts;
   save();
+  career::counted(&Stats::callouts);
 }
 
 void countStop()
@@ -1933,6 +1943,7 @@ void countStop()
   ++g_career.stops;
   ++g_shift.stops;
   save();
+  career::counted(&Stats::stops);
 }
 
 void countPursuit()
@@ -1940,6 +1951,7 @@ void countPursuit()
   ++g_career.pursuits;
   ++g_shift.pursuits;
   save();
+  career::counted(&Stats::pursuits);
 }
 
 void countWarning()
@@ -1947,5 +1959,6 @@ void countWarning()
   ++g_career.warnings;
   ++g_shift.warnings;
   save();
+  career::counted(&Stats::warnings);
 }
 }

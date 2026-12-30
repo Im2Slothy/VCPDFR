@@ -26,7 +26,7 @@ long long g_memoryAfter = 1200, g_sceneAfter = 1800;
 // The people of the call you're on who weren't the ones in trouble with you: remembered if it goes on your record.
 std::vector<Ped> g_helped;
 duty::Stats g_seen;
-bool g_shooting = false;
+bool g_shooting = false, g_chasing = false;
 
 // Someone you're dealing with, or did something to: what you did, for when you part.
 struct Dossier
@@ -482,8 +482,9 @@ void watch()
       rememberPed(p, Memory::Helped);
     g_helped.clear();
   }
-  if (now.pursuits > g_seen.pursuits)
+  if (pursuit::active() && !g_chasing)
     heat(here, 2.f);
+  g_chasing = pursuit::active();
   g_seen = now;
   if (!callouts::active())
     g_helped.clear(); // that call didn't go on your record
@@ -702,7 +703,7 @@ void tick(double now)
   load();
   if (now - s_last > 5.0) // just come on duty: what's on the counts already isn't news
   {
-    g_seen = duty::shift(), g_shooting = callouts::in1099() || scene::gunfight(), s_marks = 0;
+    g_seen = duty::shift(), g_chasing = pursuit::active(), g_shooting = callouts::in1099() || scene::gunfight(), s_marks = 0;
     // Nobody starts swinging in the first five minutes of a shift, or comes with a gun in the first fifteen.
     g_lastFight = std::max(g_lastFight, now - meetrules::kFightAgain + 300.0);
     g_lastGun = std::max(g_lastGun, now - meetrules::kGunAgain + 900.0);

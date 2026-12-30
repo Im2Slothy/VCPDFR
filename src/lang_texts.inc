@@ -2,7 +2,7 @@
 // A translation file is written from these (lang.cpp).
 struct Section { const char* title; int count; bool counted; };
 const Section kSections[] = {
-    {"Menus and settings", 815, true},
+    {"Menus and settings", 816, true},
     {"On the screen: status bar, cards, radar, plate reader", 169, true},
     {"The laptop (MDT)", 84, true},
     {"Charges and court", 86, true},
@@ -10,10 +10,10 @@ const Section kSections[] = {
     {"Units, pursuits and other services", 383, true},
     {"Dispatch and the radio", 263, true},
     {"Calls", 438, true},
-    {"Everything else", 850, true},
+    {"Everything else", 851, true},
     {"What people say (subtitles: the voices stay English)", 608, true},
     {"The stories behind calls (subtitles and notes: the voices stay English)", 1076, true},
-    {"Pieces of longer texts: optional, do the ones you see on the screen in English", 981, false},
+    {"Pieces of longer texts: optional, do the ones you see on the screen in English", 982, false},
 };
 const char* const kTexts[] = {
     // Menus and settings
@@ -496,11 +496,12 @@ const char* const kTexts[] = {
     "Try again later. A clean record helps.",
     "Career mode",
     "On: ranks, certifications, hearings and transfers, and equipment and units that you unlock; this shift counts toward them. Off: just play, with everything open; nothing this shift counts.",
-    "Rank: %s",
     "Career mode off",
+    "Rank: %s%s",
     "BOLO closed: %s is in custody.",
     "BOLO closed: %s is in custody. Good work.",
     "Assist logged: you backed up %s.",
+    "Nothing backs up a charge against %s: this arrest doesn't count toward your career.",
     "Withheld",
     "The top rank",
     "No promotion for 1 more shift",
@@ -3533,7 +3534,8 @@ const char* const kTexts[] = {
     "Do you understand these rights?",
     "A backup officer",
     "%.1f m %s the lane's edge (%.1f m from the road's line, %s), %.1f m to %s, %.0f degrees to the road",
-    "Got away from you in %s",
+    "You called off the chase in",
+    "Got away from you in",
     "Arrested: %s",
     "Released from custody",
     "BOLO lapsed",
@@ -5375,6 +5377,7 @@ const char* const kTexts[] = {
     "%d of %d (%d%%)",
     "the translation has a gap (%s) the English hasn't got",
     "no tab between the English and the translation",
+    ". Under ten minutes: not a shift on your record.",
     "the judge",
     "a judge found nothing behind your charge of %s",
     "withheld by the board for one more shift.",

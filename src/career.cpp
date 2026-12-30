@@ -2,7 +2,7 @@
 // misconduct, and transfers between departments. Kept in mods\vcpdfr\career.ini. Career mode is chosen when going on
 // duty: with it off there are no ranks, perks, hearings or transfers, and the shift doesn't count toward your career.
 // Equipment and special units (the plate reader, spikes, the K9...) open up with your record, cars with your rank:
-// careerrules.h and carranks.h have the lists.
+// careerrules.h and carranks.h have the lists. What counts, and what it earns, is in careerpay.h.
 // vcpdfr.ini: career_discipline=0 turns misconduct and hearings off, career_unlocks=0 opens everything from the start.
 // What's held against you and what the board does about it is affairs.cpp's; who saw it and films it, witness.cpp's.
 #include "affairs.h"
@@ -10,6 +10,7 @@
 #include "fleet.h"
 #include "police.h"
 #include "radio.h"
+#include "careerpay.h"
 #include "careerrules.h"
 #include "witness.h"
 
@@ -29,13 +30,18 @@ struct State
   int kit = -1;              // bits: what's been unlocked (-1: a career from before there was anything to unlock)
   int transferShift = -100;
   long long transferAt = 0;
-  duty::Stats casual; // done on shifts with career mode off: left out of the career
+  duty::Stats own;  // done with career mode on (duty::career() is everything you've ever done)
+  int unpaid = 0;   // points held back
   std::string department, transferTo;
 } g;
 bool g_loaded = false, g_unlocks = true;
+bool g_unreadable = false; // the file is there but couldn't be read: never written over
+bool g_older = false;      // ... or it's from before the career kept its own count: copied before the first change
 bool g_mode = true;       // career mode: your choice when going on duty
 
-duty::Stats g_counted;    // of this casual shift, what's been put in g.casual
+careerpay::Allowance g_stops, g_papers; // what small things still earn
+double g_onDuty = 0;      // s of this shift
+bool g_shiftCounted = false;
 std::vector<std::pair<Ped, double>> g_threats; // hostile or armed lately: force against them is justified
 std::vector<std::pair<Ped, int>> g_judged;     // 1 injury counted, 2 death counted
 std::vector<Ped> g_clean;                        // seen unhurt on this shift
@@ -46,10 +52,11 @@ struct Figure
   const char* key;
   int duty::Stats::*stat;
 };
-const Figure kFigures[] = {{"casual_arrests", &duty::Stats::arrests},   {"casual_citations", &duty::Stats::citations},
-                           {"casual_warnings", &duty::Stats::warnings}, {"casual_callouts", &duty::Stats::callouts},
-                           {"casual_stops", &duty::Stats::stops},       {"casual_pursuits", &duty::Stats::pursuits},
-                           {"casual_shifts", &duty::Stats::shifts}};
+// In career.ini as own_arrests, and as casual_arrests what's left out of the career: an older version goes by that.
+const Figure kFigures[] = {{"arrests", &duty::Stats::arrests},   {"citations", &duty::Stats::citations},
+                           {"warnings", &duty::Stats::warnings}, {"callouts", &duty::Stats::callouts},
+                           {"stops", &duty::Stats::stops},       {"pursuits", &duty::Stats::pursuits},
+                           {"shifts", &duty::Stats::shifts}};
 
 long long wall()
 {
@@ -71,6 +78,9 @@ void load()
   g_unlocks = ini.geti("career_unlocks", 1) != 0;
   core::Ini c;
   c.load(path());
+  g_unreadable = c.unread;
+  if (g_unreadable)
+    core::log("career: career.ini could not be read: it's left as it is, and nothing of this game is kept in it");
   g.bolo = c.geti("bolo", 0), g.assists = c.geti("assists", 0);
   g.evidence = c.geti("evidence", 0);
   g.bonus = c.geti("bonus", 0), g.penalty = c.geti("penalty", 0);
@@ -81,13 +91,26 @@ void load()
   g.transferAt = std::atoll(c.get("transfer_at", "0").c_str());
   g.department = c.get("department"), g.transferTo = c.get("transfer_to");
   g_mode = c.geti("mode", 1) != 0;
+  g.unpaid = std::max(0, c.geti("unpaid", 0));
+  g_older = c.geti("version", 1) < 2;
   for (const Figure& f : kFigures)
-    g.casual.*(f.stat) = c.geti(f.key, 0);
+    g.own.*(f.stat) = g_older ? careerpay::own(ini.geti(std::string("career_") + f.key, 0), c.geti(std::string("casual_") + f.key, 0))
+                              : std::max(0, c.geti(std::string("own_") + f.key, 0));
+  if (g_older)
+    core::log("career: an older file: %d arrests, %d calls, %d shifts are the career's own", g.own.arrests, g.own.callouts, g.own.shifts);
   affairs::load(ini, c);
 }
 
 void save()
 {
+  if (g_unreadable)
+    return;
+  if (g_older)
+  {
+    // Once, as it was. (There already: that's the one to keep.)
+    CopyFileW(path().c_str(), (core::dataDir() + L"career-before-2.ini").c_str(), TRUE);
+    g_older = false;
+  }
   core::Ini c;
   c.load(path());
   c.seti("bolo", g.bolo), c.seti("assists", g.assists);
@@ -99,8 +122,15 @@ void save()
   c.set("transfer_at", std::to_string(g.transferAt));
   c.set("department", g.department), c.set("transfer_to", g.transferTo);
   c.seti("mode", g_mode ? 1 : 0);
+  c.seti("version", 2), c.seti("unpaid", g.unpaid);
   for (const Figure& f : kFigures)
-    c.seti(f.key, g.casual.*(f.stat));
+  {
+    // (vcpdfr.ini started over: at least what the career has.)
+    int& all = duty::career().*(f.stat);
+    all = std::max(all, g.own.*(f.stat));
+    c.seti(std::string("own_") + f.key, g.own.*(f.stat));
+    c.seti(std::string("casual_") + f.key, all - g.own.*(f.stat));
+  }
   affairs::save(c);
   c.save(path());
 }
@@ -115,15 +145,13 @@ int awardCount()
 
 careerrules::Sheet sheet()
 {
-  duty::Stats s = duty::career();
-  for (const Figure& f : kFigures)
-    s.*(f.stat) = std::max(0, s.*(f.stat) - g.casual.*(f.stat));
+  const duty::Stats& s = g.own;
   careerrules::Sheet out;
   out.arrests = s.arrests, out.citations = s.citations, out.warnings = s.warnings, out.callouts = s.callouts;
   out.stops = s.stops, out.pursuits = s.pursuits, out.shifts = s.shifts;
   out.bolo = g.bolo, out.assists = g.assists, out.commendations = awardCount();
   out.evidence = g.evidence;
-  out.bonus = g.bonus, out.penalty = g.penalty;
+  out.bonus = g.bonus, out.penalty = g.penalty, out.unpaid = g.unpaid;
   return out;
 }
 
@@ -177,21 +205,6 @@ std::string carsFrom(int from, int to)
   for (int i = 0; i < careerrules::kUndercover; ++i)
     add(careerrules::issue(careerrules::undercover(i)).name, careerrules::issue(careerrules::undercover(i)).rank);
   return out;
-}
-
-void foldCasual()
-{
-  const duty::Stats& now = duty::shift();
-  bool changed = false;
-  for (const Figure& f : kFigures)
-    if (now.*(f.stat) > g_counted.*(f.stat))
-    {
-      g.casual.*(f.stat) += now.*(f.stat) - g_counted.*(f.stat);
-      changed = true;
-    }
-  g_counted = now;
-  if (changed)
-    save();
 }
 
 void progress()
@@ -384,13 +397,17 @@ void tick(double now)
     return;
   s_watch = now + 0.25;
   load();
-  if (!g_mode)
+  static double s_last = 0;
+  g_onDuty += std::max(0.0, std::min(1.0, now - s_last));
+  s_last = now;
+  if (!g_shiftCounted && g_onDuty >= careerpay::kShiftCounts)
   {
-    static double s_fold = 0;
-    if (now >= s_fold)
-      s_fold = now + 3.0, foldCasual();
-    return;
+    g_shiftCounted = true;
+    duty::countShift();
+    core::log("career: ten minutes on duty: this shift counts%s", g_mode ? "" : " (career mode off: not toward the career)");
   }
+  if (!g_mode)
+    return;
   if (affairs::on())
     watchForce(now);
   affairs::tick(now);
@@ -406,7 +423,7 @@ void tick(double now)
     if (careerrules::transferApproved(rankNow(), affairs::reprimands(), core::randFloat(0.f, 1.f)))
     {
       g.department = g.transferTo;
-      g.transferShift = sheet().shifts;
+      g.transferShift = thisShift();
       ui::toast("Transfer approved", {"From your next shift you're with " + g.department + "."}, 10.0);
     }
     else
@@ -438,36 +455,34 @@ void modeRow(ui::Items& items, std::function<void()> changed)
 void shiftStarted()
 {
   load();
-  g_counted = duty::Stats{};
+  g_onDuty = 0;
+  g_shiftCounted = false;
   affairs::shiftStarted();
   // (Who is hurt is looked at afresh. What's been reported stays reported.)
   g_judged.clear();
   g_clean.clear();
   g_fresh.clear();
-  if (!g_mode)
-  {
-    ++g.casual.shifts;
+  if (g_older)
     save();
-  }
 }
 
 void shiftEnded()
 {
   load();
-  if (!g_mode)
-    foldCasual();
   affairs::shiftEnded();
 }
 
 std::string shiftLine()
 {
-  return enabled() ? "Rank: " + rankName() : std::string("Career mode off");
+  if (!enabled())
+    return "Career mode off";
+  return "Rank: " + rankName() + (g_shiftCounted ? "" : ". Under ten minutes: not a shift on your record.");
 }
 
-void boloArrest(const std::string& name)
+void boloArrest(const std::string& name, bool pays)
 {
   load();
-  if (!g_mode)
+  if (!g_mode || !pays)
     return core::notify("BOLO closed: %s is in custody.", name.c_str());
   ++g.bolo;
   core::notify("BOLO closed: %s is in custody. Good work.", name.c_str());
@@ -484,8 +499,47 @@ void assisted(const std::string& unit)
   save();
 }
 
-void booked(const std::vector<std::string>& charges, const std::string& who)
+void counted(int duty::Stats::*what)
 {
+  load();
+  if (!g_mode)
+    return;
+  ++(g.own.*what);
+  // Small things earn only so much in a while.
+  const double now = core::now();
+  if (what == &duty::Stats::stops && !g_stops.take(now, careerpay::kStops))
+    g.unpaid += careerrules::kPerStop;
+  const bool ticket = what == &duty::Stats::citations;
+  if ((ticket || what == &duty::Stats::warnings) && !g_papers.take(now, careerpay::kPapers))
+    g.unpaid += ticket ? careerrules::kPerCitation : careerrules::kPerWarning;
+  save();
+}
+
+int convicted(int owed, int evidence)
+{
+  load();
+  const int late = std::min(std::max(0, owed), g.unpaid);
+  g.unpaid -= late;
+  g.bonus += std::max(0, evidence);
+  if (late + evidence > 0)
+    core::log("career: a conviction: %d points of the arrest, %d for evidence", late, evidence);
+  save();
+  return late + std::max(0, evidence);
+}
+
+void booked(const std::vector<std::string>& charges, const std::vector<chargelist::Proof>& proof, const std::string& who)
+{
+  load();
+  if (g_mode)
+  {
+    const careerpay::Arrest a = careerpay::arrest(charges, proof);
+    if (a.counts)
+      ++g.own.arrests, g.unpaid += a.later;
+    else
+      core::notify("Nothing backs up a charge against %s: this arrest doesn't count toward your career.", who.c_str());
+    core::log("career: arrest of %s: %s, %d points wait for a conviction", who.c_str(), a.counts ? "counts" : "doesn't count", a.later);
+    save();
+  }
   // They may or may not complain about it.
   if (affairs::on() && (charges.empty() || charges.front().rfind("No charges", 0) == 0) && core::chance(0.5f))
     affairs::file(affairs::make(iarules::Kind::NoCharges, game::pos(game::me()), who), core::randFloat(60.f, 200.f));
@@ -725,6 +779,11 @@ int shiftsDone()
   return sheet().shifts;
 }
 
+int thisShift()
+{
+  return careerpay::thisShift(shiftsDone(), g_shiftCounted);
+}
+
 bool earned(Kit k)
 {
   if (careerrules::byRank(k))
@@ -737,10 +796,10 @@ bool certified(Cert c)
   return (g.certs >> int(c)) & 1;
 }
 
-void sanctioned(int points, bool dropRank)
+void sanctioned(int points)
 {
-  const int before = rankNow();
-  g.penalty += dropRank ? std::max(points, careerrules::demotion(sheet(), before)) : points;
+  const int before = g.rankSeen;
+  g.penalty += points;
   g.rankSeen = rankNow();
   core::log("career: %d points off, rank %d, was %d", points, g.rankSeen, before);
 }
@@ -752,7 +811,7 @@ void dismissed()
   const bool copied = CopyFileW(path().c_str(), kept.c_str(), FALSE) != 0;
   core::log("career: dismissed: it starts over (the old file is %s)", copied ? "kept as career-<time>.ini" : "not kept: it couldn't be copied");
   State fresh;
-  fresh.casual = duty::career();
+  court::newCareer();
   fresh.kit = 0;
   fresh.rankSeen = 0;
   g = fresh;

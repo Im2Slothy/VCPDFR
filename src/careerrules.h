@@ -13,13 +13,15 @@ struct Sheet
   int bolo = 0, assists = 0, commendations = 0;
   int evidence = 0;           // things you collected that led to somebody (their points are in the bonus)
   int bonus = 0, penalty = 0; // points added by commendations' work, taken by hearings
+  int unpaid = 0;             // points held back: small things too often, arrests on your word alone (careerpay.h)
 };
 
+constexpr int kPerCitation = 3, kPerWarning = 2, kPerStop = 1;
 inline int xp(const Sheet& s)
 {
-  const int earned = s.arrests * 10 + s.citations * 3 + s.warnings * 2 + s.callouts * 8 + s.pursuits * 6 + s.stops +
+  const int earned = s.arrests * 10 + s.citations * kPerCitation + s.warnings * kPerWarning + s.callouts * 8 + s.pursuits * 6 + s.stops * kPerStop +
                      s.bolo * 25 + s.assists * 20 + s.commendations * 30 + s.bonus;
-  return std::max(0, earned - s.penalty);
+  return std::max(0, earned - s.penalty - s.unpaid);
 }
 
 struct Rank
@@ -42,12 +44,6 @@ inline int rankFor(int points, int shifts)
   while (r + 1 < kRanks && points >= rank(r + 1).xp && shifts >= rank(r + 1).shifts)
     ++r;
   return r;
-}
-
-// Points to take so that someone of rank `r` drops one rank (0 when there's none to drop to).
-inline int demotion(const Sheet& s, int r)
-{
-  return r <= 0 ? 0 : std::max(0, xp(s) - rank(r).xp + 1);
 }
 
 enum class Cert

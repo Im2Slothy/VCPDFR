@@ -1008,10 +1008,11 @@ void paperwork(const Ped& p)
   radio::react(p, radio::Line::Booked);
   const std::string who = persona::name(p);
   const std::vector<std::string> list = persona::charges(p);
-  court::file(who, list, persona::of(p).priorArrests, persona::proof(p));
+  const std::vector<chargelist::Proof> proof = persona::proof(p);
+  court::file(who, list, persona::of(p).priorArrests, proof);
   ui::toast("Booked: " + who, chargelist::brief(list, 7), 10.0);
   criminals::booked(p, list);
-  career::booked(list, who);
+  career::booked(list, proof, who);
   core::log("booked %s: %d charge(s)", who.c_str(), int(list.size()));
   {
     std::string charges;

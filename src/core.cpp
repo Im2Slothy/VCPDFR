@@ -495,6 +495,30 @@ bool Ini::save(const std::wstring& path) const
   return true;
 }
 
+bool readText(const std::wstring& path, std::string* text)
+{
+  text->clear();
+  FILE* f = _wfopen(path.c_str(), L"rb");
+  if (!f)
+    return GetFileAttributesW(path.c_str()) == INVALID_FILE_ATTRIBUTES;
+  char buf[4096];
+  for (size_t n; (n = fread(buf, 1, sizeof(buf), f)) > 0;)
+    text->append(buf, n);
+  const bool ok = ferror(f) == 0;
+  fclose(f);
+  return ok;
+}
+
+bool writeText(const std::wstring& path, const std::string& text)
+{
+  const std::wstring temp = path + L".tmp";
+  FILE* f = _wfopen(temp.c_str(), L"wb");
+  if (!f)
+    return false;
+  const bool ok = fwrite(text.data(), 1, text.size(), f) == text.size();
+  return fclose(f) == 0 && ok && MoveFileExW(temp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING);
+}
+
 std::string Ini::get(const std::string& k, const std::string& def) const
 {
   for (const auto& p : kv)

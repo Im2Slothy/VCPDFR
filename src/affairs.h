@@ -48,8 +48,9 @@ namespace career
 void store();
 int rankIndex();
 int shiftsDone();
+int thisShift(); // the number of this one, counted already or not
 bool earned(careerrules::Kit k); // your record has opened it, withheld or not
 bool certified(careerrules::Cert c);
-void sanctioned(int points, bool dropRank);
+void sanctioned(int points);
 void dismissed(); // it starts over; the old career file is kept beside the new one
 } // namespace career

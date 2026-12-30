@@ -9,6 +9,7 @@
 // In career mode evidence that leads to somebody earns points, and so does a conviction it stood behind. The scanner comes
 // with the rank of Officer and the lab on your laptop with Senior Officer: until then the county lab does it, slower.
 // Impounding: the tow truck (tow.cpp), with a reason and a list of what was in the car.
+// Your bags are kept in mods\vcpdfr\evidence.txt: they're there again on your next shift.
 // vcpdfr.ini: evidence = 0 turns the markers off.
 #include "evidence.h"
 
@@ -72,6 +73,7 @@ Vehicle g_dusting;            // ... and the one you're at
 int g_bagging = 0; // the marker you're kneeling over
 double g_bagUntil = 0;
 bool g_loaded = false, g_on = true;
+bool g_bagsRead = false, g_unreadable = false, g_changed = false; // evidence.txt
 
 struct Impounded
 {
@@ -90,6 +92,42 @@ struct Scan
   std::string name, born, line;
   uint32_t color = 0;
 } g_scan;
+
+std::wstring path()
+{
+  return core::dataDir() + L"evidence.txt";
+}
+
+void loadBags()
+{
+  if (g_bagsRead)
+    return;
+  g_bagsRead = true;
+  std::string text;
+  g_unreadable = !core::readText(path(), &text);
+  if (g_unreadable)
+    return core::log("evidence: evidence.txt could not be read: it's left as it is");
+  std::vector<std::string> prints;
+  g_bags = evidencerules::read(text, &prints, core::now());
+  g_taken.insert(prints.begin(), prints.end());
+  for (const Bag& b : g_bags)
+    g_nextBag = std::max(g_nextBag, b.number + 1);
+  if (!g_bags.empty())
+    core::log("evidence: %d bag(s) from before", int(g_bags.size()));
+}
+
+void saveBags()
+{
+  g_changed = false;
+  if (!g_bagsRead || g_unreadable)
+    return;
+  std::vector<std::string> prints;
+  for (const std::string& name : g_taken)
+    if (std::any_of(g_bags.begin(), g_bags.end(), [&](const Bag& b) { return b.owner == name; }))
+      prints.push_back(name);
+  if (!core::writeText(path(), evidencerules::write(g_bags, prints, core::now())))
+    core::log("evidence: could not save evidence.txt");
+}
 
 Vector3 ground(Vector3 at)
 {
@@ -171,8 +209,8 @@ std::string bornAs(const Ped& p)
 // The career's points for a bag that has led to somebody.
 int credit(int number)
 {
-  const auto who = std::find_if(g_whose.begin(), g_whose.end(), [&](const std::pair<int, Ped>& w) { return w.first == number; });
-  return career::evidence(evidencerules::count(g_bags, number, who != g_whose.end()), 1);
+  g_changed = true;
+  return career::evidence(evidencerules::count(g_bags, number), 1);
 }
 
 std::string points(int n)
@@ -182,16 +220,18 @@ std::string points(int n)
 
 int bag(Kind kind, const std::string& what, const std::string& where, const std::string& note, const std::string& owner, const Ped& whose)
 {
+  loadBags();
   Bag b;
   b.number = g_nextBag++;
   b.kind = kind, b.what = what, b.where = where, b.owner = owner;
   b.when = clock(), b.note = note;
+  b.theirs = whose.valid();
   if (whose.valid() && game::exists(whose))
     b.born = bornAs(whose);
   if (kind == Kind::Seized || kind == Kind::Residue || kind == Kind::Breath)
     b.stage = Stage::Back, b.matched = true;
   g_bags.push_back(b);
-  if (g_bags.size() > 40)
+  if (g_bags.size() > evidencerules::kBags)
     g_bags.erase(g_bags.begin());
   if (whose.valid())
     g_whose.push_back({b.number, whose});
@@ -207,7 +247,8 @@ void enrol(const std::string& name)
 {
   if (name.empty())
     return;
-  g_taken.insert(name);
+  loadBags();
+  g_changed = g_taken.insert(name).second || g_changed;
   const std::vector<int> hits = evidencerules::enrol(g_bags, name);
   if (hits.empty())
     return;
@@ -238,6 +279,7 @@ void analyze(Bag& b, double wait = 0)
   if (b.stage != Stage::Bagged)
     return;
   b.stage = Stage::Working;
+  g_changed = true;
   b.began = core::now() + wait;
   b.county = !career::unlocked(careerrules::Kit::Lab);
   b.due = b.began + (b.county ? kCounty : kAnalysis);
@@ -448,9 +490,12 @@ void tick(double now)
   if (now < s_next)
     return;
   s_next = now + 0.5;
+  loadBags();
   if (g_on)
     traceTick(), bloodTick();
   analysisTick(now);
+  if (g_changed)
+    saveBags();
   lotTick(now);
   const Vector3 cam = game::camPos();
   for (Mark& m : g_marks)
@@ -467,6 +512,8 @@ void tick(double now)
 
 void clear()
 {
+  if (!g_bags.empty())
+    saveBags(); // (they're back on your next shift)
   if ((g_bagging || g_dusting.valid()) && !game::inVehicle(game::me()))
     game::clearTasks(game::me(), false);
   if (g_scan.until != 0)
@@ -477,7 +524,7 @@ void clear()
   g_scan = Scan{};
   g_bagging = g_news = 0;
   g_nextBag = 1;
-  g_loaded = false;
+  g_loaded = g_bagsRead = false;
 }
 
 void shot(const Ped& by)
@@ -697,6 +744,16 @@ void impound(const Vehicle& v)
             {c.reason, c.inside.empty() ? std::string("Nothing in it.") : "In it: " + c.inside}, 8.0);
   core::log("impound: %s, %s", c.plate.c_str(), c.reason.c_str());
   tow::call(v);
+}
+
+void closed(const std::string& name)
+{
+  loadBags();
+  for (Bag& b : g_bags)
+    if (b.matched && b.owner == name)
+      b.closed = g_changed = true;
+  if (g_changed)
+    saveBags();
 }
 
 int backing(const std::string& name)

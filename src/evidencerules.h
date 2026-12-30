@@ -2,6 +2,8 @@
 
 // Evidence, prints and impounds: what is plain logic about them, with no game calls (tests in third-eye/tests).
 
+#include "rapsheet.h"
+
 #include <algorithm>
 #include <string>
 #include <vector>
@@ -40,6 +42,8 @@ struct Bag
   double began = 0, due = 0; // the analysis
   bool county = false;       // done by the county lab: you don't have your own yet
   bool matched = false, counted = false; // counted: it has had its points
+  bool theirs = false; // its owner is somebody you had to do with, not only a name on a car
+  bool closed = false; // the case it stood behind has been heard: it's done its work
 };
 
 // Whose prints and DNA the state has: anyone arrested before or wanted, and everyone you've taken them from.
@@ -127,7 +131,7 @@ inline std::vector<int> enrol(std::vector<Bag>& bags, const std::string& name)
 inline int backing(const std::vector<Bag>& bags, const std::string& name)
 {
   return int(std::count_if(bags.begin(), bags.end(), [&](const Bag& b) {
-    return b.matched && b.owner == name && b.kind != Kind::Blood;
+    return b.matched && !b.closed && b.owner == name && b.kind != Kind::Blood;
   }));
 }
 
@@ -149,16 +153,67 @@ inline int worth(Kind k)
   default: return 0;
   }
 }
-// Marks bag NUMBER as counted and returns its points. THEIRS: somebody you had to do with, not only a name on a car.
-inline int count(std::vector<Bag>& bags, int number, bool theirs)
+// Marks bag NUMBER as counted and returns its points.
+inline int count(std::vector<Bag>& bags, int number)
 {
   const auto it = std::find_if(bags.begin(), bags.end(), [&](const Bag& b) { return b.number == number; });
-  if (it == bags.end() || it->counted || !it->matched || !theirs || worth(it->kind) == 0)
+  if (it == bags.end() || it->counted || !it->matched || !it->theirs || worth(it->kind) == 0)
     return 0;
   if (std::count_if(bags.begin(), bags.end(), [&](const Bag& b) { return b.counted && b.owner == it->owner; }) >= kPerPerson)
     return 0;
   it->counted = true;
   return worth(it->kind);
+}
+
+// ---- What's kept between games (evidence.txt) ----
+constexpr size_t kBags = 40;
+// PRINTS: whose prints and DNA the state has by now (of these owners).
+inline std::string write(const std::vector<Bag>& bags, const std::vector<std::string>& prints, double now)
+{
+  std::string out;
+  for (const Bag& b : bags)
+  {
+    if (b.closed)
+      continue;
+    out += "B|1"; // (the layout)
+    for (const int v : {b.number, int(b.kind), int(b.stage), b.stage == Stage::Working ? std::max(0, int(b.due - now)) : 0, int(b.county),
+                        int(b.matched), int(b.counted), int(b.theirs)})
+      out += "|" + std::to_string(v);
+    for (const std::string* s : {&b.what, &b.where, &b.when, &b.note, &b.born, &b.owner})
+      out += "|" + rapsheet::clean(*s);
+    out += "\n";
+  }
+  for (const std::string& p : prints)
+    out += "T|" + rapsheet::clean(p) + "\n";
+  return out;
+}
+
+// Lines it can't make sense of are skipped.
+inline std::vector<Bag> read(const std::string& text, std::vector<std::string>* prints, double now)
+{
+  std::vector<Bag> out;
+  for (std::string line : rapsheet::split(text, '\n'))
+  {
+    if (!line.empty() && line.back() == '\r')
+      line.pop_back();
+    const std::vector<std::string> f = rapsheet::split(line, '|');
+    const auto num = [&f](size_t i) { return std::atoi(f[i].c_str()); };
+    if (f[0] == "T" && f.size() == 2 && !f[1].empty())
+      prints->push_back(f[1]);
+    if (f[0] != "B" || f.size() != 16 || f[1] != "1" || num(2) < 1 || num(3) < 0 || num(3) > int(Kind::Breath) || num(4) < 0 ||
+        num(4) > int(Stage::Back))
+      continue;
+    Bag b;
+    b.number = num(2), b.kind = Kind(num(3)), b.stage = Stage(num(4));
+    b.county = num(6) != 0, b.matched = num(7) != 0, b.counted = num(8) != 0, b.theirs = num(9) != 0;
+    if (b.stage == Stage::Working)
+      b.began = now, b.due = now + std::max(0, std::min(num(5), 3600));
+    b.what = f[10], b.where = f[11], b.when = f[12], b.note = f[13], b.born = f[14], b.owner = f[15];
+    out.push_back(b);
+  }
+  if (out.size() > kBags)
+    out.erase(out.begin(), out.end() - kBags);
+  return out;
 }
 
 // The chance (in 100) that a prosecutor drops the case, with that much behind it: each bag takes a third off, three at most.

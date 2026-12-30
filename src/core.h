@@ -55,6 +55,10 @@ uint32_t joaat(const char* s);
 uint64_t mix64(uint64_t x);
 
 std::wstring dataDir();
+// A small text file of the mod's own. readText: FALSE when it's there but can't be read (never write over it then); one
+// that isn't there reads as empty. writeText puts it in place whole, so a crash half way leaves the old one.
+bool readText(const std::wstring& path, std::string* text);
+bool writeText(const std::wstring& path, const std::string& text);
 // Everything VCPDFR keeps between sessions: settings, key bindings and career stats.
 std::wstring iniPath();
 std::string toUtf8(const std::wstring& w);

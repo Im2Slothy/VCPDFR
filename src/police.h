@@ -283,11 +283,12 @@ struct Stats
 };
 Stats& career();
 Stats& shift();
+void countShift(); // ten minutes on duty
 void countArrest();
 void countCitation();
 void countCallout();
 void countStop();
-void countPursuit();
+void countPursuit(); // one that ended with somebody caught
 void countWarning();
 
 extern bool autoCallouts;
@@ -1062,6 +1063,7 @@ namespace court
 void file(const std::string& name, const std::vector<std::string>& charges, int priors,
           std::vector<chargelist::Proof> proof = {});
 void tick(double now);
+void newCareer(); // the old career is over: what's still to be heard earns it nothing
 int convictions();
 // "Court cases": every case this game, pending and decided.
 void open();
@@ -1104,7 +1106,9 @@ int severity(const std::vector<std::string>& charges);
 namespace criminals
 {
 void fled(const Ped& p);    // they ran: who they are is noted now
-void escaped(const Ped& p); // and got away: wanted until brought in
+void escaped(const Ped& p, bool calledOff = false); // and got away (or you called it off): wanted until brought in
+// What the court made of it, on their file. OUT: they walk free.
+void verdict(const std::string& name, const std::string& outcome, bool out);
 void booked(const Ped& p, const std::vector<std::string>& charges);
 void letGo(const Ped& p, bool cited);
 void died(const Ped& p);
@@ -1139,9 +1143,15 @@ void modeRow(ui::Items& items, std::function<void()> changed); // the on/off row
 void shiftStarted();
 void shiftEnded();
 std::string shiftLine(); // for the end of watch summary
-void boloArrest(const std::string& name);
+// PAYS: not for somebody whose chase you called off a moment ago.
+void boloArrest(const std::string& name, bool pays = true);
 void assisted(const std::string& unit);
-void booked(const std::vector<std::string>& charges, const std::string& who = "");
+// Someone booked, and what backs each charge up (persona::proof): an arrest on your record, if there's anything to it.
+void booked(const std::vector<std::string>& charges, const std::vector<chargelist::Proof>& proof, const std::string& who);
+// One more of these (not arrests): on the career's own count, with career mode on.
+void counted(int duty::Stats::*what);
+// A conviction in a case of the career's: the OWED points of the arrest, and what your EVIDENCE earned. What it gave.
+int convicted(int owed, int evidence);
 // A judge found charges with nothing behind them: `serious` ones are always reported, others now and then.
 void bogusCharges(const std::string& what, bool serious);
 bool has(careerrules::Cert c);

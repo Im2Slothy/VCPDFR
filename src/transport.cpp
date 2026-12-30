@@ -201,7 +201,8 @@ void Run::collect(const char* how)
     persona::identify(p); // fingerprinted at the jail
     const std::string who = persona::name(p);
     core::log("transport %d: %s collected (%s), %d charge(s)", id, who.c_str(), how, int(persona::charges(p).size()));
-    court::file(who, persona::charges(p), persona::of(p).priorArrests, persona::proof(p));
+    const std::vector<chargelist::Proof> proof = persona::proof(p);
+    court::file(who, persona::charges(p), persona::of(p).priorArrests, proof);
     {
       std::string charges;
       for (const std::string& ch : persona::charges(p))
@@ -209,8 +210,9 @@ void Run::collect(const char* how)
       api::emit("lpdfr.ped.booked", core::fmt("{\"name\":%s,\"charges\":[%s],\"how\":\"transport\"}",
                                               api::json(who).c_str(), charges.c_str()));
     }
-    criminals::booked(p, persona::charges(p));
-    career::booked(persona::charges(p), who);
+    const std::vector<std::string> charged = persona::charges(p);
+    criminals::booked(p, charged);
+    career::booked(charged, proof, who);
     contacts::handOver(p);
     if (seen(p))
       game::release(p); // out of time and still in your view: they ride on in the car, which is only let go too
@@ -1616,14 +1618,15 @@ void book(const Ped& p, const char* how)
   const std::string who = persona::name(p);
   const std::vector<std::string> list = persona::charges(p);
   core::log("booked: %s (%s), %d charge(s)", who.c_str(), how, int(list.size()));
-  court::file(who, list, persona::of(p).priorArrests, persona::proof(p));
+  const std::vector<chargelist::Proof> proof = persona::proof(p);
+  court::file(who, list, persona::of(p).priorArrests, proof);
   std::string text;
   for (const std::string& ch : list)
     text += (text.empty() ? "" : ",") + api::json(ch);
   api::emit("lpdfr.ped.booked", core::fmt("{\"name\":%s,\"charges\":[%s],\"how\":%s}", api::json(who).c_str(),
                                           text.c_str(), api::json(how).c_str()));
   criminals::booked(p, list);
-  career::booked(list, who);
+  career::booked(list, proof, who);
   contacts::handOver(p);
   duty::countArrest();
 }

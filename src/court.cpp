@@ -1,10 +1,13 @@
 // Court: what happens after booking. Everyone you book (or a transport takes to jail) goes before a judge a few
 // minutes later, and you hear how it went: charges dropped, a plea deal, a fine, probation, jail or prison, by
-// how serious the charges are and the person's record. The cases of this game are on the police computer.
+// how serious the charges are and the person's record. The cases are on the police computer, and kept in
+// mods\vcpdfr\court.txt: one that's still to be heard is heard the next time you play. The verdict goes on the person's
+// file (criminals.cpp), and whoever isn't sent to jail for it is free again.
+#include "courtfile.h"
 #include "evidence.h"
 #include "evidencerules.h"
-#include "evidencerules.h"
 #include "api.h"
+#include "careerpay.h"
 #include "police.h"
 
 #include <algorithm>
@@ -14,26 +17,56 @@ namespace court
 {
 namespace
 {
-struct Case
-{
-  std::string name;
-  std::vector<std::string> charges;
-  std::vector<chargelist::Proof> proof; // career mode: what backs each up (empty: nobody looks)
-  int priors = 0;
-  double filedAt = 0, hearingAt = 0;
-  bool decided = false;
-  std::string outcome; // "Sentenced to 18 months in state prison"
-  std::string detail;  // the plea, which charges stuck
-  bool convicted = false;
-};
+using courtfile::Case;
 std::vector<Case> g_cases;
 int g_convictions = 0;
+bool g_loaded = false, g_unreadable = false;
+double g_saveAt = 0;
+
+std::wstring path()
+{
+  return core::dataDir() + L"court.txt";
+}
+
+void load()
+{
+  if (g_loaded)
+    return;
+  g_loaded = true;
+  std::string text;
+  g_unreadable = !core::readText(path(), &text);
+  if (g_unreadable)
+    return core::log("court: court.txt could not be read: it's left as it is");
+  g_cases = courtfile::read(text, core::now(), 60.0);
+  const int left = int(std::count_if(g_cases.begin(), g_cases.end(), [](const Case& c) { return !c.decided; }));
+  if (!g_cases.empty())
+    core::log("court: %d case(s) on file, %d still to be heard", int(g_cases.size()), left);
+}
+
+// What stands behind each now goes with it: the bags may be gone by the hearing.
+void save()
+{
+  g_saveAt = core::now() + 30.0;
+  if (g_unreadable)
+    return;
+  for (Case& c : g_cases)
+    if (!c.decided)
+      c.bags = std::max(c.bags, evidence::backing(c.name));
+  if (!core::writeText(path(), courtfile::write(g_cases, core::now())))
+    core::log("court: could not save court.txt");
+}
 
 std::string lower(std::string s)
 {
   for (char& c : s)
     c = char(std::tolower(static_cast<unsigned char>(c)));
   return s;
+}
+
+// Whether they walk out of the courthouse: nothing left of the case, or a fine or probation.
+bool walksOut(const Case& c)
+{
+  return !c.convicted || c.outcome.rfind("Fined", 0) == 0 || c.outcome.find("probation") != std::string::npos;
 }
 
 // How serious a charge is (points; 1 a minor offence, 10 the worst).
@@ -80,7 +113,7 @@ void decide(Case& c)
   if (!heard.out.empty())
     core::log("court: %s: thrown out: %s (%d with nothing behind them)", c.name.c_str(), chargelist::names(heard.out).c_str(),
               int(heard.bogus.size()));
-  if (!heard.bogus.empty())
+  if (!heard.bogus.empty() && c.career)
     career::bogusCharges(chargelist::names(heard.bogus), severity(heard.bogus) >= 5);
   if (heard.stand.empty())
   {
@@ -112,7 +145,7 @@ void decide(Case& c)
       }
   if (career::investigator())
     dropChance /= 2;
-  const int bags = evidence::backing(c.name);
+  const int bags = std::max(c.bags, evidence::backing(c.name));
   dropChance = evidencerules::dropChance(dropChance, bags);
   if (core::randInt(0, 99) < dropChance)
   {
@@ -141,11 +174,10 @@ void decide(Case& c)
   c.detail = plea ? "Pleaded guilty" + std::string(heard.stand.size() > 1 ? " to the main charge, the rest dropped." : ".")
                   : "Found guilty at trial.";
   if (bags > 0)
-  {
     c.detail += " Your evidence backed it up.";
-    if (const int earned = career::evidence(evidencerules::kVerdict, 0))
+  if (c.career)
+    if (const int earned = career::convicted(c.owed, bags > 0 ? evidencerules::kVerdict : 0))
       c.detail += core::fmt(" +%d career points.", earned);
-  }
   c.detail += thrownOut;
 }
 } // namespace
@@ -165,20 +197,18 @@ void file(const std::string& name, const std::vector<std::string>& charges, int 
   // Nothing to answer for: released at the station, no case.
   if (charges.empty() || (charges.size() == 1 && charges[0].rfind("No charges", 0) == 0))
     return;
+  load();
   Case c;
   c.name = name;
   c.charges = charges;
   c.proof = std::move(proof);
   c.priors = priors;
-  c.filedAt = core::now();
-  c.hearingAt = c.filedAt + core::randFloat(150.f, 360.f);
+  c.career = career::enabled();
+  c.owed = c.career ? careerpay::arrest(c.charges, c.proof).later : 0;
+  c.hearingAt = core::now() + core::randFloat(150.f, 360.f);
   g_cases.push_back(c);
-  if (g_cases.size() > 30)
-  {
-    // The oldest case already heard goes (a pending one would vanish without a verdict).
-    auto old = std::find_if(g_cases.begin(), g_cases.end(), [](const Case& k) { return k.decided; });
-    g_cases.erase(old != g_cases.end() ? old : g_cases.begin());
-  }
+  courtfile::prune(g_cases);
+  save();
   core::log("court: case filed against %s, %d charge(s), %d prior(s)", name.c_str(), int(charges.size()), priors);
 }
 
@@ -188,6 +218,9 @@ void tick(double now)
   if (now < next)
     return;
   next = now + 2.0;
+  load();
+  if (now >= g_saveAt && std::any_of(g_cases.begin(), g_cases.end(), [](const Case& c) { return !c.decided; }))
+    save(); // (how long they still wait, and what's behind them by now)
   // Not in the middle of a chase or with the menu open: the verdict waits until you can read it.
   if (pursuit::active() || ui::isOpen())
     return;
@@ -195,6 +228,9 @@ void tick(double now)
     if (!c.decided && now >= c.hearingAt)
     {
       decide(c);
+      evidence::closed(c.name);
+      criminals::verdict(c.name, c.outcome, walksOut(c));
+      save();
       core::log("court: %s: %s. %s", c.name.c_str(), c.outcome.c_str(), c.detail.c_str());
       api::emit("lpdfr.court.verdict", core::fmt("{\"name\":%s,\"outcome\":%s,\"detail\":%s}",
                                                  api::json(c.name).c_str(), api::json(c.outcome).c_str(),
@@ -204,6 +240,15 @@ void tick(double now)
     }
 }
 
+void newCareer()
+{
+  load();
+  for (Case& c : g_cases)
+    if (!c.decided)
+      c.career = false, c.owed = 0;
+  save();
+}
+
 int convictions()
 {
   return g_convictions;
@@ -211,6 +256,7 @@ int convictions()
 
 void open()
 {
+  load();
   ui::push({"Court cases", [](ui::Items& items) {
               if (g_cases.empty())
               {

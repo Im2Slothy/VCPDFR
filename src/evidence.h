@@ -39,6 +39,7 @@ bool impoundable(const Vehicle& v);
 void impound(const Vehicle& v);
 
 int backing(const std::string& name); // bags that stand behind a case against them
+void closed(const std::string& name);  // that case has been heard: those bags don't stand behind another
 std::string linked(const std::string& name); // "Bags 1, 3" that lead to them, "" none
 int news();                           // results you haven't looked at
 void open();                          // the page: bags, their sheets, impounded cars

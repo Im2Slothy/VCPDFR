@@ -256,7 +256,8 @@ void carryOut(double now)
   }
   const int rankBefore = career::rankIndex();
   ++g.reprimands;
-  g.lastTrouble = career::shiftsDone();
+  g.lastTrouble = career::thisShift();
+  g_served = true; // (the shift you were sentenced in isn't one served)
   if (s == Sanction::Dismissal)
   {
     const std::string dept = career::homeDepartment();
@@ -273,12 +274,14 @@ void carryOut(double now)
     career::store();
     return;
   }
-  career::sanctioned(t.points, s == Sanction::Demotion);
+  // Held at your rank, or the one below it, for as long as there's no promotion.
+  g.hold = std::max(g.hold, t.hold);
+  g.top = s == Sanction::Demotion ? std::max(0, rankBefore - 1) : rankBefore;
+  career::sanctioned(t.points);
   const int rank = career::rankIndex();
   if (s == Sanction::Demotion && rank < rankBefore)
     means.push_back(core::fmt("You're back to %s.", careerrules::rank(rank).name));
   means.push_back(core::fmt("%d points off your record.", t.points));
-  g.hold = std::max(g.hold, t.hold);
   g.top = rank;
   if (s == Sanction::Reprimand)
   {
@@ -522,7 +525,7 @@ void arrive(const Allegation& a, double now)
       return;
     }
   g.open.push_back(a);
-  g.lastTrouble = career::shiftsDone();
+  g.lastTrouble = career::thisShift();
   core::log("affairs: on file: %s (%d points, %s by %s, facts %u, film \"%s\"); %d points now", kLogKind[int(a.kind)], a.points,
             kLogEvidence[int(a.evidence)], a.by.empty() ? "nobody" : a.by.c_str(), a.facts, a.footage.c_str(), points());
   ui::toast("Complaint against you",

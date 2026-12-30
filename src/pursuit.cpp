@@ -33,6 +33,7 @@ struct Runner
   int blip = 0;
   bool onFoot = false, resolved = false, fighting = false;
   const char* outcome = nullptr;
+  bool away = false; // resolved: they got away
   double startedAt = 0, nextTask = 0, slowSince = 0, farSince = 0, nextBlip = 0, nextSurrender = 0;
   int taskTries = 0;
   Vector3 lastSeen{};
@@ -405,7 +406,6 @@ void start(const Ped& suspect, const char* reason, bool autoUnits)
     g_active = true;
     g_startedAt = now;
     g_reason = reason ? reason : "Fleeing suspect";
-    duty::countPursuit();
     game::storyPaused(true);
   }
   Runner r;
@@ -611,7 +611,7 @@ void tick(double now)
     if (!game::exists(r.ped))
     {
       criminals::escaped(r.ped);
-      resolve(r, "Suspect escaped");
+      resolve(r, "Suspect escaped"), r.away = true;
       g_lost.push_back({r.ped, now});
       continue;
     }
@@ -734,7 +734,7 @@ void tick(double now)
         radio::say(core::fmt("All units, suspect lost, last seen in %s.%s Resume normal patrol.",
                              radio::district(r.lastSeen).c_str(), airUp ? " Air one is clear." : ""));
         criminals::escaped(r.ped);
-        resolve(r, "Suspect escaped");
+        resolve(r, "Suspect escaped"), r.away = true;
         g_lost.push_back({r.ped, now});
         contacts::dropSuspect(r.ped);
         game::ignoreWorld(r.ped, false);
@@ -1054,13 +1054,15 @@ void end(const char* how)
   if (!g_active)
     return;
   api::emit("lpdfr.pursuit.ended", core::fmt("{\"outcome\":%s}", api::json(how ? how : "").c_str()));
+  bool caught = false;
   for (Runner& r : g_runners)
   {
     game::blipRemove(r.blip);
     unlockAbandoned(r);
     const bool held = game::exists(r.ped) && (contacts::inCustody(r.ped) || contacts::isStopped(r.ped));
+    caught = caught || held || (r.resolved && !r.away);
     if (!r.resolved && !held)
-      criminals::escaped(r.ped); // called off: they got away
+      criminals::escaped(r.ped, true); // called off: they got away
     if (game::exists(r.ped) && !held)
     {
       // Called off or got away: back to being an ordinary person.
@@ -1078,6 +1080,8 @@ void end(const char* how)
   core::notify("Pursuit over (%s) after %d:%02d.", how, secs / 60, secs % 60);
   g_runners.clear();
   g_active = false;
+  if (caught) // (one you lost or called off isn't on your record)
+    duty::countPursuit();
   if (!duty::on())
     game::storyPaused(false);
 }

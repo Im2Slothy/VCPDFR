@@ -6,7 +6,8 @@ Everyone you arrest, cite or lose is kept on file (`mods\vcpdfr\criminals.txt`),
 - A suspect who **gets away** (lost, or you call the pursuit off) is **wanted**, and stays wanted until
   someone brings them in (the BOLO lapses after 14 days).
 - An **arrested** suspect is locked up for a real-time sentence, from about 20 minutes to many hours,
-  depending on the charges.
+  depending on the charges. If the court drops the case, or it ends in a fine or probation, they're out. The verdict is on
+  their file.
 - Once out, or while still wanted, they can **turn up again** on foot near you, looking the same. Wanted
   ones are called in as a possible sighting. Get close and you recognise each other; a wanted one may run.
 - **Looking for someone.** BOLOs on suspects who got away, and calls about a wanted person or a stolen car, come with a
@@ -33,6 +34,25 @@ shown in the station locker room; your last choice is remembered). With it off t
 perks, hearings, suspensions or transfers, all equipment and units are open, and nothing you do that shift counts toward
 your career. Criminals, BOLOs and other units work either way.
 
+- **What counts.** A **shift** counts after ten minutes on duty. A **pursuit** counts when somebody was caught, not when you
+  lost them or called it off. An **arrest** counts when there's something behind at least one charge.
+- **What earns points:**
+
+  | What | Points |
+  | --- | --- |
+  | An arrest | 10. With only your word behind it: 4 now, 6 more if they're convicted. |
+  | Someone who was wanted | 25 more. Not in the first half hour after you called off their chase yourself. |
+  | Helping another unit | 20 |
+  | A stolen car found | 10 |
+  | A call handled | 8 |
+  | A pursuit | 6 |
+  | A ticket | 3 |
+  | A warning | 2 |
+  | A stop | 1 |
+
+  Ten stops, and eight tickets and warnings together, earn points in any 45 minutes. More than that still go on your record.
+- **It's all kept when you quit,** in `mods\vcpdfr`: your record in `career.ini`, court cases in `court.txt`, your evidence bags in
+  `evidence.txt`. Your settings are another file, `vcpdfr.ini`: you can delete that and keep your career.
 - **Equipment and units you unlock.** They open with your record and stay yours. A hearing can
   withhold some of them for a few shifts:
 
@@ -143,12 +163,13 @@ shift. Don't turn up, or leave before it's over, and they decide without you, ha
 | --- | --- |
 | Written reprimand | 50 points, and no promotion for 2 shifts. It comes off your file after 5 clean shifts. |
 | Suspension | **Your shift ends there and then.** No new one in career mode for 10 minutes (longer each time), 200 points, and 3 shifts on probation. |
-| Demotion | You lose a rank, every special unit and the undercover cars for 5 shifts, and you're on a final warning. |
+| Demotion | 200 points. You lose a rank, every special unit and the undercover cars for 5 shifts, and you're on a final warning. |
 | Dismissal | Only on a final warning. Your career starts over: rank, record and everything you unlocked. The old file is kept beside the new one in `mods\vcpdfr`. |
 
 On **probation** there's no promotion and no transfer, any complaint goes straight to the board, and what the misconduct was
 about is withheld: SWAT, the K9 and your K9 partner for force; PIT, spikes and the undercover cars for driving; the plate
-reader for paperwork; and the certificates that go with them. A shift counts after ten minutes on duty.
+reader for paperwork; and the certificates that go with them. A shift counts after ten minutes on duty; the one
+you were sentenced in doesn't.
 
 With career mode off none of this happens. While you're suspended you can still play: turn the *Career mode* row off, on the
 *Start of shift* screen or at the top of the **Career** page, and go on duty.

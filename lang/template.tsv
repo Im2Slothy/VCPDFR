@@ -484,11 +484,12 @@ Transfer refused
 Try again later. A clean record helps.	
 Career mode	
 On: ranks, certifications, hearings and transfers, and equipment and units that you unlock; this shift counts toward them. Off: just play, with everything open; nothing this shift counts.	
-Rank: %s	
 Career mode off	
+Rank: %s%s	
 BOLO closed: %s is in custody.	
 BOLO closed: %s is in custody. Good work.	
 Assist logged: you backed up %s.	
+Nothing backs up a charge against %s: this arrest doesn't count toward your career.	
 Withheld	
 The top rank	
 No promotion for 1 more shift	
@@ -3529,7 +3530,8 @@ Read them their rights
 Do you understand these rights?	
 A backup officer	
 %.1f m %s the lane's edge (%.1f m from the road's line, %s), %.1f m to %s, %.0f degrees to the road	
-Got away from you in %s	
+You called off the chase in	
+Got away from you in	
 Arrested: %s	
 Released from custody	
 BOLO lapsed	
@@ -5374,6 +5376,7 @@ my-language
 %d of %d (%d%%)	
 the translation has a gap (%s) the English hasn't got	
 no tab between the English and the translation	
+. Under ten minutes: not a shift on your record.	
 the judge	
 a judge found nothing behind your charge of %s	
 withheld by the board for one more shift.	

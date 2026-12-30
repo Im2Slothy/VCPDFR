@@ -39,6 +39,7 @@ struct Person
   long long lastSeen = 0;
   long long until = 0; // jailed: out then; otherwise they aren't seen again before this
   long long wantedSince = 0;
+  long long calledOff = 0; // you called off the chase that made them wanted
   std::string look; // what they wore and looked like when last seen, in words
   std::string car;  // what they got away in ("White Buffalo, plate AH3 76Y")
   uint32_t outfit = 0; // the same clothes, kept by the game while it runs (not in the file)
@@ -63,17 +64,24 @@ inline long long jailSeconds(int severity, float r)
   return lo + (long long)(double(lo) * std::max(0.f, std::min(1.f, r)));
 }
 
-inline void escaped(Person& p, long long now, int severity, long long delay, const std::string& district)
+// Whether bringing them in earns the bounty: not just after you called off the chase that made them wanted.
+constexpr long long kNoBounty = 30 * 60;
+inline bool bounty(const Person& p, long long now)
+{
+  return p.status == Status::Wanted && (p.calledOff == 0 || now - p.calledOff >= kNoBounty);
+}
+
+inline void escaped(Person& p, long long now, int severity, long long delay, const std::string& district, bool calledOff = false)
 {
   if (p.status != Status::Wanted)
-    p.wantedSince = now;
+    p.wantedSince = now, p.calledOff = calledOff ? now : 0;
   p.status = Status::Wanted;
   ++p.escapes;
   p.severity = std::max(p.severity, std::max(1, severity));
   p.lastSeen = now;
   p.until = now + delay;
   p.district = district;
-  note(p, now, "Got away from you in " + district);
+  note(p, now, (calledOff ? "You called off the chase in " : "Got away from you in ") + district);
 }
 
 inline void arrested(Person& p, long long now, int severity, long long jail, const std::string& charges)
@@ -82,11 +90,33 @@ inline void arrested(Person& p, long long now, int severity, long long jail, con
   ++p.arrests;
   ++p.priors;
   p.severity = 0;
-  p.wantedSince = 0;
+  p.wantedSince = p.calledOff = 0;
   p.warrant.clear();
   p.lastSeen = now;
   p.until = now + jail;
   note(p, now, "Arrested: " + charges);
+}
+
+// What the court made of it. OUT: thrown out, dropped, a fine or probation: they're free again.
+inline void judged(Person& p, long long now, const std::string& outcome, bool out)
+{
+  note(p, now, "Court: " + outcome);
+  if (!out || p.status != Status::Jailed)
+    return;
+  p.status = Status::Free;
+  p.until = now + 30 * 60; // (not round the next corner)
+}
+
+// Whose case it was: of the people by that name the one in jail, and the last you saw.
+inline Person* accused(std::vector<Person>& people, const std::string& name)
+{
+  Person* best = nullptr;
+  for (Person& p : people)
+    if (p.named && p.first + " " + p.last == name && p.arrests > 0 &&
+        (!best || (p.status == Status::Jailed) > (best->status == Status::Jailed) ||
+         ((p.status == Status::Jailed) == (best->status == Status::Jailed) && p.lastSeen > best->lastSeen)))
+      best = &p;
+  return best;
 }
 
 // Sentences end and old BOLOs lapse.
@@ -202,6 +232,8 @@ inline std::string serialize(const std::vector<Person>& people)
     out += buf;
     if (!p.look.empty() || !p.car.empty()) // (a line of its own: older versions skip it)
       out += "L|" + clean(p.look) + "|" + clean(p.car) + "\n";
+    if (p.calledOff)
+      out += "O|" + std::to_string(p.calledOff) + "\n";
     for (const Entry& e : p.history)
     {
       std::snprintf(buf, sizeof(buf), "H|%lld|", e.when);
@@ -250,6 +282,8 @@ inline std::vector<Person> parse(const std::string& text)
     }
     else if (f[0] == "L" && f.size() >= 3 && open)
       out.back().look = f[1], out.back().car = f[2];
+    else if (f[0] == "O" && f.size() >= 2 && open)
+      out.back().calledOff = num(1);
     else if (f[0] == "H" && f.size() >= 3 && open)
       out.back().history.push_back({num(1), f[2]});
   }
