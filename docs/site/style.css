@@ -26,14 +26,14 @@ code{font:.88em Consolas,"Cascadia Mono",monospace;background:var(--rise);paddin
 .button.plain{background:none;border-color:#fff}.button.plain:hover{background:#fff}
 .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.75rem 0 0}
 
-.hero{background:var(--purple);position:relative;padding:clamp(1.5rem,4vw,3.5rem) var(--edge) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem 4vw;align-items:center}
+.hero{background:var(--purple);position:relative;padding:clamp(1.5rem,3vw,3rem) var(--edge) clamp(17rem,37vw,46rem);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem 4vw;align-items:center}
 .hero h1{font-size:clamp(3.4rem,8.2vw,8rem);line-height:.9}
 .hero p{font-size:1.35rem;margin:1.25rem 0 0;max-width:24ch}
 .hero .actions{max-width:none;margin-bottom:1.25rem}
-.seal{width:min(100%,34rem);justify-self:end;margin-bottom:calc(10vw + 1rem);position:relative;z-index:1}
+.seal{width:min(100%,31vw,27rem);justify-self:end;position:relative;z-index:1}
 .say{position:relative;z-index:1}
-.skyline{position:absolute;inset:auto 0 -1px;width:100%;height:clamp(90px,17vw,300px);fill:var(--ink)}
-.hero .fork{font-size:1.05rem;max-width:none;margin:0;padding-bottom:calc(10vw + 1rem)}.hero .fork a{color:#fff}
+.skyline{position:absolute;inset:auto 0 -1px;width:100%;height:auto;aspect-ratio:16/7;object-fit:cover;object-position:50% 100%}
+.hero .actions .button:last-child{background:#fff;color:var(--purple);border-color:#fff}
 .hero .live{font-weight:600;font-size:1.2rem;margin:0 0 .4rem}
 
 section{padding:clamp(3rem,6.5vw,6.5rem) var(--edge)}
@@ -100,11 +100,10 @@ td code{overflow-wrap:normal;white-space:nowrap}
 
 @media (max-width:52rem){
 .hero,.stop,.keys,.join,.wiki{grid-template-columns:minmax(0,1fr)}
-.hero .fork{padding-bottom:1rem}
 .eye .text,.night .text{margin-inline:0}
 .stop{padding-right:var(--edge)}.stop img{margin:0;transform:rotate(-3deg)}
 .rest dl{display:block}.rest dt{border:0;padding-bottom:.2rem}.rest dd{padding-top:0}
-.keys p{grid-column:1}.join img{width:min(100%,20rem)}.seal{justify-self:start;width:min(78vw,22rem);margin-bottom:21vw}
+.keys p{grid-column:1}.join img{width:min(100%,20rem)}.seal{justify-self:start;width:min(56vw,16rem)}.hero{padding-bottom:92vw}.skyline{aspect-ratio:auto;height:104vw;object-position:58% 100%}
 .photo{aspect-ratio:4/3}
 .wiki{gap:1.5rem;padding-top:1.25rem}
 .side summary{display:block;cursor:pointer;font-weight:600;padding:.6rem 0;border-bottom:1px solid var(--line)}.side ul{position:static;padding-top:.5rem}
