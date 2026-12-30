@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customising · VCPDFR</title>
+<meta name="description" content="59 calls ship with VCPDFR, from suspicious persons and DUIs to burglaries, carjackings, bar fights, people in crisis, getaway cars and street takeovers.…">
+<link rel="canonical" href="https://im2slothy.github.io/VCPDFR/wiki/Customising.html">
+<meta name="theme-color" content="#0e0718">
+<link rel="icon" href="../shots/icon.png">
+<link rel="stylesheet" href="../site/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../"><img src="../shots/icon.png" alt="" width="40" height="40">VCPDFR</a>
+<nav aria-label="Main"><a href="../#features">Features</a><a href="../#install">Install</a><a href="../#controls">Controls</a><a href="Home.html" aria-current="true">Wiki</a><a href="https://github.com/Im2Slothy/VCPDFR">GitHub</a></nav>
+</div></header>
+<div class="wrap wiki">
+<nav class="side" aria-label="Wiki pages"><details open><summary>Wiki pages</summary><ul><li><a href="Home.html">Start</a></li><li><a href="FAQ.html">Questions people ask</a></li><li><a href="Installing.html">Installing</a></li><li><a href="Controls.html">Controls</a></li><li><a href="Playing-a-Shift.html">Playing a shift</a></li><li><a href="Backup-and-Units.html">Backup and units</a></li><li><a href="Career-and-BOLOs.html">Career and BOLOs</a></li><li><a href="Neighbourhood.html">The neighbourhood</a></li><li><a href="Voice-Commands.html">Voice commands</a></li><li><a href="On-Screen-UI.html">On-screen UI</a></li><li><a href="Department-Vehicles.html">Department vehicles</a></li><li><a href="Radio-and-Voices.html">Radio and voices</a></li><li><a href="Customising.html" aria-current="page">Customising</a></li><li><a href="Translating.html">Translating</a></li><li><a href="Settings.html">Settings</a></li><li><a href="Troubleshooting.html">Troubleshooting</a></li><li><a href="Building.html">Building</a></li><li><a href="CALLOUTS.html">Callout packs</a></li><li><a href="SDK.html">SDK</a></li><li><a href="Credits.html">Credits</a></li></ul></details></nav>
+<main class="page" id="main">
+<h1>Customising</h1>
+<h2 id="callouts-calloutsini">Callouts (<code>callouts.ini</code>)</h2>
+<p>59 calls ship with VCPDFR, from suspicious persons and DUIs to burglaries, carjackings, bar fights, people in
+crisis, getaway cars and street takeovers. Each call has text that varies, a number of suspects, how likely
+they are to comply, run or fight, and <strong>twists</strong> (an accomplice shows up, a suspect pulls a gun).</p>
+<p>Change any call, turn it off, or add your own in <code>callouts.ini</code>, or drop callout packs into <code>vcpdfr\callouts\</code>:</p>
+<pre><code class="language-ini">[jaywalker]
+title=Jaywalker|Pedestrian in traffic
+details=A pedestrian keeps walking into traffic in {district}.
+kind=single          ; single, assault, group, driver, racers, officer
+suspects=1-2
+comply=80            ; reaction weights when you arrive
+flee=15
+fight=5
+weight=6             ; how often it comes up
+event=near:10 20% -&gt; flee
+event=stopped -&gt; say:I had the light!|Cars should stop for me!
+</code></pre>
+<p>Then <strong>Settings → Reload callouts.ini</strong>, or <code>lpdfr reload</code> in the ViceHook console. Other mods can register,
+offer and follow calls through ViceHook's event bus. The full format, every twist and the API:
+<strong><a href="CALLOUTS.html">Callouts format and API</a></strong>, with an example pack and a Lua mod in <code>docs/examples</code>.</p>
+<h2 id="duty-loadout-duty_loadout">Duty loadout (<code>duty_loadout</code>)</h2>
+<p>A list of slots separated by commas. Each slot is a list of weapon hashes separated by <code>/</code>: the first one the
+game accepts is given. The default gives the Klose K17 (falling back to the K17 MCD, Service Pistol or
+Compact Pistol), the Coil Shocker taser, a baton and a flashlight.</p>
+<p>The K17 then gets its <strong>weapon light</strong> (Tactical frame and Brighthour Compact light), fitted through the
+game's own inventory as Kerosene does it (<code>duty_weapon_light = 0</code> turns that off). The light switches on by
+itself while you aim and off when you lower the gun (<code>aim_light = 0</code> turns that off; a light you switched on
+yourself is left alone).</p>
+<h2 id="uniforms">Uniforms</h2>
+<p>Pick one when you go on duty: officer, motorcycle, tactical or air unit, male or female, or your own
+clothes. Your own character waits hidden and comes back when you go off duty.</p>
+<h2 id="the-console-vicehook">The console (ViceHook)</h2>
+<ul>
+<li><code>vcpdfr</code>: starts VCPDFR (when <strong>Start with the game</strong> is off);</li>
+<li><code>vcpdfr off</code>: stops it and cleans up;</li>
+<li><code>vcpdfr reload</code>: reads the settings and callouts again (a few, such as crimes on patrol and Discord, are only
+read when the game starts).</li>
+</ul>
+</main>
+</div>
+<footer><div class="wrap">
+<p>VCPDFR is a separate project built on <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> and on the
+<a href="https://github.com/TheLinuxChoiceee/VCPDFR">earlier VCPDFR</a> that LPDFR grew out of. VCLS is based on
+<a href="https://github.com/LPDFRMOD/6LS">6LS</a>. All are GPL-3.0, and so is this. <a href="Credits.html">Everyone we thank</a>.</p>
+<p>Not made, endorsed or supported by Rockstar Games or Take-Two Interactive.</p>
+</div></footer>
+<script>if (innerWidth < 832) document.querySelector(".side details").open = false</script>
+</body>
+</html>

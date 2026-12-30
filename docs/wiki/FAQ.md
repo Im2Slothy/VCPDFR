@@ -48,7 +48,7 @@ open more cars. [Your career](Career-and-BOLOs.md).
 [The MDT](On-Screen-UI.md#the-mdt).
 
 **How do I turn on the radar or the plate reader?** Press **J** while driving on duty. **L** locks the car ahead.
-[Traffic radar](Playing-a-Shift.md#traffic-radar).
+[Traffic radar](Settings.md#traffic-radar).
 
 ## Settings and trouble
 

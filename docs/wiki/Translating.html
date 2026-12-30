@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Translating VCPDFR</title>
+<meta name="description" content="VCPDFR can show its menus, cards, laptop, calls and subtitles in your language. A translation is a plain text file. You don&#x27;t need to build anything, and…">
+<link rel="canonical" href="https://im2slothy.github.io/VCPDFR/wiki/Translating.html">
+<meta name="theme-color" content="#0e0718">
+<link rel="icon" href="../shots/icon.png">
+<link rel="stylesheet" href="../site/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../"><img src="../shots/icon.png" alt="" width="40" height="40">VCPDFR</a>
+<nav aria-label="Main"><a href="../#features">Features</a><a href="../#install">Install</a><a href="../#controls">Controls</a><a href="Home.html" aria-current="true">Wiki</a><a href="https://github.com/Im2Slothy/VCPDFR">GitHub</a></nav>
+</div></header>
+<div class="wrap wiki">
+<nav class="side" aria-label="Wiki pages"><details open><summary>Wiki pages</summary><ul><li><a href="Home.html">Start</a></li><li><a href="FAQ.html">Questions people ask</a></li><li><a href="Installing.html">Installing</a></li><li><a href="Controls.html">Controls</a></li><li><a href="Playing-a-Shift.html">Playing a shift</a></li><li><a href="Backup-and-Units.html">Backup and units</a></li><li><a href="Career-and-BOLOs.html">Career and BOLOs</a></li><li><a href="Neighbourhood.html">The neighbourhood</a></li><li><a href="Voice-Commands.html">Voice commands</a></li><li><a href="On-Screen-UI.html">On-screen UI</a></li><li><a href="Department-Vehicles.html">Department vehicles</a></li><li><a href="Radio-and-Voices.html">Radio and voices</a></li><li><a href="Customising.html">Customising</a></li><li><a href="Translating.html" aria-current="page">Translating</a></li><li><a href="Settings.html">Settings</a></li><li><a href="Troubleshooting.html">Troubleshooting</a></li><li><a href="Building.html">Building</a></li><li><a href="CALLOUTS.html">Callout packs</a></li><li><a href="SDK.html">SDK</a></li><li><a href="Credits.html">Credits</a></li></ul></details></nav>
+<main class="page" id="main">
+<h1>Translating VCPDFR</h1>
+<p>VCPDFR can show its menus, cards, laptop, calls and subtitles in your language. A translation is a plain text file.
+You don't need to build anything, and the file goes on working when VCPDFR is updated.</p>
+<p>The voices, the voice commands and <code>vcpdfr.log</code> stay English.</p>
+<h2 id="using-a-translation">Using a translation</h2>
+<ol>
+<li>Put the <code>.tsv</code> file in <code>mods\vcpdfr\lang\</code>.</li>
+<li>In the police menu, go to <strong>Settings → Language</strong> and pick it with left and right.</li>
+</ol>
+<p>What the file doesn't have shows in English.</p>
+<p>Ready to use:</p>
+<ul>
+<li><strong>简体中文</strong> (Simplified Chinese) by <a href="https://github.com/CSTG-XiaoAI">CSTG-XiaoAI</a>:
+<a href="https://github.com/Im2Slothy/VCPDFR/raw/main/lang/zh-CN.tsv">zh-CN.tsv</a></li>
+</ul>
+<h2 id="making-one">Making one</h2>
+<ol>
+<li>
+<p><strong>Settings → Language → Start a new translation.</strong> VCPDFR writes a file with every text it shows to
+<code>mods\vcpdfr\lang\</code> and starts using it. It's named after the language Windows is in (<code>zh-CN.tsv</code>), or
+<code>my-language.tsv</code> when that's English. You can rename it: pick it again in the menu afterwards.</p>
+</li>
+<li>
+<p><strong>Open the folder</strong> (on the same page) shows you the file. Open it in a text editor (Notepad is fine) or a spreadsheet.</p>
+</li>
+<li>
+<p>Each line is the English, a tab, and your translation. Type yours after the tab:</p>
+<pre><code>Settings	Ajustes
+Arrest %s	Arrestar a %s
+</code></pre>
+</li>
+<li>
+<p>Save. The game reads the file again within two seconds and tells you how much is done.</p>
+</li>
+</ol>
+<p>Fill in <code>@language</code> at the top with the language's own name (the menu shows that) and <code>@by</code> with yours. The sections
+are in order: menus and what's on the screen come first, the stories behind calls last. Lines you leave empty stay
+English, so you can do it bit by bit.</p>
+<h3 id="gaps">Gaps</h3>
+<p><code>%s</code>, <code>%d</code>, <code>%.1f</code> and <code>{place}</code> are gaps the game fills in: a name, a number, a place.</p>
+<ul>
+<li>Keep them. <code>Copy %s, K9 unit en route.</code> needs its <code>%s</code>, or the callsign is lost.</li>
+<li>To change their order, number them: <code>%s has %d arrests</code> can become <code>%2$d arrests: %1$s</code>.</li>
+<li>One that makes no sense in your language can go, like the <code>s</code> of <code>%d call%s</code>.</li>
+<li><code>%%</code> is a percent sign.</li>
+</ul>
+<p>A line with a gap the English doesn't have is left out. <strong>Lines with a problem</strong> on the Language page lists those, with
+their line numbers.</p>
+<h3 id="finding-whats-left">Finding what's left</h3>
+<p>Turn on <strong>Note what the file doesn't have</strong>. Texts you see in the game that your file has no line for are written to
+a file ending in <code>.missing.tsv</code> beside it. Copy those lines into your file and translate them. Texts of plugins and
+your own calls turn up there too.</p>
+<p>The last section of the file, <em>Pieces of longer texts</em>, is optional. Some of those are only ever in the log. Do the
+ones you see in English on the screen.</p>
+<h3 id="after-an-update">After an update</h3>
+<p>When a new version of VCPDFR brings new texts, <strong>Add new texts to this file</strong> puts them into yours, without a
+translation. Everything you did stays, and your file as it was is kept as <code>.tsv.bak</code>.</p>
+<h2 id="sharing-it">Sharing it</h2>
+<p>Send the file in a <a href="https://github.com/Im2Slothy/VCPDFR/pulls">pull request</a> (put it in <code>lang/</code>), or attach it to an
+<a href="https://github.com/Im2Slothy/VCPDFR/issues">issue</a>. You're credited, by the name in <code>@by</code>.</p>
+<p><code>python tools/check_lang.py lang/zh-CN.tsv</code> checks a file the way the game reads it, and says how much of it is done.
+<code>lang/template.tsv</code> is the empty file of the current source, if you'd rather start without the game.</p>
+<h2 id="good-to-know">Good to know</h2>
+<ul>
+<li>Save the file as <strong>UTF-8</strong>. Notepad does. From a spreadsheet, choose UTF-8 or Unicode text, separated by tabs.</li>
+<li>VCPDFR draws text with Windows' fonts. Chinese, Japanese, Korean and Cyrillic work. Languages written from right to
+left haven't been tried.</li>
+<li>People's names, street names, callsigns and license plates stay as they are.</li>
+<li>A drunk's slurred words show as the plain translation.</li>
+</ul>
+</main>
+</div>
+<footer><div class="wrap">
+<p>VCPDFR is a separate project built on <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> and on the
+<a href="https://github.com/TheLinuxChoiceee/VCPDFR">earlier VCPDFR</a> that LPDFR grew out of. VCLS is based on
+<a href="https://github.com/LPDFRMOD/6LS">6LS</a>. All are GPL-3.0, and so is this. <a href="Credits.html">Everyone we thank</a>.</p>
+<p>Not made, endorsed or supported by Rockstar Games or Take-Two Interactive.</p>
+</div></footer>
+<script>if (innerWidth < 832) document.querySelector(".side details").open = false</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting · VCPDFR</title>
+<meta name="description" content="Open an issue and attach:">
+<link rel="canonical" href="https://im2slothy.github.io/VCPDFR/wiki/Troubleshooting.html">
+<meta name="theme-color" content="#0e0718">
+<link rel="icon" href="../shots/icon.png">
+<link rel="stylesheet" href="../site/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../"><img src="../shots/icon.png" alt="" width="40" height="40">VCPDFR</a>
+<nav aria-label="Main"><a href="../#features">Features</a><a href="../#install">Install</a><a href="../#controls">Controls</a><a href="Home.html" aria-current="true">Wiki</a><a href="https://github.com/Im2Slothy/VCPDFR">GitHub</a></nav>
+</div></header>
+<div class="wrap wiki">
+<nav class="side" aria-label="Wiki pages"><details open><summary>Wiki pages</summary><ul><li><a href="Home.html">Start</a></li><li><a href="FAQ.html">Questions people ask</a></li><li><a href="Installing.html">Installing</a></li><li><a href="Controls.html">Controls</a></li><li><a href="Playing-a-Shift.html">Playing a shift</a></li><li><a href="Backup-and-Units.html">Backup and units</a></li><li><a href="Career-and-BOLOs.html">Career and BOLOs</a></li><li><a href="Neighbourhood.html">The neighbourhood</a></li><li><a href="Voice-Commands.html">Voice commands</a></li><li><a href="On-Screen-UI.html">On-screen UI</a></li><li><a href="Department-Vehicles.html">Department vehicles</a></li><li><a href="Radio-and-Voices.html">Radio and voices</a></li><li><a href="Customising.html">Customising</a></li><li><a href="Translating.html">Translating</a></li><li><a href="Settings.html">Settings</a></li><li><a href="Troubleshooting.html" aria-current="page">Troubleshooting</a></li><li><a href="Building.html">Building</a></li><li><a href="CALLOUTS.html">Callout packs</a></li><li><a href="SDK.html">SDK</a></li><li><a href="Credits.html">Credits</a></li></ul></details></nav>
+<main class="page" id="main">
+<h1>Troubleshooting</h1>
+<h2 id="reporting-a-bug">Reporting a bug</h2>
+<p>Open an <a href="https://github.com/Im2Slothy/VCPDFR/issues">issue</a> and attach:</p>
+<ul>
+<li><code>mods\vcpdfr\vcpdfr.log</code> (what VCPDFR did);</li>
+<li>for a crash, <code>mods\ViceHook-crash.txt</code> and <code>mods\ViceHook.log</code>;</li>
+<li>what you were doing when it happened.</li>
+</ul>
+<p>Remove your <code>elevenlabs_key</code> line from anything you share.</p>
+<h2 id="known-issues">Known issues</h2>
+<ul>
+<li><strong>People speak with Windows (or ElevenLabs) voices</strong>, not the game's own voice lines: the game refused
+every line VCPDFR asked it for.</li>
+<li><strong>Running in uniform</strong> can look a little different from your own character: the uniform is a separate
+character model.</li>
+<li><strong>A short hitch the moment you call a unit</strong> (about 0.2 s) is the game making the car and its crew.</li>
+<li><strong>Crashes during fistfights</strong> have been seen with BrutalFistfightsVI and GoreVI installed. The cause isn't
+confirmed.</li>
+</ul>
+<h2 id="common-problems">Common problems</h2>
+<p><strong>Anything odd at all? Look at your ViceHook first.</strong> VCPDFR needs the <a href="https://github.com/0x000NULL/vicehook/releases/latest">newest one</a>,
+0.36.0 or newer; the first line of <code>mods\ViceHook.log</code> says which you have. <a href="Installing.html#install">How to update it</a>.</p>
+<p><strong>The menu or the hints blink, or the plate reader shows made-up plates.</strong> Your ViceHook is too old. Get the
+<a href="https://github.com/0x000NULL/vicehook/releases/latest">newest one</a>, 0.36.0 or newer, and copy its <code>bin\ViceHook.dll</code> over the
+old one in your mods folder, with the game closed. <a href="Installing.html#install">Step by step</a>.</p>
+<p><strong>VCPDFR doesn't start.</strong> Check that <code>VCPDFR.asi</code> is next to <code>ViceHook.dll</code>, and that <code>auto_start</code> isn't <code>0</code>
+(otherwise type <code>vcpdfr</code> in the ViceHook console). ViceHook 0.32 and newer leave a mod out of the next start when the game
+crashed in it: type <code>mods on VCPDFR.asi</code> in the console to turn it back on, and send us the log of the crash.</p>
+<p><strong>Buttons in the menu also do things in the game (circle punches, D-pad up takes out the phone).</strong> This happened in
+0.9.8 and older on PlayStation controllers the launcher reads directly: ViceHook can't keep those presses from the game.
+Newer versions switch the game's own actions off while a menu is up. On an older one, have the launcher read the
+controller through SDL. In VODKA: install <strong>SDL3</strong> under <strong>System → Runtimes</strong>, set <strong>Settings → Controls → PlayStation
+controller input</strong> to <strong>SDL</strong>, and restart the game. If a button still does both, send <code>vcpdfr.log</code>: its <code>pad:</code> lines say
+which action it was.</p>
+<p><strong>The game stutters.</strong> <code>vcpdfr.log</code> has a <code>perf:</code> line every 30 seconds with VCPDFR's cost per frame, and a
+<code>slow frame:</code> line for any frame over 120 ms with what VCPDFR was doing just before. ViceHook's own log says
+when any plugin takes more than 5 ms a frame. Other mods can be the cause too.</p>
+<p><strong>Police cars look wrong (no light bar, wrong paint).</strong> Set <code>whole_car_presets = 1</code> in <code>vcpdfr.ini</code> and reload VCPDFR: the
+cars are then dressed the way 0.9.9 did it. Send <code>vcpdfr.log</code> too: the lines <code>fleet: ... part by part</code> say which parts
+didn't go on. See <a href="Department-Vehicles.html">Department vehicles</a>.</p>
+<p><strong>Backup stops and goes on its way to you.</strong> Run <strong>Drive test</strong> (Settings, on foot beside a road): three patrol cars are
+driven past you, each dressed another way, and VCPDFR counts how often each one loses its speed. The answer is on screen
+and in <code>vcpdfr.log</code> (<code>drive test:</code>).</p>
+<p><strong>Voice commands don't hear me.</strong> See <a href="Voice-Commands.html#if-it-doesnt-hear-you">Voice commands</a>.</p>
+<p><strong>I can't shoot or punch people on duty.</strong> Fixed in 0.3.0. If it happens again, send the
+<code>relationship:</code> and <code>uniform:</code> lines from the log.</p>
+<p><strong>Two police mods.</strong> Remove the other one (<code>LPDFR.asi</code>, for example). With Lightbar or CopHolster, set <code>lightbar = 0</code> or
+<code>duty_holster = 0</code>.</p>
+<h2 id="the-log-briefly">The log, briefly</h2>
+<p>Each start of VCPDFR begins with a line with the date and version. A log past 5 MB is kept as <code>vcpdfr.log.old</code> and a
+new one begun.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Lines</th>
+<th>Tell you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backup:</code></td>
+<td>Units being made, driving in, getting stuck, arriving, fighting.</td>
+</tr>
+<tr>
+<td><code>fleet:</code> / <code>parts:</code></td>
+<td>Police cars being learned and built.</td>
+</tr>
+<tr>
+<td><code>callout</code></td>
+<td>Calls offered, accepted, how they went.</td>
+</tr>
+<tr>
+<td><code>voice:</code></td>
+<td>What the recognizer heard.</td>
+</tr>
+<tr>
+<td><code>perf:</code> / <code>slow frame:</code></td>
+<td>Performance.</td>
+</tr>
+</tbody>
+</table></div>
+</main>
+</div>
+<footer><div class="wrap">
+<p>VCPDFR is a separate project built on <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> and on the
+<a href="https://github.com/TheLinuxChoiceee/VCPDFR">earlier VCPDFR</a> that LPDFR grew out of. VCLS is based on
+<a href="https://github.com/LPDFRMOD/6LS">6LS</a>. All are GPL-3.0, and so is this. <a href="Credits.html">Everyone we thank</a>.</p>
+<p>Not made, endorsed or supported by Rockstar Games or Take-Two Interactive.</p>
+</div></footer>
+<script>if (innerWidth < 832) document.querySelector(".side details").open = false</script>
+</body>
+</html>

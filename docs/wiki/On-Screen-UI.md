@@ -3,8 +3,6 @@
 VCPDFR draws its own interface over the game with ViceHook's overlay. It was remade in 0.3.0 to look
 cleaner and to show you what matters at a glance.
 
-<p align="center"><img src="../menu.svg" alt="The police menu: main page, radio, settings and shift report" width="100%"></p>
-
 ## The status bar
 
 <img src="../ui/hud.svg" alt="The status bar through a call, with radio traffic" width="100%">
@@ -35,7 +33,7 @@ Other messages slide in as small cards on the right.
 
 ## The Leonida driver license
 
-<img src="../ui/papers.svg" alt="The Leonida licence and plate" width="100%">
+<img src="../shots/license.webp" alt="The blank Leonida driver licence, before the game fills it in" width="60%">
 
 When someone shows you their ID, their license slides in: LEONIDA over a sunset and a palm, DRIVER LICENSE (or
 IDENTIFICATION CARD if they have no license), portrait and ghost photo, the number, name, a Vice City address,
@@ -81,14 +79,10 @@ the likeliest first. See [Controls](Controls.md#the-command-panel).
 
 ## The police menu
 
-<img src="../menu.svg" alt="The police menu" width="100%">
-
 Tabs for duty, the radio, the police computer, settings and controls. Rows show their value on the right
 (change it with ← →), and a description of the selected row shows underneath.
 
 ## The MDT
-
-<img src="../ui/mdt.png" alt="The MDT's Plates tab: the cars around you, one of them run" width="100%">
 
 The laptop in your patrol car works. Park, press **I** (on a pad **LT + B**, or pick **MDT** in the police menu) and the
 camera goes from your eyes to its screen. Its tabs:

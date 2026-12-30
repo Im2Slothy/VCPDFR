@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing · VCPDFR</title>
+<meta name="description" content="Everything is in mods\vcpdfr\:">
+<link rel="canonical" href="https://im2slothy.github.io/VCPDFR/wiki/Installing.html">
+<meta name="theme-color" content="#0e0718">
+<link rel="icon" href="../shots/icon.png">
+<link rel="stylesheet" href="../site/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../"><img src="../shots/icon.png" alt="" width="40" height="40">VCPDFR</a>
+<nav aria-label="Main"><a href="../#features">Features</a><a href="../#install">Install</a><a href="../#controls">Controls</a><a href="Home.html" aria-current="true">Wiki</a><a href="https://github.com/Im2Slothy/VCPDFR">GitHub</a></nav>
+</div></header>
+<div class="wrap wiki">
+<nav class="side" aria-label="Wiki pages"><details open><summary>Wiki pages</summary><ul><li><a href="Home.html">Start</a></li><li><a href="FAQ.html">Questions people ask</a></li><li><a href="Installing.html" aria-current="page">Installing</a></li><li><a href="Controls.html">Controls</a></li><li><a href="Playing-a-Shift.html">Playing a shift</a></li><li><a href="Backup-and-Units.html">Backup and units</a></li><li><a href="Career-and-BOLOs.html">Career and BOLOs</a></li><li><a href="Neighbourhood.html">The neighbourhood</a></li><li><a href="Voice-Commands.html">Voice commands</a></li><li><a href="On-Screen-UI.html">On-screen UI</a></li><li><a href="Department-Vehicles.html">Department vehicles</a></li><li><a href="Radio-and-Voices.html">Radio and voices</a></li><li><a href="Customising.html">Customising</a></li><li><a href="Translating.html">Translating</a></li><li><a href="Settings.html">Settings</a></li><li><a href="Troubleshooting.html">Troubleshooting</a></li><li><a href="Building.html">Building</a></li><li><a href="CALLOUTS.html">Callout packs</a></li><li><a href="SDK.html">SDK</a></li><li><a href="Credits.html">Credits</a></li></ul></details></nav>
+<main class="page" id="main">
+<h1>Installing</h1>
+<blockquote>
+<p><strong>Get the newest <a href="https://github.com/0x000NULL/vicehook/releases/latest">ViceHook</a> first, also when you're updating VCPDFR.</strong> You need
+<strong>0.36.0 or newer</strong>, and it isn't in VCPDFR's zip.</p>
+</blockquote>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>GTA VI <strong>Xbox Series build 1.0.2.1</strong>, running on PC through a port such as <strong>VODKA</strong> or <strong>larp</strong>.</li>
+<li><strong><a href="https://github.com/0x000NULL/vicehook/releases">ViceHook</a></strong>, the newest one: <strong>0.36.0 or newer</strong>. With an older
+one the menu and hints blink while a unit's car is being made (before 0.34), and the plate reader can't read the plates that
+are on the cars (before 0.21). It isn't in VCPDFR's zip.</li>
+<li>Windows 10 or 11. Voice commands use Windows' own English (US) speech recognition, which Windows includes.</li>
+</ul>
+<h2 id="install">Install</h2>
+<ol>
+<li>Close the game. Download <code>ViceHook-&lt;version&gt;-windows-x64.zip</code> from the
+<a href="https://github.com/0x000NULL/vicehook/releases/latest">newest ViceHook release</a>, and copy <code>bin\ViceHook.dll</code> from it into the
+port's mods folder, over the old one if there is one. The first line of <code>mods\ViceHook.log</code> says which version you have.</li>
+<li>Download <code>VCPDFR-&lt;version&gt;.zip</code> from the <a href="https://github.com/Im2Slothy/VCPDFR/releases">releases page</a>
+and unpack it anywhere.</li>
+<li>Copy <code>VCPDFR.asi</code> from the zip into the mods folder.</li>
+<li>If you have another police mod, like <strong>LPDFR</strong>, remove its <code>.asi</code>: two police mods fight over the same world. Your
+LPDFR settings and career stats are carried over the first time VCPDFR runs.</li>
+<li>Start the game and load story mode. VCPDFR starts by itself and shows how to open its menu.</li>
+</ol>
+<h2 id="where-vcpdfr-keeps-its-files">Where VCPDFR keeps its files</h2>
+<p>Everything is in <code>mods\vcpdfr\</code>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>File or folder</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vcpdfr.ini</code></td>
+<td>Settings, key bindings, the police cars it copied, career stats. See <a href="Settings.html">Settings</a>.</td>
+</tr>
+<tr>
+<td><code>callouts.ini</code></td>
+<td>The calls dispatch can send (written on first run; edit freely).</td>
+</tr>
+<tr>
+<td><code>callouts\</code></td>
+<td>Extra callout packs (<code>*.ini</code>).</td>
+</tr>
+<tr>
+<td><code>plugins\</code></td>
+<td>VCPDFR plugins (<code>*.dll</code>). Settings &gt; Plugins shows which ones loaded and turns each one on or off. To remove one, delete its file.</td>
+</tr>
+<tr>
+<td><code>voices\</code></td>
+<td>Saved ElevenLabs lines, if you use ElevenLabs.</td>
+</tr>
+<tr>
+<td><code>vcpdfr.log</code></td>
+<td>What VCPDFR did this session. Send it with bug reports.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="updating">Updating</h2>
+<p>Update ViceHook first (step 1 above), then replace <code>VCPDFR.asi</code> with the new one. Your <code>vcpdfr.ini</code> is kept. ViceHook can reload plugins while the game
+runs, and VCPDFR picks up where it was.</p>
+<h2 id="removing">Removing</h2>
+<p>Delete <code>VCPDFR.asi</code>. Delete <code>mods\vcpdfr\</code> too if you don't want to keep your settings and stats.</p>
+<h2 id="works-with">Works with</h2>
+<p>VCPDFR is tested alongside <strong>Kerosene</strong>, <strong>GoreVI</strong> and <strong>BrutalFistfightsVI</strong>. If you also run
+<strong>Lightbar</strong> (VISE) or <strong>CopHolster</strong>, turn off VCPDFR's own version (<code>lightbar = 0</code>, <code>duty_holster = 0</code>)
+so the two don't both react to the same button.</p>
+</main>
+</div>
+<footer><div class="wrap">
+<p>VCPDFR is a separate project built on <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> and on the
+<a href="https://github.com/TheLinuxChoiceee/VCPDFR">earlier VCPDFR</a> that LPDFR grew out of. VCLS is based on
+<a href="https://github.com/LPDFRMOD/6LS">6LS</a>. All are GPL-3.0, and so is this. <a href="Credits.html">Everyone we thank</a>.</p>
+<p>Not made, endorsed or supported by Rockstar Games or Take-Two Interactive.</p>
+</div></footer>
+<script>if (innerWidth < 832) document.querySelector(".side details").open = false</script>
+</body>
+</html>

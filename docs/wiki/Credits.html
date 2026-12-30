@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credits and licences · VCPDFR</title>
+<meta name="description" content="VCPDFR is licensed under GPL-3.0-or-later (see LICENSE). It is a separate project, built on:">
+<link rel="canonical" href="https://im2slothy.github.io/VCPDFR/wiki/Credits.html">
+<meta name="theme-color" content="#0e0718">
+<link rel="icon" href="../shots/icon.png">
+<link rel="stylesheet" href="../site/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../"><img src="../shots/icon.png" alt="" width="40" height="40">VCPDFR</a>
+<nav aria-label="Main"><a href="../#features">Features</a><a href="../#install">Install</a><a href="../#controls">Controls</a><a href="Home.html" aria-current="true">Wiki</a><a href="https://github.com/Im2Slothy/VCPDFR">GitHub</a></nav>
+</div></header>
+<div class="wrap wiki">
+<nav class="side" aria-label="Wiki pages"><details open><summary>Wiki pages</summary><ul><li><a href="Home.html">Start</a></li><li><a href="FAQ.html">Questions people ask</a></li><li><a href="Installing.html">Installing</a></li><li><a href="Controls.html">Controls</a></li><li><a href="Playing-a-Shift.html">Playing a shift</a></li><li><a href="Backup-and-Units.html">Backup and units</a></li><li><a href="Career-and-BOLOs.html">Career and BOLOs</a></li><li><a href="Neighbourhood.html">The neighbourhood</a></li><li><a href="Voice-Commands.html">Voice commands</a></li><li><a href="On-Screen-UI.html">On-screen UI</a></li><li><a href="Department-Vehicles.html">Department vehicles</a></li><li><a href="Radio-and-Voices.html">Radio and voices</a></li><li><a href="Customising.html">Customising</a></li><li><a href="Translating.html">Translating</a></li><li><a href="Settings.html">Settings</a></li><li><a href="Troubleshooting.html">Troubleshooting</a></li><li><a href="Building.html">Building</a></li><li><a href="CALLOUTS.html">Callout packs</a></li><li><a href="SDK.html">SDK</a></li><li><a href="Credits.html" aria-current="page">Credits</a></li></ul></details></nav>
+<main class="page" id="main">
+<h1>Credits and licences</h1>
+<p>VCPDFR is licensed under <strong>GPL-3.0-or-later</strong> (see <code>LICENSE</code>). It is a separate project, built on:</p>
+<ul>
+<li><strong><a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a></strong> (GPL-3.0): VCPDFR started from its version 0.9.11.</li>
+<li><strong><a href="https://github.com/TheLinuxChoiceee/VCPDFR">The earlier VCPDFR</a></strong> (GPL-3.0): the mod LPDFR itself grew out of. It has
+the same name as ours, but it's another project.</li>
+<li><strong><a href="https://github.com/LPDFRMOD/6LS">6LS</a></strong> (GPL-3.0): what VCLS, our Vice City Lights &amp; Sirens, is based on.</li>
+</ul>
+<p>None of them makes, checks or supports VCPDFR.</p>
+<h2 id="the-people-lpdfr-thanks">The people LPDFR thanks</h2>
+<p>Their work is in VCPDFR too. This is LPDFR's own list, so &quot;LPDFR&quot; here means LPDFR:</p>
+<ul>
+<li><strong>DignityDC</strong> (<a href="https://github.com/DignityDC">github.com/DignityDC</a>), who wrote for LPDFR 0.9.6: career mode, repeat
+criminals and BOLOs, other units' incidents, fire calls and the fire department, the neighbourhood and the street
+(flag-downs, accidents, corner deals, rolling backup, crime scenes), the medic for one person and the hospital run,
+backup that comes and goes unit by unit, and 24 of the callouts.</li>
+<li><strong>CSTG-XiaoAI</strong> (<a href="https://github.com/CSTG-XiaoAI">github.com/CSTG-XiaoAI</a>), who translated LPDFR into Simplified
+Chinese (<code>lang/zh-CN.tsv</code>).</li>
+<li><strong>VCPDFR</strong>: the police mod LPDFR is forked from (duty, uniforms, armory, motor pool, callouts, stops,
+arrests, backup). GPL-3.0.</li>
+<li><strong>ViceHook</strong> (<a href="https://github.com/0x000NULL/vicehook">0x000NULL/vicehook</a>, MIT) and its SDK. Its native database
+comes from ScriptHook VI (CC BY 4.0). The release zip includes the official, unchanged <code>ViceHook.dll</code>, with its
+<code>LICENSE</code> and <code>NOTICE.md</code> (MinHook's BSD licence and the NativeDB's CC BY 4.0).</li>
+<li><strong>MenyooVI</strong>: the way duty weapons are handed over.</li>
+<li><strong>vicerpf</strong> (<a href="https://github.com/0x000NULL/vicerpf">0x000NULL/vicerpf</a>, MIT): reads the game's archives. It was
+used to read each police model's own vehicle data, which <code>tools/gen_agency_recipes.py</code> turns into
+<code>src/agency_recipes.inc</code> (how the game dresses each department's cars).</li>
+<li><strong>VIbrant</strong> by Proper (<a href="https://github.com/properrrr/VIbrant">properrrr/VIbrant</a>, GPL-3.0): the light wash around
+police cars with their lights on and the factory flash pattern for each stage (<code>src/wash.cpp</code>).</li>
+<li><strong>GTADB</strong> (<a href="https://github.com/rolux/gtadb.org">rolux/gtadb.org</a>, data CC BY 4.0): where the Port Gellhorn, Mariana
+and Lummox stations are (<code>src/duty.cpp</code>).</li>
+<li><strong>VISE</strong> (<a href="https://github.com/letilav0/VISE">letilav0/VISE</a>, MIT, <code>licenses/VISE-LICENSE.txt</code>): native
+hashes and research on sirens, vehicle presets and parts, paint, speech and peds; its world POI catalog (the game's
+named places) is where calls happen (<code>src/places.inc</code>, <code>tools/gen_places.py</code>) and where the Highway Patrol,
+Vice-Dale and Key Lento stations are.</li>
+<li><strong>Kerosene</strong> (<a href="https://github.com/ACDevkit/Kerosene">ACDevkit/Kerosene</a>, MIT,
+<code>licenses/Kerosene-LICENSE.txt</code>): research into vehicle part slots, kits and paints; the weapon-part fitting
+behind the K17's light (<code>src/weaponparts.cpp</code>); the game's own add-part routine, the full part list and the
+four police siren parts behind rebuilt police cars (<code>src/vparts.cpp</code>, from its vehmods and Police Siren
+code, itself from Gamen0ut's pull request #70).</li>
+<li><strong>ViceNativeELS</strong> by paulohenriquekavasouza
+(<a href="https://github.com/paulohenriquekavasouza/vicenativeels">paulohenriquekavasouza/vicenativeels</a>, MIT,
+<code>licenses/ViceNativeELS-LICENSE.txt</code>): reading a car's light set and unlocking the light flags the AI locks
+(<code>src/elights.cpp</code>).</li>
+<li><strong>TenEight</strong> by uknowgreyson23 (<a href="https://github.com/uknowgreyson23/teneight">uknowgreyson23/teneight</a>,
+GPL-3.0): the idea of drawing emergency lights into the world each frame.</li>
+<li><strong>Lightbar</strong> by keiranross (<a href="https://github.com/keiranross/lightbar">keiranross/lightbar</a>, GPL-3.0): the
+light bar stages, ported from Luau to C++ (<code>src/lightbar.cpp</code>).</li>
+<li><strong>CopHolster</strong> by DutchxArms (<a href="https://github.com/dutchxarms/GTA6-Copholster">dutchxarms/GTA6-Copholster</a>):
+the idea for the duty holster and which animations it uses. LPDFR's version is its own code.</li>
+<li><strong>GTA VI Rich Presence</strong> by michaelpopi1
+(<a href="https://github.com/michaelpopi1/GTA-VI-Rich-Presence">michaelpopi1/GTA-VI-Rich-Presence</a>, GPL-3.0): the
+idea of a Discord status for GTA VI and how it talks to Discord. LPDFR's version (<code>src/discord.cpp</code>) is its
+own code, built into the plugin and about your shift.</li>
+<li><strong>Save Garage</strong> by NotHGM (<a href="https://github.com/NotHGM/save-garage">NotHGM/save-garage</a>, GPL-3.0 with additional
+terms, <code>licenses/SaveGarage-NOTICE.txt</code>): every agency's police cars. Its police tables, read from the game's own
+vehicle data (each department's livery and light set per police model, named from the text on the livery
+stickers, and the game's police configurations with their full part lists), are what <code>src/agencies.inc</code> is
+generated from (<code>tools/gen_agencies.py</code>, converted for LPDFR). Based on Save Garage by NotHGM
+(https://github.com/NotHGM/save-garage). LPDFR is not Save Garage, and NotHGM doesn't make, check or support it.</li>
+<li><strong>Leonida Patrol</strong> by Zockernext (<a href="https://github.com/Zockernext/leonida-patrol">Zockernext/leonida-patrol</a>,
+GPL-3.0): the police modules every patrol car carries (siren speaker, scanner, radio, light set), as found in
+game, used with the roof light bar to build a police car of a model the game has no police build for (Watson
+Bay's Bison 900).</li>
+<li><strong>Wraith ARS 2X</strong> by WolfKnight (<a href="https://github.com/WolfKnight98/wk_wars2x">WolfKnight98/wk_wars2x</a>, MIT,
+<code>licenses/WraithARS2X-LICENSE.txt</code>): the second look of the radar and the plate reader. Its layout, colours, panel
+pictures and sounds are the original's, drawn by LPDFR's own code (<code>src/wraithart.h</code>). The letters come from <strong>Heebo</strong>,
+<strong>Segment7</strong> and <strong>Barlow Condensed</strong> (SIL Open Font License 1.1, <code>licenses/Fonts-OFL.txt</code>). The plates are LPDFR's own
+drawing of a Leonida plate.</li>
+<li>Kerosene's wardrobe research and Viper's NPC list: the Highway Patrol's state troopers, two models the game has
+no name for (CA1803977EEBCB17, B647837703BBC0BB).</li>
+<li>Station positions: the community map at <a href="https://map.gtadb.org">map.gtadb.org</a> (CC BY 4.0).</li>
+</ul>
+</main>
+</div>
+<footer><div class="wrap">
+<p>VCPDFR is a separate project built on <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> and on the
+<a href="https://github.com/TheLinuxChoiceee/VCPDFR">earlier VCPDFR</a> that LPDFR grew out of. VCLS is based on
+<a href="https://github.com/LPDFRMOD/6LS">6LS</a>. All are GPL-3.0, and so is this. <a href="Credits.html">Everyone we thank</a>.</p>
+<p>Not made, endorsed or supported by Rockstar Games or Take-Two Interactive.</p>
+</div></footer>
+<script>if (innerWidth < 832) document.querySelector(".side details").open = false</script>
+</body>
+</html>
