@@ -106,7 +106,7 @@ Conversations with AI, evidence, a fingerprint scanner and impounding cars. Thes
 2. Get the newest [ViceHook](https://github.com/0x000NULL/vicehook/releases/latest) and copy `bin\ViceHook.dll` from its zip into
    your game's `mods` folder, over the old one if there is one.
 3. Download `VCPDFR-<version>.zip` from the [releases page](https://github.com/Im2Slothy/VCPDFR/releases) and unpack it.
-4. Copy everything inside its `mods` folder into your game's `mods` folder.
+4. Run `install.bat`. Or copy everything inside its `mods` folder into your game's `mods` folder yourself.
 5. Start the game and load story mode. VCPDFR starts by itself. Press **M**.
 
 **Coming from LPDFR?** Take `LPDFR.asi` out of the mods folder: VCPDFR stays off while both are there. Your career and settings

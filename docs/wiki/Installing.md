@@ -17,8 +17,9 @@
    port's mods folder, over the old one if there is one. The first line of `mods\ViceHook.log` says which version you have.
 2. Download `VCPDFR-<version>.zip` from the [releases page](https://github.com/Im2Slothy/VCPDFR/releases)
    and unpack it anywhere.
-3. Copy `VCPDFR.asi` from the zip into the mods folder.
-4. If you have another police mod, like **LPDFR**, remove its `.asi`: two police mods fight over the same world. Your
+3. Run `install.bat` from the unpacked folder. (By hand: copy everything inside the zip's `mods` folder into the port's mods
+   folder.)
+4. If you have another police mod, like **LPDFR**, remove its `.asi` (the installer puts `LPDFR.asi` aside for you): two police mods fight over the same world. Your
    LPDFR settings and career stats are carried over the first time VCPDFR runs.
 5. Start the game and load story mode. VCPDFR starts by itself and shows how to open its menu.
 
@@ -31,11 +32,12 @@ Everything is in `mods\vcpdfr\`:
 | `callouts.ini` | The calls dispatch can send (written on first run; edit freely). |
 | `callouts\` | Extra callout packs (`*.ini`). |
 | `plugins\` | VCPDFR plugins (`*.dll`). Settings > Plugins shows which ones loaded and turns each one on or off. To remove one, delete its file. |
+| `cards\` | The pictures of the driver licence and the plates. |
 | `voices\` | Saved ElevenLabs lines, if you use ElevenLabs. |
 | `vcpdfr.log` | What VCPDFR did this session. Send it with bug reports. |
 
 ## Updating
-Update ViceHook first (step 1 above), then replace `VCPDFR.asi` with the new one. Your `vcpdfr.ini` is kept. ViceHook can reload plugins while the game
+Update ViceHook first (step 1 above), then run the new zip's `install.bat`. Your `vcpdfr.ini` is kept. ViceHook can reload plugins while the game
 runs, and VCPDFR picks up where it was.
 
 ## Removing
