@@ -1,4 +1,5 @@
 // People you deal with: stops on foot, traffic stops, questioning, searches, citations, arrests and booking.
+#include "evidence.h"
 #include "api.h"
 #include "arrestscene.h"
 #include "booking.h"
@@ -611,6 +612,7 @@ void patDown(const Ped& p)
     if (r.armed)
       persona::conduct(p).weaponFound = true;
     foundOn(p, r.pockets);
+    evidence::seized(p, r.pockets, "their pockets");
   }
   ui::toast("Pat down: " + persona::name(p), lines, 9.0);
 }
@@ -699,6 +701,7 @@ void searchVehicle(const Ped& p, Contact* c)
     lines.push_back("You found contraband in the vehicle.");
     persona::conduct(p).contrabandFound = true;
     foundOn(p, r.trunk);
+    evidence::seized(p, r.trunk, "their car");
   }
   ui::toast("Vehicle search", lines, 9.0);
 }
@@ -2001,6 +2004,7 @@ bool disarm(const Ped& p)
   if (game::armed(p)) // still in hand: put away
     WEAPON::SET_CURRENT_PED_WEAPON(p, 0xA2719263u, TRUE, 0, FALSE, FALSE, 0);
   foundOn(p, {"Firearm in their hand"});
+  evidence::dropped(p);
   persona::conduct(p).weaponFound = true;
   static const char* const kDrop[] = {"Okay, okay! I'm dropping it!", "Alright, it's down! Don't shoot!",
                                       "Gun's down! My hands are up!"};
@@ -2112,6 +2116,7 @@ std::vector<ContextAction> baseActions(const Ped& p)
       }
       out.push_back({"Cuff", [p] { arrest(p); }});
       out.push_back({"Pat down", [p] { searchPerson(p); }});
+      out.push_back({"Scan fingerprint", [p] { evidence::scan(p); }});
       if (!c->highRisk && wasDriving(p, *c) && persona::conduct(p).fieldTest == sobrietyrules::Result::None)
         out.push_back({"Field sobriety test", [p] { fieldTest(p); }});
     }
@@ -2129,6 +2134,7 @@ std::vector<ContextAction> baseActions(const Ped& p)
                      setHold(p, cc->hold == Hold::Drag ? Hold::Stay : Hold::Drag);
                  }});
   out.push_back({"Ask questions", [p] { openQuestions(p); }});
+  out.push_back({"Scan fingerprint", [p] { evidence::scan(p); }});
   out.push_back({"Charges", [p] { openCharges(p); }});
   out.push_back({"Uncuff", [p] { uncuffPerson(p); }});
   if (game::exists(vehicleFor(p)))
@@ -2291,6 +2297,14 @@ std::vector<ContextAction> contextActions(const Ped& p)
   if (game::exists(p) && p != game::me() && !pursuit::involves(p))
     out.push_back({inCustody(p) ? "Call medic (hospital)" : "Call medic", [p] { backup::medic(p); }});
   return out;
+}
+
+void fingerprinted(const Ped& p)
+{
+  persona::identify(p);
+  if (Contact* c = find(p))
+    c->idChecked = true;
+  records::addPerson(p);
 }
 
 void offerSurrender(const Ped& p)
@@ -3668,6 +3682,11 @@ void buildPerson(const Ped& p, ui::Items& items)
                                      [car] {
                                        tow::call(car);
                                      }));
+        if (evidence::impoundable(car))
+          items.push_back(ui::action("Impound the vehicle", "Towed to the lot, with a reason and a list of what's in it. What shouldn't be there is seized.",
+                                     [car] {
+                                       evidence::impound(car);
+                                     }));
       }
     }
   }
@@ -3700,9 +3719,15 @@ void buildPerson(const Ped& p, ui::Items& items)
       handsUpOrder(p);
     }));
   if (!inCar)
+  {
     items.push_back(ui::action("Pat down", "Search the person for weapons and contraband.", [p] {
       searchPerson(p);
     }));
+    items.push_back(ui::action("Scan fingerprint", "Tells you who they are without ID, if they've been arrested before.", [p] {
+      ui::close();
+      evidence::scan(p);
+    }));
+  }
 
   items.push_back(ui::action("Call a medic for them",
                              custody ? "An ambulance takes them to hospital with a police escort; they're booked there."

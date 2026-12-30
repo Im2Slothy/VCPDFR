@@ -1,6 +1,8 @@
 // Court: what happens after booking. Everyone you book (or a transport takes to jail) goes before a judge a few
 // minutes later, and you hear how it went: charges dropped, a plea deal, a fine, probation, jail or prison, by
 // how serious the charges are and the person's record. The cases of this game are on the police computer.
+#include "evidence.h"
+#include "evidencerules.h"
 #include "api.h"
 #include "police.h"
 
@@ -109,6 +111,8 @@ void decide(Case& c)
       }
   if (career::investigator())
     dropChance /= 2;
+  const int bags = evidence::backing(c.name);
+  dropChance = evidencerules::dropChance(dropChance, bags);
   if (core::randInt(0, 99) < dropChance)
   {
     c.outcome = "Charges dropped";
@@ -135,6 +139,8 @@ void decide(Case& c)
     c.outcome += " (habitual offender)";
   c.detail = plea ? "Pleaded guilty" + std::string(heard.stand.size() > 1 ? " to the main charge, the rest dropped." : ".")
                   : "Found guilty at trial.";
+  if (bags > 0)
+    c.detail += " Your evidence backed it up.";
   c.detail += thrownOut;
 }
 } // namespace

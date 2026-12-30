@@ -208,6 +208,8 @@ Request a transport unit
 Another unit takes everyone in custody to jail.	
 Police computer	
 People and vehicles you ran this shift.	
+Evidence	
+Bags, the lab and impounded cars.	
 Court cases	
 What happened to the people you arrested.	
 BOLOs and criminal files	
@@ -279,8 +281,10 @@ Dismiss this unit
 Dismiss all backup	
 Call the coroner	
 Call medic	
-More...	
 Backup officer	
+Bag the evidence	
+Impound the vehicle	
+More...	
 With you	
 Choose	
 Do it	
@@ -312,9 +316,14 @@ Patrolling %s
 Available for calls	
 At the station: book your suspects in the menu (%s)	
 Take your suspects to %s (%s) or call a transport	
+Available	
+En route	
+Busy	
+On scene	
 %s is used in the menus: press another key.	
 Binding saved.	
 Binding saved, but it's also used for: %s.	
+VCPDFR is off: LPDFR is running too. Take LPDFR.asi out of your mods folder.	
 VCPDFR stopped. Type vcpdfr in the console to start it again.	
 VCPDFR settings and %d callouts reloaded.	
 %s %s ready. %s (keyboard) or %s (controller) opens the police menu.	
@@ -331,7 +340,6 @@ Right mouse
 Left mouse	
 Mouse	
 Hold	
-LEONIDA POLICE  ·  FIRST RESPONSE	
 D-pad up	
 D-pad down	
 D-pad left	
@@ -351,6 +359,8 @@ D-pad
 Hold right mouse	
 Hold %s	
 Push to talk	
+Radio (push to talk)	
+Talk to people	
 Radar lock	
 Lights off	
 Keyboard	
@@ -802,8 +812,10 @@ PROCESSING%s
 CH 1  ·  DISPATCH	
 Talking to %s	
 TRANSMITTING	
+NOBODY CLOSE BY	
 TALKING TO %s	
 CH 1  ·  DISPATCH  ·  speak now	
+Walk up to someone to talk to them	
 Speak now: ask, order or just talk	
 LEONIDA	
 THE VICE STATE	
@@ -820,9 +832,10 @@ EYES
 CLASS	
 ISS	
 DONOR	
+Exon Body 3 X842053807	
+CODE 3	
 CUSTODY %d	
 UNITS %d	
-CODE 3	
 REPORT	
 SPEED	
 LIMIT	
@@ -918,8 +931,6 @@ Two people on the corner broke it up as you showed up.
 2 Adam 7	
 4 David 12	
 You good over there?	
-%s: you good?	
-%s: thumbs up	
 Thumbs up: you're good	
 Copy. Stay safe.	
 No thumbs up? I'm sticking around.	
@@ -960,13 +971,15 @@ You're down.
 The MDT is the laptop in your patrol car: sit at the wheel to use it.	
 You changed cars.	
 Stop the car to use the MDT.	
-VCPDFR MDT	
-LEONIDA MOBILE DATA TERMINAL	
+Mobile data terminal	
 Connecting to %s dispatch	
 Signed in as %s	
+Close	
+On duty	
+Take the call	
 Press %s to type	
 Go up here to search	
-Go up here, or click, to type	
+Click here to type	
 Nothing here	
 DEL	
 DONE	
@@ -1083,6 +1096,7 @@ Fined $%d
 %d years in state prison	
 Pleaded guilty%s	
 Found guilty at trial.	
+Your evidence backed it up.	
 Court: %s	
 No cases yet	
 Book someone at the station (or have a transport take them) and their case comes up a few minutes later.	
@@ -1133,15 +1147,12 @@ Pull %s over first.
 """Walk towards me, slowly! Keep your hands up!"""	
 """Get down on your knees!"""	
 %s, %s %s comes back	
-Dispatch: %s %s has an ACTIVE WARRANT for %s.	
 You found a weapon: grounds for an arrest.	
 You found contraband: grounds for an arrest.	
 Pat down: %s	
 There is no vehicle to run.	
 %s, vehicle comes back registered to %s	
-Dispatch: the vehicle is reported stolen. Treat the driver as a felony suspect.	
-Be advised, the registered owner is wanted: %s.	
-Dispatch: the registered owner is wanted: %s. Check who is driving.	
+Be advised, the registered owner is wanted: %s. Check who is driving.	
 Plate reader: %s. %s	
 There is no vehicle to search.	
 Get out of your car to search the vehicle.	
@@ -1273,6 +1284,7 @@ Stay there
 Get on your knees	
 Cuff	
 Pat down	
+Scan fingerprint	
 Field sobriety test	
 Take out	
 Let go	
@@ -1409,6 +1421,7 @@ The person gets out and waits beside it.
 Look through the car and the trunk.	
 Tow the vehicle	
 A tow truck comes and takes their car away.	
+Towed to the lot, with a reason and a list of what's in it. What shouldn't be there is seized.	
 Ask for identification	
 Check their ID and run their name for warrants.	
 Where they're going, drinking, anything illegal...	
@@ -1419,6 +1432,7 @@ The eyes, walk and turn, standing on one leg.
 Test their blood alcohol.	
 Order the person to raise their hands.	
 Search the person for weapons and contraband.	
+Tells you who they are without ID, if they've been arrested before.	
 Call a medic for them	
 An ambulance takes them to hospital with a police escort; they're booked there.	
 An ambulance for this person.	
@@ -1716,7 +1730,6 @@ Copy %s, there's %s near %s. They're attaching to you, code %s.
 We're close by, show us attached.	
 Show us with them, we're right around the corner.	
 We'll take that, we're just down the road.	
-Dispatch: no %s available right now.	
 %s, negative, no units available at this time.	
 Dispatch: %s responding to you.	
 Copy %s, a unit is responding code two to %s.	
@@ -1743,6 +1756,7 @@ We'll follow the ambulance to the hospital.
 A backup officer is taking %s into custody.	
 Hold that, we're staying with you.	
 Things are wrapping up: your units will clear as they finish.	
+Dispatch: no %s available right now.	
 %s gave up %s from you: marked on your map.	
 %s brings %s down! Go and cuff them.	
 You bring %s down.	
@@ -2797,7 +2811,6 @@ Probation served
 You're off probation.	
 You have these back: %s.	
 This shift counts toward your probation: %s left.	
-Evidence	
 Reported by	
 Nobody	
 You got them an ambulance	
@@ -2916,6 +2929,12 @@ Police, style 3
 Heavy	
 Six	
 Police, style 4	
+Unknown	
+ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-	
+Arial	
+Segoe Script	
+SAFE DRIVER	
+UNDER 21 UNTIL %s	
 Bison	
 Blast	
 Riot	
@@ -2995,6 +3014,75 @@ Lost all their speed: as the game made it %s, ready-made look %s, part by part %
 Drive test stopped.	
 Finish what you're doing first, then start the drive test.	
 No road close enough for the drive test. Try again beside one.	
+Shell casings with their prints	
+A firearm with their prints	
+Bag %d: %s	
+Evidence match: %s	
+There's nothing to send to the lab.	
+I'm sending evidence to the lab.	
+Copy %s, the lab has your evidence.	
+Copy %s, the lab has all of it.	
+Lab: %s	
+%s is at the impound lot.	
+The vehicle	
+Not on file until now	
+Not on file. Ask for ID.	
+WANTED: %s	
+No warrants. Arrested before: %d	
+No warrants	
+A handgun, unloaded	
+A blood sample	
+Evidence bag %d	
+Send it to the lab from the laptop: Evidence.	
+The scanner lost their finger. Stay close to them.	
+Not now: the scene isn't safe yet.	
+Walk up to it first.	
+That vehicle can't be impounded.	
+Impound: %s	
+Nothing in it.	
+In it: %s	
+Send everything to the lab	
+Prints and DNA. It takes a minute or two, and you're told what they find.	
+Evidence bags	
+No evidence yet	
+Look for the numbered yellow markers at a scene and bag what's there. What you find in a search is added by itself.	
+Seized	
+Bagged	
+At the lab, %d s	
+Match	
+No match	
+The lab is working on it.	
+Found in %s. Not sent to the lab yet.	
+Impounded	
+No vehicles	
+Look at an empty car with the third eye, or pick it under Commands: Impound the vehicle.	
+In the lot	
+Waiting for the truck	
+Owner: %s.	
+In it: %s.	
+LeoScan ID	
+Reading	
+Hold still...	
+1 shell casing	
+%s shell casings	
+Shell casings	
+Dropped weapon	
+Blood	
+Something left behind	
+Seized property	
+Taken from	
+DNA	
+A print on a casing	
+Prints	
+Nothing on it the lab can use.	
+%s, but nobody on file. If you scan the fingerprints of whoever it belongs to, it will match.	
+Stolen: held for its owner	
+Held as evidence	
+Driver arrested	
+Not registered	
+Not insured	
+Left where it can't stay	
+Alt let go	
 The fire has caught a parked car!	
 The fire is spreading!	
 Dispatch: the fire department can't come right now.	
@@ -3276,6 +3364,15 @@ SEP
 OCT	
 NOV	
 DEC	
+BENDS	
+UVCBlack	
+Alderney	
+ARM	
+Cellerica	
+Freds	
+Veteran	
+USArmy	
+USNavy	
 A backup officer	
 %.1f m %s the lane's edge (%.1f m from the road's line, %s), %.1f m to %s, %.0f degrees to the road	
 Got away from you in %s	
@@ -3306,8 +3403,6 @@ Owner wanted: %s.
 %sOwner: %s. Registration: %s. %s.%s%s	
 No checks yet	
 Ask people for ID or run a vehicle's registration: the results are kept here.	
-%s: officer needs assistance	
-Ignore it to handle this yourself	
 10-99? Call for help	
 Fled after attacking officers	
 Shots fired! Dispatch is sending Code 3 units to you.	
@@ -3354,6 +3449,14 @@ Field sobriety test: one-leg stand
 You stopped it.	
 Okay, that's all. Stay right there for me.	
 Cleared away.	
+Go back	
+Book	
+Bag the	
+Search	
+Look	
+Drop it	
+Stay	
+Breath	
 %s days ago	
 VCPDFR %s is out (you have %s). Get it at github.com/Im2Slothy/VCPDFR/releases	
 Oh my God. I'm getting this. I'm getting all of this.	
@@ -4035,9 +4138,10 @@ You look over %s
 There's no scene to look over.	
 Nothing to look over here: talk to the drivers and check their cars.	
 Get out of your car to look over the scene.	
-Not now: the scene isn't safe yet.	
 The scene is %s from you: go there first.	
 You've been over the scene already. Nothing more here.	
+Something from the scene	
+At the scene	
 You're not on a call.	
 Dispatch: the caller has told us all they know.	
 %s, no answer from the caller.	
@@ -4060,7 +4164,6 @@ They admitted it.
 Everything you found points at them.	
 Go Code 4 on the radio page, or drive off, when you're done.	
 The case is still open	
-At the scene	
 Officer! Over here. I saw what happened.	
 Officer? I'm the one who called.	
 Excuse me, officer. I saw the whole thing.	
@@ -5262,6 +5365,7 @@ pill press
 digital scale	
 small bills	
 burner phones	
+shell casings	
 someone else's wallet	
 catalytic converters	
 credit cards	
@@ -5298,12 +5402,14 @@ no wants, prior arrests on file.
 clear, no wants or warrants.	
 with an active warrant for %s. Use caution.	
 can you run a name for me? %s %s.	
+their pockets	
 , registration %s	
 , no insurance on file	
 . Be advised, the vehicle is reported stolen. Felony stop.	
 , no stolen report.	
 run a car for me. It has no plate on it.	
 run a plate for me. %s.	
+their car	
 (That's not what they said before.)	
 into the vehicle	
 , stolen car	
@@ -5599,6 +5705,11 @@ the hand is needed for someone else
 too far off	
 the shift is over	
 let go	
+the impounded car	
+no plate	
+something else came up	
+gone or too far away	
+right-click	
 fire truck	
 beside them	
 close on the left	

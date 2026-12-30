@@ -157,6 +157,10 @@ std::vector<std::string> heard(const Ped& p, int fact);
 bool canLook(const Ped& p);
 void look(const Ped& p);
 void searchScene();
+// What the story left at the scene that you haven't found (0: nothing, or no scene), where, and who it leads to. takeTrace:
+// you've picked one up; what it was.
+int traces(Vector3* scene, Ped* whose);
+std::string takeTrace();
 void callBack();
 void openNotes();
 void addRows(ui::Items& items);
@@ -328,6 +332,8 @@ std::string plateOf(const Vehicle& v);
 void runPlateOnScreen(const Vehicle& v);
 void runPlateByRadio(const Vehicle& v); // the same, asked of dispatch: any car, with nobody stopped
 void runOnScreen(const Ped& p);
+// The scanner read their fingerprint: you know who they are, and they're on the police computer.
+void fingerprinted(const Ped& p);
 // Those in custody who are not in your vehicle.
 std::vector<Ped> custodyOnFoot();
 // Those sitting in your vehicle.
@@ -786,6 +792,7 @@ bool busy();
 void tick(double now);
 // The vehicle a tow truck is coming for (or taking), if any.
 Vehicle target();
+bool allowed(const Vehicle& v); // a tow truck may take it: nobody at the wheel, not a unit's, not yours
 void clear();
 std::string hudLine();
 }

@@ -615,6 +615,31 @@ void searchScene()
   g.searchUntil = core::now() + 5.0;
 }
 
+int traces(Vector3* scene, Ped* whose)
+{
+  if (!active() || !g.cast || g.moving)
+    return 0;
+  int n = 0;
+  for (size_t i = 0; i < g.found.size(); ++i)
+    if (!g.found[i] && g.story->clues[i].where == 'S')
+    {
+      const char r = g.story->clues[i].against;
+      if (!n++)
+        *whose = r == 'A' ? g.a : r == 'B' && !g.b.empty() ? g.b.front() : Ped{};
+    }
+  *scene = g.scene;
+  return n;
+}
+
+std::string takeTrace()
+{
+  const int i = active() ? nextClue('S') : -1;
+  if (i < 0)
+    return "Something from the scene";
+  addClue(i, "At the scene");
+  return fillIn(g.story->clues[size_t(i)].text);
+}
+
 void callBack()
 {
   if (!g.story)

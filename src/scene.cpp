@@ -11,6 +11,7 @@
 //    map); drivers wait until you open the road again or walk well away.
 #include "api.h"
 #include "calmrules.h"
+#include "evidence.h"
 #include "outofit.h"
 #include "police.h"
 #include "radio.h"
@@ -147,6 +148,7 @@ void gunfireTick(double now)
       core::log("under fire: %s opens fire (%.0f m away)", game::ref(p).c_str(), game::dist(game::pos(p), game::pos(me)));
     }
     it->seen = it->lastShot = g_lastAttackerShot = now;
+    evidence::shot(p);
     offerShots(now);
   }
 }

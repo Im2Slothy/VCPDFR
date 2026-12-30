@@ -1,0 +1,121 @@
+#pragma once
+
+// Evidence, prints and impounds: what is plain logic about them, with no game calls (tests in third-eye/tests).
+
+#include <algorithm>
+#include <string>
+#include <vector>
+
+namespace evidencerules
+{
+enum class Kind
+{
+  Casings, // where somebody fired
+  Weapon,  // dropped when they gave up
+  Blood,   // where somebody died
+  Trace,   // something the call's own story left at the scene
+  Seized   // taken off somebody or out of their car: whose it is needs no lab
+};
+enum class Stage
+{
+  Bagged,
+  AtLab,
+  Back
+};
+
+struct Bag
+{
+  int number = 0;
+  Kind kind = Kind::Trace;
+  std::string what;  // "4 shell casings"
+  std::string where; // "Ocean Drive"
+  std::string owner; // who it really leads to ("" nobody): only told once it's matched
+  Stage stage = Stage::Bagged;
+  double due = 0;    // when the lab is done
+  bool matched = false;
+};
+
+// Whose prints and DNA the state has: anyone arrested before or wanted, and everyone you've taken them from.
+inline bool onFile(int priorArrests, bool wanted, bool taken)
+{
+  return priorArrests > 0 || wanted || taken;
+}
+
+inline std::string casings(int shots)
+{
+  return shots <= 1 ? "1 shell casing" : std::to_string(shots) + " shell casings";
+}
+
+inline const char* named(Kind k)
+{
+  switch (k)
+  {
+  case Kind::Casings: return "Shell casings";
+  case Kind::Weapon: return "Dropped weapon";
+  case Kind::Blood: return "Blood";
+  case Kind::Trace: return "Something left behind";
+  default: return "Seized property";
+  }
+}
+
+// What the lab writes back.
+inline std::string report(const Bag& b)
+{
+  if (b.kind == Kind::Seized)
+    return "Taken from " + b.owner + ".";
+  const std::string found = b.kind == Kind::Blood ? "DNA" : b.kind == Kind::Casings ? "A print on a casing" : "Prints";
+  if (b.owner.empty())
+    return "Nothing on it the lab can use.";
+  if (!b.matched)
+    return found + ", but nobody on file. If you scan the fingerprints of whoever it belongs to, it will match.";
+  return found + (b.kind == Kind::Blood ? " from " : " of ") + b.owner + ".";
+}
+
+// The lab is done with it. onFile: the state already has the owner's prints.
+inline void finish(Bag& b, bool ownerOnFile)
+{
+  b.stage = Stage::Back;
+  b.matched = !b.owner.empty() && ownerOnFile;
+}
+
+// NAME's prints were taken: what is back from the lab without a match gets one. Returns the numbers of those bags.
+inline std::vector<int> enrol(std::vector<Bag>& bags, const std::string& name)
+{
+  std::vector<int> out;
+  for (Bag& b : bags)
+    if (b.stage == Stage::Back && !b.matched && !b.owner.empty() && b.owner == name)
+      b.matched = true, out.push_back(b.number);
+  return out;
+}
+
+// How many bags stand behind a case against NAME. (A dead person's blood says who died, not who did it.)
+inline int backing(const std::vector<Bag>& bags, const std::string& name)
+{
+  return int(std::count_if(bags.begin(), bags.end(), [&](const Bag& b) {
+    return b.matched && b.owner == name && b.kind != Kind::Blood;
+  }));
+}
+
+// The chance (in 100) that a prosecutor drops the case, with that much behind it: each bag takes a third off, three at most.
+inline int dropChance(int chance, int bags)
+{
+  for (int i = 0; i < std::min(bags, 3); ++i)
+    chance = chance * 2 / 3;
+  return chance;
+}
+
+// Why a car is impounded, from what you know about it: the first that holds.
+struct Car
+{
+  bool stolen = false, evidence = false, ownerArrested = false, run = false, unregistered = false, uninsured = false;
+};
+inline const char* reason(const Car& c)
+{
+  return c.stolen                   ? "Stolen: held for its owner"
+         : c.evidence               ? "Held as evidence"
+         : c.ownerArrested          ? "Driver arrested"
+         : c.run && c.unregistered  ? "Not registered"
+         : c.run && c.uninsured     ? "Not insured"
+                                    : "Left where it can't stay";
+}
+} // namespace evidencerules

@@ -14,6 +14,12 @@ struct Source
   std::function<void(const Ped&)> more;                          // their full menu; not called for a body or an officer
   std::function<bool(const Ped&)> hasMore;
   std::function<std::string(const Ped&)> name;
+  // Evidence on the ground: which one is under the pointer (0 none), where it is, its name and what you can do with it.
+  std::function<int(float, float)> spotAt;
+  std::function<bool(int, Vector3*)> spotPos;
+  std::function<std::string(int)> spotName;
+  std::function<Actions(int)> spotActions;
+  std::function<Actions(const Vehicle&)> carActions; // what you can do with a car, whoever it belongs to
 };
 void setSource(const Source& source);
 

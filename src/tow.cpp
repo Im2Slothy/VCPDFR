@@ -261,6 +261,15 @@ bool towable(const Vehicle& v)
   return game::exists(v) && game::isVehicle(v) && !keptFromTow(v);
 }
 
+} // namespace
+
+bool allowed(const Vehicle& v)
+{
+  return towable(v);
+}
+
+namespace
+{
 std::vector<Vehicle> g_pick; // the cars on the "Tow which vehicle?" page, numbered on screen while it's open
 
 // Where a car is from you, as you face: "ahead", "behind you", "on your left"...

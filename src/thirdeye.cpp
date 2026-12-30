@@ -39,9 +39,10 @@ struct Target
 {
   Ped who;     // the person; for a car, whoever it's about: at the wheel, your prisoner in it, or its owner beside you
   Vehicle car; // the car you're looking at (none: a person on foot)
-  bool any() const { return who.valid() || car.valid(); }
+  int spot = 0; // evidence on the ground, and nobody
+  bool any() const { return spot || who.valid() || car.valid(); }
   Entity anchor() const { return car.valid() ? Entity(car) : Entity(who); }
-  bool operator==(const Target& o) const { return who == o.who && car == o.car; }
+  bool operator==(const Target& o) const { return who == o.who && car == o.car && spot == o.spot; }
 };
 Target g_target;
 double g_targetAt = -100;
@@ -110,9 +111,27 @@ Target aboutCar(const Vehicle& v)
   return t;
 }
 
+// It's still there, and how far from you.
+bool stands(const Target& t, float* d)
+{
+  Vector3 at{};
+  if (t.spot)
+  {
+    if (!g_source.spotPos || !g_source.spotPos(t.spot, &at))
+      return false;
+    *d = game::dist(at, game::pos(game::me()));
+    return true;
+  }
+  if (!game::exists(t.anchor()))
+    return false;
+  *d = game::distTo(t.anchor());
+  return true;
+}
+
 bool usable(const Target& t)
 {
-  return t.any() && game::exists(t.anchor()) && game::distTo(t.anchor()) <= (g_driving ? kReachCar : kReach);
+  float d = 0.f;
+  return t.any() && stands(t, &d) && d <= (g_driving ? kReachCar : kReach);
 }
 
 float shape() // the window's height over its width
@@ -149,6 +168,13 @@ Vector3 pointed(const Vector3& cam)
 
 Target look()
 {
+  if (!g_driving && g_source.spotAt)
+  {
+    Target t;
+    t.spot = g_source.spotAt(g_x, g_y);
+    if (t.spot && usable(t))
+      return t;
+  }
   const Vector3 cam = game::camPos(), way = pointed(cam);
   const Vehicle mine = g_driving ? game::myVehicle() : Vehicle{};
   RayHit hit{};
@@ -235,6 +261,12 @@ std::vector<Row> questionRows(const Ped& p)
 std::vector<Row> actionRows(const Target& t)
 {
   std::vector<Row> out;
+  if (t.spot)
+  {
+    for (contacts::ContextAction& a : g_source.spotActions(t.spot))
+      out.push_back({a.label, a.run});
+    return out;
+  }
   const Ped p = t.who;
   bool plate = false;
   if (p.valid())
@@ -257,6 +289,9 @@ std::vector<Row> actionRows(const Target& t)
         std::none_of(out.begin(), out.end(), [](const Row& r) { return r.label == "Search the vehicle"; }))
       out.push_back({"Search the vehicle", [] { contacts::searchVehicleHere(); }});
   }
+  if (t.car.valid() && !g_driving && g_source.carActions)
+    for (contacts::ContextAction& a : g_source.carActions(t.car))
+      out.push_back({a.label, a.run});
   if (p.valid() && g_source.hasMore(p) && (!g_driving || contacts::known(p)))
     out.push_back({"More...", [p] { g_source.more(p); }});
   return out;
@@ -281,6 +316,11 @@ void buildRows(double now)
 void findWords()
 {
   g_name.clear(), g_status.clear();
+  if (g_target.spot)
+  {
+    g_name = g_source.spotName(g_target.spot);
+    return;
+  }
   if (g_target.who.valid() && game::exists(g_target.who))
   {
     g_name = g_source.name(g_target.who);
@@ -421,7 +461,8 @@ void tick(double now)
   else if (before == State::Menu)
   {
     // The person got out, or in: the list goes with them.
-    const bool there = game::exists(g_target.anchor()) && game::distTo(g_target.anchor()) < (g_driving ? kLetGoCar : kLetGo);
+    float off = 0.f;
+    const bool there = stands(g_target, &off) && off < (g_driving ? kLetGoCar : kLetGo);
     if (there && g_target.who.valid() && game::exists(g_target.who))
     {
       const Vehicle v = game::vehicleOf(g_target.who);
@@ -448,7 +489,7 @@ void tick(double now)
       if (!in.away && !(across && g_y >= g_listY - kHead && g_y < g_listY + listH()))
       {
         const Target t = look();
-        if (!t.any() || t == g_target || t.who == g_target.who)
+        if (!t.any() || t == g_target || (t.who.valid() && t.who == g_target.who))
           g_otherAt = now;
         in.away = now - g_otherAt > 0.3;
       }
@@ -608,6 +649,10 @@ void icon(const std::string& label, float cx, float cy, uint32_t c)
     ring(cx - px(4) * a, cy, px(3.4f), th, c), ring(cx + px(4) * a, cy, px(3.4f), th, c);
   else if (is({"edic", "coroner", "EMS"}))
     box(-1.8f, -6, 3.6f, 12), box(-6, -1.8f, 12, 3.6f);
+  else if (is({"Bag the"})) // a bag
+    frame(-5, -4, 10, 10), line(-2.5f, -4, -2.5f, -6.5f), line(-2.5f, -6.5f, 2.5f, -6.5f), line(2.5f, -6.5f, 2.5f, -4);
+  else if (is({"fingerprint"}))
+    ring(cx, cy, px(6.5f), th, c), ring(cx, cy, px(3.9f), th, c), ring(cx, cy, px(1.4f), th, c);
   else if (is({"Search", "Pat down", "Look"})) // a magnifying glass
     ring(cx - px(1.5f) * a, cy - px(1.5f), px(4.2f), th, c), line(1.7f, 1.7f, 6, 6);
   else if (is({"vehicle", "car", "Pull over", "Order out", "Take out"}))

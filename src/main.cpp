@@ -17,6 +17,7 @@
 #include "sobriety.h"
 #include "pointer.h"
 #include "rawmouse.h"
+#include "evidence.h"
 #include "thirdeye.h"
 #include "booking.h"
 #include "fleet.h"
@@ -87,6 +88,7 @@ void shutdownWorld()
   coroner::clear();
   fire::clear();
   tow::clear();
+  evidence::clear();
   shouldermic::clear();
   witness::clear();
   holster::clear();
@@ -796,6 +798,7 @@ void openRadio()
               items.push_back(ui::link("Police computer", "People and vehicles you ran this shift.", [] {
                 records::open();
               }));
+  items.push_back(ui::link("Evidence", "Bags, the lab and impounded cars.", [] { evidence::open(); }));
               items.push_back(ui::link("Court cases", "What happened to the people you arrested.", [] {
                 court::open();
               }));
@@ -821,6 +824,7 @@ void setMdtTabs()
                [] { return callouts::pending() ? 1 : 0; }});
   t.push_back({"People", mdt::openPeople, [] { return int(contacts::withYou().size()); }});
   t.push_back({"Plates", mdt::openPlates, nullptr});
+  t.push_back({"Evidence", [] { evidence::open(); }, [] { return evidence::news(); }});
   t.push_back({"BOLOs", [] { criminals::open(); }, [] { return criminals::wanted(); }});
   t.push_back({"Units",
                [] {
@@ -997,6 +1001,7 @@ void buildRoot(ui::Items& items)
   items.push_back(ui::link("Police computer", "People and vehicles you ran this shift.", [] {
     records::open();
   }));
+  items.push_back(ui::link("Evidence", "Bags, the lab and impounded cars.", [] { evidence::open(); }));
 
   repair::addRows(items);
 
@@ -1153,6 +1158,16 @@ void startThirdEye()
     openInteraction(p);
   };
   s.name = [](const Ped& p) { return backup::canDismiss(p) ? std::string("Backup officer") : persona::name(p); };
+  s.spotAt = [](float x, float y) { return evidence::at(x, y, 8.f); };
+  s.spotPos = evidence::where;
+  s.spotName = evidence::name;
+  s.spotActions = [](int id) { return std::vector<contacts::ContextAction>{{"Bag the evidence", [id] { evidence::collect(id); }}}; };
+  s.carActions = [](const Vehicle& v) {
+    std::vector<contacts::ContextAction> out;
+    if (evidence::impoundable(v))
+      out.push_back({"Impound the vehicle", [v] { evidence::impound(v); }});
+    return out;
+  };
   thirdeye::setSource(s);
 }
 
@@ -2004,6 +2019,7 @@ void scriptMain()
       PERF("coroner", coroner::tick(now));
       PERF("fire", fire::tick(now));
       PERF("tow", tow::tick(now));
+      PERF("evidence", evidence::tick(now));
       PERF("holster", holster::tick(now));
       PERF("shouldermic", shouldermic::tick(now));
       PERF("aimlight", weaponparts::aimTick(now));
@@ -2062,6 +2078,8 @@ void scriptMain()
     menuWasOpen = ui::isOpen();
     if (!repair::up())
       PERF("hud", drawHud());
+    if (!shiftscreen::up() && !repair::up() && !mdt::up())
+      evidence::draw(now);
     PERF("hudDraw", hud::draw(now));
     if (!repair::up())
       PERF("hintsDraw", ui::drawHints());
