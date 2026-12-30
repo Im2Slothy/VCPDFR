@@ -895,7 +895,7 @@ void drawReport(double now)
   const float x = g_under ? 0.455f : 0.5f - w * 0.5f;
   const float y = (g_under ? std::min(kUnder, 0.985f - h) : std::min(0.585f, bottom - h)) + (1.f - in) * 0.03f;
   g_reportEnd = y + h;
-  // A card like the police menu: the seal, a small line over the title, a thin rule, the lines.
+  // A card like the police menu: a small line over the title, a thin rule, the lines.
   rounded(x + 0.002f, y + 0.007f, w, h, 0.012f, fade(0x00000070, a));
   rounded(x, y, w, h, 0.012f, fade(0x0C1118F2, a));
   // In another language: the title as a whole, then its tag off the front as in report().
@@ -912,8 +912,7 @@ void drawReport(double now)
   }
   else
     tag = lang::tr(r.tag);
-  const float pad = 0.0130f, sealH = 0.040f, sealW = sealH * aspect();
-  const float tx = x + pad + (cards::picture("seal", x + pad, y + 0.011f, sealW, sealH, a) ? sealW + 0.0085f : 0.f);
+  const float pad = 0.0130f, tx = x + pad;
   text(tag, tx, y + 0.0125f, 0.0130f, fade(r.accent, a), 0, 2);
   float ts = 0.0205f;
   if (const float wide = tw(title, ts, 2), room = x + w - pad - tx; wide > room)

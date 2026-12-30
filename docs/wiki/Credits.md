@@ -9,6 +9,10 @@ builds on:
 - **[6LS](https://github.com/LPDFRMOD/6LS)** (GPL-3.0): what VCLS, our Vice City Lights & Sirens, is based on.
 - **[Luxart Vehicle Control](https://github.com/TrevorBarns/luxart-vehicle-control)** (GPL-3.0): VCLS's siren panel and button
   sounds. Coded by Lt. Caine, ELS clicks by Faction, additional modification by TrevorBarns.
+- **Jefflix** on Freesound (CC0): recordings of a real Whelen siren box, VCLS's
+  [wail](https://freesound.org/people/Jefflix/sounds/157867/), [yelp](https://freesound.org/people/Jefflix/sounds/157866/),
+  [piercer](https://freesound.org/people/Jefflix/sounds/157868/) and [horn](https://freesound.org/people/Jefflix/sounds/157869/).
+  Whelen is a trademark of Whelen Engineering Company, which has nothing to do with this mod.
 
 None of them makes, checks or supports VCPDFR.
 

@@ -103,7 +103,8 @@ fills, and **you take the sample** at the right moment. Too soon and they blow a
 ### Lights and sirens: VCLS
 **Vice City Lights & Sirens** is built in, with the panel you know from FiveM: the one of
 [Luxart Vehicle Control](https://github.com/TrevorBarns/luxart-vehicle-control), by Lt. Caine, Faction and TrevorBarns. Lights in
-stages, siren tones you step through, a manual siren and an air horn. It's also made to work without VCPDFR.
+stages, siren tones you step through, a manual siren and an air horn. The wail, yelp, piercer and horn are **recordings of a real
+Whelen siren box**, by Jefflix. It's also made to work without VCPDFR.
 
 <p align="center"><img src="docs/shots/vcls.webp" alt="Luxart Vehicle Control's panel on the screen: a slider for the lights, siren, horn, take down and lock buttons, with the wail on" width="55%"></p>
 
