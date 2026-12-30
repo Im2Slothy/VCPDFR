@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/brand/banner.png" alt="VCPDFR: Vice City Police Department First Response" width="100%">
+  <img src="assets/brand/banner.gif" alt="VCPDFR: Vice City Police Department First Response" width="100%">
 </p>
 
 <p align="center"><b>A free police mod for GTA VI story mode</b><br><sub>Forked from <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> by LPDFRMOD</sub></p>
