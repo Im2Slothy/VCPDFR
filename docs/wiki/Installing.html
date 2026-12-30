@@ -39,8 +39,9 @@ are on the cars (before 0.21). It isn't in VCPDFR's zip.</li>
 port's mods folder, over the old one if there is one. The first line of <code>mods\ViceHook.log</code> says which version you have.</li>
 <li>Download <code>VCPDFR-&lt;version&gt;.zip</code> from the <a href="https://github.com/Im2Slothy/VCPDFR/releases">releases page</a>
 and unpack it anywhere.</li>
-<li>Copy <code>VCPDFR.asi</code> from the zip into the mods folder.</li>
-<li>If you have another police mod, like <strong>LPDFR</strong>, remove its <code>.asi</code>: two police mods fight over the same world. Your
+<li>Run <code>install.bat</code> from the unpacked folder. (By hand: copy everything inside the zip's <code>mods</code> folder into the port's mods
+folder.)</li>
+<li>If you have another police mod, like <strong>LPDFR</strong>, remove its <code>.asi</code> (the installer puts <code>LPDFR.asi</code> aside for you): two police mods fight over the same world. Your
 LPDFR settings and career stats are carried over the first time VCPDFR runs.</li>
 <li>Start the game and load story mode. VCPDFR starts by itself and shows how to open its menu.</li>
 </ol>
@@ -71,6 +72,10 @@ LPDFR settings and career stats are carried over the first time VCPDFR runs.</li
 <td>VCPDFR plugins (<code>*.dll</code>). Settings &gt; Plugins shows which ones loaded and turns each one on or off. To remove one, delete its file.</td>
 </tr>
 <tr>
+<td><code>cards\</code></td>
+<td>The pictures of the driver licence and the plates.</td>
+</tr>
+<tr>
 <td><code>voices\</code></td>
 <td>Saved ElevenLabs lines, if you use ElevenLabs.</td>
 </tr>
@@ -81,7 +86,7 @@ LPDFR settings and career stats are carried over the first time VCPDFR runs.</li
 </tbody>
 </table></div>
 <h2 id="updating">Updating</h2>
-<p>Update ViceHook first (step 1 above), then replace <code>VCPDFR.asi</code> with the new one. Your <code>vcpdfr.ini</code> is kept. ViceHook can reload plugins while the game
+<p>Update ViceHook first (step 1 above), then run the new zip's <code>install.bat</code>. Your <code>vcpdfr.ini</code> is kept. ViceHook can reload plugins while the game
 runs, and VCPDFR picks up where it was.</p>
 <h2 id="removing">Removing</h2>
 <p>Delete <code>VCPDFR.asi</code>. Delete <code>mods\vcpdfr\</code> too if you don't want to keep your settings and stats.</p>
