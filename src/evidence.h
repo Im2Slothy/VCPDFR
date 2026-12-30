@@ -25,6 +25,8 @@ bool dustable(const Vehicle& v);
 void dust(const Vehicle& v);
 void swab(const Ped& p);
 
+void breathTest(const Ped& p, float bac); // over the limit, and they drove
+
 // Booked: their prints are on file, which can match what the lab already had.
 void booked(const std::string& name);
 

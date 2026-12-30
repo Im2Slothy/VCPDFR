@@ -2,22 +2,26 @@
 
 ## 1. Going on duty
 Open the menu (**M** / **LT + D-pad →**) and choose **Go on duty...**, or talk to the sergeant at a station. The
-**start of shift** screen opens: your officer stands beside the car at the nearest curb, and what you see is what you
-get. Up and down picks a row, left and right changes it, and the right stick or the mouse turns the officer or goes round
-the car. **B** / **Backspace** leaves without starting, back where you stood.
+**start of shift** screen opens at the station of the agency you pick: your car in its parking spot, your officer at the
+front door. What you see is what you get. Up and down picks a row, left and right changes it, and the right stick or the
+mouse turns the officer or goes round the car. **B** / **Backspace** leaves without starting, back where you stood.
 - **Agency:** any of Leonida's 16: the Vice City, Vice Beach, Vice-Dale, Hamlet, Capri, Belville, Waning Sands,
   Ambrosia, Watson Bay, Key Lento and Port Gellhorn police, the Leonard, Lummox, Mariana and Kelly County sheriffs,
   and the Leonida Highway Patrol. It starts on the one whose area you're in.
 - **Uniform:** that agency's officer, motorcycle, tactical or air unit, or your own clothes. Highway Patrol troopers
   wear the state trooper uniform with the campaign hat.
-- **Officer** and **Face:** a man or a woman, and somebody else in the same uniform until you see the one you want.
+- **Body** and **Face:** a man or a woman, and somebody else in the same uniform until you see the one you want.
 - **Car:** any of the agency's cars, or an unmarked one with a **Colour** of your choice. In career mode cars
   open [with your rank](Career-and-BOLOs.md#career): you can look at a locked one, but not start in it. See
   [Undercover cars](Department-Vehicles.md#undercover-cars). Or none, and take one from the station's lot.
 - **Customize:** put parts on the car you see or take them off, one by one: the roof light bar, a ram bar, the visor and
   grille lights and more. See [Customize your car](Department-Vehicles.md#customize-your-car).
 - **Start:** at their station (the Highway Patrol's is its headquarters in the north, Vice-Dale's and Key Lento's are at
-  their own buildings), or right here at the curb you see.
+  their own buildings), or right here at the nearest curb.
+- **Your own spots:** **Settings > Station spots** takes you to any station. Stand where the car should be and pick **The
+  car parks here**: one of their cars appears right there with you in it (an empty car in the way is taken away). Not
+  quite right? Drive it into place and pick it again. Then stand where your officer should and pick **The officer stands
+  here**. The screen shows both there from then on, and the shift starts there.
 - The car is only put where it fits: no people, cars, walls or trees in the way. In a crowded place that can be a curb
   further on. With no room anywhere near, you see the officer alone, and the car is parked for you as soon as there is
   room.
@@ -59,14 +63,17 @@ Behind every call is something that really happened, and it's a different story 
 there may be lying about it, and sometimes nobody did anything wrong.
 - **Ask everyone:** the suspects, the victim and the **witness** (each has a name plate). Their questions are about
   this call. Dispatch may have more for you on the way there.
-- **Look them over** (hold LT on them, or their page): their hands, their clothes, their car.
-- **Look over the scene** and **Call the caller back** are on the radio page while you're on the call.
+- **Check hands and clothes** (hold LT on them, or their page): blood, bruises, a torn sleeve. With drivers it's
+  **Check them and their car**.
+- **Under arrest? Their rights first.** Somebody in cuffs has one thing on their list: **Read them their rights**. Once
+  they say they understand, the questions open.
+- **Search the scene for clues** and **Call the caller back** are on the radio page while you're on the call.
 - **Put it to them.** Once something points at somebody who has told you their side, a new question at the top of
   their list confronts them with it. With enough against them they admit it; if they don't budge, find more.
 - **Case notes** (radio page) keep what you've been told, what you've found and what's left to do.
 - Then decide: an arrest, a ticket (what you found out is the first violation on the list) or let them go.
 - **An arrest doesn't close the case.** Had to chase one of them down first? You can still question them in your cuffs,
-  talk to the witness and the victim, and look the scene over. You're told what's left to do, the status bar says
+  talk to the witness and the victim, and search the scene. You're told what's left to do, the status bar says
   **Case still open**, and the scene is marked on the map when you're away from it. The call ends when there's nothing left
   to find out, when you go **Code 4**, or when you drive off. The people of the call wait for you meanwhile.
 - **Case closed** tells you what really happened, how much of it you found out, and whether you got it right.
@@ -130,7 +137,9 @@ clear spot off the road, and once you walk up to them you go through all three:
 While they walk or stand on one leg you're free to move and watch. Afterwards you see how many clues you counted in each part,
 and whether they **passed**, **failed**, or it's **not clear**. Failing is enough to arrest a driver for DUI. The
 **breathalyzer** puts a number on it, and a judge rarely drops a DUI that has both. Some people refuse the field test; the
-breathalyzer still works. With no room for the walk, you do the other two. **Stop the test** (LT) ends it at any time.
+breathalyzer still works. It comes up on your screen: they blow, a bar fills, and you **take the sample** with the prompt while
+it's on the mark. Too soon or too late and they blow again; the third time it takes the sample by itself. Over the limit goes in
+your evidence. With no room for the walk, you do the other two. **Stop the test** (LT) ends it at any time.
 
 **A safer place to stop.** They stopped on a highway, in a tunnel or at a junction? From your police car (or beside it)
 open the traffic stop (**B** / **LT + D-pad ←**) and pick **Move to a safer place**: you say it over the car's
@@ -244,7 +253,8 @@ position when you can't.
   longer. Walking right away from it (900 m) hands the call to another unit.
   The crew wear firefighter turnout gear, and closing the road puts barricades and cones either side.
 - Backup fights anyone attacking you or them, advances on shooters and runs in on ones it can't see.
-- On duty, passers-by don't panic at sirens, drawn guns or crashes.
+- On duty, passers-by don't panic at sirens, drawn guns or crashes. A bump or a look doesn't start a fight either, and they stay
+  out of your shootings. Really go for one of them and they do defend themselves.
 
 ### Patching up
 

@@ -135,6 +135,20 @@ std::vector<Question> forPed(const Ped& p, bool stopped, bool custody, const Veh
     g_opts.clear();
   };
 
+  // ---- In cuffs: their rights come first ----
+  if (custody && !c.rightsRead)
+  {
+    add(kRights,
+        hostile ? one({"Yeah, yeah. I know my rights better than you do.", "I've heard it before. Yes.",
+                       "Yes. Doesn't mean I have to like you."},
+                      20)
+        : calm ? one({"Yes, I understand.", "Yes. Can I still make a phone call?", "I understand."}, 20)
+               : one({"Yeah... yeah, I get it.", "I think so. Yes. This is really happening, huh?"}, 20));
+    q.back().say = std::string("You have the right to remain silent. Anything you say can and will be used against you in court. "
+                               "You have the right to an attorney. If you can't afford one, one will be appointed for you. ") + kUnderstand;
+    return q;
+  }
+
   // ---- About the call that brought you here ----
   // The call's own story when it has one (what they saw, what they say they did), else a question or two by its kind.
   const std::vector<Question> story = cases::questionsFor(p);
@@ -290,12 +304,6 @@ std::vector<Question> forPed(const Ped& p, bool stopped, bool custody, const Veh
   // ---- In custody ----
   if (custody)
   {
-    add("Do you understand your rights?",
-        hostile ? one({"I want a lawyer. I'm not saying anything else.", "I know my rights better than you do.",
-                       "Lawyer. That's all you get."},
-                      20)
-        : calm ? one({"Yes, I understand.", "Yes. Can I still make a phone call?", "I understand."}, 20)
-               : one({"Yeah... yeah, I get it.", "I think so. This is really happening, huh?"}, 20));
     if (c.fled || c.fledVehicle)
       add("Why did you run?",
           hiding ? uh(one({"I panicked.", "I didn't want to go back to jail.", "I don't know, my legs just went.",

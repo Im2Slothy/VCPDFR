@@ -151,6 +151,8 @@ Forget patrol cars
 Clear the motor pool's list of car models.	
 Clear traffic for units	
 Traffic in the way of a unit coming to you is taken off the road where you aren't looking, so backup can get through. Never the car you stopped or anyone involved.	
+Station spots	
+Where your officer and your car stand on the start of shift screen, at each station: go there and save them.	
 Add a police station here (%d)	
 Stand where the duty sergeant should be. You can go on duty and book suspects there.	
 Reload callouts.ini (%d calls)	
@@ -612,10 +614,10 @@ Air unit
 Marine unit	
 State trooper (male)	
 State trooper (female)	
-Couldn't reach the station: going on duty here.	
 You're suspended for another %d:%02d. Turn Career mode off to play anyway.	
 Get out of your vehicle to change into uniform, then go on duty.	
 Heading to the %s station...	
+Couldn't reach the station: going on duty here.	
 Changing into a %s uniform...	
 That uniform isn't worn in this department: you're in the patrol uniform instead.	
 No %s uniform could be loaded: you go on duty in your own clothes (see vcpdfr.log).	
@@ -720,6 +722,7 @@ Start of shift
 Customize your car	
 Your own clothes	
 None: I'll take one from the lot	
+Couldn't reach %s: your shift starts where you stood.	
 None	
 Parts	
 When the car is there	
@@ -734,15 +737,17 @@ Everything back to how the car comes.
 Back to how it comes	
 Done	
 Your picks are kept: this car has them each shift.	
-Who you work for this shift. Their uniform, their cars, their backup.	
+Who you work for: their station, their uniform, their cars, their backup.	
 You go on duty as you are, with a badge and a duty weapon.	
 What you wear on this shift.	
+Body	
 Woman	
 Man	
 Who's in the uniform.	
 Face	
 Show me another	
 Somebody else in the same uniform. You play the one you see.	
+Vehicle	
 The car you see is the one you drive, in the colours of %s.	
 You start on foot. Get into any police car you find: it's yours for the shift.	
 There's no room for it here: it's parked at the nearest free curb when you start. %s	
@@ -751,26 +756,53 @@ Customize
 Its light bar, ram bar, visor and grille lights and the rest: put them on or take them off, one by one.	
 As it comes	
 1 change	
+Shift	
 Start	
 Right here	
-At the %s station	
-Your shift starts at this curb, in the car you see.	
-You're taken to the station, and your car with you.	
-You're taken to the nearest station, and your car with you: %s has none of its own.	
+At the station	
+At the nearest station	
+Your shift starts where you stood, in the car you see.	
+Your shift starts right there, in the car you see.	
+The station couldn't be reached.	
 Start shift	
 You start your shift on foot.	
 You start your shift on foot: your car is parked near you.	
 You start your shift at the wheel.	
 Pick a car you've unlocked first.	
 Suspended	
+Setting it up	
+On your way there	
 Your officer is getting dressed	
 Bringing the car round	
 Fitting the parts	
+On foot	
+Back to where you were	
 Getting your gear	
-On your way to the %s station	
 Get out of your vehicle first, then go on duty.	
 D-pad ‹ ›	
 Right stick	
+Where you're standing	
+You're %s from %s. Go there first.	
+Stand still first.	
+It couldn't be saved (see vcpdfr.log).	
+Saved: the car parks here. Not quite right? Drive it into place and save it again.	
+Saved: the car parks here. You'll see it from where you're looking now.	
+Saved: your officer stands here, looking the way you do now.	
+Couldn't reach %s.	
+Saved	
+Not yet	
+Station	
+%d of %d stations have both spots.	
+Take me there	
+In a car, it comes along.	
+The car parks here	
+Stand where it should be: their car appears there, with you in it. Drive it into place and pick this again to correct it.	
+The officer stands here	
+Stand where your officer should, a few steps in front of a light. They look the way you do.	
+Show me	
+Opens the start of shift screen at this station.	
+Forget what I saved here	
+Back to the spots that come with VCPDFR, or a place it finds by itself.	
 Repairing your vehicle	
 Getting it back on the road	
 Your vehicle is repaired.	
@@ -900,7 +932,6 @@ I need a tow truck at my location.
 Get out and look at the vehicle to tow.	
 Get out of your car first, then call the tow truck.	
 No vehicle to tow within 45 m (police cars and your own can't be towed).	
-Vehicle	
 The highlighted car is marked on screen. Select it and a tow truck comes and takes it away.	
 You took the tow truck.	
 Tow cancelled: you took the tow truck.	
@@ -1153,11 +1184,6 @@ Walk up to the vehicle to search it.
 Nothing of note.	
 You found contraband in the vehicle.	
 Vehicle search	
-Breathalyzer: %s %s	
-BAC %.3f	
-Over the legal limit (0.08).	
-Under the limit.	
-No alcohol.	
 Eyes: %d of %d clues	
 Walk and turn: %d of %d clues	
 Walk and turn: no room for it here	
@@ -1266,7 +1292,6 @@ Stop
 Hands up	
 Ask for ID	
 Ask questions	
-Look them over	
 Stop the test	
 Move to a safer place	
 Copy my car	
@@ -1421,11 +1446,11 @@ Towed to the lot, with a reason and a list of what's in it. What shouldn't be th
 Ask for identification	
 Check their ID and run their name for warrants.	
 Where they're going, drinking, anything illegal...	
-Their hands, their clothes, their car: anything that fits the call.	
+Look for blood, bruises, damage: anything that fits the call.	
 They stay where they are, and nothing is put on file.	
 They get out, then: the eyes, walk and turn, standing on one leg.	
 The eyes, walk and turn, standing on one leg.	
-Test their blood alcohol.	
+They blow, you take the sample while it's on the mark.	
 Order the person to raise their hands.	
 Search the person for weapons and contraband.	
 Tells you who they are without ID, if they've been arrested before.	
@@ -1457,6 +1482,7 @@ Cancel transport
 The transport unit goes back; your prisoners stay with you.	
 Remove the handcuffs and let the person go.	
 You are %s %s, %d, %s, a resident of Leonida (a fictional Florida). You are %s and talk %s.	
+The officer hasn't read you your rights yet: say nothing about what happened until they have, just ask why you're under arrest or whether they're going to read you your rights. When the officer does (the right to remain silent, a lawyer), that is the question "%s".	
 A police officer has arrested you and you're in handcuffs.	
 A police officer has pulled you over; you're sitting in your car.	
 A police officer has stopped you on the street.	
@@ -1471,11 +1497,31 @@ Waypoint set to %s for booking (%s).
 It took too long.	
 The field test was stopped. %s	
 The breath test was stopped. %s	
+Stay close to them.	
 You didn't get to search %s.	
 You left %s behind: they've gone.	
 You've let go of %s: they wait there.	
 %s is making a run for it!	
 Fled a traffic stop	
+Take the sample	
+BREATH TEST	
+%%BAC	
+OVER THE LIMIT	
+UNDER THE LIMIT	
+NO ALCOHOL	
+ANALYZING	
+BLOW	
+AGAIN	
+READY	
+SAMPLE	
+On file as evidence	
+Now!	
+Wait for the mark	
+Running out...	
+Got it	
+Hold it up to them	
+Too soon	
+Too late	
 Failure to appear	
 Aggravated assault	
 Possession with intent	
@@ -3044,6 +3090,7 @@ No warrants
 A handgun, unloaded	
 A blood sample	
 The scanner lost their finger. Stay close to them.	
+Breath test: BAC %.3f	
 Gunshot residue: negative	
 Nothing on their hands.	
 Gunshot residue on their hands	
@@ -3070,6 +3117,7 @@ At the county lab
 Matching DNA...	
 Matching fingerprints...	
 Taken from	
+Blown by	
 Match	
 Born	
 No match	
@@ -3102,10 +3150,12 @@ Shell casings
 Dropped weapon	
 Blood	
 Something left behind	
+Breath test	
 Seized property	
 Seized.	
 Taken from %s.	
 %s fired a gun not long ago.	
+%s blew this. The legal limit is 0.08.	
 DNA	
 A print on a casing	
 Prints	
@@ -3418,6 +3468,8 @@ Freds
 Veteran	
 USArmy	
 USNavy	
+Read them their rights	
+Do you understand these rights?	
 A backup officer	
 %.1f m %s the lane's edge (%.1f m from the road's line, %s), %.1f m to %s, %.0f degrees to the road	
 Got away from you in %s	
@@ -3488,6 +3540,7 @@ Whoa! That one doesn't count.
 Wait, let me try the other leg.	
 These shoes, man. It's the shoes.	
 Take a deep breath and blow into this until I tell you to stop.	
+Not quite. Once more, long and steady.	
 Field sobriety test: the eyes	
 Field sobriety test: walk and turn	
 Field sobriety test: one-leg stand	
@@ -3737,6 +3790,14 @@ Backup on scene.
 Right behind you, officer.	
 I've got your back.	
 Uh... %s	
+Yeah, yeah. I know my rights better than you do.	
+I've heard it before. Yes.	
+Yes. Doesn't mean I have to like you.	
+Yes. Can I still make a phone call?	
+I understand.	
+Yeah... yeah, I get it.	
+I think so. Yes. This is really happening, huh?	
+You have the right to remain silent. Anything you say can and will be used against you in court. You have the right to an attorney. If you can't afford one, one will be appointed for you. %s	
 Are you hurt?	
 I'll be okay. I'm just shaken up.	
 A bit sore. Nothing's broken.	
@@ -3923,14 +3984,6 @@ Y-yes. What do I need to do?
 I... I guess. Yeah.	
 Of course, officer.	
 Yes. I've got nothing to hide.	
-Do you understand your rights?	
-I want a lawyer. I'm not saying anything else.	
-I know my rights better than you do.	
-Lawyer. That's all you get.	
-Yes. Can I still make a phone call?	
-I understand.	
-Yeah... yeah, I get it.	
-I think so. This is really happening, huh?	
 Why did you run?	
 I didn't want to go back to jail.	
 I don't know, my legs just went.	
@@ -4156,8 +4209,9 @@ Second suspect
 Get %s's side of it	
 Put what you found to %s	
 Ask %s what else they know	
-Look over the scene	
-Look over %s%s	
+Search the scene for clues	
+'s hands and clothes	
+Check %s%s	
 Have dispatch call the caller back	
 You arrested %s: it holds up.	
 You arrested %s: a ticket would have done.	
@@ -4178,11 +4232,13 @@ Dispatch: %s
 Work the call: ask everyone what happened, look them and the scene over, then put what you found to them. Your case notes are on the radio page.	
 Let's try that again.	
 %s admitted it.	
+Check them and their car	
+Check hands and clothes	
 Walk up to them first.	
-You look over %s	
-There's no scene to look over.	
-Nothing to look over here: talk to the drivers and check their cars.	
-Get out of your car to look over the scene.	
+You check %s%s	
+There's no scene to search.	
+Nothing to search here: talk to the drivers and check their cars.	
+Get out of your car to search the scene.	
 The scene is %s from you: go there first.	
 You've been over the scene already. Nothing more here.	
 Something from the scene	
@@ -4199,7 +4255,7 @@ What you've been told
 Nothing yet	
 Ask the people there what happened.	
 What you've found	
-Look over the scene, the people and their cars.	
+Search the scene, and check the people and their cars.	
 Case notes...	
 What you've been told, what you've found and what's left to do.	
 Look for anything left behind (on foot, where it happened).	
@@ -4208,7 +4264,7 @@ Dispatch rings the caller and asks what else they saw.
 They admitted it.	
 Everything you found points at them.	
 Go Code 4 on the radio page, or drive off, when you're done.	
-The case is still open	
+Investigation: Still open	
 Officer! Over here. I saw what happened.	
 Officer? I'm the one who called.	
 Excuse me, officer. I saw the whole thing.	
@@ -5766,6 +5822,7 @@ on the driver's door
 on the driver's door, plate %s	
 at the scene	
 on the ground	
+at the roadside	
 on their hands	
 in the impounded car	
 no plate	
@@ -5949,6 +6006,7 @@ you pointed your gun at someone who was reporting you
 , sir	
 , officer. Thank you	
 the other one	
+the %s	
 (You have something to put to %s now: ask them again.)	
 and their car	
 the officer	

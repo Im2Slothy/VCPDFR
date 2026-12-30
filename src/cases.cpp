@@ -4,6 +4,8 @@
 // at, then arrest, ticket or let go. When the call is over you're told what really happened and how you did.
 // vcpdfr.ini: investigations = 0 turns it off (calls as they were before).
 #include "caserules.h"
+#include "hud.h"
+#include "lang.h"
 #include "police.h"
 #include "radio.h"
 
@@ -138,6 +140,19 @@ std::string label(char r)
   if (r == 'B' && g.bVictim)
     return "Victim";
   return g.b.empty() || g.bVictim ? "Suspect" : r == 'A' ? "First suspect" : "Second suspect";
+}
+
+// The same in the middle of a sentence: "the witness", or their name.
+std::string named(char r)
+{
+  std::string s = label(r);
+  for (const char* k : {"Witness", "Victim", "Suspect", "First suspect", "Second suspect"})
+    if (s == k)
+    {
+      s[0] = char(std::tolower(s[0]));
+      return "the " + s;
+    }
+  return s;
 }
 
 bool there(const Ped& p)
@@ -306,18 +321,18 @@ std::vector<std::string> leads(bool wrapping = false)
     if (!applies(r) || !reachable(r))
       continue;
     if (!heardAny(r))
-      out.push_back("Get " + label(r) + "'s side of it");
+      out.push_back("Get " + named(r) + "'s side of it");
     else if (canPress(r))
-      out.push_back("Put what you found to " + label(r));
+      out.push_back("Put what you found to " + named(r));
     else if (moreToTell(r))
-      out.push_back("Ask " + label(r) + " what else they know");
+      out.push_back("Ask " + named(r) + " what else they know");
   }
   if (applies('S') && nextClue('S') >= 0)
-    out.push_back("Look over the scene");
+    out.push_back("Search the scene for clues");
   if (nextClue('a') >= 0 && reachable('A'))
-    out.push_back("Look over " + label('A') + (g.moving ? " and their car" : ""));
+    out.push_back("Check " + named('A') + (g.moving ? " and their car" : "'s hands and clothes"));
   if (applies('b') && nextClue('b') >= 0 && reachable('B'))
-    out.push_back("Look over " + label('B') + (g.moving ? " and their car" : ""));
+    out.push_back("Check " + named('B') + (g.moving ? " and their car" : "'s hands and clothes"));
   if (!g.rang && !wrapping)
     out.push_back("Have dispatch call the caller back");
   return out;
@@ -575,6 +590,11 @@ std::vector<std::string> heard(const Ped& p, int fact)
   return notes;
 }
 
+const char* lookLabel()
+{
+  return g.moving ? "Check them and their car" : "Check hands and clothes";
+}
+
 bool canLook(const Ped& p)
 {
   const char r = roleIn(p);
@@ -591,19 +611,19 @@ void look(const Ped& p)
   if (game::distTo(p) > 5.f)
     return core::notify("Walk up to them first.");
   const char r = roleIn(p);
-  addClue(nextClue(char(std::tolower(r))), "You look over " + label(r));
+  addClue(nextClue(char(std::tolower(r))), "You check " + named(r) + (g.moving ? " and their car" : "'s hands and clothes"));
 }
 
 void searchScene()
 {
   if (!active())
-    return core::notify("There's no scene to look over.");
+    return core::notify("There's no scene to search.");
   if (g.moving)
-    return core::notify("Nothing to look over here: talk to the drivers and check their cars.");
+    return core::notify("Nothing to search here: talk to the drivers and check their cars.");
   if (g.searchUntil != 0)
     return;
   if (game::inVehicle(game::me()))
-    return core::notify("Get out of your car to look over the scene.");
+    return core::notify("Get out of your car to search the scene.");
   if (!callouts::hostiles().empty())
     return core::notify("Not now: the scene isn't safe yet.");
   const float d = game::dist2d(game::pos(game::me()), g.scene);
@@ -684,7 +704,7 @@ void openNotes()
                 items.push_back(ui::info(s, none));
               items.push_back(ui::section("What you've found"));
               if (g.evidence.empty())
-                items.push_back(ui::info("Nothing yet", none, "Look over the scene, the people and their cars."));
+                items.push_back(ui::info("Nothing yet", none, "Search the scene, and check the people and their cars."));
               for (const std::string& s : g.evidence)
                 items.push_back(ui::info(s, none));
             }});
@@ -697,7 +717,7 @@ void addRows(ui::Items& items)
   items.push_back(ui::link("Case notes...", "What you've been told, what you've found and what's left to do.",
                            [] { openNotes(); }));
   if (g.cast && !g.moving && nextClue('S') >= 0)
-    items.push_back(ui::action("Look over the scene", "Look for anything left behind (on foot, where it happened).", [] {
+    items.push_back(ui::action("Search the scene for clues", "Look for anything left behind (on foot, where it happened).", [] {
       ui::close();
       searchScene();
     }));
@@ -771,8 +791,10 @@ bool unfinished(double now)
     std::vector<std::string> lines = leads(true);
     if (lines.size() > 4)
       lines.resize(4);
+    for (std::string& s : lines)
+      s = "- " + lang::tr(s); // (things to do: with a ring in front)
     lines.push_back("Go Code 4 on the radio page, or drive off, when you're done.");
-    ui::toast("The case is still open", lines, 12.0);
+    hud::report("Investigation: Still open", lines, 12.0, hud::kBrand);
     core::log("case %s: the suspects are dealt with, still open: people %d, scene %d, suspect %d, %.0f m off", g.call.c_str(), l.people,
               l.scene, l.suspect, off);
     return true;
@@ -899,7 +921,7 @@ void debrief()
     }
   for (const std::string& s : lines)
     core::log("case %s closed: %s", g.call.c_str(), s.c_str());
-  ui::toast("Case closed: " + g.title, lines, 14.0);
+  hud::report("Case closed: " + g.title, lines, 14.0, hud::kBrand);
 }
 
 void clear()

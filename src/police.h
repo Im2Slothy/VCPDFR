@@ -81,6 +81,7 @@ void setVehicleOverride(const Vehicle& v, const VehicleOverride& o);
 // What happened while you dealt with someone: becomes their charges.
 struct Conduct
 {
+  bool rightsRead = false; // you read them their rights
   bool fled = false, fledVehicle = false, fought = false, attacked = false, dui = false;
   bool contrabandFound = false, weaponFound = false, stolenVehicle = false, licenseIssue = false;
   std::vector<std::string> extra;
@@ -119,6 +120,7 @@ struct Question
   std::vector<std::string> alts; // the other stories they could have told (a liar may switch to one)
   int topic = -1;                // a question about the call (see callouts::questioned), -1 not
   int fact = -1;                 // part of the call's story (see cases::heard), -1 not
+  std::string say;               // what you say out loud for it, when that isn't TEXT itself
 };
 // What you can ask this person now: a traffic stop (car given), a stop on foot, someone in custody, plus
 // questions about the call they're part of. Answers follow their record, car, conduct and mood.
@@ -127,6 +129,9 @@ std::vector<Question> forPed(const Ped& p, bool stopped, bool custody, const Veh
 // chatty), slurred when drunk, impatient or "like I said" when asked again, and a nervous liar may change
 // their story (*changed is set then).
 std::string deliver(const Ped& p, const Question& q, bool* changed);
+// The one thing there is to say to somebody in cuffs first. Their other questions open once it's done.
+constexpr const char* kRights = "Read them their rights";
+constexpr const char* kUnderstand = "Do you understand these rights?";
 }
 
 // The investigation behind a call (cases.cpp): what really happened, who tells the truth, what there is to find.
@@ -152,6 +157,7 @@ bool active();
 bool part(const Ped& p); // anyone in it: suspects, victim, witness
 Ped witness();
 bool spokenTo(const Ped& p);
+const char* lookLabel(); // what looking somebody over is called: it says what you check
 std::vector<questions::Question> questionsFor(const Ped& p);
 // They answered (Question::fact): what you note, and what it changes.
 std::vector<std::string> heard(const Ped& p, int fact);
@@ -201,11 +207,16 @@ std::string codeOf(const std::string& dept);     // its officers' model code
 std::string keyFor(const std::string& dept);     // its key for its cars, and in vcpdfr.ini
 std::string startAgency();                       // your own department (career mode), else whoever polices here
 void chooseAgency(const std::string& dept);      // the one you're about to work for ("": none)
-std::string startStation(bool* own);             // where its shifts start, and whether that's its own
 int undercoverPick();                            // the undercover car you drive (-1 none, or it's locked)
 int undercoverPaint();
 void pickUndercover(int i, int paint);
-bool travel();                                   // to that station (waits)
+// The station an agency's shifts start at: its own, one with spots of its own (stationspots.h) before the nearest to FROM.
+// OWN: FALSE, it has none and this is the nearest one's.
+bool startPlace(const std::string& dept, Vector3 from, std::string* station, Vector3* at, bool* own);
+std::string stationCode(int i); // its agency's officer code ("vb", "pg"...)
+std::string stationAt(int i, Vector3* at); // 0 to stationCount() - 1: its full name, and where it is (z 0: not known)
+int nearestStation();
+bool goToStationAt(int i);                 // you, standing there (waits). FALSE: you're where you were
 // On duty where you stand, in what you wear, at the wheel of CAR: it comes along when it's far away. None, or no room for it
 // there: one like it (MODEL) is parked near you.
 void startShift(const std::string& dept, const Vehicle& car, uint64_t model);

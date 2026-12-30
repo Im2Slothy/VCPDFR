@@ -16,7 +16,8 @@ enum class Kind
   Trace,   // something the call's own story left at the scene
   Prints,  // dusted off a car
   Residue, // gunshot residue, off somebody's hands: whose it is needs no lab
-  Seized   // taken off somebody or out of their car: whose it is needs no lab
+  Seized,  // taken off somebody or out of their car: whose it is needs no lab
+  Breath   // a breath test over the limit
 };
 enum class Stage
 {
@@ -62,6 +63,7 @@ inline const char* named(Kind k)
   case Kind::Trace: return "Something left behind";
   case Kind::Prints: return "Fingerprints";
   case Kind::Residue: return "Gunshot residue";
+  case Kind::Breath: return "Breath test";
   default: return "Seized property";
   }
 }
@@ -79,6 +81,8 @@ inline std::string report(const Bag& b)
     return b.owner.empty() ? std::string("Seized.") : "Taken from " + b.owner + ".";
   if (b.kind == Kind::Residue)
     return b.owner + " fired a gun not long ago.";
+  if (b.kind == Kind::Breath)
+    return b.owner + " blew this. The legal limit is 0.08.";
   const std::string found = b.kind == Kind::Blood ? "DNA" : b.kind == Kind::Casings ? "A print on a casing" : "Prints";
   if (b.owner.empty())
     return "Nothing on it that can be used.";
@@ -124,7 +128,8 @@ inline int worth(Kind k)
   case Kind::Weapon:
   case Kind::Trace: return 5;
   case Kind::Prints:
-  case Kind::Residue: return 3;
+  case Kind::Residue:
+  case Kind::Breath: return 3;
   case Kind::Seized: return 2;
   default: return 0;
   }

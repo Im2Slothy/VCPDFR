@@ -1172,7 +1172,7 @@ Stop	停止
 Hands up	举起手
 Ask for ID	索要身份证件
 Ask questions	问话
-Look them over	观察对方
+Check hands and clothes	检查双手和衣物
 Stop right there	站住别动
 Move to a safer place	移到更安全的地方
 Order out	命令下车
@@ -3295,7 +3295,7 @@ First suspect	第一嫌疑人
 Second suspect	第二嫌疑人
 Get %s's side of it	听取 %s 的说法
 Put what you found to %s	把你查到的情况摆给 %s
-Look over the scene	查看现场
+Search the scene for clues	在现场搜索线索
 Look over %s%s	查看 %s%s
 Have dispatch call the caller back	让调度给来电者回电
 You arrested %s: it holds up.	你逮捕了 %s：这站得住脚。
@@ -3337,7 +3337,7 @@ What you've been told	你听到的说法
 Nothing yet	暂无
 Ask the people there what happened.	询问那里的人发生了什么事。
 What you've found	你查到的情况
-Look over the scene, the people and their cars.	查看现场、人员和他们的车。
+Search the scene, and check the people and their cars.	查看现场、人员和他们的车。
 Case notes...	案件笔记…
 What you've been told, what you've found and what's left to do.	你听到的说法、查到的情况和剩下要做的事。
 Look for anything left behind (on foot, where it happened).	寻找遗留下来的东西（步行，在事发地）。

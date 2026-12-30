@@ -1,4 +1,5 @@
 #include "affairs.h"
+#include "breath.h"
 #include "airlight.h"
 #include "codefour.h"
 #include "drivetest.h"
@@ -14,6 +15,7 @@
 #include "radio.h"
 #include "repair.h"
 #include "shiftscreen.h"
+#include "stationspots.h"
 #include "sobriety.h"
 #include "pointer.h"
 #include "rawmouse.h"
@@ -613,6 +615,8 @@ void openSettings()
                                          "aren't looking, so backup can get through. Never the car you stopped or "
                                          "anyone involved.",
                                          [] { clearway::saveSettings(); }));
+              items.push_back(ui::link("Station spots", "Where your officer and your car stand on the start of shift screen, at each "
+                                       "station: go there and save them.", stationspots::openPage));
               items.push_back(ui::action(core::fmt("Add a police station here (%d)", duty::stationCount()),
                                          "Stand where the duty sergeant should be. You can go on duty and book "
                                          "suspects there.",
@@ -1816,6 +1820,7 @@ void reloadSettings()
   shouldermic::reload();
   mdt::reload();
   shiftscreen::reload();
+  stationspots::reload();
   booking::reload();
   scene::reload();
   wash::reload();
@@ -2004,6 +2009,7 @@ void scriptMain()
       PERF("escort", escort::tick(now)); // (before the arrests: whoever is held is let go of when one begins)
       PERF("arrest", arrestscene::tick(now));
       PERF("sobriety", sobriety::tick(now));
+      PERF("breath", breath::tick(now));
       PERF("contacts", contacts::tick(now));
       PERF("api", api::tick(now));
       PERF("callouts", callouts::tick(now));
@@ -2072,7 +2078,7 @@ void scriptMain()
     if (!repair::up())
       PERF("hud", drawHud());
     if (!shiftscreen::up() && !repair::up() && !mdt::up())
-      evidence::draw(now);
+      evidence::draw(now), breath::draw(now);
     PERF("hudDraw", hud::draw(now));
     if (!repair::up())
       PERF("hintsDraw", ui::drawHints());

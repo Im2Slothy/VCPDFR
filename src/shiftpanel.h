@@ -16,9 +16,12 @@ struct Info
   float part = 0.f;       // of the way there
   std::string busy;       // what's still being brought into the picture ("": nothing)
   bool canLook = false;   // the picture is there: the stick or the mouse turns it
+  std::string place;      // the station it's at, in full ("": where you stood)
+  int number = 0, of = 0; // the agency's in the list
+  std::string name, line; // who or what the camera looks at, and a line under it
 };
 // A page of choices. Its first row is the agency, set as the headline; its last one the button that starts the shift. A
-// row's hint is a tag beside its value ("Locked"). On a page behind that one the first row is only a headline and the
+// header row is a small heading over the ones after it, a row's hint a tag beside its value ("Locked"). On a page behind that one the first row is only a headline and the
 // button goes back; its rows are closer together when there are many. SHADE: 0..1, how far the picture behind it is still
 // covered.
 void draw(const ui::View& view, const Info& info, float shade, double now);

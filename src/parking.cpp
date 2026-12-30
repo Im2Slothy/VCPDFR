@@ -124,6 +124,24 @@ bool between(Vector3 a, Vector3 b)
   return ray(a, b, kSolid);
 }
 
+void clear(const roomrules::Box& mine, std::initializer_list<Entity> leaveOut)
+{
+  for (const parking::Crowd::One& o : look(leaveOut).all)
+  {
+    if (!o.car || std::fabs(o.box.z - mine.z) > roomrules::kLevel || roomrules::gap(o.box, mine) > 0.25f)
+      continue;
+    Vehicle v = o.e;
+    const bool empty = !game::exists(game::driverOf(v));
+    if (!empty || game::kept(v))
+    {
+      core::log("parking: %s stands on the car's spot and stays: %s", game::ref(v).c_str(), empty ? "somebody keeps it" : "somebody's in it");
+      continue;
+    }
+    core::log("parking: %s stood on the car's spot: taken away", game::ref(v).c_str());
+    game::removeVehicle(v);
+  }
+}
+
 bool someoneAt(Vector3 at, float metres, const Crowd& c)
 {
   for (const Crowd::One& o : c.all)

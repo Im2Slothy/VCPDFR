@@ -77,6 +77,7 @@ Edit the file while the game is closed (or use `vcpdfr reload`). `1` is on, `0` 
 | `start_screen` | `1` | The start of shift screen, with your officer beside the car. `0`: a page in the police menu instead. |
 | `car_parts_<agency>_<model>` | | What you've put on that car or taken off it on the [Customize](Department-Vehicles.md#customize-your-car) page (`car_parts_undercover_<model>` for an unmarked one). Take the line out for the car as it comes. |
 | `start_here` | `0` | `1`: the shift starts where you are, not at the station (the screen's *Start* row). |
+| `start_light` | `100` | How bright the soft light on that screen is at night, in percent. `0`: none. The spots you save in *Settings > Station spots* are in `mods\vcpdfr\station_spots.txt`. |
 | `undercover_car` | (empty) | The undercover car you drive instead of a marked one, by name (`Stanier`, `Bison 1800`...). Empty: a marked car. |
 | `undercover_paint` | `Black` | Its colour, by the name in the menu. |
 

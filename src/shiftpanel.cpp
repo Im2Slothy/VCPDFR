@@ -14,16 +14,17 @@ namespace shiftpanel
 {
 namespace
 {
-constexpr uint32_t kGold = 0xE8C25AFF, kWhite = 0xFFFFFFFF, kSoft = 0xB9C5D8FF, kDim = 0x8593AAFF, kInk = 0x141007FF;
-constexpr uint32_t kNight = 0x060B16FF, kPick = 0x2D63D8FF;
+constexpr uint32_t kBrand = 0x8B5CF6FF, kWhite = 0xFFFFFFFF, kSoft = 0xB9C5D8FF, kDim = 0x8593AAFF, kInk = 0x141007FF;
+constexpr uint32_t kNight = 0x060B16FF, kPick = 0xFFFFFF24;
 
 // Down the page, in window heights.
 constexpr float kLeft = 0.046f, kRight = 0.572f; // the choices' own margins
-constexpr float kTop = 0.056f, kHead = 0.104f, kHeadH = 0.070f, kRankY = 0.186f, kRows = 0.236f, kRowH = 0.0505f;
+constexpr float kTop = 0.056f, kHead = 0.112f, kHeadH = 0.096f, kRankY = 0.222f, kRows = 0.262f, kRowH = 0.0480f;
+constexpr float kHeadShare = 0.86f, kNote = 0.074f; // a heading, of a row's height; the room for the lines over the button
 constexpr float kSubRows = 0.196f, kSubNote = 0.076f; // a page behind the first: its rows, and room for the lines under them
 constexpr float kValueX = 0.150f;                // a row's value, from its label
-constexpr float kButtonY = 0.792f, kButtonH = 0.066f, kFootY = 0.888f;
-constexpr float kHeadText = 0.050f, kValueText = 0.0212f, kLabelText = 0.0160f, kNoteText = 0.0162f;
+constexpr float kButtonY = 0.800f, kButtonH = 0.060f, kFootY = 0.888f;
+constexpr float kHeadText = 0.047f, kValueText = 0.0208f, kLabelText = 0.0168f, kNoteText = 0.0162f;
 
 // ---- Everything goes through these, so that it can be drawn again while the main script waits ----
 struct Cmd
@@ -139,6 +140,24 @@ void seal(float x, float y, float h)
   put(std::move(c));
 }
 
+// The row you're on, as in the police menu: lighter, with a purple bar at its left.
+void picked(float x, float y, float w, float h)
+{
+  rounded(x - across(0.014f), y, w + across(0.028f), h, 0.008f, kPick);
+  rounded(x - across(0.014f), y + h * 0.16f, across(0.0050f), h * 0.68f, 0.0025f, kBrand);
+}
+
+// Darker behind a piece of text, without an edge: the picture shows through.
+void glow(float x, float y, float w, float h)
+{
+  constexpr int kLayers = 9;
+  for (int i = 0; i < kLayers; ++i)
+  {
+    const float in = float(i) / float(kLayers) * 0.42f;
+    rounded(x + w * in * 0.5f, y + h * in, w - w * in * 0.5f, h - h * in * 2.f, h * 0.45f, faded(kNight, 0.085f));
+  }
+}
+
 // ---- Text, measured once ----
 std::unordered_map<std::string, float> g_words;
 std::unordered_map<std::string, std::vector<std::string>> g_notes;
@@ -209,7 +228,7 @@ void backdrop()
   // edges would show as stripes.
   const float full = across(shiftstage::kPanel), soft = across(0.26f);
   constexpr int kLayers = 36;
-  constexpr float kDark = 0.93f;
+  constexpr float kDark = 0.90f;
   float before = 0.f;
   for (int i = 1; i <= kLayers; ++i)
   {
@@ -275,66 +294,79 @@ void draw(const ui::View& view, const Info& info, float shade, double now)
   const bool sub = view.path.size() > 1; // a page behind the first
 
   // Who you are on the radio.
-  seal(x, kTop, 0.034f);
-  text(lang::tr(sub ? view.path.back() : "Start of shift"), x + across(0.040f), kTop + 0.0065f, 0.0200f, kSoft);
-  text(info.callsign, right, kTop + 0.0050f, 0.0235f, kGold, 2, 2);
+  seal(x, kTop, 0.040f);
+  text(lang::tr(sub ? view.path.back() : "Start of shift"), x + across(0.050f), kTop + 0.0100f, 0.0190f, kSoft);
+  text(info.callsign, right, kTop + 0.0090f, 0.0210f, kWhite, 2, 2);
 
-  // The agency, as the headline.
+  // The agency, as the headline, and where its shift starts.
   {
     const ui::Item& it = items[0];
     const Shown s = shownOf(it);
     const bool sel = view.sel == 0, turns = bool(it.adjust);
     if (sel)
-      rounded(x - across(0.014f), kHead, w + across(0.028f), kHeadH, 0.010f, kPick);
+      picked(x, kHead, w, kHeadH);
     const float room = w - across(turns ? 0.060f : 0.f), size = std::min(kHeadText, sized(s.value, kHeadText * 0.92f, room) / 0.92f);
-    text(s.value, x, kHead + (kHeadH - size) * 0.5f - 0.003f, size, kWhite, 0, 2);
-    const float cy = kHead + kHeadH * 0.5f;
+    text(s.value, x, kHead + 0.0100f + (kHeadText - size) * 0.5f, size, kWhite, 0, 2);
+    const float cy = kHead + 0.0100f + kHeadText * 0.5f;
     if (turns)
     {
       arrow(right - across(0.034f), cy, 0.0105f, -1, sel ? kWhite : kDim);
       arrow(right - across(0.004f), cy, 0.0105f, 1, sel ? kWhite : kDim);
+    }
+    if (!sub)
+    {
+      const std::string count = info.of > 1 ? core::fmt("%d / %d", info.number, info.of) : std::string();
+      const std::string where = lang::tr(info.place.empty() ? "Where you're standing" : info.place);
+      const float ts = 0.0165f, ty = kHead + kHeadH - 0.0290f;
+      text(where, x, ty, sized(where, ts, w - measure(count, ts) - across(0.020f)), kSoft);
+      text(count, right, ty, ts, kDim, 2);
     }
   }
 
   // Career mode: how far you are.
   if (!info.rank.empty())
   {
-    const std::string rank = lang::tr(info.rank);
-    text(rank, x, kRankY, 0.0175f, kGold);
-    text(lang::tr(info.next), right, kRankY + 0.0010f, 0.0158f, kSoft, 2);
-    rounded(x, kRankY + 0.0270f, w, 0.0050f, 0.0025f, 0xFFFFFF1E);
-    rounded(x, kRankY + 0.0270f, std::max(across(0.005f), w * std::max(0.f, std::min(1.f, info.part))), 0.0050f, 0.0025f, kGold);
+    text(lang::tr(info.rank), x, kRankY, 0.0170f, kWhite);
+    text(lang::tr(info.next), right, kRankY + 0.0010f, 0.0155f, kSoft, 2);
+    rounded(x, kRankY + 0.0260f, w, 0.0050f, 0.0025f, 0xFFFFFF1E);
+    rounded(x, kRankY + 0.0260f, std::max(across(0.005f), w * std::max(0.f, std::min(1.f, info.part))), 0.0050f, 0.0025f, kBrand);
   }
-  else if (!sub)
-    rect(x, kRankY + 0.0270f, w, 0.0010f, 0xFFFFFF22);
 
-  // The choices.
-  const float top = sub ? kSubRows : kRows;
-  const float rowH = std::min(kRowH, (kButtonY - kSubNote - top) / float(std::max(1, last - 1)));
+  // The choices, under small headings. As tall as there's room for.
+  const float top = sub ? kSubRows : info.rank.empty() ? kRankY : kRows;
+  int heads = 0;
+  for (int i = 1; i < last; ++i)
+    heads += items[size_t(i)].header ? 1 : 0;
+  const float room = kButtonY - (sub ? kSubNote : kNote) - top;
+  const float rowH = std::min(kRowH, room / (float(std::max(1, last - 1 - heads)) + float(heads) * kHeadShare));
   float y = top;
   for (int i = 1; i < last; ++i)
   {
     const ui::Item& it = items[size_t(i)];
+    if (it.header)
+    {
+      const float h = rowH * kHeadShare;
+      text(lang::upper(lang::tr(it.label)), x, y + h - 0.0225f, 0.0135f, kDim);
+      y += h;
+      continue;
+    }
     const Shown s = shownOf(it);
     const bool sel = i == view.sel;
     if (sel)
-      rounded(x - across(0.014f), y + 0.0015f, w + across(0.028f), rowH - 0.003f, 0.008f, kPick);
-    else if (i + 1 != view.sel && i + 1 < last)
-      rect(x, y + rowH, w, 0.0009f, 0xFFFFFF12);
+      picked(x, y + 0.0015f, w, rowH - 0.003f);
     const float mid = y + rowH * 0.5f, vx = x + across(kValueX);
     {
       const std::string label = lang::tr(it.label);
       const float size = sized(label, kLabelText, across(kValueX - 0.012f));
-      text(label, x, mid - size * 0.62f, size, sel ? 0xDCE6FFFF : kDim);
+      text(label, x, mid - size * 0.62f, size, sel ? 0xDDE3EDFF : kDim);
     }
-    float room = right - vx - across(0.030f);
+    float space = right - vx - across(0.030f);
     if (s.toggle)
     {
       const bool on = s.value == lang::tr("ON");
       const float ph = 0.024f, pw = across(0.044f), dot = 0.017f;
-      rounded(vx, mid - ph * 0.5f, pw, ph, ph * 0.5f, on ? 0x2FBF71FF : 0x3E495CFF);
-      rounded(on ? vx + pw - across(dot + 0.0035f) : vx + across(0.0035f), mid - dot * 0.5f, across(dot), dot, dot * 0.5f, kWhite);
-      text(s.value, vx + pw + across(0.012f), mid - 0.0170f * 0.62f, 0.0170f, sel ? kWhite : kSoft);
+      rounded(right - pw, mid - ph * 0.5f, pw, ph, ph * 0.5f, on ? kBrand : 0x3E495CFF);
+      rounded(on ? right - across(dot + 0.0035f) : right - pw + across(0.0035f), mid - dot * 0.5f, across(dot), dot, dot * 0.5f, on ? kWhite : 0xB4BDCBFF);
     }
     else
     {
@@ -345,11 +377,11 @@ void draw(const ui::View& view, const Info& info, float shade, double now)
         const float tx = right - tw - (sel ? across(0.050f) : 0.f);
         rounded(tx, mid - th * 0.5f, tw, th, 0.006f, 0xFFB84AFF);
         text(tag, tx + tw * 0.5f, mid - ts * 0.62f, ts, kInk, 1);
-        room = tx - vx - across(0.010f);
+        space = tx - vx - across(0.010f);
       }
       else if (sel)
-        room -= across(0.022f);
-      const float size = sized(s.value, kValueText, room);
+        space -= across(0.022f);
+      const float size = sized(s.value, kValueText, space);
       text(s.value, vx, mid - size * 0.62f, size, it.hint.empty() ? sel ? kWhite : 0xE6ECF6FF : 0xC3CBD8FF);
     }
     if (!sub && !s.toggle && !it.adjust && it.select) // (it opens a page)
@@ -362,12 +394,12 @@ void draw(const ui::View& view, const Info& info, float shade, double now)
     y += rowH;
   }
 
-  // What the row does, in a few lines.
+  // What the row does, in a line or two over the button.
   const ui::Item& at = items[size_t(std::max(0, std::min(last, view.sel)))];
-  y = std::max(y + 0.016f, top + kRowH * 6.f + 0.016f);
+  y = kButtonY - (sub ? kSubNote : kNote) + 0.016f;
   for (const std::string& l : wrapped(lang::tr(at.desc), kNoteText, w))
   {
-    if (y + kNoteText > kButtonY - 0.012f)
+    if (y + kNoteText > kButtonY - 0.010f)
       break;
     text(l, x, y, kNoteText, kSoft);
     y += kNoteText * 1.36f;
@@ -379,22 +411,25 @@ void draw(const ui::View& view, const Info& info, float shade, double now)
     const bool sel = view.sel == last, off = !it.hint.empty();
     if (sel)
       rounded(x - across(0.0185f), kButtonY - 0.0045f, w + across(0.037f), kButtonH + 0.009f, 0.0135f, off ? 0xFFB84AFF : kWhite);
-    rounded(x - across(0.014f), kButtonY, w + across(0.028f), kButtonH, 0.010f, off ? 0x4A505CFF : sel ? 0xF4D06AFF : kGold);
+    rounded(x - across(0.014f), kButtonY, w + across(0.028f), kButtonH, 0.010f, off ? 0x4A505CFF : sel ? 0x7C3AEDFF : kBrand);
     const std::string label = lang::tr(it.label);
-    const float size = std::min(0.0335f, sized(label, 0.0300f, w * 0.9f) * 1.115f);
-    text(label, x + w * 0.5f, kButtonY + (kButtonH - size) * 0.5f - 0.002f, size, off ? 0xC9CFD9FF : kInk, 1, 2);
+    const float size = std::min(0.0310f, sized(label, 0.0278f, w * 0.9f) * 1.115f);
+    text(label, x + w * 0.5f, kButtonY + (kButtonH - size) * 0.5f - 0.002f, size, off ? 0xC9CFD9FF : kWhite, 1, 2);
   }
   hints(x, right, info, sub);
 
-  // Under the picture: what isn't in it yet.
-  if (!info.busy.empty())
+  // At the foot of the picture: who or what you're looking at, or what isn't in it yet.
+  if (!info.name.empty())
   {
-    const std::string s = lang::tr(info.busy);
-    const float size = 0.0180f, tw = measure(s, size), h = 0.040f, bw = tw + across(0.072f);
-    const float bx = shiftstage::middle(aspect()) - bw * 0.5f, by = 0.918f;
-    rounded(bx, by, bw, h, h * 0.5f, faded(kNight, 0.86f));
-    text(s, bx + across(0.020f), by + (h - size) * 0.5f - 0.0015f, size, kWhite);
-    dots(bx + across(0.030f) + tw, by + (h - 0.007f) * 0.5f, 0.007f, kGold, now);
+    const std::string name = lang::tr(info.name), under = lang::tr(info.busy.empty() ? info.line : info.busy);
+    const float end = 0.968f, size = sized(name, 0.0400f, 0.968f - across(shiftstage::kPanel) - across(0.06f));
+    const float wide = std::max(measure(name, size) * 1.04f, measure(under, 0.0180f) + across(0.050f));
+    glow(end - wide - across(0.050f), 0.838f, wide + across(0.050f) + (1.f - end), 0.110f);
+    text(name, end, 0.8480f + (0.0400f - size), size, kWhite, 2, 2);
+    const float dotsW = info.busy.empty() ? 0.f : across(0.046f);
+    text(under, end - dotsW, 0.9000f, 0.0180f, info.busy.empty() ? kSoft : kWhite, 2);
+    if (!info.busy.empty())
+      dots(end - across(0.0335f), 0.9080f, 0.007f, kBrand, now);
   }
 }
 
@@ -408,11 +443,11 @@ void cover(const Cover& c, float alpha, double now)
   const float x = across(kLeft);
   seal(x, 0.780f, 0.050f * std::min(1.f, alpha * 1.2f));
   text(lang::tr(c.title), x + across(0.056f), 0.772f, 0.0480f, faded(kWhite, alpha), 0, 2);
-  text(c.callsign, x + across(0.056f), 0.826f, 0.0270f, faded(kGold, alpha), 0, 2);
+  text(c.callsign, x + across(0.056f), 0.826f, 0.0270f, faded(kBrand, alpha), 0, 2);
   const std::string s = lang::tr(c.line);
   text(s, x, 0.880f, 0.0185f, faded(kSoft, alpha));
   if (!s.empty())
-    dots(x + measure(s, 0.0185f) + across(0.010f), 0.8865f, 0.007f, faded(kGold, alpha), now);
+    dots(x + measure(s, 0.0185f) + across(0.010f), 0.8865f, 0.007f, faded(kBrand, alpha), now);
 }
 
 void redraw()

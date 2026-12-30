@@ -1,6 +1,8 @@
 // The scene around you while on duty:
 //  - Calm bystanders: the game's "shocking events" (sirens, a drawn gun, a crash, a body) make passers-by panic,
-//    run and drive off wildly. On duty they're suppressed, so the street stays calm around police work.
+//    run and drive off wildly. On duty they're suppressed, so the street stays calm around police work. While you're on
+//    foot the game's own passers-by don't pick fights either: a look, a bump or a shot fired near them no longer makes
+//    them swing or shoot at you. Anybody VCPDFR has a part for (a suspect, a call's people) does what they do.
 //    vcpdfr.ini: calm_bystanders = 0 turns it off.
 //  - Shots fired: when you fire a gun (not the taser) or are shot at, you're asked "10-99?". Press the Context
 //    button and two Code 3 units are sent; ignore it and nothing is. vcpdfr.ini: shots_fired_backup = 0: never asked,
@@ -22,6 +24,8 @@ namespace
 {
 constexpr uint64_t kSuppressShocking = 0xB1B1B1967B66B052ull; // SUPPRESS_SHOCKING_EVENTS_NEXT_FRAME
 constexpr uint64_t kRemoveShocking = 0xD546F23B2B85E973ull;   // REMOVE_ALL_SHOCKING_EVENTS
+constexpr uint64_t kAmbientBlock = 0xBB7A09AC66EE0B5Dull;     // SET_BLOCKING_OF_NON_TEMPORARY_EVENTS_FOR_AMBIENT_PEDS_THIS_FRAME
+constexpr uint64_t kAnswering = 0x1991F7DB3CDE4539ull;        // GET_IS_PED_RESPONDING_TO_NEGATIVE_INTERACTION(ped, you)
 constexpr uint64_t kIsShooting = 0x32F80E5ECB9E97D7ull;       // IS_PED_SHOOTING
 constexpr uint64_t kHeldWeapon = 0xA8FED2547BDA3A0Full;       // _GET_PED_CURRENT_HELD_WEAPON
 constexpr uint64_t kRadiusBlip = 0x15C345EFBC2ED6F4ull;       // BLIP_ADD_FOR_RADIUS
@@ -64,9 +68,12 @@ struct Stranger
 {
   Ped ped;
   calmrules::Stranger rule;
+  int health = 0;       // theirs, at the last look
   double calmUntil = 0; // they take no notice of the world until then (0: given back)
 };
 std::vector<Stranger> g_strangers;
+double g_realFight = -1e9; // you really went for one of them: they may defend themselves
+constexpr double kDefend = 15.0;
 
 // Traffic control
 bool g_trafficStopped = false;
@@ -96,6 +103,9 @@ void calmTick(double now)
     return;
   if (game::has(kSuppressShocking))
     vh::invoke<void>(kSuppressShocking);
+  // (Not from the car: drivers notice your siren the same way, and make room.)
+  if (now - g_realFight > kDefend && !game::inVehicle(game::me()) && game::has(kAmbientBlock))
+    vh::invoke<void>(kAmbientBlock, TRUE);
   if (now >= g_nextRemove && game::has(kRemoveShocking))
   {
     g_nextRemove = now + 1.0;
@@ -203,6 +213,8 @@ bool yesB(uint64_t v)
   return (v & 0xFF) != 0;
 }
 
+bool talkDown(const Ped& p, bool struck, double now);
+
 void attackersTick(double now)
 {
   if (now < g_nextAttackScan || !game::has(kInCombatWith))
@@ -253,6 +265,10 @@ void attackersTick(double now)
       for (size_t i = 0; !attacking && i < officers.size(); ++i)
         attacking = yesB(vh::invoke<uint64_t>(kInCombatWith, p, officers[i]));
     }
+    // A passer-by with a gun who has nothing to do with any of it and hasn't fired: talked down like the others.
+    if (attacking && !shooting && !dealtWith && !game::claimed(p) && !(hurt && game::has(kDamagedBy) && game::damagedBy(me, p)) &&
+        yesB(vh::invoke<uint64_t>(kInCombatWith, p, me)) && talkDown(p, false, now))
+      continue;
     if (!attacking || (!shooting && outOfIt(p, now))) // (the game may still call it a fight while they lie there)
       continue;
     auto it = std::find_if(g_attackers.begin(), g_attackers.end(), [&](const Attacker& a) { return a.ped == p; });
@@ -329,16 +345,33 @@ bool talkDown(const Ped& p, bool struck, double now)
   auto it = std::find_if(g_strangers.begin(), g_strangers.end(), [&](const Stranger& s) { return s.ped == p; });
   if (it == g_strangers.end())
     it = g_strangers.insert(g_strangers.end(), Stranger{p});
-  const calmrules::Do what = calmrules::step(it->rule, game::has(kDamagedBy) && game::damagedBy(p, game::me()), now);
+  // What you did to them: nothing, a bump, or real harm.
+  const int health = game::health(p);
+  auto blow = calmrules::Blow::None;
+  if (game::has(kDamagedBy) && game::damagedBy(p, game::me()))
+  {
+    const int full = game::has(0x92E8F3C3EA28A89Full) ? ENTITY::GET_ENTITY_MAX_HEALTH(p, FALSE) : 0;
+    if (full - health >= calmrules::kHard)
+      blow = calmrules::Blow::Hard;
+    else if (it->health == 0 || health < it->health)
+      blow = calmrules::Blow::Tap;
+  }
+  it->health = health;
+  const calmrules::Do what = calmrules::step(it->rule, blow, now);
   if (what == calmrules::Do::Fight)
   {
+    if (blow != calmrules::Blow::None || it->rule.hits >= calmrules::kTaps)
+      g_realFight = now;
     if (it->calmUntil != 0)
       game::ignoreWorld(p, false), it->calmUntil = 0;
     return false;
   }
   if (what == calmrules::Do::Calm)
   {
-    game::clearTasks(p, false);
+    if (struck || it->rule.tries > 1) // (asked nicely before, or in the middle of a swing)
+      game::clearTasks(p, true);
+    else
+      game::clearTasks(p, false);
     game::ignoreWorld(p, true);
     game::wander(p);
     it->calmUntil = now + calmrules::kKeepCalm;
@@ -381,6 +414,9 @@ void brawlTick(double now)
     const float d = game::distTo(p);
     const bool struck = hurt && d < 4.f && game::has(kDamagedBy) && game::damagedBy(me, p);
     const bool you = struck || (d < 25.f && yesB(vh::invoke<uint64_t>(kInCombatWith, p, me)));
+    // Squaring up to you, but no blow yet: now is the time.
+    if (!you && d < 8.f && !game::claimed(p) && game::has(kAnswering) && yesB(vh::invoke<uint64_t>(kAnswering, p, me)) && talkDown(p, false, now))
+      continue;
     bool us = you;
     for (size_t i = 0; !us && i < ours.size(); ++i)
       us = game::dist(game::pos(p), game::pos(ours[i])) < 12.f && yesB(vh::invoke<uint64_t>(kInCombatWith, p, ours[i]));

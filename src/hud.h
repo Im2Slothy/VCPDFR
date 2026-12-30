@@ -8,6 +8,8 @@
 
 namespace hud
 {
+constexpr uint32_t kBrand = 0x8B5CF6FF; // VCPDFR's purple
+
 // The status bar along the top of the screen.
 enum class State
 {

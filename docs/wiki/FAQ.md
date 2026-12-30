@@ -32,6 +32,12 @@ place and stop. Then walk up and talk to them. [Traffic stops](Playing-a-Shift.m
 **How do I cuff or arrest someone?** Stop them first, then hold the **right mouse button** (**LT** on a controller) near them and
 pick **Cuff**. After that you can take them by the arm and put them in a car. [The command panel](Controls.md#the-command-panel).
 
+**Why can I only read them their rights?** Somebody in cuffs hears their rights first. Once they say they understand, the other
+questions open. [Investigating a call](Playing-a-Shift.md#investigating-a-call).
+
+**How do I collect evidence?** Look at a yellow marker with the third eye (hold **Alt**), right-click and bag it. Then open
+**Evidence** on the laptop in your car. [Evidence and prints](Playing-a-Shift.md#evidence-and-prints).
+
 **How do I call backup, or answer a call?** Press **T**, or **LT + D-pad down**: that's the radio page. Patrol units, SWAT, the
 helicopter, EMS, transport and the tow truck are all there. [Backup and units](Backup-and-Units.md).
 

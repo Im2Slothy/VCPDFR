@@ -14,6 +14,7 @@
 
 #include "cards.h"
 #include "evidencerules.h"
+#include "handset.h"
 #include "hud.h"
 #include "lang.h"
 #include "phone.h"
@@ -27,6 +28,8 @@ namespace evidence
 {
 namespace
 {
+using handset::rounded;
+using handset::shape;
 using evidencerules::Bag;
 using evidencerules::Kind;
 using evidencerules::Stage;
@@ -85,15 +88,6 @@ struct Scan
   std::string name, born, line;
   uint32_t color = 0;
 } g_scan;
-
-float shape()
-{
-  RECT r{};
-  static float s = 9.f / 16.f;
-  if (GetClientRect(GetForegroundWindow(), &r) && r.right > 0 && r.bottom > 0)
-    s = float(r.bottom) / float(r.right);
-  return s;
-}
 
 Vector3 ground(Vector3 at)
 {
@@ -192,7 +186,7 @@ int bag(Kind kind, const std::string& what, const std::string& where, const std:
   b.when = clock(), b.note = note;
   if (whose.valid() && game::exists(whose))
     b.born = bornAs(whose);
-  if (kind == Kind::Seized || kind == Kind::Residue)
+  if (kind == Kind::Seized || kind == Kind::Residue || kind == Kind::Breath)
     b.stage = Stage::Back, b.matched = true;
   g_bags.push_back(b);
   if (g_bags.size() > 40)
@@ -529,6 +523,15 @@ void seized(const Ped& from, const std::vector<std::string>& things, const char*
   bag(Kind::Seized, what, radio::district(game::pos(game::me())), where, owner, from);
 }
 
+void breathTest(const Ped& p, float bac)
+{
+  const std::string name = persona::realName(p);
+  for (const Bag& b : g_bags)
+    if (b.kind == Kind::Breath && b.owner == name)
+      return; // tested before
+  bag(Kind::Breath, core::fmt("Breath test: BAC %.3f", bac), radio::district(game::pos(p)), "at the roadside", name, p);
+}
+
 void swab(const Ped& p)
 {
   if (!game::exists(p) || game::dead(p))
@@ -741,7 +744,7 @@ void openSheet(int number)
               else if (b->matched && !b->owner.empty())
               {
                 const std::string who = b->owner, born = b->born;
-                items.push_back(ui::colored(ui::info(b->kind == Kind::Seized ? "Taken from" : "Match", [who] { return who; }, evidencerules::report(*b)), ui::kGreen));
+                items.push_back(ui::colored(ui::info(b->kind == Kind::Seized ? "Taken from" : b->kind == Kind::Breath ? "Blown by" : "Match", [who] { return who; }, evidencerules::report(*b)), ui::kGreen));
                 if (!born.empty())
                   line("Born", born);
               }
@@ -764,6 +767,7 @@ void open()
               {
                 const Bag& b = *it;
                 const std::string state = b.kind == Kind::Seized     ? "Seized"
+                                          : b.kind == Kind::Breath    ? "On file"
                                           : b.stage == Stage::Bagged  ? "Not analyzed"
                                           : b.stage == Stage::Working ? (b.county ? "County lab" : "Analyzing")
                                           : b.matched                 ? "Match"
@@ -808,20 +812,6 @@ void marker(const Mark& m, int number)
   quad(x - w * 0.3f, x + w * 0.3f, top, x - w * 0.33f, x + w * 0.33f, top + h * 0.12f, 0xD99E00FF);
   const float size = h * 0.72f;
   drawText(std::to_string(number).c_str(), x, y - h * 0.44f - size * 0.729f, size, 0x15120AFF, 1);
-}
-
-void rounded(float x, float y, float w, float h, float r, uint32_t c)
-{
-  const float a = shape();
-  float xy[40];
-  for (int i = 0; i < 20; ++i)
-  {
-    const int corner = i / 5;
-    const float u = (float(corner) + float(i % 5) / 4.f) * 1.5707963f;
-    const float px = corner == 0 || corner == 3 ? w - r * a : r * a, py = corner < 2 ? h - r : r;
-    xy[i * 2] = x + px + std::cos(u) * r * a, xy[i * 2 + 1] = y + py + std::sin(u) * r;
-  }
-  drawPoly(xy, 20, c);
 }
 
 // The scanner: a black handset, upright, with a green screen: the print and a bar going over it, then who it is.

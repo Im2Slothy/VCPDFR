@@ -510,14 +510,13 @@ void drawNotes(double now)
     const std::vector<std::string> lines = wrap(lang::tr(it->text), size, w - 0.03f);
     const float h = lineH * float(lines.size()) + 0.014f;
     const float x = (g_under ? 0.690f : kRightEdge) - w + (1.f - in) * 0.06f;
-    drawRect(x + 0.003f, y + 0.004f, w, h, fade(0x00000060, a));
-    drawRect(x, y, w, h, fade(0x0B1220EA, a));
-    drawRect(x, y, 0.0028f, h, fade(0x3D7BFFFF, a));
-    circle(x + 0.011f, y + 0.007f + lineH * 0.5f, 0.0028f, fade(0x3D7BFFFF, a));
+    rounded(x + 0.002f, y + 0.005f, w, h, 0.008f, fade(0x00000060, a));
+    rounded(x, y, w, h, 0.008f, fade(0x0C1118EE, a));
+    rounded(x + 0.0055f, y + 0.0085f, 0.0026f, h - 0.017f, 0.0013f, fade(kBrand, a));
     float ly = y + 0.007f;
     for (const std::string& l : lines)
     {
-      text(l, x + 0.019f, ly, size, fade(0xFFFFFFFF, a));
+      text(l, x + 0.0145f, ly, size, fade(0xFFFFFFFF, a));
       ly += lineH;
     }
     y += h + 0.006f;
@@ -882,24 +881,23 @@ void drawReport(double now)
   if (age < 0.f || age > float(r.life))
     return;
   const float in = ease(age / 0.3f), a = std::min(in * 1.3f, std::min(1.f, (float(r.life) - age) / 0.45f));
-  const float w = 0.30f, size = 0.0152f, lineH = 0.0205f, headH = 0.034f;
+  const float w = 0.300f, size = 0.0158f, lineH = 0.0225f, headH = 0.062f, foot = 0.017f;
   std::vector<std::string> lines;
   for (const std::string& l : r.lines)
     for (const std::string& part : wrap(lang::tr(l), size, w - 0.034f))
       lines.push_back(part);
   if (lines.size() > 9)
     lines.resize(9);
-  const float bodyH = lineH * float(lines.size()) + 0.020f, h = headH + bodyH;
+  const bool noted = !lines.empty() && lines.front().rfind("- ", 0) == 0; // a list, with a note under it
+  const float h = headH + 0.011f + lineH * float(lines.size()) + (noted ? 0.007f : 0.f) + foot;
   // Above the subtitle (a one or two line subtitle starts about .765 down; a taller one showing, above that).
   const float bottom = std::min(0.755f, g_dialogueTop - 0.010f);
   const float x = g_under ? 0.455f : 0.5f - w * 0.5f;
   const float y = (g_under ? std::min(kUnder, 0.985f - h) : std::min(0.585f, bottom - h)) + (1.f - in) * 0.03f;
   g_reportEnd = y + h;
-  rounded(x + 0.003f, y + 0.006f, w, h, 0.008f, fade(0x00000070, a));
-  rounded(x, y, w, h, 0.008f, fade(0x0B1220F0, a));
-  // header: a dark band, a tag in the accent colour, the title
-  vgrad(x, y, w, headH, fade(0x16294FF0, a), fade(0x0C1A36F0, a), 4);
-  drawRect(x, y, w, 0.0012f, fade(0xFFFFFF22, a));
+  // A card like the police menu: the seal, a small line over the title, a thin rule, the lines.
+  rounded(x + 0.002f, y + 0.007f, w, h, 0.012f, fade(0x00000070, a));
+  rounded(x, y, w, h, 0.012f, fade(0x0C1118F2, a));
   // In another language: the title as a whole, then its tag off the front as in report().
   std::string tag = r.tag, title = r.title;
   const std::string said = lang::tr(r.whole);
@@ -914,24 +912,36 @@ void drawReport(double now)
   }
   else
     tag = lang::tr(r.tag);
-  const float tagW = tw(tag, 0.0118f, 2) + 0.014f;
-  rounded(x + 0.010f, y + 0.0085f, tagW, 0.018f, 0.004f, fade(r.accent, a));
-  text(tag, x + 0.010f + tagW * 0.5f, y + 0.0095f, 0.0118f, fade(0x0B1220FF, a), 1, 2);
-  text(title, x + 0.010f + tagW + 0.008f, y + 0.0085f, 0.0158f, fade(0xFFFFFFFF, a), 0, 2);
-  // body: the accent down the left, the lines
-  drawRect(x, y + headH, 0.0028f, bodyH, fade(r.accent, a));
-  float ly = y + headH + 0.010f;
+  const float pad = 0.0130f, sealH = 0.040f, sealW = sealH * aspect();
+  const float tx = x + pad + (cards::picture("seal", x + pad, y + 0.011f, sealW, sealH, a) ? sealW + 0.0085f : 0.f);
+  text(tag, tx, y + 0.0125f, 0.0130f, fade(r.accent, a), 0, 2);
+  float ts = 0.0205f;
+  if (const float wide = tw(title, ts, 2), room = x + w - pad - tx; wide > room)
+    ts *= room / wide;
+  text(title, tx, y + 0.0285f, ts, fade(0xFFFFFFFF, a), 0, 2);
+  drawRect(x + pad, y + headH, w - pad * 2.f, 0.0011f, fade(0xFFFFFF1C, a));
+  float ly = y + headH + 0.011f;
+  bool list = false, spaced = false; // things to do or found, with a ring in front; what follows them is only a note
   for (const std::string& l : lines)
   {
     const bool bullet = l.rfind("- ", 0) == 0;
+    if (list && !spaced && !bullet && l.rfind("  ", 0) != 0)
+      ly += 0.007f, spaced = true;
     if (bullet)
-      circle(x + 0.016f, ly + lineH * 0.42f, 0.0024f, fade(r.accent, a));
-    text(bullet ? l.substr(2) : l, x + (bullet ? 0.024f : 0.014f), ly, size, fade(0xE8EEF7FF, a));
+    {
+      const float cx = x + pad + 0.0050f, cy = ly + lineH * 0.44f;
+      circle(cx, cy, 0.0052f, fade(r.accent, a));
+      circle(cx, cy, 0.0034f, fade(0x0C1118FF, a));
+    }
+    text(bullet ? l.substr(2) : l, x + pad + (bullet || (list && l.rfind("  ", 0) == 0) ? 0.0150f : 0.f), ly, size,
+         fade(bullet ? 0xF1F4F9FF : list ? 0x93A0B4FF : 0xDCE3EDFF, a));
+    list = list || bullet;
     ly += lineH;
   }
-  // how long it stays: a thin line along the bottom that runs out
+  // how long it stays: a thin line that runs out
   const float left = std::max(0.f, 1.f - age / float(r.life));
-  drawRect(x + 0.0028f, y + h - 0.0022f, (w - 0.0028f) * left, 0.0022f, fade((r.accent & 0xFFFFFF00u) | 0x90u, a));
+  rounded(x + pad, y + h - 0.0085f, w - pad * 2.f, 0.0028f, 0.0014f, fade(0xFFFFFF14, a));
+  rounded(x + pad, y + h - 0.0085f, std::max(0.002f, (w - pad * 2.f) * left), 0.0028f, 0.0014f, fade(r.accent, a));
 }
 
 void report(const std::string& title, const std::vector<std::string>& lines, double seconds, uint32_t accent)

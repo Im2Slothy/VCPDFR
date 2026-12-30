@@ -30,6 +30,10 @@ struct Stage
   float heading = 0.f; // of the car, degrees: 0 north, 90 west
   int side = 1;        // 1 its right, -1 its left
   float officerZ = 0.f; // the ground under the officer
+  float first = 0.f;    // where the camera stands before you turn it, degrees round the car from the usual place
+  bool apart = false;   // the officer has a spot of their own (stationspots.h), away from the car:
+  V stand;              // there, on the ground
+  float face = 0.f;     // and looks this way, at the camera
 };
 struct Size
 {
@@ -48,6 +52,8 @@ inline V right(const Stage& s)
 // Where the officer's feet are.
 inline V officer(const Stage& s)
 {
+  if (s.apart)
+    return s.stand;
   V p = s.car + ahead(s) * kForward + right(s) * (kBeside * float(s.side));
   p.z = s.officerZ;
   return p;
@@ -99,7 +105,9 @@ inline Pose look(V at, V target, float fov, float x, float aspect)
 // The officer from head to boots, the car behind them.
 inline Pose officerView(const Stage& s, float aspect)
 {
-  const V o = officer(s), way = mdtcam::unit(ahead(s) * 0.86f + right(s) * (0.51f * float(s.side)));
+  const V o = officer(s);
+  const V way = s.apart ? V{-std::sin(s.face * kRad), std::cos(s.face * kRad), 0.f}
+                        : mdtcam::unit(ahead(s) * 0.86f + right(s) * (0.51f * float(s.side)));
   V at = o + way * kOfficerAway;
   at.z = o.z + 1.18f;
   return look(at, o + V{0.f, 0.f, 0.93f}, kOfficerFov, middle(aspect), aspect);
@@ -117,14 +125,15 @@ inline void box(const Stage& s, const Size& z, V out[8])
 constexpr float kFirst = 36.87f; // (where it looks from to begin with)
 inline float orbitFor(const Stage& s, float fromNose)
 {
-  return (kFirst - fromNose) * float(s.side);
+  return (kFirst - fromNose) * float(s.side) - s.first;
 }
 
 // The whole car and the officer beside it: as close as shows all of both. ORBIT: degrees round the car. ALONE: only the
 // car has to be in the picture.
 inline Pose carView(const Stage& s, const Size& z, float aspect, float orbit = 0.f, bool alone = false)
 {
-  const V way = turned(mdtcam::unit(ahead(s) * 0.80f + right(s) * (0.60f * float(s.side))), orbit);
+  alone = alone || s.apart;
+  const V way = turned(mdtcam::unit(ahead(s) * 0.80f + right(s) * (0.60f * float(s.side))), orbit + s.first);
   const V o = officer(s);
   V seen[10];
   box(s, z, seen);
@@ -158,6 +167,14 @@ inline Pose carView(const Stage& s, const Size& z, float aspect, float orbit = 0
       break;
   }
   return p;
+}
+
+// Seen from LOOK degrees off its nose to begin with (+ on its right).
+inline void seenFrom(Stage* s, float look)
+{
+  s->side = look >= 0.f ? 1 : -1;
+  s->first = 0.f;
+  s->first = orbitFor(*s, std::fabs(look));
 }
 
 // What has to be in plain sight, from where: the officer from the first camera, the car and the officer from the second.

@@ -1,5 +1,7 @@
 // People you deal with: stops on foot, traffic stops, questioning, searches, citations, arrests and booking.
 #include "evidence.h"
+#include "breath.h"
+#include "breathrules.h"
 #include "api.h"
 #include "arrestscene.h"
 #include "booking.h"
@@ -73,7 +75,7 @@ struct Contact
   float dragPace = 0.f;  // the pace it was given at
   float dragOff = 0.f;   // how far from the spot beside you they were then
   Role role = Role::Stopped;
-  bool idChecked = false, searched = false, cuffed = false, breathTested = false, vehicleChecked = false;
+  bool idChecked = false, searched = false, cuffed = false, breathTested = false, breathAlone = false, vehicleChecked = false;
   bool vehicleSearched = false, engineOff = false, greeted = false;
   double since = 0, nextTask = 0;
   double arrestUntil = 0; // you're cuffing them (arrestscene.cpp), until this time at the latest
@@ -717,13 +719,16 @@ void breathResult(const Ped& p, Contact& c)
 {
   const persona::Record r = persona::of(p);
   c.breathTested = true;
-  const bool over = r.bac >= 0.08f;
+  const float bac = breathrules::written(r.bac);
+  const bool over = bac >= breathrules::kLimit;
   persona::conduct(p).breathUnder = !over;
   if (over && game::exists(c.vehicle))
     persona::conduct(p).dui = true;
-  ui::toast("Breathalyzer: " + r.first + " " + r.last,
-            {core::fmt("BAC %.3f", r.bac), over ? "Over the legal limit (0.08)." : r.bac > 0.f ? "Under the limit." : "No alcohol."},
-            8.0);
+  if (over && wasDriving(p, c))
+    evidence::breathTest(p, bac);
+  core::log("breathalyzer %s: BAC %.3f", game::ref(p).c_str(), bac);
+  if (!breath::ready(p)) // (it couldn't be played: only the number)
+    breath::reveal(p);
 }
 
 void breathTest(const Ped& p)
@@ -734,10 +739,14 @@ void breathTest(const Ped& p)
   if (handsOn(c))
     return;
   radio::react(p, radio::Line::Breathalyzer);
-  // On their feet: you hold it up to them. Through a car's window, or with their hands cuffed, there's only the result.
+  // On their feet: you hold it up to them.
+  c.breathAlone = false;
   if (c.role == Role::Stopped && !game::inVehicle(p) && !c.highRisk && sobriety::breath(p))
-    return setHands(c, Contact::Hands::Breath, 45.0);
-  breathResult(p, c);
+    return setHands(c, Contact::Hands::Breath, 75.0);
+  // Through a car's window, or with their hands cuffed: the breathalyzer on your screen, without the scene.
+  breath::open(p, true);
+  setHands(c, Contact::Hands::Breath, 45.0);
+  c.breathAlone = true;
 }
 
 // The field sobriety test's result, on their record.
@@ -840,6 +849,15 @@ void searchPerson(const Ped& p)
   patDown(p);
 }
 
+// Their rights are read: from now on you can question them.
+void rightsRead(const Ped& p)
+{
+  bool& done = persona::conduct(p).rightsRead;
+  if (!done)
+    core::log("rights: read to %s (%s)", game::ref(p).c_str(), persona::realName(p).c_str());
+  done = true;
+}
+
 // You ask it out loud, and only then do they answer (and does what they said count).
 void ask(const Ped& p, const questions::Question& q)
 {
@@ -867,10 +885,12 @@ void ask(const Ped& p, const questions::Question& q)
       if (!after.empty())
         notes.push_back(after);
     }
-    hud::dialogue(persona::name(p), persona::of(p).attitude, said, q.text, notes);
+    if (q.text == questions::kRights)
+      rightsRead(p);
+    hud::dialogue(persona::name(p), persona::of(p).attitude, said, q.say.empty() ? q.text : questions::kUnderstand, notes);
   };
   // The answer waits behind your question (its speech is fetched while you're talking).
-  radio::youSay(q.text, answered);
+  radio::youSay(q.say.empty() ? q.text : q.say, answered);
   radio::pedSay(p, said, true); // the game has no lines for answers: always spoken
 }
 
@@ -2080,7 +2100,7 @@ std::vector<ContextAction> baseActions(const Ped& p)
     out.push_back({"Ask for ID", [p] { idCheck(p); }});
     out.push_back({"Ask questions", [p] { openQuestions(p); }});
     if (cases::canLook(p))
-      out.push_back({"Look them over", [p] { cases::look(p); }});
+      out.push_back({cases::lookLabel(), [p] { cases::look(p); }});
     return out;
   }
   if (sobriety::busy(p))
@@ -2092,7 +2112,7 @@ std::vector<ContextAction> baseActions(const Ped& p)
     out.push_back({"Ask for ID", [p] { idCheck(p); }});
     out.push_back({"Ask questions", [p] { openQuestions(p); }});
     if (cases::canLook(p))
-      out.push_back({"Look them over", [p] { cases::look(p); }});
+      out.push_back({cases::lookLabel(), [p] { cases::look(p); }});
     if (inCar)
     {
       if (c->moving)
@@ -2136,6 +2156,8 @@ std::vector<ContextAction> baseActions(const Ped& p)
                      setHold(p, cc->hold == Hold::Drag ? Hold::Stay : Hold::Drag);
                  }});
   out.push_back({"Ask questions", [p] { openQuestions(p); }});
+  if (cases::canLook(p))
+    out.push_back({cases::lookLabel(), [p] { cases::look(p); }});
   if (career::unlocked(careerrules::Kit::Scanner))
     out.push_back({"Scan fingerprint", [p] { evidence::scan(p); }});
   out.push_back({"Test for gunshot residue", [p] { evidence::swab(p); }});
@@ -3710,7 +3732,7 @@ void buildPerson(const Ped& p, ui::Items& items)
     openQuestions(p);
   }));
   if (cases::canLook(p))
-    items.push_back(ui::action("Look them over", "Their hands, their clothes, their car: anything that fits the call.",
+    items.push_back(ui::action(cases::lookLabel(), "Look for blood, bruises, damage: anything that fits the call.",
                                [p] { cases::look(p); }));
   if (sobriety::busy(p))
     items.push_back(ui::action("Stop the test", "They stay where they are, and nothing is put on file.", [p] {
@@ -3721,7 +3743,7 @@ void buildPerson(const Ped& p, ui::Items& items)
                                inCar ? "They get out, then: the eyes, walk and turn, standing on one leg."
                                      : "The eyes, walk and turn, standing on one leg.",
                                [p] { fieldTest(p); }));
-  items.push_back(ui::action("Breathalyzer", "Test their blood alcohol.", [p] {
+  items.push_back(ui::action("Breathalyzer", "They blow, you take the sample while it's on the mark.", [p] {
     breathTest(p);
   }));
   if (!custody)
@@ -3950,6 +3972,8 @@ void voiceHeard(const Ped& p, const std::string& question, const std::string& sa
     for (const questions::Question& q : questions::forPed(p, c && c->role == Role::Stopped, c && c->role == Role::Custody, carOf(p, c)))
       if (q.text == question)
       {
+        if (q.text == questions::kRights)
+          rightsRead(p);
         if (q.fact >= 0)
           notes = cases::heard(p, q.fact);
         if (q.topic >= 0)
@@ -3973,6 +3997,10 @@ std::string voiceWho(const Ped& p)
                                       "in a jittery way, starting sentences over"};
   std::string s = core::fmt("You are %s %s, %d, %s, a resident of Leonida (a fictional Florida). You are %s and talk %s. ", r.first.c_str(), r.last.c_str(), r.age,
                             persona::male(p) ? "a man" : "a woman", kMood[std::max(0, std::min(2, r.attitude))], kTalk[std::max(0, std::min(5, r.trait))]);
+  if (c && c->role == Role::Custody && !d.rightsRead)
+    s += core::fmt("The officer hasn't read you your rights yet: say nothing about what happened until they have, just ask why you're under arrest or "
+                   "whether they're going to read you your rights. When the officer does (the right to remain silent, a lawyer), that is the question \"%s\". ",
+                   questions::kRights);
   s += c && c->role == Role::Custody ? "A police officer has arrested you and you're in handcuffs. "
        : c && c->role == Role::Stopped ? (game::inVehicle(p) ? "A police officer has pulled you over; you're sitting in your car. " : "A police officer has stopped you on the street. ")
                                        : (game::inVehicle(p) ? "You're in a car and a police officer talks to you. " : "You're out on the street and a police officer talks to you. ");
@@ -4201,7 +4229,11 @@ void tick(double now)
     }
     if (c.hands == Contact::Hands::Test || c.hands == Contact::Hands::Breath)
     {
-      const sobriety::State state = sobriety::state(c.ped);
+      const bool alone = c.hands == Contact::Hands::Breath && c.breathAlone;
+      const sobriety::State state = !alone                   ? sobriety::state(c.ped)
+                                    : breath::ready(c.ped) ? sobriety::State::Done
+                                    : breath::on(c.ped)    ? sobriety::State::Busy
+                                                           : sobriety::State::Failed;
       if (state == sobriety::State::Busy && now < c.handsUntil)
       {
         ++i;
@@ -4209,13 +4241,13 @@ void tick(double now)
       }
       const bool test = c.hands == Contact::Hands::Test;
       if (state == sobriety::State::Busy)
-        sobriety::cancel(c.ped, "It took too long.");
+        alone ? breath::close() : sobriety::cancel(c.ped, "It took too long.");
       c.hands = Contact::Hands::None;
-      c.nextTask = now + (test ? 0.5 : 4.5); // (you're putting the breathalyzer away, right in front of them)
+      c.nextTask = now + (test || alone ? 0.5 : 4.5); // (you're putting the breathalyzer away, right in front of them)
       if (state == sobriety::State::Done)
         test ? testResult(c.ped, c, sobriety::clues(c.ped)) : breathResult(c.ped, c);
       else
-        core::notify(test ? "The field test was stopped. %s" : "The breath test was stopped. %s", sobriety::why(c.ped).c_str());
+        core::notify(test ? "The field test was stopped. %s" : "The breath test was stopped. %s", alone ? "Stay close to them." : sobriety::why(c.ped).c_str());
     }
     if (c.testUntil != 0)
       testWaiting(c, now);

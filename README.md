@@ -91,11 +91,21 @@ After a shooting or a fight, **numbered markers** show what was left behind: cas
 your laptop and run the analysis. Scan a stranger's **fingerprint** when they won't say who they are, test hands for gunshot
 residue, dust a car's door, and have the car impounded. *New, and still being tested.*
 
-### Lights and sirens: VCLS
-**Vice City Lights & Sirens** is built in: a WAILEN control box on your screen, with lights in stages, siren tones you step
-through, a manual siren and an air horn. It's also made to work without VCPDFR.
+<p align="center"><img src="docs/shots/evidence.webp" alt="Left: a numbered yellow marker where a shell casing fell. Right: the fingerprint scanner with a match, a name and no warrants" width="92%"></p>
 
-<p align="center"><img src="docs/shots/vcls.webp" alt="The WAILEN box on the screen: buttons along the top, a lights slider on Code 2 and a siren knob on standby" width="55%"></p>
+### Breathalyzer
+Hold it up to a driver and it comes up on **your** screen, drawn after the yellow one real officers carry. They blow, a bar
+fills, and **you take the sample** at the right moment. Too soon and they blow again. Over 0.08 goes in your evidence.
+*New, and still being tested.*
+
+<p align="center"><img src="docs/shots/breath.webp" alt="The yellow breathalyzer in three steps: held up and ready, the bar at the mark to take the sample, then .123 and over the limit" width="92%"></p>
+
+### Lights and sirens: VCLS
+**Vice City Lights & Sirens** is built in, with the panel you know from FiveM: the one of
+[Luxart Vehicle Control](https://github.com/TrevorBarns/luxart-vehicle-control), by Lt. Caine, Faction and TrevorBarns. Lights in
+stages, siren tones you step through, a manual siren and an air horn. It's also made to work without VCPDFR.
+
+<p align="center"><img src="docs/shots/vcls.webp" alt="Luxart Vehicle Control's panel on the screen: a slider for the lights, siren, horn, take down and lock buttons, with the wail on" width="55%"></p>
 
 ### Patrol CAD
 A new computer for your patrol car, dark and made for the mouse. Set your status with one press, run names and plates, take
@@ -169,7 +179,8 @@ on [our Discord](https://discord.gg/hUNj5nTa9g).
 
 VCPDFR is a fork of [LPDFR](https://github.com/LPDFRMOD/LPDFR) by LPDFRMOD (from version 0.9.11), and carries on from the
 [earlier VCPDFR](https://github.com/TheLinuxChoiceee/VCPDFR) that LPDFR grew out of. VCLS is based on
-[6LS](https://github.com/LPDFRMOD/6LS). All three are GPL-3.0. Thank you to everyone who made them, and to the other projects
+[6LS](https://github.com/LPDFRMOD/6LS), and its panel and button sounds are
+[Luxart Vehicle Control](https://github.com/TrevorBarns/luxart-vehicle-control)'s. All four are GPL-3.0. Thank you to everyone who made them, and to the other projects
 listed in [Credits](docs/wiki/Credits.md).
 
 Licensed under [GPL-3.0-or-later](LICENSE). Not made, endorsed or supported by Rockstar Games or Take-Two Interactive.

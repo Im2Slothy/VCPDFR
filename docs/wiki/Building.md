@@ -51,6 +51,7 @@ pinned official ViceHook (downloaded once and checked against the release's SHA-
 | `uniform.cpp` | Uniforms (the character swap). |
 | `shiftscreen.cpp` | The start of shift screen: finds a curb with a clear view, puts the officer and the car there, and starts the shift with them. |
 | `parking.cpp`, `roomrules.h` | Finds a curb near you with room for a car: nobody and nothing in the way. |
+| `stationspots.cpp`, `spotrules.h` | Where each station's car parks and its officer stands, and the page to save them. |
 | `shiftpanel.cpp`, `shiftstage.h` | How that screen looks, and where everything stands and what its cameras see. |
 | `repair.cpp` | Repairs and refills in the menu and the third eye: the car repaired behind a dark screen, ammo and health refilled. |
 | `armory.cpp`, `weaponparts.cpp`, `holster.cpp`, `holsterrules.h` | Duty weapons, the K17's weapon light, holster animations, and the gun kept in the holster until you draw it. |
@@ -92,6 +93,7 @@ pinned official ViceHook (downloaded once and checked against the release's SHA-
 | `codefour.cpp`, `fourrules.h` | Four fingers up to Air One: the arm and the thumb from two of the game's clips at once, the crew's answer; `fourrules.h` has when it's offered and the timing. |
 | `panelrules.h` | When the LT command panel stays shut (a foot chase), and when a press on it doesn't count; nothing of the game in it. |
 | `wakerules.h` | Getting a prisoner who lies on the ground back on their feet: what comes next; nothing of the game in it. |
+| `breath.cpp`, `breathrules.h` | The breathalyzer on your screen: their breath, your sample, the number. |
 | `sobriety.cpp`, `sobrietyrules.h` | The field sobriety test and the breathalyzer with the game's own clips; `sobrietyrules.h` has where the two stand, where there's room for it and what a driver gets wrong, nothing of the game in it. |
 | `gurney.h` | Where things go on the coroner's gurney and round it (the hands that push it, the body, its place beside a body); nothing of the game in it. |
 | `anim.cpp` | Plays the game's own animation clips on a person or a thing. |

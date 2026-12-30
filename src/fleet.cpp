@@ -2822,6 +2822,20 @@ void preview(const std::string& code, const std::string& uniform, bool sheriff)
     core::notify("That car could not be made here.");
 }
 
+Vehicle previewAt(const std::string& code, Vector3 at, float heading)
+{
+  makeRoom();
+  const std::vector<Model> m = agencyKnown(code) ? agencyModels(code) : forDepartment(code, code, false);
+  if (m.empty())
+    return {};
+  g_preview = spawnVehicle({m.front()}, at, heading, code, code);
+  if (!game::exists(g_preview))
+    return {};
+  game::keep(g_preview);
+  keyless(g_preview);
+  return g_preview;
+}
+
 std::vector<Model> cruisers(bool sheriffFirst)
 {
   std::vector<Model> m = {

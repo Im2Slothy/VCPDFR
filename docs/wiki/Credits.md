@@ -7,6 +7,8 @@ builds on:
 - **[The earlier VCPDFR](https://github.com/TheLinuxChoiceee/VCPDFR)** (GPL-3.0): the mod LPDFR itself grew out of. It has
   the same name as ours, but it's another project.
 - **[6LS](https://github.com/LPDFRMOD/6LS)** (GPL-3.0): what VCLS, our Vice City Lights & Sirens, is based on.
+- **[Luxart Vehicle Control](https://github.com/TrevorBarns/luxart-vehicle-control)** (GPL-3.0): VCLS's siren panel and button
+  sounds. Coded by Lt. Caine, ELS clicks by Faction, additional modification by TrevorBarns.
 
 None of them makes, checks or supports VCPDFR.
 

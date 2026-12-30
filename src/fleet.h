@@ -187,6 +187,8 @@ int& chosenLivery(const std::string& code);
 std::string learnedName(const std::string& uniform);
 // Parks a preview of the department's car in front of you (the last preview is removed).
 void preview(const std::string& code, const std::string& uniform, bool sheriff);
+// The same, right at a spot, for the station spots page.
+Vehicle previewAt(const std::string& code, Vector3 at, float heading);
 // The preview is given up: out of your view it's taken away; in your view (or with you in it) it stays, the world's
 // from now on, and is taken away once you can't see it. Also done by upkeep when you walk off or go off duty.
 void clearPreview();

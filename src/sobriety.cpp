@@ -12,6 +12,7 @@
 #include <cmath>
 #include <vector>
 
+#include "breath.h"
 #include "anim.h"
 #include "arrestscene.h"
 #include "fleet.h"
@@ -70,6 +71,7 @@ struct Test
   Ped who;
   Vehicle car;
   bool breath = false, on = false;
+  bool blowing = false; // into the breathalyzer
   Stage stage = Stage::Over, then = Stage::Over; // (THEN: after Come)
   State result = State::None;
   std::string why;
@@ -438,6 +440,8 @@ void finish(const std::string& why)
 {
   const Stage was = g.stage;
   tidy();
+  if (g.breath && !breath::ready(g.who))
+    breath::close();
   g.result = why.empty() ? State::Done : State::Failed;
   g.why = why;
   g.on = false;
@@ -770,6 +774,19 @@ void breathing(double now, float dt)
     return unplayed("the clips don't play");
   place(kStand);
   show(g.you.t >= kDeviceOut && g.you.t < kDeviceIn);
+  // On your screen you take the sample (breath.cpp). No good: they blow again, from the same place in the clip.
+  if (g.you.t >= kDeviceOut && !breath::on(g.who) && g.result == State::Busy)
+    breath::open(g.who, false), g.blowing = false;
+  if (g.you.t >= kBlowFrom && !g.blowing)
+    g.blowing = true, breath::blow();
+  if (g.blowing && breath::again())
+  {
+    g.blowing = false;
+    letThemStand();
+    say("Not quite. Once more, long and steady.");
+    begin(g.you, game::me(), kBreathDict, kOfficerClip, kBlowFrom - 1.6f, kBreathFull, 0.5f);
+    return;
+  }
   if (g.you.t > 8.f)
     measure();
   if (!g.them.clip.name && g.you.t >= kBlowFrom && g.you.t < kBlowTo)
@@ -779,12 +796,12 @@ void breathing(double now, float dt)
   else if (g.them.clip.name && g.you.t >= kBlowTo)
     letThemStand();
   // It's read: that's the result. You put it away meanwhile.
-  if (g.you.t >= kBreathRead && g.result == State::Busy)
+  if (breath::ready(g.who) && g.result == State::Busy)
   {
     g.result = State::Done;
     core::log("sobriety %s: the breathalyzer is read", game::ref(g.who).c_str());
   }
-  if (g.you.t >= kBreathTo)
+  if (g.you.t >= kBreathTo && g.result != State::Busy)
     finish("");
 }
 

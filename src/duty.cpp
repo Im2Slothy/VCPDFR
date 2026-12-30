@@ -6,6 +6,7 @@
 #include "police.h"
 #include "parking.h"
 #include "shiftscreen.h"
+#include "stationspots.h"
 #include "radio.h"
 #include "fleet.h"
 #include "witness.h"
@@ -1533,13 +1534,6 @@ void chooseAgency(const std::string& dept)
   g_pendingDept = dept;
 }
 
-std::string startStation(bool* own)
-{
-  const Station* s = homeStation();
-  *own = s && shortName(s->name) == shortName(chosenDepartment());
-  return s ? shortName(s->name) : std::string();
-}
-
 int undercoverPick()
 {
   return undercoverNow();
@@ -1556,13 +1550,58 @@ void pickUndercover(int i, int paint)
   g_undercoverPaint = std::max(0, std::min(int(fleet::undercoverPaints().size()) - 1, paint));
 }
 
-bool travel()
+bool startPlace(const std::string& dept, Vector3 from, std::string* station, Vector3* at, bool* own)
 {
-  const Station* s = homeStation();
-  if (s && goToStation(*s))
-    return true;
-  core::notify("Couldn't reach the station: going on duty here.");
-  return false;
+  const Station* best = nullptr;
+  float bestD = 1e9f;
+  *own = false;
+  for (const Station& s : g_stations)
+  {
+    const bool theirs = s.builtIn && shortName(s.name) == shortName(dept);
+    if ((*own && !theirs) || (!theirs && !s.bookable))
+      continue;
+    const spotrules::Spots& spots = stationspots::of(s.name);
+    const float d = game::dist2d(from, game::vec(s.x, s.y, 0.f)) + (theirs && !spots.car.set && !spots.officer.set ? 1e6f : 0.f);
+    if (theirs && !*own)
+      *own = true, bestD = 1e9f;
+    if (d < bestD)
+      bestD = d, best = &s;
+  }
+  if (!best)
+    return false;
+  *station = best->name, *at = game::vec(best->x, best->y, best->z);
+  return true;
+}
+
+std::string stationAt(int i, Vector3* at)
+{
+  if (i < 0 || i >= int(g_stations.size()))
+    return {};
+  const Station& s = g_stations[size_t(i)];
+  if (at)
+    *at = game::vec(s.x, s.y, s.z);
+  return s.name;
+}
+
+std::string stationCode(int i)
+{
+  return i >= 0 && i < int(g_stations.size()) ? std::string(g_stations[size_t(i)].code) : std::string();
+}
+
+int nearestStation()
+{
+  const Vector3 here = game::pos(game::me());
+  int best = 0;
+  for (int i = 1; i < int(g_stations.size()); ++i)
+    if (game::dist2d(here, game::vec(g_stations[size_t(i)].x, g_stations[size_t(i)].y, 0.f)) <
+        game::dist2d(here, game::vec(g_stations[size_t(best)].x, g_stations[size_t(best)].y, 0.f)))
+      best = i;
+  return best;
+}
+
+bool goToStationAt(int i)
+{
+  return i >= 0 && i < int(g_stations.size()) && goToStation(g_stations[size_t(i)]);
 }
 
 void startShift(const std::string& dept, const Vehicle& car, uint64_t model)

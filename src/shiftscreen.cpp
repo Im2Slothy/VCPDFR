@@ -2,11 +2,13 @@
 // left: the agency, the uniform, who's in it, the car. The camera goes to what you're choosing. Start the shift and it's
 // that very officer you play and that very car you drive: nothing is picked again.
 //
-// It's all really there: a car the way VCPDFR builds your patrol car, at the curb of the road next to you, and an officer
-// standing beside it. The spot is one where the car fits (parking.h), with nobody in the way and nothing between them and
-// the camera. Someone who walks into it is waited for; if they stay, the scene moves to another curb. Where no car fits at
-// all you see the officer alone, and the car is parked at the nearest free curb once you start. Your own character waits out of sight
-// meanwhile where they stood, and is put back there when you leave without starting.
+// It's all really there: a car the way VCPDFR builds your patrol car, and an officer. They're at the agency's station: you're
+// taken there in the dark as soon as you stop at an agency, and your shift starts right in that picture. Where the two stand
+// is picked by hand for each station (stationspots.h). Without that, and with "Right here", it's a curb near by where the
+// car fits (parking.h), with nobody in the way and nothing between them and the camera, the officer beside the car. Someone
+// who walks into it is waited for; if they stay, the scene moves to another curb. Where no car fits at all you see the
+// officer alone, and the car is parked at the nearest free curb once you start. Your own character waits out of sight
+// meanwhile, and is put back where they stood when you leave without starting.
 //
 // Where everyone stands and what the cameras see is in shiftstage.h, how it looks in shiftpanel.cpp. The page is the menu's
 // (ui.h's Host), so the keys and the pad work as in the menu. The right stick or the mouse turns the officer, or goes
@@ -15,7 +17,8 @@
 // Customize opens a page of its own with the pieces the car can have (carsetup.h): each one goes on or comes off the car
 // you're looking at, and the camera goes round to it. The picks are kept for each agency's car and each unmarked one.
 //
-// vcpdfr.ini: start_screen = 1 (0: the page in the police menu instead), car_parts_<agency>_<model> = your picks.
+// vcpdfr.ini: start_screen = 1 (0: the page in the police menu instead), start_light = 100 (percent: the light on the two of
+// them at night, 0: none), car_parts_<agency>_<model> = your picks.
 
 #include "shiftscreen.h"
 
@@ -27,6 +30,7 @@
 #include "radio.h"
 #include "shiftpanel.h"
 #include "shiftstage.h"
+#include "stationspots.h"
 
 namespace shiftscreen
 {
@@ -52,12 +56,20 @@ constexpr double kPatience = 10.0; // for a model to load
 constexpr double kInTheWay = 2.5;  // someone stands where the car or the officer goes: the scene moves after this
 constexpr int kMoves = 3;          // so often; then it's the officer alone
 constexpr double kCarWait = 7.0;   // the shift starts without the car's last parts after this
+constexpr double kBrowse = 0.45;   // you stopped at an agency this long: off to its station
+constexpr double kStreets = 1.0;   // a place far away gets this long to load at least,
+constexpr double kNoRoad = 5.0;    // this long to show a curb with room,
+constexpr double kNoPlace = 9.0;   // and this long at most
+constexpr double kCut = 0.14, kUncut = 0.30; // from the car's spot to the officer's: dark, and up again
+constexpr float kNear = 80.f;      // m: closer than this it's loaded already
+constexpr uint64_t kLight = 0xF206D80B2D261FB3ull; // DRAW_LIGHT_WITH_RANGE(pos, r, g, b, range, intensity)
 
 enum class State
 {
   Closed,
   Open,
-  Starting,  // dark: you change, and go where the shift starts
+  Starting,  // dark: you change, and the shift starts
+  Returning, // dark: you left, and go back to where you stood
   Revealing  // the picture comes back
 };
 bool g_loaded = false, g_enabled = true;
@@ -86,7 +98,7 @@ int g_agency = 0;
 std::string g_dept, g_code, g_key;
 std::vector<Uniform> g_uniforms;     // the last one: your own clothes (no models)
 std::vector<Car> g_cars;             // the last one: none
-bool g_woman = false, g_womanPicked = false, g_here = false, g_atStation = false;
+bool g_woman = false, g_womanPicked = false, g_here = false;
 int g_uniform = 0, g_car = 0, g_paint = 0, g_face = 0;
 
 bool ownClothes()
@@ -228,8 +240,7 @@ void remember()
   ini.set("start_uniform_" + g_key, g_uniforms[size_t(g_uniform)].name);
   if (chosenCar().under < 0 && !noCar())
     ini.set("start_car_" + g_key, chosenCar().name);
-  if (!g_atStation)
-    ini.seti("start_here", g_here ? 1 : 0);
+  ini.seti("start_here", g_here ? 1 : 0);
   ini.save(core::iniPath());
 }
 
@@ -245,6 +256,24 @@ shiftstage::Size g_size;
 parking::Size g_need;      // the place is big enough for this
 bool g_noRoom = false;     // no car fits anywhere near: the officer alone, where you stood
 int g_moves = 0;
+// Where all of it stands: a station by its full name, "" where you stood yourself.
+struct Place
+{
+  std::string station;
+  Vector3 at{};
+  bool own = true; // the agency's own station
+};
+Place g_place, g_going;    // where it is, and where it goes next
+bool g_ready = false;      // it stands there: the officer and the car can be made
+double g_wantedAt = 0, g_leftAt = -1, g_nextAsk = 0; // you picked it; on the way since (-1: not); the game is asked again then
+bool g_farAway = false;    // it isn't loaded yet
+bool g_picked = false;     // the car's spot there was picked by hand
+std::string g_noWay;       // couldn't be reached: not tried again
+Vector3 g_wait{};          // where you wait out of sight
+float g_waitHeading = 0.f;
+double g_cutAt = -10;      // the picture jumps between the two spots
+Pose g_before;             // ... from here
+float g_light = 1.f;       // vcpdfr.ini start_light
 double g_blockedAt = -1, g_nextLook = 0;
 
 Ped g_officer;
@@ -274,7 +303,7 @@ int g_kind = -1, g_lookedAt = -1;       // the piece the highlight is on; the on
 bool g_ownLook = false;                 // you've turned it yourself since
 std::vector<int> g_kinds;               // of each row, -1: none
 int g_flash = -1;                       // the car's lights run (1) or not (0), silently
-double g_facedAt = 0, g_last = 0, g_shownAt = -1;
+double g_facedAt = 0, g_last = 0, g_shownAt = -1, g_waitSince = 0, g_coverAt = 0;
 
 V of(Vector3 v)
 {
@@ -364,9 +393,8 @@ float inSight(const Stage& s, const parking::Crowd& crowd, bool car, int* clear)
 
 // The curb with room for the car and the best view, of the roads round you: the nearest ones first. With no road near, the
 // open ground round you. FALSE: nowhere, and the officer stands where you did.
-bool findStage()
+bool findStage(const Vector3 here, const float facing)
 {
-  const Vector3 here = g_home;
   const double began = core::now();
   const parking::Crowd crowd = parking::look({g_me, g_officer, g_vehicle});
   float best = -1e9f;
@@ -420,13 +448,13 @@ bool findStage()
     for (float away : {4.f, 9.f, 15.f})
       for (int turn = 0; turn < 8 && best < 3.f; ++turn)
       {
-        const float a = (g_homeHeading + 45.f * float(turn)) * 0.01745329f;
+        const float a = (facing + 45.f * float(turn)) * 0.01745329f;
         parking::Spot p;
         p.at = fleet::onGround(game::vec(here.x - std::sin(a) * away, here.y + std::cos(a) * away, here.z - 1.f));
         p.cost = 2.f;
         for (float h : {0.f, 90.f})
         {
-          p.heading = std::fmod(g_homeHeading + 45.f * float(turn) + h, 360.f);
+          p.heading = std::fmod(facing + 45.f * float(turn) + h, 360.f);
           consider(p);
         }
       }
@@ -438,7 +466,7 @@ bool findStage()
     for (int turn = 0; turn < 8; ++turn)
     {
       Stage s;
-      s.heading = std::fmod(g_homeHeading + 45.f * float(turn), 360.f);
+      s.heading = std::fmod(facing + 45.f * float(turn), 360.f);
       s.officerZ = here.z - 1.f;
       s.car = of(here) - shiftstage::ahead(s) * shiftstage::kForward - shiftstage::right(s) * shiftstage::kBeside;
       s.car.z = s.officerZ;
@@ -448,26 +476,69 @@ bool findStage()
         most = w, g_stage = s, clearest = clear;
     }
   }
-  // How far the camera can go round the car either way.
+  core::log("start screen: %d place(s) looked at, %d with no room, %d people and cars about: %s, %.0f m from you, %s, %d sights "
+            "clear (%.0f ms)",
+            looked, taken, int(crowd.all.size()), found ? "one found" : "none found, the officer alone",
+            game::dist2d(to(g_stage.car), here), g_stage.side > 0 ? "right side" : "left side", clearest, (core::now() - began) * 1000.0);
+  return found;
+}
+
+// How far the camera can go round the car either way.
+void goRound()
+{
   const float aspect = shiftpanel::aspect();
   g_orbitLow = g_orbitHigh = g_roundLow = g_roundHigh = 0.f;
   for (int way : {-1, 1})
     for (float o = 10.f; o <= shiftstage::kRound; o += 10.f)
     {
       const V c = shiftstage::carView(g_stage, {}, aspect, o * float(way)).at;
-      if (between(g_stage.car + V{0.f, 0.f, 1.7f}, c) || between(shiftstage::officer(g_stage) + V{0.f, 0.f, 1.3f}, c) ||
+      if (between(g_stage.car + V{0.f, 0.f, 1.7f}, c) ||
+          (!g_stage.apart && between(shiftstage::officer(g_stage) + V{0.f, 0.f, 1.3f}, c)) ||
           fleet::onGround(game::vec(c.x, c.y, g_stage.car.z)).z > c.z - 0.5f)
         break;
       (way < 0 ? g_roundLow : g_roundHigh) = o * float(way);
       if (o <= shiftstage::kOrbit)
         (way < 0 ? g_orbitLow : g_orbitHigh) = o * float(way);
     }
-  core::log("start screen: %d place(s) looked at, %d with no room, %d people and cars about: %s, %.0f m from you, %s, %d sights "
-            "clear, round the car %.0f to %.0f, its parts %.0f to %.0f (%.0f ms)",
-            looked, taken, int(crowd.all.size()), found ? "one found" : "none found, the officer alone",
-            game::dist2d(to(g_stage.car), here), g_stage.side > 0 ? "right side" : "left side", clearest, g_orbitLow, g_orbitHigh, g_roundLow, g_roundHigh,
-            (core::now() - began) * 1000.0);
-  return found;
+  core::log("start screen: round the car %.0f to %.0f, its parts %.0f to %.0f", g_orbitLow, g_orbitHigh, g_roundLow, g_roundHigh);
+}
+
+// The game's own cars on the car's spot go: a station's lot is full of them. Nobody's in them, and nobody keeps them.
+void clearSpot()
+{
+  const roomrules::Box mine{g_stage.car.x, g_stage.car.y, g_stage.car.z, g_stage.heading, g_need.half, g_need.wide};
+  parking::clear(mine, {g_me, g_officer, g_vehicle});
+}
+
+// The scene at a station (or where you stood), now that it's loaded. HERE: a place on foot there.
+void setStage(const std::string& station, Vector3 here, float facing)
+{
+  const spotrules::Spots s = station.empty() ? spotrules::Spots{} : stationspots::of(station);
+  g_picked = s.car.set;
+  g_noRoom = false;
+  g_stage = Stage{};
+  if (g_picked)
+  {
+    g_stage.car = {s.car.x, s.car.y, s.car.z};
+    g_stage.heading = s.car.heading;
+    shiftstage::seenFrom(&g_stage, s.car.look);
+    g_stage.officerZ = g_stage.car.z;
+    g_stage.officerZ = fleet::onGround(to(shiftstage::officer(g_stage))).z;
+    clearSpot();
+  }
+  else
+    g_noRoom = !findStage(here, facing);
+  if (s.officer.set)
+  {
+    g_stage.apart = true;
+    g_stage.stand = {s.officer.x, s.officer.y, s.officer.z};
+    g_stage.stand.z = fleet::onGround(to(g_stage.stand)).z;
+    g_stage.face = s.officer.heading;
+  }
+  goRound();
+  if (g_picked || s.officer.set)
+    core::log("start screen: %s's own spots: the car %s, the officer %s, %.0f m apart", station.c_str(), g_picked ? "yes" : "no",
+              s.officer.set ? "yes" : "no", mdtcam::length(shiftstage::officer(g_stage) - g_stage.car));
 }
 
 // With their own point (a metre above their feet) at AT. What the game says it did decides: asked for one height, it may
@@ -502,8 +573,8 @@ void pose(bool on)
   }
   else
   {
-    put(g_me, g_home);
-    game::setHeading(g_me, g_homeHeading);
+    put(g_me, g_wait);
+    game::setHeading(g_me, g_waitHeading);
     game::hide(g_me, true);
     g_away = true;
   }
@@ -519,11 +590,14 @@ void setScene(double now)
   g_me = game::me();
   g_home = game::pos(g_me);
   g_homeHeading = game::heading(g_me);
+  g_wait = g_home, g_waitHeading = g_homeHeading;
   pose(false); // first: you aren't in the way yourself
-  g_noRoom = !findStage();
-  g_view = g_noRoom ? 0 : g_wantView;
+  g_ready = false;
+  g_leftAt = -1;
+  g_wantedAt = now - 10.0;
+  g_going = Place{"?"};
   g_cam = CAM::CREATE_CAMERA(kDefaultCamera, FALSE);
-  aim(g_view ? shiftstage::carView(g_stage, g_size, shiftpanel::aspect()) : shiftstage::officerView(g_stage, shiftpanel::aspect()));
+  aim(shiftstage::look(of(g_home) + V{0.f, 0.f, 6.f}, of(g_home) + V{6.f, 0.f, 0.f}, 50.f, 0.5f, shiftpanel::aspect()));
   if (g_cam >= 0)
   {
     CAM::SET_CAM_ACTIVE(g_cam, TRUE);
@@ -544,7 +618,13 @@ void moveScene(double now, const char* why)
   g_blockedAt = -1;
   g_shownAt = -1;
   dropCar();
-  g_noRoom = ++g_moves > kMoves || !findStage();
+  const bool apart = g_stage.apart;
+  const V stand = g_stage.stand;
+  const float face = g_stage.face;
+  g_picked = false;
+  g_noRoom = ++g_moves > kMoves || !findStage(g_wait, g_waitHeading);
+  g_stage.apart = apart, g_stage.stand = stand, g_stage.face = face; // (their spot stays)
+  goRound();
   if (g_moves > kMoves)
     core::log("start screen: moved %d times: the officer without the car", kMoves);
   if (g_posing)
@@ -560,8 +640,9 @@ void moveScene(double now, const char* why)
   g_viewAt = -10;
 }
 
-// Whether to wait before something is made at its place: TRUE while someone is there. The scene moves if they stay.
-bool blocked(double now, const char* why, bool (*inTheWay)())
+// Whether to wait before something is made at its place: TRUE while someone is there. The scene moves if they stay; a spot
+// picked by hand stays where it is (PICKED), and they're made there all the same.
+bool blocked(double now, const char* why, bool picked, bool (*inTheWay)())
 {
   if (g_blockedAt >= 0 && now < g_nextLook)
     return true;
@@ -574,7 +655,15 @@ bool blocked(double now, const char* why, bool (*inTheWay)())
   if (g_blockedAt < 0)
     g_blockedAt = now;
   else if (now - g_blockedAt > kInTheWay)
+  {
+    if (picked)
+    {
+      core::log("start screen: %s, on a spot picked by hand", why);
+      g_blockedAt = -1;
+      return false;
+    }
     moveScene(now, why);
+  }
   return true;
 }
 
@@ -606,7 +695,7 @@ void officerTick(double now)
     return;
   }
   if (!game::exists(g_officer) && !g_noRoom && g_moves <= kMoves &&
-      blocked(now, "someone stands where the officer goes", [] {
+      blocked(now, "someone stands where the officer goes", g_stage.apart, [] {
         return parking::someoneAt(to(shiftstage::officer(g_stage)), 0.6f, parking::look({g_me, g_officer, g_vehicle}));
       }))
     return;
@@ -715,14 +804,19 @@ void carTick(double now)
     return;
   }
   const parking::Size size = parking::sizeOf(key);
-  if (size.half > g_need.half + 0.05f || size.wide > g_need.wide + 0.05f)
+  if (g_picked)
+  {
+    g_need.half = std::max(g_need.half, size.half), g_need.wide = std::max(g_need.wide, size.wide);
+    clearSpot();
+  }
+  else if (size.half > g_need.half + 0.05f || size.wide > g_need.wide + 0.05f)
   {
     // Bigger than the place was looked for: does it fit here too?
     g_need.half = std::max(g_need.half, size.half), g_need.wide = std::max(g_need.wide, size.wide);
     if (!parking::room(carSpot(g_stage), g_need, parking::look({g_me, g_officer, g_vehicle}), true).fits())
       return moveScene(now, "the car is too big for this place");
   }
-  if (blocked(now, "someone stands where the car goes", [] {
+  if (blocked(now, "someone stands where the car goes", g_picked, [] {
         const parking::Room r = parking::room(carSpot(g_stage), g_need, parking::look({g_me, g_officer, g_vehicle}), true);
         return r.people + r.cars > 0;
       }))
@@ -747,6 +841,29 @@ void carTick(double now)
   g_carWhole = false;
 }
 
+// At night: a soft light from beside the camera on whoever it looks at. By day it's lost in the sun anyway.
+void light()
+{
+  if (g_light <= 0.f || !game::has(kLight))
+    return;
+  static const bool s_clock = game::has(0x3D4E6E6637D30DF7ull);
+  const int hour = s_clock ? CLOCK::GET_CLOCK_HOURS() : 0;
+  if (hour >= 7 && hour < 19)
+    return;
+  const V r = mdtcam::unit(mdtcam::cross(g_pose.fwd, g_pose.up));
+  auto lamp = [](V at, float range, float bright) {
+    vh::invoke<void>(kLight, to(at), int32_t(255), int32_t(238), int32_t(214), range, bright * g_light);
+  };
+  if (g_view)
+  {
+    const V up{0.f, 0.f, 1.6f};
+    lamp(g_pose.at + g_pose.fwd * 1.5f + r * 2.2f + up, 14.f, 3.0f);
+    lamp(g_pose.at + g_pose.fwd * 1.5f - r * 2.2f + up, 14.f, 2.0f);
+  }
+  else
+    lamp(g_pose.at + g_pose.fwd * 1.0f + r * 1.1f + V{0.f, 0.f, 0.9f}, 7.f, 2.5f);
+}
+
 void look(double now, float dt)
 {
   const float aspect = shiftpanel::aspect();
@@ -755,8 +872,11 @@ void look(double now, float dt)
   {
     if (!view != !g_view)
       (view ? g_turn : g_orbit) = 0.f;
+    if (g_stage.apart && !view != !g_view) // (a flight from one to the other could go through a wall)
+      g_cutAt = now, g_before = g_pose, g_viewAt = -10;
+    else
+      g_from = g_pose, g_viewAt = now;
     g_view = view;
-    g_from = g_pose, g_viewAt = now;
     g_lookedAt = -1, g_ownLook = false;
   }
   if (g_view == 2)
@@ -785,7 +905,8 @@ void look(double now, float dt)
     g_turn = std::fmod(g_turn + g_look * 190.f * dt, 360.f);
   const Pose want = g_view ? shiftstage::carView(g_stage, g_size, aspect, g_orbit, g_view == 2) : shiftstage::officerView(g_stage, aspect);
   const float t = float((now - g_viewAt) / kGlide);
-  aim(t < 1.f ? mdtcam::blend(g_from, want, mdtcam::smooth(t)) : want);
+  aim(now - g_cutAt < kCut ? g_before : t < 1.f ? mdtcam::blend(g_from, want, mdtcam::smooth(t)) : want);
+  light();
 
   // The officer faces you, a little to the side, turned as you turn them.
   const Ped p = g_posing ? g_me : g_officer;
@@ -828,14 +949,148 @@ void putBack()
     game::setHeading(g_me, g_homeHeading);
     game::hide(g_me, false);
   }
-  g_away = g_posing = g_staged = false;
+  g_away = g_posing = g_staged = g_ready = false;
+  g_leftAt = -1;
   endCamera();
 }
 
 void start(State s, double now)
 {
   g_state = s;
-  g_since = now;
+  g_since = g_waitSince = g_coverAt = now;
+}
+
+// ---- The way to a station ----
+Place wanted()
+{
+  Place p;
+  p.at = g_home;
+  if (g_state == State::Returning || g_here)
+    return p;
+  Place s;
+  if (!duty::startPlace(g_dept, g_home, &s.station, &s.at, &s.own) || s.station == g_noWay)
+    return p;
+  const spotrules::Spots& spots = stationspots::of(s.station);
+  if (spots.car.set)
+    s.at = game::vec(spots.car.x, spots.car.y, spots.car.z);
+  if (spots.officer.set)
+    s.at = game::vec(spots.officer.x, spots.officer.y, spots.officer.z);
+  return s;
+}
+
+// You wait out of sight at AT from now on, and what the game loads is round there.
+void waitAt(Vector3 at, float heading)
+{
+  g_wait = at, g_waitHeading = heading;
+  pose(false);
+}
+
+void leaveFor(const Place& p, double now)
+{
+  if (game::exists(g_officer))
+    game::removePed(g_officer);
+  g_officer = Ped{};
+  g_officerIs.clear();
+  dropCar();
+  g_farAway = game::dist2d(game::pos(g_me), p.at) > kNear;
+  // Over it until its ground is there: at its own height when that's known, else high up.
+  waitAt(game::vec(p.at.x, p.at.y, p.at.z != 0.f ? p.at.z + 1.f : 60.f), g_homeHeading);
+  const V at = of(g_wait);
+  aim(shiftstage::look(at + V{0.f, -9.f, 6.f}, at, 50.f, 0.5f, shiftpanel::aspect()));
+  g_leftAt = now;
+  g_nextAsk = now;
+  g_noRoom = false;
+  g_moves = 0;
+  g_blockedAt = -1;
+  g_turn = g_orbit = 0.f;
+  if (g_farAway)
+    core::log("start screen: on the way to %s", p.station.empty() ? "where you stood" : p.station.c_str());
+}
+
+// Whether the ground is loaded where the two of them go, and where on foot that is.
+bool loaded(const Place& p, double now, Vector3* on)
+{
+  const spotrules::Spots s = p.station.empty() ? spotrules::Spots{} : stationspots::of(p.station);
+  if (g_farAway && now - g_leftAt < kStreets)
+    return false;
+  float z = 0.f;
+  for (const spotrules::Spot* o : {&s.car, &s.officer})
+    if (o->set && (!fleet::groundBelow(game::vec(o->x, o->y, o->z + 1.5f), &z) || std::fabs(z - o->z) > 2.5f))
+      return false;
+  if (p.station.empty() || s.car.set || s.officer.set)
+  {
+    // (Where you stood may have been a floor the game gives no ground for: near by, it's there all the same.)
+    *on = game::vec(p.at.x, p.at.y, p.station.empty() ? p.at.z : p.at.z + 1.f);
+    return !g_farAway || !p.station.empty() || fleet::groundBelow(game::vec(p.at.x, p.at.y, p.at.z + 0.5f), &z);
+  }
+  if (!fleet::groundBelow(game::vec(p.at.x, p.at.y, p.at.z != 0.f ? p.at.z + 2.f : 60.f), &z) || !fleet::footSpot(game::vec(p.at.x, p.at.y, z + 1.f), on))
+    return false;
+  on->z += 1.f;
+  return true;
+}
+
+// TRUE: it all stands where you want it. Until then the window is dark.
+bool placeTick(double now)
+{
+  const Place want = wanted();
+  if (want.station != g_going.station)
+  {
+    g_going = want;
+    g_wantedAt = now;
+    g_leftAt = -1;
+    if (g_ready && want.station == g_place.station)
+      return true;
+    if (g_shownAt >= 0)
+      g_shownAt = -1, g_since = now;
+  }
+  if (g_ready && want.station == g_place.station)
+    return true;
+  if (now - g_since < kShade || (g_state == State::Open && now - g_wantedAt < kBrowse))
+    return false; // still going through the list, and what's there stays until you stop
+  if (g_leftAt < 0)
+  {
+    g_ready = false;
+    leaveFor(want, now);
+  }
+  if (now < g_nextAsk)
+    return false;
+  g_nextAsk = now + 0.1;
+  STREAMING::REQUEST_COLLISION_AT_COORD(g_wait);
+  Vector3 on{};
+  const bool there = loaded(want, now, &on);
+  if (!there && now - g_leftAt < kNoPlace)
+    return false;
+  if (!there && !want.station.empty())
+  {
+    core::log("start screen: %s didn't load in %.0f s: where you stood instead", want.station.c_str(), kNoPlace);
+    core::notify("Couldn't reach %s: your shift starts where you stood.", duty::shortName(want.station).c_str());
+    g_noWay = want.station;
+    return false;
+  }
+  if (!there)
+    on = g_home; // (nothing better to go by)
+  waitAt(on, want.station.empty() ? g_homeHeading : 0.f);
+  if (g_state != State::Returning)
+  {
+    setStage(want.station, on, g_waitHeading);
+    if (g_noRoom && !g_stage.apart && g_farAway && now - g_leftAt < kNoRoad) // (the roads take longer than the ground)
+    {
+      g_nextAsk = now + 0.5;
+      return false;
+    }
+  }
+  if (g_farAway)
+    core::log("start screen: %s after %.1f s", want.station.empty() ? "back where you stood" : ("at " + want.station).c_str(), now - g_leftAt);
+  g_place = want;
+  g_ready = true;
+  g_leftAt = -1;
+  g_waitSince = now;
+  g_view = g_noRoom ? 0 : g_onParts ? 2 : g_wantView;
+  g_viewAt = g_cutAt = -10;
+  g_officerAt = g_carAt = now - 1.0;
+  g_officerFailed = g_carFailed = false;
+  g_officerTries = g_carTries = 0;
+  return true;
 }
 
 void hostOn(bool on);
@@ -850,8 +1105,10 @@ void leave(const char* why, double now)
   if (ui::isOpen())
     ui::close();
   const bool dark = g_staged;
-  putBack();
   duty::chooseAgency("");
+  if (g_staged && game::me() == g_me && !game::dead(g_me) && game::dist2d(g_wait, g_home) > kNear)
+    return start(State::Returning, now); // it has to load again before you can stand there
+  putBack();
   if (dark)
     start(State::Revealing, now);
   else
@@ -978,9 +1235,11 @@ void build(ui::Items& items)
     items.push_back(std::move(it));
     g_views.push_back(view);
   };
+  auto heading = [&](const char* s) { add(ui::section(s), -1); };
   const std::string name = duty::shortName(g_dept);
-  add(choice("Agency", name, "Who you work for this shift. Their uniform, their cars, their backup.",
+  add(choice("Agency", name, "Who you work for: their station, their uniform, their cars, their backup.",
              [](int by) { chooseAgency(g_agency + by); }), kCar);
+  heading("Officer");
   add(choice("Uniform", g_uniforms[size_t(g_uniform)].name,
              ownClothes() ? "You go on duty as you are, with a badge and a duty weapon." : "What you wear on this shift.",
              [](int by) { turnTo(&g_uniform, by, int(g_uniforms.size())); }), kOfficer);
@@ -988,10 +1247,11 @@ void build(ui::Items& items)
   {
     const Uniform& u = g_uniforms[size_t(g_uniform)];
     if (!u.man.empty() && !u.woman.empty())
-      add(choice("Officer", asWoman() ? "Woman" : "Man", "Who's in the uniform.", [](int) { g_woman = !asWoman(), g_womanPicked = true; }), kOfficer);
+      add(choice("Body", asWoman() ? "Woman" : "Man", "Who's in the uniform.", [](int) { g_woman = !asWoman(), g_womanPicked = true; }), kOfficer);
     add(choice("Face", "Show me another", "Somebody else in the same uniform. You play the one you see.", [](int) { ++g_face; }),
         kOfficer);
   }
+  heading("Vehicle");
   {
     const Car& c = chosenCar();
     std::string desc = "The car you see is the one you drive, in the colours of " + name + ".", tag;
@@ -1033,14 +1293,14 @@ void build(ui::Items& items)
       add(std::move(row), kCar);
     }
   }
-  if (!g_atStation)
+  heading("Shift");
   {
-    bool own = false;
-    const std::string station = duty::startStation(&own);
-    add(choice("Start", g_here || station.empty() ? "Right here" : "At the " + station + " station",
-               g_here ? "Your shift starts at this curb, in the car you see."
-               : own  ? "You're taken to the station, and your car with you."
-                      : "You're taken to the nearest station, and your car with you: " + name + " has none of its own.",
+    Place p;
+    const bool any = duty::startPlace(g_dept, g_home, &p.station, &p.at, &p.own) && p.station != g_noWay;
+    add(choice("Start", g_here || !any ? "Right here" : p.own ? "At the station" : "At the nearest station",
+               g_here ? "Your shift starts where you stood, in the car you see."
+               : any  ? "Your shift starts right there, in the car you see."
+                      : "The station couldn't be reached.",
                [](int) { g_here = !g_here; }), kCar);
   }
   {
@@ -1129,7 +1389,9 @@ shiftpanel::Info info()
   i.callsign = radio::callsign();
   if (!g_onParts)
     career::standing(&i.rank, &i.next, &i.part);
-  if (!g_staged || (!g_officerFailed && !g_posing && !game::exists(g_officer)))
+  if (g_staged && !g_ready)
+    i.busy = g_going.station.empty() || g_going.station == "?" ? "Setting it up" : "On your way there";
+  else if (!g_staged || (!g_officerFailed && !g_posing && !game::exists(g_officer)))
     i.busy = "Your officer is getting dressed";
   else if (g_officerFailed)
     i.busy = "";
@@ -1138,6 +1400,13 @@ shiftpanel::Info info()
   else if (g_onParts && fleet::customizing(g_vehicle))
     i.busy = "Fitting the parts";
   i.canLook = someoneThere();
+  const std::string agency = duty::shortName(g_dept);
+  i.place = g_here || g_going.station == "?" ? std::string() : g_going.station;
+  i.number = g_agency + 1, i.of = int(g_agencies.size());
+  if (g_wantView && !g_noRoom)
+    i.name = noCar() ? "On foot" : chosenCar().name, i.line = agency;
+  else
+    i.name = ownClothes() ? "Your own clothes" : g_uniforms[size_t(g_uniform)].name, i.line = agency + "  \xC2\xB7  " + i.callsign;
   return i;
 }
 
@@ -1145,11 +1414,13 @@ void onDraw(const ui::View& v)
 {
   const double now = core::now();
   g_drew = true;
-  if (v.sel >= 0 && v.sel < int(g_views.size()))
+  if (v.sel >= 0 && v.sel < int(g_views.size()) && g_views[size_t(v.sel)] >= 0)
     g_wantView = g_views[size_t(v.sel)];
   g_kind = v.sel >= 0 && v.sel < int(g_kinds.size()) ? g_kinds[size_t(v.sel)] : -1;
-  const float dark = g_shownAt < 0 ? std::min(1.f, float((now - g_since) / kShade))
+  float dark = g_shownAt < 0 ? std::min(1.f, float((now - g_since) / kShade))
                                    : std::max(0.f, 1.f - float((now - g_shownAt) / kUnshade));
+  const float cut = float(now - g_cutAt);
+  dark = std::max(dark, cut < float(kCut) ? cut / float(kCut) : std::max(0.f, 1.f - (cut - float(kCut)) / float(kUncut)));
   shiftpanel::draw(v, info(), dark, now);
 }
 
@@ -1161,17 +1432,15 @@ void hostOn(bool on)
 
 shiftpanel::Cover coverText()
 {
-  bool own = false;
-  const std::string station = duty::startStation(&own);
-  const bool here = g_here || g_atStation || station.empty();
-  return {duty::shortName(g_dept), radio::callsign(), here ? "Getting your gear" : "On your way to the " + station + " station"};
+  if (g_state == State::Returning)
+    return {"", "", "Back to where you were"};
+  return {duty::shortName(g_dept), radio::callsign(), "Getting your gear"};
 }
 
-// Behind the dark: you become the officer you saw, go where the shift starts, and get into the car you saw.
+// Behind the dark: you become the officer you saw, and get into the car you saw, right where it stands.
 void begin(double now)
 {
   const std::string dept = g_dept, model = chosenModel();
-  const bool here = g_here || g_atStation;
   bool dressed = false;
   if (model.empty())
   {
@@ -1193,9 +1462,10 @@ void begin(double now)
   {
     // As the page in the menu does it: the uniform is loaded again there, or the next best one.
     core::log("start screen: you couldn't take over the officer: changing where you stood");
+    g_home = g_wait, g_homeHeading = g_waitHeading; // (the world is loaded there)
     putBack();
     duty::chooseAgency(dept);
-    duty::clockInHere(model, here);
+    duty::clockInHere(model, true);
     return start(State::Revealing, core::now());
   }
   if (noCar() || g_noRoom || g_carIs != g_carWant)
@@ -1205,11 +1475,9 @@ void begin(double now)
     game::siren(car, false);
   g_flash = -1;
   g_vehicle = Vehicle{};
-  g_away = g_posing = g_staged = false; // it's your shift's now, not this screen's
+  g_away = g_posing = g_staged = g_ready = false; // it's your shift's now, not this screen's
   duty::chooseAgency(dept);
-  endCamera(); // before you go: the game loads the world round its camera
-  if (!here)
-    duty::travel();
+  endCamera();
   duty::startShift(dept, car, chosenCar().model.empty() ? 0 : chosenCar().model.front().key);
   core::log("start screen: on duty %.1f s after you started the shift", core::now() - now);
   start(State::Revealing, core::now());
@@ -1220,6 +1488,7 @@ void loadSettings()
   core::Ini ini;
   ini.load(core::iniPath());
   g_enabled = ini.geti("start_screen", 1) != 0;
+  g_light = float(std::max(0, std::min(400, ini.geti("start_light", 100)))) / 100.f;
   g_loaded = true;
 }
 } // namespace
@@ -1236,7 +1505,7 @@ bool up()
   return g_state != State::Closed;
 }
 
-void open()
+void open(const std::string& station)
 {
   if (g_state == State::Revealing)
     g_state = State::Closed;
@@ -1253,10 +1522,18 @@ void open()
     ini.load(core::iniPath());
     g_here = ini.geti("start_here", 0) != 0;
   }
-  g_atStation = duty::atStation();
   g_woman = duty::gender() == 1 || (duty::gender() == 2 && core::chance(0.5f));
   g_paint = duty::undercoverPaint();
   startingAgency();
+  if (!station.empty())
+  {
+    for (int i = 0; i < int(g_agencies.size()); ++i)
+      if (duty::shortName(g_agencies[size_t(i)]) == duty::shortName(station))
+        chooseAgency(i);
+    g_here = false;
+  }
+  g_noWay.clear();
+  g_cutAt = -10;
   g_staged = g_away = g_posing = false;
   g_onParts = g_ownLook = g_partsChanged = false;
   g_kind = g_lookedAt = g_flash = -1;
@@ -1301,10 +1578,17 @@ void tick(double now)
   }
   else
     g_onParts = false;
-  if (g_state == State::Starting && ui::isOpen())
+  if ((g_state == State::Starting || g_state == State::Returning) && ui::isOpen())
     ui::close(); // (the menu key in the dark)
   if (g_staged && (game::me() != g_me || game::dead(g_me)))
     return leave("your character changed", now);
+  if (g_state == State::Returning)
+  {
+    if (!placeTick(now))
+      return;
+    putBack();
+    return start(State::Revealing, now);
+  }
   if (!g_staged)
   {
     if (now - g_since >= kShade) // it's dark: nobody sees the scene being set
@@ -1314,6 +1598,8 @@ void tick(double now)
   for (uint64_t f : {kTraffic, kRandomTraffic}) // no more cars come by between you and the picture
     if (game::has(f))
       vh::invoke<void>(f, 0.f);
+  if (!placeTick(now))
+    return;
   officerTick(now);
   carTick(now);
   look(now, dt);
@@ -1322,11 +1608,11 @@ void tick(double now)
     g_shownAt = now;
     core::log("start screen: the picture is there after %.1f s", now - g_since);
   }
-  if (g_state == State::Starting && now - g_since > 0.3)
+  if (g_state == State::Starting && now - g_waitSince > 0.3)
   {
     const bool officer = chosenModel().empty() || g_officerFailed || (game::exists(g_officer) && g_officerIs == g_officerWant);
     const bool car = noCar() || g_noRoom || g_carFailed || (game::exists(g_vehicle) && g_carIs == g_carWant && !fleet::held(g_vehicle));
-    if ((officer && car) || now - g_since > kCarWait)
+    if ((officer && car) || now - g_waitSince > kCarWait)
       begin(now);
   }
 }
@@ -1336,10 +1622,10 @@ void after()
   const double now = core::now();
   if (g_state == State::Open && !g_drew)
     shiftpanel::redraw();
-  else if (g_state == State::Starting)
+  else if (g_state == State::Starting || g_state == State::Returning)
   {
     block();
-    shiftpanel::cover(coverText(), std::min(1.f, float((now - g_since) / 0.25)), now);
+    shiftpanel::cover(coverText(), std::min(1.f, float((now - g_coverAt) / 0.25)), now);
   }
   else if (g_state == State::Revealing)
   {
@@ -1356,7 +1642,7 @@ void after()
 
 void redraw()
 {
-  if (g_state == State::Starting)
+  if (g_state == State::Starting || g_state == State::Returning)
   {
     block();
     shiftpanel::cover(coverText(), 1.f, core::now());
@@ -1377,6 +1663,8 @@ void clear()
   keepParts();
   g_onParts = false;
   hostOn(false);
+  if (g_staged && game::dist2d(g_wait, g_home) > kNear)
+    g_home = g_wait, g_homeHeading = g_waitHeading; // no time to load where you stood: you'd fall through the ground there
   putBack();
   if (g_state != State::Revealing)
     duty::chooseAgency("");
