@@ -21,7 +21,8 @@
 <main class="page" id="main">
 <h1>Voice commands</h1>
 <p>Hold <strong>K</strong> (controller: click and hold the right stick, <strong>R3</strong>) and speak. Let go when you're done. VCPDFR
-uses Windows' own speech recognition, offline, and only listens while you hold the button.</p>
+uses Windows' own speech recognition, offline, and only listens while you hold the button. (Only if you add a Gemini key does
+what you say leave your PC: see <a href="#say-anything-gemini-optional">Say anything</a>.)</p>
 <h2 id="talking-to-dispatch">Talking to dispatch</h2>
 <p>&quot;I need backup&quot; (Code 3), &quot;send a unit code two&quot;, &quot;get me SWAT&quot;, &quot;get a bird up&quot;, &quot;roll an ambulance&quot;,
 &quot;I have one in custody&quot; (transport), &quot;send a wrecker&quot;, &quot;shots fired&quot; / &quot;officer needs assistance&quot;,
@@ -52,6 +53,22 @@ question...) and by their mood (calm, nervous or hostile);</li>
 <li>with nobody in front of you, dispatch acknowledges on the radio.</li>
 </ul>
 <p>&quot;Didn't catch that&quot; shows when it couldn't make out what you said.</p>
+<h2 id="say-anything-gemini-optional">Say anything (Gemini, optional)</h2>
+<p>With a key for Google's <strong>Gemini</strong>, you can talk to people and to dispatch in your own words. They know who they are, what they're
+hiding, what happened at the call and what you both said before. Tell them to do something, however you word it, and they do it.</p>
+<ol>
+<li>Go to <a href="https://aistudio.google.com/apikey">aistudio.google.com</a>, sign in and make a key. You don't need a payment method.</li>
+<li>Copy it.</li>
+<li>In the game: <strong>Settings → Talk in your own words (Gemini) → Use the key I copied</strong>.</li>
+</ol>
+<ul>
+<li><strong>Your voice goes to Google.</strong> What you say while you hold the button is sent as sound, with a description of the person in
+the game. On the free plan, Google may use it to improve its products. Don't say anything private while you hold the button.</li>
+<li><strong>It's free up to a limit per day</strong>, which Google sets and changes. When it's used up, or there's no connection, voice commands
+work as they do without a key. If you've turned on billing for that key's project at Google, Google can charge you.</li>
+<li>Plain commands Windows is sure of are done at once and aren't sent.</li>
+<li>The key is stored in <code>vcpdfr.ini</code> on your PC, as readable text. Don't share that file.</li>
+</ul>
 <h2 id="settings">Settings</h2>
 <ul>
 <li><strong>Settings → Voice commands → Microphone:</strong> any Windows recording device. It switches at once.</li>

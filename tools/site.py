@@ -118,15 +118,30 @@ def page(name):
         encoding="utf-8", newline="\n")
 
 
+def webp_size(data):
+    """A WebP picture's width and height, so the page keeps room for it while it loads."""
+    if data[12:16] == b"VP8X":
+        return 1 + int.from_bytes(data[24:27], "little"), 1 + int.from_bytes(data[27:30], "little")
+    if data[12:16] == b"VP8L":
+        bits = int.from_bytes(data[21:25], "little")
+        return 1 + (bits & 0x3FFF), 1 + (bits >> 14 & 0x3FFF)
+    return int.from_bytes(data[26:28], "little") & 0x3FFF, int.from_bytes(data[28:30], "little") & 0x3FFF
+
+
 def photo(match):
-    """The user's picture docs/shots/NAME.jpg (or .webp, .png) with its description in NAME.txt. Nothing until it's there."""
-    for kind in ("webp", "jpg", "png"):
-        file = DOCS / "shots" / ("%s.%s" % (match[1], kind))
-        if file.exists():
-            words = file.with_suffix(".txt")
-            alt = words.read_text(encoding="utf-8").strip() if words.exists() else "VCPDFR in the game"
-            return '<img class="photo" src="shots/%s" alt="%s" loading="lazy">' % (file.name, html.escape(alt))
-    return ""
+    """The picture docs/shots/NAME.webp with its description in NAME.txt. Nothing until it's there.
+    If it moves, NAME-still.webp is for people who have animations turned off."""
+    file = DOCS / "shots" / (match[1] + ".webp")
+    if not file.exists():
+        return ""
+    words = file.with_suffix(".txt")
+    alt = words.read_text(encoding="utf-8").strip() if words.exists() else "VCPDFR in the game"
+    image = '<img src="shots/%s" alt="%s" width="%d" height="%d" loading="lazy">' % (
+        file.name, html.escape(alt), *webp_size(file.read_bytes()))
+    still = file.with_name(match[1] + "-still.webp")
+    if still.exists():
+        image = '<source media="(prefers-reduced-motion:reduce)" srcset="shots/%s">%s' % (still.name, image)
+    return '<picture class="photo">%s</picture>\n' % image
 
 
 def index():

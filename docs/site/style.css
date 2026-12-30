@@ -41,8 +41,11 @@ section{padding:clamp(3rem,6.5vw,6.5rem) var(--edge)}
 section h2{font-size:clamp(2.5rem,6vw,5.25rem);line-height:.95}
 .text{max-width:36rem}
 .text p,.join p{font-size:1.25rem;color:var(--soft)}
-.photo{display:block;width:100%;aspect-ratio:21/9;object-fit:cover}
-section .photo{grid-column:1/-1;margin-top:2rem}
+.photo{display:block;margin-inline:var(--edge)}
+.photo img{display:block;width:100%;height:auto}
+section .photo{margin:clamp(2rem,4vw,3.5rem) 0 0}
+.rest .photo{margin:0 0 2.5rem}
+.pair{display:grid;grid-template-columns:860fr 1136fr;gap:12px;margin-top:2.5rem}.pair .photo{margin:0}.pair img{height:100%;object-fit:cover}
 
 .eye h2{max-width:15ch;margin-bottom:2rem}
 .eye .text{margin-left:auto;margin-right:8vw}
@@ -105,7 +108,7 @@ td code{overflow-wrap:normal;white-space:nowrap}
 .stop{padding-right:var(--edge)}.stop img{margin:0;transform:rotate(-3deg)}
 .rest dl{display:block}.rest dt{border:0;padding-bottom:.2rem}.rest dd{padding-top:0}
 .keys p{grid-column:1}.join img{width:min(100%,20rem)}.seal{justify-self:start;width:min(56vw,16rem)}.hero{padding-bottom:92vw}.skyline{aspect-ratio:auto;height:104vw;object-position:58% 100%}
-.photo{aspect-ratio:4/3}
+.pair{grid-template-columns:minmax(0,1fr)}
 .wiki{gap:1.5rem;padding-top:1.25rem}
 .side summary{display:block;cursor:pointer;font-weight:600;padding:.6rem 0;border-bottom:1px solid var(--line)}.side ul{position:static;padding-top:.5rem}
 .side a{padding:.45rem 0}
