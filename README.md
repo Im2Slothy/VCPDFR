@@ -30,6 +30,20 @@ ones who don't. It's in the spirit of LSPDFR, for keyboard and mouse or a contro
 >
 > It needs GTA VI **Xbox Series build 1.0.2.1** running on a PC (VODKA or larp), and **[ViceHook](https://github.com/0x000NULL/vicehook/releases/latest) 0.36.0 or newer**.
 
+## Why I forked LPDFR
+
+I'm Im2Slothy. VCPDFR started with [LPDFR](https://github.com/LPDFRMOD/LPDFR) 0.9.11. The LPDFRMOD team and the
+contributors to the [earlier VCPDFR](https://github.com/TheLinuxChoiceee/VCPDFR) built the foundation I get to work
+with today. I love what they've made, and I'm glad I can contribute fixes back to LPDFR.
+
+This is the version I play and the place I try my own ideas. I'll keep building out things like the evidence system
+and mouse interactions, bring in upstream changes that fit VCPDFR, and send selected fixes back to LPDFR when they
+make sense for that project. Each project can keep moving in its own direction.
+
+That's what I like about open source. Play whichever version feels right to you. If that's LPDFR, go play LPDFR.
+If you've got your own take, fork either project and build on it under the [GPL-3.0-or-later license](LICENSE).
+Thanks to everyone who made it possible to pick this up and make it my own. [Full credits](docs/wiki/Credits.md)
+
 ## The third eye
 
 **Look at it, right-click, done.** Hold **Alt** and an eye opens in the middle of your screen. Point it at a person or a
