@@ -61,6 +61,15 @@ void printed(size_t i)
     g_all[i].printed = true, save();
 }
 
+bool knows(const std::string& who)
+{
+  load();
+  for (const historyrules::Event& e : g_all)
+    if (!who.empty() && e.who == who)
+      return true;
+  return false;
+}
+
 int count(historyrules::Kind kind)
 {
   load();

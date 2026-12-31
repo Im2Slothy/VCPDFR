@@ -4,6 +4,7 @@
 // mods\vcpdfr\court.txt: one that's still to be heard is heard the next time you play. The verdict goes on the person's
 // file (criminals.cpp), and whoever isn't sent to jail for it is free again.
 #include "detective.h"
+#include "history.h"
 #include "courtfile.h"
 #include "evidence.h"
 #include "evidencerules.h"
@@ -233,6 +234,8 @@ void tick(double now)
       decide(c);
       evidence::closed(c.name);
       criminals::verdict(c.name, c.outcome, walksOut(c));
+      if (c.convicted && !walksOut(c) && history::knows(c.name)) // (the paper has written about them: how it ended)
+        history::add(historyrules::Kind::Convicted, c.name, c.outcome, "");
       save();
       core::log("court: %s: %s. %s", c.name.c_str(), c.outcome.c_str(), c.detail.c_str());
       api::emit("lpdfr.court.verdict", core::fmt("{\"name\":%s,\"outcome\":%s,\"detail\":%s}",

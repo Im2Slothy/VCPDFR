@@ -446,6 +446,183 @@ void outTick(double now)
     callouts::finish("Suspects escaped");
 }
 
+// Some of a crew are in: what's left of it. WHO: the last one taken.
+std::string shrink(int crew, const std::string& who, const std::string& where)
+{
+  Gang& gg = g_gangs[crew];
+  const char* const name = kCrews[crew].name;
+  const int out = gg.freeOnes();
+  if (out >= 2)
+    return {};
+  Gang next = gang(crew, gg.wave + 1); // (in a while somebody else goes by the name)
+  std::string line;
+  if (out == 0)
+  {
+    line = core::fmt("That was the last of %s.", name);
+    history::add(historyrules::Kind::Crew, who, name, where);
+    jobs::reward(jobrules::Job::Detective, 40, "the last of a crew");
+  }
+  else
+  {
+    // One alone robs no banks: they find others.
+    line = core::fmt("%s: one left. They'll need new friends first.", name);
+    line[0] = char(std::toupper(static_cast<unsigned char>(line[0])));
+    for (const Member& m : gg.who)
+      if (!m.in)
+        next.who[0] = m;
+    next.jobs = gg.jobs, next.away = gg.away;
+  }
+  gg = next;
+  return line;
+}
+
+// ---- A tip about one who got away ----
+struct Lead
+{
+  int crew = -1, member = -1, place = -1, blip = 0;
+  Ped ped;
+  bool making = false, seen = false;
+  double from = 0;
+} g_lead;
+double g_leadAt = 0;
+int g_leadGen = 0;
+
+void dropLead()
+{
+  game::blipRemove(g_lead.blip);
+  Ped p = g_lead.ped;
+  if (p.valid())
+  {
+    game::unclaim(p);
+    if (game::exists(p) && !contacts::known(p) && !pursuit::involves(p) && !game::dead(p) && (game::inSight(p) || !game::removePed(p)))
+      game::ignoreWorld(p, false), game::release(p);
+  }
+  g_lead = Lead{};
+  ++g_leadGen;
+}
+
+void startLead(double now)
+{
+  g_leadAt = now + 60.0;
+  if (airone::up() || callouts::active() || callouts::pending() || pursuit::active() || contacts::custodyCount() > 0 || contacts::stoppedCount() > 0 || g.stage != Stage::None)
+    return;
+  int crew = -1, member = -1, place = -1;
+  const int from = core::randInt(0, kCrewCount - 1);
+  for (int n = 0; n < kCrewCount && crew < 0; ++n)
+    if (const Gang& c = g_gangs[(from + n) % kCrewCount]; c.away > 0 && c.freeOnes() > 0)
+      crew = (from + n) % kCrewCount;
+  if (crew < 0)
+    return;
+  const int first = core::randInt(0, kMembers - 1);
+  for (int n = 0; n < kMembers && member < 0; ++n)
+    if (!g_gangs[crew].who[(first + n) % kMembers].in)
+      member = (first + n) % kMembers;
+  const Vector3 here = game::pos(game::me());
+  std::vector<int> fits;
+  for (int i = 0; i < int(std::size(kPlaces)); ++i)
+  {
+    const PlaceKind k = kPlaces[i].kind;
+    const float d = game::dist2d(placeAt(i), here);
+    if ((k == PlaceKind::Bar || k == PlaceKind::Food || k == PlaceKind::Park || k == PlaceKind::Gym) && d > 260.f && d < 1600.f)
+      fits.push_back(i);
+  }
+  if (fits.empty())
+    return;
+  place = fits[size_t(core::randInt(0, int(fits.size()) - 1))];
+  g_lead = Lead{};
+  g_lead.crew = crew, g_lead.member = member, g_lead.place = place, g_lead.from = now;
+  g_leadAt = now + 1500.0;
+  const Member& m = g_gangs[crew].who[member];
+  const std::string who = m.first + " " + m.last;
+  g_lead.blip = game::blipAdd(placeAt(place), "blip_style_objective_minor", nullptr);
+  game::blipColour(g_lead.blip, {"color_yellow", "color_orange"});
+  radio::sfx(radio::Sfx::Alert);
+  radio::say(core::fmt("%s, a tip came in. Somebody at %s looks like %s, wanted for a bank robbery.", radio::callsignSpoken().c_str(), kPlaces[place].name, who.c_str()));
+  ui::toast("A tip about " + who, {core::fmt("One of %s, who got away from a robbery.", kCrews[crew].name), core::fmt("Seen at %s, %s. It's on your map.", kPlaces[place].name, core::distance(game::dist2d(placeAt(place), here)).c_str())}, 10.0);
+  core::log("heist: tip: %s at %s", who.c_str(), kPlaces[place].name);
+}
+
+void leadTick(double now)
+{
+  if (g_lead.crew < 0)
+  {
+    if (now >= g_leadAt)
+      startLead(now);
+    return;
+  }
+  Lead& l = g_lead;
+  const Vector3 here = game::pos(game::me()), at = placeAt(l.place);
+  const Member m = g_gangs[l.crew].who[l.member];
+  const float d = game::dist2d(here, at);
+  if (!l.ped.valid())
+  {
+    if (now - l.from > 600.0)
+    {
+      core::notify("Dispatch: %s was gone by now. The tip is closed.", m.first.c_str());
+      return dropLead();
+    }
+    if (d > 170.f || l.making || airone::up())
+      return;
+    l.making = true;
+    const int gen = g_leadGen, crew = l.crew;
+    fleet::inBackground([gen, at, m, crew] {
+      const auto going = [gen] { return gen == g_leadGen; };
+      Vector3 spot = at;
+      if (!fleet::footSpot(at, &spot) || game::dist2d(spot, at) > 50.f)
+        spot = at;
+      static const char* const kM[] = {"a_m_x_aa_genpop_casual_mixed_mid_00", "a_m_x_aa_daywear_casual_mixed_mid_00"};
+      static const char* const kF[] = {"a_f_x_aa_genpop_casual_mixed_mid_00", "a_f_x_aa_daywear_casual_mixed_mid_00"};
+      Ped p = dressing::make(game::modelKey((m.woman ? kF : kM)[m.last.size() % 2]), spot, float(m.first.size() * 37 % 360), dressing::Notes{}, going);
+      if (!game::exists(p))
+      {
+        if (going())
+          core::notify("Dispatch: the caller lost sight of them. The tip is closed."), dropLead();
+        return;
+      }
+      if (!going())
+      {
+        game::unclaim(p), game::removePed(p);
+        return;
+      }
+      persona::Override o;
+      o.first = m.first, o.last = m.last, o.warrant = "Bank robbery", o.priors = 3, o.attitude = 1;
+      persona::setOverride(p, o);
+      persona::conduct(p).extra.push_back("Bank robbery");
+      g_lead.ped = p;
+    });
+    return;
+  }
+  const Ped p = l.ped;
+  const bool there = game::exists(p);
+  if (there)
+    game::blipMove(l.blip, game::pos(p));
+  if (there && (contacts::inCustody(p) || game::dead(p)))
+  {
+    const std::string who = m.first + " " + m.last;
+    g_gangs[l.crew].who[l.member].in = true;
+    std::vector<std::string> lines = {core::fmt("One of %s. A warrant was out for them.", kCrews[l.crew].name)};
+    const std::string left = shrink(l.crew, who, kPlaces[l.place].name);
+    if (!left.empty())
+      lines.push_back(left);
+    save();
+    jobs::reward(jobrules::Job::Detective, 10, "a robber who got away");
+    ui::toast(who + (game::dead(p) ? " is dead" : " is in custody"), lines, 10.0);
+    return dropLead();
+  }
+  if (!there || pursuit::lost(p) || (d > 500.f && !pursuit::involves(p)))
+  {
+    core::notify("%s got away again.", m.first.c_str());
+    return dropLead();
+  }
+  // Some of them know a police officer when they see one.
+  if (!l.seen && !contacts::isStopped(p) && !pursuit::involves(p) && game::distTo(p) < 14.f && !duty::lowProfile() && game::clearLos(p, game::me()))
+  {
+    l.seen = true;
+    if (core::chance(0.5f))
+      pursuit::start(p, "Wanted for a bank robbery");
+  }
+}
+
 // ---- The phone ----
 void hostageOut()
 {
@@ -750,35 +927,16 @@ void ended(int, const char* outcome)
       lines.push_back(core::fmt("$%d is back.", g.money));
     if (g.plan.crew >= 0)
     {
-      Gang& gg = g_gangs[g.plan.crew];
-      ++gg.jobs;
+      ++g_gangs[g.plan.crew].jobs;
       if (!won)
-        ++gg.away;
-      if (gg.freeOnes() == 0)
-      {
-        lines.push_back(core::fmt("That was the last of %s.", kCrews[g.plan.crew].name));
-        std::string who = gg.who[3].first + " " + gg.who[3].last;
-        for (const Robber& r : g.robbers)
-          if (r.member >= 0)
-            who = gg.who[r.member].first + " " + gg.who[r.member].last;
-        history::add(historyrules::Kind::Crew, who, kCrews[g.plan.crew].name, where);
-        jobs::reward(jobrules::Job::Detective, 40, "the last of a crew");
-        const int jobs_ = gg.jobs;
-        gg = gang(g.plan.crew, gg.wave + 1); // (in a while somebody else goes by the name)
-        (void)jobs_;
-      }
-      else if (gg.freeOnes() == 1)
-        lines.push_back(core::fmt("%s has one left. They'll need new friends first.", kCrews[g.plan.crew].name));
-      if (gg.freeOnes() < 2)
-      {
-        // One alone robs no banks: they find others.
-        Gang next = gang(g.plan.crew, gg.wave + 1);
-        for (const Member& m : gg.who)
-          if (!m.in)
-            next.who[0] = m;
-        next.jobs = gg.jobs, next.away = gg.away;
-        gg = next;
-      }
+        ++g_gangs[g.plan.crew].away;
+      std::string who;
+      for (const Robber& r : g.robbers)
+        if (r.member >= 0)
+          who = g_gangs[g.plan.crew].who[r.member].first + " " + g_gangs[g.plan.crew].who[r.member].last;
+      const std::string left = shrink(g.plan.crew, who, where);
+      if (!left.empty())
+        lines.push_back(left);
     }
     history::add(won ? historyrules::Kind::Bank : historyrules::Kind::BankLost, "", "", where);
     jobs::reward(jobrules::Job::Detective, won ? 14 : 4, "a robbery");
@@ -816,10 +974,17 @@ void ended(int, const char* outcome)
   ++g_gen;
 }
 
-void tick(double)
+void tick(double now)
 {
-  if (g_listed || !duty::on())
+  if (!duty::on())
+  {
+    g_leadAt = now + 420.0 + core::randInt(0, 240);
+    if (g_lead.crew >= 0)
+      dropLead();
     return;
+  }
+  if (g_listed)
+    return leadTick(now);
   g_listed = true;
   load();
   callouts::addScripted("bankrobbery", "Bank robbery|Silent alarm at a bank", "A teller hit the silent alarm. Several people with their faces covered.|Silent alarm. The camera shows people with bags at the counter.",
@@ -833,6 +998,7 @@ void clear()
   if (g.stage != Stage::None)
     ended(g.script, "cleared");
   ++g_gen;
+  dropLead();
 }
 
 void openCrews()

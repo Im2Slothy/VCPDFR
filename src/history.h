@@ -10,4 +10,5 @@ void add(historyrules::Kind kind, const std::string& who, const std::string& wha
 const std::vector<historyrules::Event>& all();
 void printed(size_t i); // it has been in the paper
 int count(historyrules::Kind kind);
+bool knows(const std::string& who); // they have been in it before
 } // namespace history

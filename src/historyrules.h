@@ -181,7 +181,53 @@ inline Article article(const Event& e, uint64_t seed)
     break;
   default: break;
   }
+  if (!a.text.empty() && a.text[0] >= 'a' && a.text[0] <= 'z')
+    a.text[0] = char(a.text[0] - 32);
   return a;
+}
+
+// The rest of it, for the one on top of the page.
+inline std::string further(Kind k, uint64_t seed)
+{
+  auto one = [&](std::vector<const char*> v) { return std::string(v[size_t(seed % v.size())]); };
+  switch (k)
+  {
+  case Kind::Solved:
+    return one({" Neighbors brought the detectives a key lime pie. It has been logged as evidence.", " The prosecutor calls the file \"the tidiest I've had on my desk this year\"."});
+  case Kind::Cold:
+    return one({" Flowers have been left outside. Anyone who saw something can call the department, day or night.", " \"Somebody knows,\" says a woman who lives across the street. \"Somebody always knows.\""});
+  case Kind::WrongMan:
+    return one({" A lawyer has been hired. So has a second lawyer.", " Asked who did do it, a spokesperson said that was \"a very good question\"."});
+  case Kind::Bank:
+    return one({" Tellers were back behind the counter an hour later. One asked for a raise.", " The street was closed until the evening. A food truck made the best of it."});
+  case Kind::BankLost:
+    return one({" The bank won't say how much is missing, only that it was \"mostly other people's\".", " Banks across the city have put on extra guards."});
+  case Kind::Crew:
+    return one({" It took the police months. \"They were good,\" one officer admits. \"Just not good enough.\""});
+  case Kind::Chase:
+  case Kind::Escape:
+    return one({" Two mailboxes and a hot dog stand did not survive.", " Traffic was backed up to the bridge. So, nothing unusual."});
+  case Kind::Found:
+    return one({" The family has asked for privacy, and then invited everybody to a barbecue."});
+  default:
+    return one({" People on the ground waved at the helicopter. The helicopter did not wave back.", " Residents complain about the noise. Fewer of them than last week."});
+  }
+}
+
+// Stories for a page with room on it.
+inline Article stock(uint64_t seed)
+{
+  static const Article k[] = {
+      {"CITY ORDERS NEW PALMS", "Two hundred palm trees arrive next month to replace the ones people drove into. The mayor asks drivers to \"look forward, mostly\".", ""},
+      {"BRIDGE WORK DELAYED", "The bridge will reopen in the spring, the county says. It said so last spring. Boats are advised to be patient, and cars to be boats.", ""},
+      {"QUIET NIGHT", "Nothing worth printing happened on the beach last night, police say. Residents of the beach dispute this, and have videos.", ""},
+      {"MANATEE STOPS TRAFFIC", "A manatee resting on a boat ramp held up forty boats for three hours. It left when it was ready. Nobody was cited.", ""},
+      {"POWER BACK, MOSTLY", "Lights are on again in most of the city after Tuesday's storm. Those still in the dark are asked to report it online.", ""},
+      {"DINER TURNS FIFTY", "The same booth, the same waitress, the same coffee. \"Some of it literally the same coffee,\" the owner says, and laughs.", ""},
+      {"AIRBOAT TOUR LOST, FOUND", "Eleven tourists spent an afternoon longer in the swamp than they had paid for. All eleven have asked to go again.", ""},
+      {"RENT GOES UP AGAIN", "A closet near the ocean is on the market for more than a house inland. It has a view, the agent says, if you open the door.", ""},
+  };
+  return k[size_t(seed % (sizeof(k) / sizeof(k[0])))];
 }
 
 // What fills the rest of the page.

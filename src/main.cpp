@@ -36,6 +36,7 @@
 #include "airone.h"
 #include "detective.h"
 #include "heist.h"
+#include "paper.h"
 #include "jobs.h"
 
 HMODULE g_module = nullptr;
@@ -89,6 +90,7 @@ void shutdownWorld()
   detective::clear();
   airone::clear();
   heist::clear();
+  paper::clear();
   drivetest::clear();
   testdrive::clear();
   tactics::clear();
@@ -473,6 +475,7 @@ void openSettings()
               items.push_back(ui::number("Time between people coming up to you", &street::flagMinutes, 2, 60, 1, " min",
                                          "Roughly how often somebody on the street waves you over to tell you something.",
                                          [] { street::saveSettings(); }));
+              items.push_back(ui::toggle("Newspaper", &paper::enabled, "The front page about what you did, a little into your shift.", [] { paper::saveSettings(); }));
               items.push_back(ui::choice("Callout distance", {"Near", "Medium", "Far"}, &callouts::distance,
                                          core::fmt("How far away calls happen: near %s to %s, medium %s to %s, far %s to %s.",
                                                    core::distance(300.f).c_str(), core::distance(550.f).c_str(),
@@ -863,6 +866,8 @@ void setMdtTabs()
   std::vector<mdt::Tab> more;
   more.push_back({"BOLOs", [] { criminals::open(); }, [] { return criminals::wanted(); }});
   more.push_back({"Crews", [] { heist::openCrews(); }, nullptr});
+  if (paper::news())
+    more.push_back({"Paper", [] { paper::open(); }, nullptr});
   more.push_back({"Units",
                [] {
                  ui::push({"Units", [](ui::Items& items) {
@@ -2152,7 +2157,8 @@ void scriptMain()
         PERF("street", street::tick(now));
       }
       PERF("ambient", ambient::tick(now));
-      heist::tick(now);
+      PERF("heist", heist::tick(now));
+      PERF("paper", paper::tick(now));
       PERF("detective", detective::tick(now));
       PERF("air one", airone::tick(now));
       drivetest::tick(now);
@@ -2193,6 +2199,7 @@ void scriptMain()
       fleet::clearPreview();
     menuWasOpen = ui::isOpen();
     airone::draw(now);
+    paper::draw(now);
     if (!repair::up())
       PERF("hud", drawHud());
     if (!shiftscreen::up() && !repair::up() && !mdt::up())

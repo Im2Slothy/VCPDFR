@@ -5,6 +5,7 @@
 // A BOLO says what they look like (pedlook.cpp), and the map has a circle to look for them in (searcharea.h), not a mark
 // on the person: search_areas=0 for the mark where they were reported.
 #include "police.h"
+#include "history.h"
 #include "carlook.h"
 #include "fleet.h"
 #include "evidence.h"
@@ -500,6 +501,10 @@ void escaped(const Ped& ped, bool calledOff)
   p.look = now.look, p.desc = now.desc;
   p.car = game::exists(ped) ? carOf(ped) : now.car; // (what they're in now: they may have left the first one)
   const std::string district = radio::district(game::pos(game::me()));
+  // One of those a while is news; every one of them isn't.
+  static double s_news = -1e9;
+  if (!calledOff && !p.car.empty() && core::now() - s_news > 2400.0)
+    s_news = core::now(), history::add(historyrules::Kind::Escape, p.named ? p.first + " " + p.last : std::string(), "", district);
   if (p.warrant.empty())
     p.warrant = now.warrant.empty() ? std::string("Evading police") : now.warrant;
   const long long delay = (long long)(g_delayMinutes * 60.f * core::randFloat(1.f, 3.f));

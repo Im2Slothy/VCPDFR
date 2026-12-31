@@ -115,13 +115,6 @@ double g_nextScan = 0;
 
 mdtcam::V v3(Vector3 v) { return {v.x, v.y, v.z}; }
 
-float aspect()
-{
-  RECT r{};
-  const HWND w = GetForegroundWindow();
-  return w && GetClientRect(w, &r) && r.bottom > 0 ? float(r.right) / float(r.bottom) : 16.f / 9.f;
-}
-
 bool flying() { return game::exists(g_heli) && !game::dead(g_heli) && game::exists(g_pilot) && !game::dead(g_pilot); }
 bool aboard() { return game::exists(g_heli) && game::myVehicle() == g_heli; }
 
