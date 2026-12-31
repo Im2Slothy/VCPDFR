@@ -202,7 +202,7 @@ def video():
     return """<section class="video" id="video">
 <h2>One night on duty.</h2>
 <iframe src="https://www.youtube-nocookie.com/embed/%s?rel=0" title="%s" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-<p class="next">The detective, flying Air One, bank robberies, street crews, odd calls, the hearing and the newspaper come with the next update. <a href="https://www.youtube.com/watch?v=%s">Watch it on YouTube</a>.</p>
+<p class="next">Some of it comes with the next update: <a href="#soon">what's coming</a>. <a href="https://www.youtube.com/watch?v=%s">Watch it on YouTube</a>.</p>
 </section>
 """ % (VIDEO, VIDEO_TITLE, VIDEO)
 

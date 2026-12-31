@@ -11,6 +11,7 @@
   <a href="https://github.com/Im2Slothy/VCPDFR/releases"><b>Download</b></a> ·
   <a href="#install">Install</a> ·
   <a href="#what-you-can-do">Features</a> ·
+  <a href="#coming-soon">Coming soon</a> ·
   <a href="#controls">Controls</a> ·
   <a href="docs/wiki/Home.md">Wiki</a> ·
   <a href="docs/wiki/FAQ.md">Questions</a> ·
@@ -26,7 +27,7 @@
 <p align="center"><b>Like it? Press the star at the top of this page.</b> It helps other players find the mod.</p>
 
 <p align="center"><a href="https://www.youtube.com/watch?v=wInDiTHsQ64"><img src="https://i.ytimg.com/vi/wInDiTHsQ64/maxresdefault.jpg" alt="Watch the video: one night as a cop in GTA 6 with VCPDFR (3 minutes, YouTube)" width="90%"></a></p>
-<p align="center"><b><a href="https://www.youtube.com/watch?v=wInDiTHsQ64">One night on duty (3 minutes, YouTube)</a></b><br><sub>The detective, flying Air One, bank robberies, street crews, odd calls, the hearing and the newspaper come with the next update.</sub></p>
+<p align="center"><b><a href="https://www.youtube.com/watch?v=wInDiTHsQ64">One night on duty (3 minutes, YouTube)</a></b><br><sub>Some of what you see comes with the next update: <a href="#coming-soon">what's coming</a>.</sub></p>
 
 Clock in at any department in Leonida, take calls, pull people over, talk to them, chase the ones who run and book the
 ones who don't. It's in the spirit of LSPDFR, for keyboard and mouse or a controller.
@@ -151,6 +152,32 @@ Leave it off and everything is open from the start.
 
 **Also in it:** traffic radar and plate reader, a partner or your own K9, court cases, shift reports, translations, and a
 Discord status that shows what you're doing.
+
+## Coming soon
+
+**None of this is in the download yet.** Most of it is in [the video](https://www.youtube.com/watch?v=wInDiTHsQ64), it's being
+tested, and it comes out when it's ready.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/shots/detective.webp" alt="At night, an officer in uniform crouches next to a numbered yellow evidence marker" width="100%"><br><b>Detective</b><br>Whole cases instead of single calls. Search the scene, talk to people who lie to you, and find the one who did it.</td>
+    <td width="50%" valign="top"><img src="docs/shots/air-one.webp" alt="Air One's heat camera over the rooftops: three people show up bright white" width="100%"><br><b>Air One</b><br>You're up in the helicopter, at the camera. Zoom in, switch to heat, find them, and send the units on the ground.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/shots/robbery.webp" alt="An officer walks a handcuffed man in a white shirt past a blue van" width="100%"><br><b>Bank robberies</b><br>A crew with a car and a plan. Wait for them outside, go in loud, or call and talk when they have people inside.</td>
+    <td width="50%" valign="top"><img src="docs/shots/crews.webp" alt="Watching a street from a parked car: a card says you have the picture, and what you have on The Valets" width="100%"><br><b>Street crews</b><br>Three crews work the city. Follow tips, watch from a distance, take the picture. With enough on them, you go and get them all.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/shots/rooster.webp" alt="An officer carries a white rooster through a back yard" width="100%"><br><b>Odd calls</b><br>More than 100 little stories you won't hear on a normal shift. One of them is a rooster named Lieutenant Cluckers.</td>
+    <td width="50%" valign="top"><img src="docs/shots/ledger.webp" alt="The Leonida Ledger's front page next to a street in Vice City: Good night, Lieutenant" width="100%"><br><b>The Leonida Ledger</b><br>Do something worth writing about, and it's on the front page at the start of your next shift.</td>
+  </tr>
+</table>
+
+- **Internal Affairs.** In career mode, people complain and film you. Enough of it and you explain yourself at a hearing. It can cost you your rank.
+- **[Hurricanes](docs/wiki/Hurricane.md).** Clear the streets before it hits, take the emergencies while it's overhead, and help clean up the morning after.
+
+More about [the detective, Air One and robberies](docs/wiki/Jobs.md), [street crews](docs/wiki/Street-Crews.md) and
+[odd calls](docs/wiki/Odd-Calls.md). The K-9, traffic stops, tickets, chases and ranks from the video are in the download already.
 
 ## Install
 
