@@ -13,7 +13,8 @@ from markdown_it import MarkdownIt
 SITE = "https://im2slothy.github.io/VCPDFR/"
 REPO = "https://github.com/Im2Slothy/VCPDFR"
 DISCORD = "https://discord.gg/hUNj5nTa9g"
-COUNT = "https://count.im2slothy.com/count"  # empty: no number is shown
+COUNT = "https://count.im2slothy.com/count"  # players on duty now
+RELEASES = "https://api.github.com/repos/Im2Slothy/VCPDFR/releases?per_page=100"  # GitHub counts the downloads
 RELEASED = False  # True once there's a public release: the Download button then leads to it
 
 DOCS = Path("docs")
@@ -145,7 +146,7 @@ def photo(match):
 
 
 def index():
-    live = '<p class="live" id="live" data-url="%s" hidden><b></b> on duty right now</p>' % COUNT if COUNT else ""
+    live = '<p class="live" id="live" data-url="%s" data-releases="%s" hidden></p>' % (COUNT, RELEASES)
     plates = "\n".join('<img src="shots/wall/%s" alt="" width="320" height="160" loading="lazy">' % path.name
                        for path in sorted((DOCS / "shots" / "wall").glob("*.webp")))
     text = (DOCS / "site" / "index.template.html").read_text(encoding="utf-8")
@@ -155,7 +156,7 @@ def index():
     text = text.replace("{{VCPDFR}}", link % ("", "VCPDFR") if RELEASED else "VCPDFR (coming soon)")
     for name, value in {"SITE": SITE, "REPO": REPO, "DISCORD_URL": DISCORD, "LIVE": live, "PLATES": plates,
                         "FOOTER": FOOTER % "wiki/",
-                        "SCRIPT": '<script src="site/count.js" defer></script>' if COUNT else ""}.items():
+                        "SCRIPT": '<script src="site/count.js" defer></script>'}.items():
         text = text.replace("{{%s}}" % name, value)
     text = re.sub(r"\{\{PHOTO ([\w-]+)\}\}\n", photo, text)
     (DOCS / "index.html").write_text(text, encoding="utf-8", newline="\n")

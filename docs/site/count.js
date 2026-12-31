@@ -1,15 +1,21 @@
-// The live player count. Shows the counter's real number, or nothing at all.
+// Real numbers only: downloads by GitHub's count, and players on duty once there are 5. Nothing at all before that.
 const line = document.getElementById("live");
-async function show() {
-  try {
-    const answer = await fetch(line.dataset.url, { cache: "no-store" });
-    const { now } = await answer.json();
-    if (!Number.isInteger(now) || now < 0) throw 0;
-    line.querySelector("b").textContent = now;
-    line.hidden = false;
-  } catch {
-    line.hidden = true;
-  }
+let downloads = 0;
+async function get(url) {
+  const answer = await fetch(url, { cache: "no-store" });
+  if (!answer.ok) throw answer.status;
+  return answer.json();
 }
-show();
+async function show() {
+  const { now } = await get(line.dataset.url).catch(() => ({}));
+  const parts = [];
+  if (downloads > 0) parts.push(downloads.toLocaleString("en-US") + (downloads === 1 ? " GitHub download" : " GitHub downloads"));
+  if (Number.isInteger(now) && now >= 5) parts.push(now + " on duty right now");
+  line.textContent = parts.join(" · ");
+  line.hidden = !parts.length;
+}
+get(line.dataset.releases)
+  .then(all => { for (const one of all) for (const file of one.assets) downloads += file.download_count; })
+  .catch(() => {})
+  .then(show);
 setInterval(() => document.hidden || show(), 60000);
