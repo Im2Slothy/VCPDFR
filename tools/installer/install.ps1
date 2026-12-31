@@ -48,7 +48,20 @@ function Select-Folder {
     Add-Type -AssemblyName System.Windows.Forms
     $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
     $dlg.Description = 'Pick the game''s mods folder (where ViceHook.dll and .asi mods go)'
-    if ($dlg.ShowDialog() -eq 'OK') { $dlg.SelectedPath }
+    if ($dlg.ShowDialog() -eq 'OK') { Confirm-Folder $dlg.SelectedPath }
+}
+
+# A picked folder is easily one too high: then the game never finds the mod.
+function Confirm-Folder([string]$dir) {
+    if ((Split-Path $dir -Leaf) -eq 'mods' -or (Test-Path -LiteralPath (Join-Path $dir 'ViceHook.dll'))) { return $dir }
+    $inside = Join-Path $dir 'mods'
+    if (Test-Path -LiteralPath $inside -PathType Container) {
+        Write-Host "There's a mods folder in the one you picked, so that one is used."
+        return $inside
+    }
+    Write-Host "This doesn't look like a mods folder: it isn't called mods, and ViceHook.dll isn't in it."
+    Write-Host "  $dir"
+    if ("$(Read-Host 'Install there anyway? Y or N (Enter: N)')".Trim() -eq 'y') { return $dir }
 }
 
 function Find-ModsDirs {
