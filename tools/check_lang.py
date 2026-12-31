@@ -92,7 +92,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sections = gen_lang.collect()
     texts = {t for _, rows in sections for t in rows}
-    counted = {t for title, rows in sections if title != gen_lang.PIECES for t in rows}
+    counted = {t for title, rows in sections if title not in (gen_lang.PIECES, gen_lang.ODD) for t in rows}
     files = [a for a in sys.argv[1:] if not a.startswith("-")] or [
         f for f in sorted(glob.glob(os.path.join(gen_lang.ROOT, "lang", "*.tsv"))) if os.path.basename(f) != "template.tsv"]
     if not files:

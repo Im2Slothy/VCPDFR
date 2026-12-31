@@ -1,0 +1,558 @@
+# Trouble at home: some of these are funny. Some aren't.
+
+== domestic The neighbor called
+call A neighbor hears shouting and something breaking. It isn't the first time.|Domestic disturbance. The caller lives next door and wants to stay out of it.
+at porch
+code 3
+topic home
+roll hurt words
+person A f local "Renee Dalton" at 0.6 1.2 pose stand_stressed mood 1
+person B m poor "Travis Dalton" at -2.4 2.6 pose stand_armscrossed mood 2 bac 0.09 crime "Domestic battery"
+person N f retiree "Opal Whitt" at 8 9 pose stand_wait caller
+-- start
+! temper 45 > boil
+B: Great. Somebody called the cops. Was it Opal? It was Opal.
+A: It's fine, officer. We were just talking.
+~ There's a broken plate on the step behind them.
+? B Come over here and talk to me. Just you and me. > apart
+? A Are you hurt? > ask
+? B Lower your voice. > lower
+? N What did you hear? > heard
+? A What broke? > plate
+-- ask
+A: No. No, I'm... it's fine.
+~ They look at Travis before they answer.
+! temper +8
+-- plate
+A: A plate. I dropped it.
+B: She dropped it.
+-- lower
+B: This IS my low voice!
+! temper +15
+-- heard
+N: Screaming, then a crash, then nothing. The nothing is what I called about.
+! set heard
+-- apart
+! temper -30
+! follow B
+B: Fine. FINE. I'll walk with you.
+! lead B car > alone
+-- alone
+! stay B
+~ At the car, with some distance between them, the shoulders come down.
+? B Tell me what happened. > his
+? A Now it's just us. What happened? > hers
+? A Do you have somewhere to go tonight? > place
+-- his
+B: I lost the job. I threw a plate. At the wall. AT THE WALL.
+{hurt} ~ There's a fresh scratch across the back of his hand.
+? A Now it's just us. What happened? > hers
+? B Is there somewhere you can stay tonight? > cool
+-- hers
+{hurt} A: He grabbed my arm. ...He's grabbed it before.
+{hurt} ~ They pull the sleeve up. Four marks, and older ones under them.
+{hurt} ! set marks
+{words} A: He threw it at the wall. He's never touched me. He yells, then he cries. I just want it to stop.
+? A Do you have somewhere to go tonight? > place
+{marks} ? B Turn around. You're under arrest. > arrest
+{marks} ? B Go and cool off somewhere, Travis. > cool
+{!marks} ? B Is there somewhere you can stay tonight? > cool
+{!marks} ? B Turn around. You're under arrest. > wrongful
+-- place
+A: My sister's. She keeps telling me to come.
+{marks} me: Go tonight. I'll wait while you pack. This is the number, day and night.
+{marks} ! set safe
+-- arrest
+B: She's LYING! Renee, tell them!
+A: I'm done telling them things for you, Travis.
+! arrest B "Domestic battery"
+{safe} @good The door is locked from the inside | Travis went to jail, Renee to a sister's. She kept the card with the number, and she has used it.
+{!safe} @good Not this time | Travis went to jail. An advocate called Renee in the morning, and she picked up.
+-- wrongful
+A: No! He didn't do anything to me!
+! arrest B "Disorderly conduct"
+@ok A night apart | It was a plate, and a wall. He was out by noon. She'd have liked to be asked.
+-- cool
+B: My brother's. He's got a couch.
+{marks} ~ He leaves. You saw the marks, and you let him leave.
+{marks} @bad He came back at three | Opal called again that night. Somebody else took it.
+{!marks} A: Go to Ray's. Sleep. Call me tomorrow when you're you.
+{!marks} @good One night on a couch | He called the next day, and the day after that he had an interview. The plate was from his mother anyway.
+-- boil
+B: You think you can come to MY house and tell ME...
+! fight B "Assault on an officer" > down > gone
+-- down
+A: ...Is he going to be okay?
+@good It stops here | He swung at you, on his own porch, in front of a neighbor. That made it simple.
+-- gone
+@bad Over the fence | He got away, and she's afraid of the doorbell now.
+
+== lockedout Married for nineteen hours
+call Somebody is trying to break down a front door in formal wear.|A man in a suit is throwing shoes at a window. Expensive shoes.
+at porch
+when night
+topic home
+person A m elegant "Desmond Vale" at 0.8 2 pose stand_stressed mood 1 bac 0.11
+person B f elegant "Priya Vale" at 0.2 0.8 hidden mood 2
+-- start
+A: It's my house! It's MY house! We bought it TOGETHER! Priya! PRIYA!
+? A Is there somebody inside? > who
+? A Do you have a key? > key
+? A What did you do? > did
+? me [Knock, like a normal person] > knock
+-- who
+A: My wife. Since yesterday. Four thirty.
+-- key
+A: In my other suit. The one she cut the sleeves off.
+-- did
+A: I said something in my speech.
+? A What did you say? > speech
+-- speech
+A: I thanked my ex. For the... for the potato salad. She MADE the potato salad!
+! set salad
+-- knock
+! show B
+B: Good evening, officer. I don't know this man.
+A: Priya!
+B: I married somebody who thinks before he speaks. Have you seen him?
+{salad} ? B It was good potato salad, though? > salad
+? B It's his house too, ma'am. > law
+? A Say sorry. Not to me. To her. > sorry
+? A Try again, and no jokes this time. > sorry
+-- salad
+B: ...It was VERY good potato salad. That's what makes me so angry.
+? A Say sorry. Not to me. To her. > sorry
+-- sorry
+A: I'm sorry. I looked at two hundred people and I panicked. You're the only one I was looking at.
+B: ...The sleeves were a nice suit.
+A: I never liked it.
+! to A B
+@good Till death do us part, take two | She let him in. You were given a piece of wedding cake through the car window.
+-- law
+B: Then he can have the garage. It's half of the house.
+@ok The better half | He slept in the garage, on a pool float, in half a suit. They're doing fine now.
+
+== chore The last straw
+call A husband has locked himself in the car and says he isn't coming out until somebody else does the dishes.
+at lawn
+topic home
+person W f day "Gloria Benitez" at -2.5 4 pose stand_armscrossed caller mood 2
+person H m husband "Hector Benitez" at 4 5 with V mood 1
+car V minivan "the minivan" at 4 5
+-- start
+W: Forty minutes he's been in there. With the radio on. With the AIR on!
+H: I'm not coming out!
+? H Sir, could you open the window? > window
+? W What is this about? > about
+? V [Knock on the glass] > window
+-- about
+W: Dishes. He made a lasagna. Do you know what a lasagna does to a kitchen?
+! set lasagna
+-- window
+H: One inch. That's what you get.
+H: Every night. Eleven years. I cook AND I wash. Somebody should write that down.
+? H I'm writing it down. > write
+{lasagna} ? H Was it a good lasagna? > lasagna
+? W Eleven years, he says. > years
+? H You know you're blocking the driveway? > block
+-- write
+~ You write it down. He watches the pen.
+H: Put "and the trash".
+{lasagna} ? H Was it a good lasagna? > lasagna
+? W Eleven years, he says. > years
+-- lasagna
+H: It was my BEST ONE.
+W: It was really good, Hector.
+H: ...You never said that.
+W: My mouth was full!
+> out
+-- years
+W: Eleven? ...I thought you liked it. You SING in there.
+H: I sing so I don't cry, Gloria!
+> out
+-- block
+H: It's MY driveway!
+@ok A free man | It's his driveway, and his car, and no law against sitting in it. He came out at two in the morning, for lasagna.
+-- out
+! board H V
+? W How about you wash, and he dries? > deal
+? W Buy a dishwasher. > machine
+-- deal
+@good Case closed, plates clean | They do it together now. He still sings. She does the harmonies.
+-- machine
+W: With what money?
+H: With the radio money. I can sit in here with no radio.
+@good Peace has a rinse cycle | The dishwasher came on Friday. He sat in the car anyway, for old times' sake.
+
+== mother She only wants to help
+call A caller says there's an intruder in the kitchen, and she's reorganizing the cabinets.
+at porch
+topic home
+person C f young "Whitney Shaw" at 0.6 1.5 pose stand_stressed caller mood 1
+person M f rich "Lorraine Shaw" at -1.8 2.6 pose stand_armscrossed mood 2
+thing B prop_am_washing_basket_01a "the laundry basket" at -3 3.4
+-- start
+C: She has a key. I never gave her a key. She MADE a key.
+M: The spices were next to the STOVE, officer. In the heat. I raised her better.
+? C Who is she? > who
+? M How did you get the key? > key
+? M What's in the basket? > basket
+? C Do you want her out? > want
+-- who
+C: My husband's mother. She lives eleven minutes away. She's timed it.
+-- key
+M: I borrowed his for an hour. While he slept. A mother does what she must.
+-- basket
+M: Their whites. They were washing them with colors. COLORS, officer.
+-- want
+C: I want to open a cabinet and find a cup. That's all I want in this world.
+? M Ma'am, hand me the key. > handkey
+? M Technically, this is trespassing. > trespass
+? C She's lonely. You do see that? > lonely
+-- handkey
+M: And if there's a fire? Who'll save the linen?
+~ She puts it in your hand. It has a ribbon on it.
+C: Thank you. Both of you. ...The spices do look nice.
+@good Knock first | She rings the bell now. Every time. For a very long time.
+-- trespass
+M: I've been called many things in this house, but never BY the police.
+! warn M
+@ok A formal warning | She's framed it. It hangs in the kitchen, at the right height.
+-- lonely
+C: ...He died in spring. Her husband. She hasn't sat down since.
+M: I don't like it when it's quiet. That's all.
+C: Come on Sundays. We'll cook. You can do the spices.
+@good Sundays at Whitney's | She comes at ten, with an apron. The cups are where nobody can find them, and nobody minds.
+
+== noheat It's coming from inside the house
+call A smoke alarm has been chirping for three days, and the neighbors think somebody might be dead in there.|Welfare check. A chirping noise, no answer at the door.
+at porch
+topic home
+roll asleep pride
+person N f day "Cass Weller" at -3.5 5 pose stand_wait caller
+person O m retiree "Walter Pine" at 0.4 0.9 hidden mood 1
+thing L prop_am_stepladder_05a "the ladder" at 2.6 2.4
+-- start
+! sound O chirp
+N: Every nine seconds. Three days. I hear it in my SLEEP. And nobody's seen Walter.
+? N When did you last see him? > last
+? me [Knock, loudly] > knock
+? me [Look through the window] > window
+-- last
+N: Tuesday. He waved. Well, he waved me away.
+-- window
+~ A tidy room, one plate, one cup, a television with the sound off.
+-- knock
+~ Nothing. Chirp. You knock again, as if you meant it.
+! show O
+{asleep} O: WHAT? Hold on, my ears are on the nightstand!
+{pride} O: I heard you the first time. I'm not deaf, I'm BUSY.
+? O Your alarm, sir. It's been three days. > alarm
+? O Is everything all right? > fine
+-- fine
+{asleep} O: Everything's fine! It's lovely and quiet here!
+{pride} O: No. I can't get up there any more. There. Now you know. You'll want my car keys next.
+-- alarm
+{asleep} O: What alarm?
+{asleep} N: He takes his ears out and he sleeps like a baby. And I lie THERE.
+{pride} O: I know it's going. I've been looking at it for three days. I used to build houses.
+? L [Climb up and change the battery] > climb
+? O Shall we do it together? > together
+-- together
+O: I hold, you climb. And you do it my way.
+{pride} ! set asked
+> climb
+-- climb
+! steady "Keep the ladder steady" > done > fall
+-- fall
+~ You're on the floor. The alarm is on the floor. It chirps.
+O: Twenty years I did that. Never fell once. ...Here, put your hand on my shoulder.
+> done
+-- done
+! sound O off
+~ Silence. The whole street seems to breathe out.
+{asked} O: Come back in a year. There's another one in the hall.
+{asked} @good Nine volts | Walter bought you a coffee the week after. He'd put in the one in the hall himself, with a longer stick.
+{!asked} N: Oh. OH. Listen to that. NOTHING.
+{!asked} @good Listen to that | Nobody was dead. Everybody slept. Cass brought him a cake, and a spare battery.
+
+== movingout Fifty-fifty
+call A couple is dividing up their things on the lawn. With a saw.
+at lawn trailer
+when day
+topic home
+person A m redneck "Boyd Lassiter" at -2.6 4 pose stand_armscrossed mood 2
+person B f redneck "Sherry Lassiter" at 2.6 4 pose stand_armscrossed caller mood 2
+thing S prop_am_rub_sofa_01a "the sofa" at 0 6.4
+thing T prop_am_garden_ornament_flamingo_01a "the flamingo" at 0 4
+-- start
+B: The judge said HALF. So it's half.
+A: You can't saw a SOFA, Sherry!
+B: Watch me!
+! temper 40 > boil
+? B Put the saw down, please. > saw
+? A What's left to divide? > left
+? T Whose flamingo is this? > flamingo
+? B Is there anything you two agree on? > agree
+-- saw
+B: It's not even plugged in. I wanted to see his face.
+! temper -15
+-- left
+A: The sofa, the flamingo, and the boat. We don't talk about the boat.
+-- agree
+A: That you should leave.
+B: That's one.
+! temper -10
+-- flamingo
+A: Mine. I won it for her.
+B: Then it's MINE, you just SAID so!
+~ They both look at it. It's plastic, and it has one leg.
+? B Where did he win it? > won
+? T [Confiscate the flamingo] > take
+-- won
+B: ...County fair. Ninety-eight. He threw forty balls to get it. His arm hung down for a week.
+A: Forty-one.
+! temper off
+? A You threw forty-one balls for her? > forty
+? me [Leave them alone for a minute] > leave
+-- forty
+A: She liked the flamingo.
+B: I liked you, you idiot. The flamingo's hideous.
+@good Forty-one balls | They're not getting back together. But nobody's sawing anything, and she comes over to watch the game, on the whole sofa.
+-- leave
+~ You look at your radio for a while. When you look up, they're both sitting on the sofa, in the yard, not talking. It's a good kind of not talking.
+@good A sofa with a view | The movers were sent home. For now, they said. That was in the spring.
+-- take
+! carry T
+A: Hey! HEY!
+B: You can't take that!
+~ For the first time today, they're on the same side.
+@ok A common enemy | They came to the station together to get it back. They'd had to share a car.
+-- boil
+! attack A B
+~ Cushions. They're hitting each other with sofa cushions.
+? A Enough! Both of you! > enough
+? me [Let them get it out] > leave
+-- enough
+! stay A
+! stay B
+! ticket A "Disorderly conduct, with a cushion"
+@ok Upholstered assault | Two tickets, no injuries, and feathers all the way to the corner.
+
+== babysitter Somebody's in the closet
+call A babysitter says there's somebody in the house. They can hear breathing.|The caller is whispering. There's somebody in the closet, and it isn't one of the children.
+at porch
+when night
+code 3
+topic home
+roll dad ex
+person S f young "Jodie Kline" at 0.6 1.4 pose stand_stressed caller mood 1
+person D m husband "Neil Farrow" at -1.6 1.6 hidden mood 1
+-- start
+S: The kids are asleep. I went to get a blanket, and it BREATHED.
+S: The parents are at a dinner. They're not back until eleven.
+? S Stay out here. Lock the door behind me. > in
+? S Did you see a face? > face
+? S Who else has a key? > key
+-- face
+S: I saw a shoe. A big one.
+-- key
+S: Nobody! Them. That's all. And... nobody.
+-- in
+~ Upstairs, at the end of the hall. The closet door is open by the width of a finger.
+? me Police! Come out, slowly! > out
+? me [Pull the door open] > pull
+? me [Listen] > listen
+-- listen
+{dad} ~ Breathing. Then crunching. Then a very small belch.
+{ex} ~ Breathing. Fast, and trying not to.
+? me Police! Come out, slowly! > out
+-- pull
+{dad} ~ A grown man, sitting between the coats, with a whole birthday cake.
+{ex} ~ He's past you before the door has finished opening.
+{ex} > runner
+> cake
+-- out
+{ex} ~ The door flies open. He's past you, and down the stairs.
+{ex} > runner
+{dad} ~ A hand comes out. It's holding a fork.
+> cake
+-- cake
+! show D
+D: Please don't tell my wife.
+S: MISTER FARROW?
+D: I told her I'd stay at the dinner. It's tiny food, Jodie. It's all FOAM.
+? D You broke into your own house. > own
+? S You still get paid for tonight. > paid
+? D Give me one good reason not to tell her. > reason
+-- own
+@ok No crime in the closet | A man may hide in his own closet, with his own cake. He has to replace it before Saturday, though.
+-- paid
+D: Double. She gets double. And I was never here.
+@good Double pay | Jodie got twice the money and half the cake. Mrs. Farrow still wonders about the crumbs.
+-- reason
+D: There's three slices left.
+~ That's a good reason.
+@good Three slices | You're not proud of it. It was lemon.
+-- runner
+! show D
+S: That's the one from the coffee shop! He's been FOLLOWING me!
+! chase D "Burglary" > got > lost
+-- got
+D: I just wanted to talk to her.
+S: From inside a CLOSET?
+@good Out of the closet, into a cell | He had her address in his pocket, and her shifts. She has a restraining order now, and a very big dog.
+-- lost
+S: He knows where I work.
+@bad He knows where she works | He got away. There's a car outside her house every night now. Yours, when you're on.
+
+== oldcouple Sixty years of marriage
+call An elderly caller says his wife has pulled a gun on him.|A caller says his wife is holding him at gunpoint in the yard. He sounds bored.
+at yard porch
+code 3
+topic home
+person H m partyretiree "Morty Glass" at -2 4 pose stand_wait caller
+person W f partyretiree "Estelle Glass" at 2 4.4 pose stand_armscrossed mood 2
+thing G prop_am_garden_hose_01a "the weapon" at 1 3
+-- start
+H: There she is. Armed and dangerous. Do your job.
+W: It's a HOSE, Morty.
+? H You said "gun", sir. > gun
+? W Did you point it at him? > point
+? H Why did you call us? > why
+? G [Secure the weapon] > secure
+-- gun
+H: It has a pistol grip! It says so on the box!
+-- point
+W: He was on fire.
+? H You were on fire? > fire
+-- fire
+H: A little. My sleeve. I was grilling.
+W: He was asleep. At the grill.
+! set saved
+-- why
+H: She said I never do anything exciting.
+{saved} ? H She saved your life, sir. > saved
+? H You know that's a crime, a false call? > false
+? W How long have you two been married? > years
+-- years
+W: Sixty years in June.
+H: You get less for murder.
+? W What's the secret? > secret
+-- secret
+W: He's deaf on the left, so I sleep on the left.
+H: What?
+@good The secret | They asked you to dance at the anniversary. You did. She leads.
+-- secure
+! me stand_hose_lawn 4
+~ You secure it. It's still on. Morty is now wet from the other side as well.
+W: Oh, I LIKE this one, Morty. This one can stay.
+-- saved
+H: ...Sixty years, and she's still putting me out.
+W: Come inside, you old fool. You smell like a barbecue.
+! to H W
+@good Put out by his wife | One singed sleeve, one marriage in good order.
+-- false
+H: So arrest me. At my age that's a cruise.
+! ticket H "Misuse of the emergency number"
+@ok An exciting evening | He has the ticket on the fridge. It's the most exciting thing that's happened to him since the fire.
+
+== runaway Grandpa's great escape
+call Somebody has walked out of a care home with a suitcase and an oxygen tank. The daughter thinks he's close to the caller's street.
+at lawn porch bench
+when day
+topic home
+person D f day "Carol Hutchins" at -3 4 pose stand_cellphone caller mood 1
+person G m retiree "Lou Hutchins" at 9 12 pose sit_ground_backonwall_beg hidden
+-- start
+D: He's eighty-four and he's packed a SUITCASE. He left a note. It says "Gone fishing".
+? D What is he wearing? > wearing
+? D Where would he go? > where
+? D Has he done this before? > before
+? me [Start looking] > look
+-- wearing
+D: Pajamas, a tie, and his good shoes. He says you dress for travel.
+-- where
+D: There's a dock. Where he met Mom. But it's a parking garage now.
+! set dock
+-- before
+D: This is the fourth time. He's getting better at it.
+-- look
+! find G > found
+-- found
+G: You're blocking my sun, officer.
+? G Mister Hutchins? Carol's worried about you. > worried
+? G Going somewhere? > going
+{dock} ? G Is it about the dock? > dock
+-- worried
+G: Carol was born worried. Came out looking at her watch.
+-- going
+G: There's a bus at ten past. There's always been a bus at ten past.
+~ There hasn't been a bus here since 1991.
+? G I'm going that way. Want a lift? > lift
+? G Let's go back to Carol. > back
+-- dock
+G: July, sixty-one. She was sitting there with her feet in the water. Asked me if I could swim. I couldn't.
+G: I jumped in anyway.
+? G I'm going that way. Want a lift? > lift
+? G Let's go back to Carol. > back
+-- lift
+G: In a police car? ...Do I get the siren?
+! lead G car > ride
+? G You get the siren. > siren
+-- siren
+G: Hot dog.
+-- ride
+~ You drove him down to the water. Not that dock, but one like it. He sat with his feet in it for half an hour, and told you about her.
+@good Ten past | Carol takes him there every Sunday now. He packs the suitcase himself.
+-- back
+! lead G D > home
+-- home
+D: DAD! I've been... you're wearing the TIE.
+G: I had a date, Carol.
+@ok Back by dinner | He's home, he's fed, and he's drawing a map. The fifth time is going to be a beauty.
+
+== inheritance Aunt Rose's teeth
+call A family is fighting on the lawn after a funeral. Over a set of teeth.
+at lawn
+when day
+topic home
+person A f elegant "Muriel Kemp" at -2.4 4 pose stand_armscrossed caller mood 2
+person B m elegant "Clifford Kemp" at 2.4 4 pose stand_armscrossed mood 2
+person L m funeral "Alistair Moor" at 6 7 pose stand_wait
+-- start
+! temper 40 > boil
+A: Aunt Rose promised me the gold teeth!
+B: She was WEARING them, Muriel! She's STILL wearing them!
+? L Is that true? > true
+? A What did she promise, exactly? > promise
+? B What do you want? > want
+? L Is there a will? > will
+-- true
+L: The deceased is wearing them. It's a very fine smile.
+-- promise
+A: "Muriel, one day all this will be yours." And she SMILED.
+! temper -5
+-- want
+B: To have one lunch. One. Without somebody weighing the spoons.
+! temper -5
+-- will
+L: There is. The family didn't wait for the end.
+? L Read us the end. > read
+-- read
+! temper off
+L: "To Muriel and Clifford, who'll be fighting by now: the teeth are brass. I sold the gold ones in 1987 and went to Rio."
+A: ...Brass.
+B: RIO?
+~ Somebody starts laughing. It takes a while before you see it's both of them.
+@good Rio | There was a photograph in the envelope: Aunt Rose on a beach, with a very young man, showing all her teeth.
+-- boil
+! attack A B
+L: Oh dear. The hats. Mind the hats.
+? A That's enough! At a FUNERAL? > stop
+? L Is there anything that would stop them? > read
+-- stop
+! stay A
+! stay B
+! ticket A "Disorderly conduct"
+@ok Rest in peace | They were separated by three uncles and you. Aunt Rose, by all accounts, would have loved it.

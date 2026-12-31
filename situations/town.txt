@@ -1,0 +1,490 @@
+# Around town.
+
+== vending The machine owes me
+call A man has his arm in a vending machine. He's been in it since lunch.
+at vending
+topic town
+person M m day "Alan Pruitt" at -0.7 1.2 pose stand_stressed mood 1
+person F f young "Zoe Park" at -3 3 pose stand_eat_handheldfood caller
+-- start
+M: Don't laugh. She's been laughing for an HOUR.
+F: I've been to get popcorn and come BACK.
+? M How did this happen? > how
+? M Are you holding on to something? > holding
+? F Did you try to help? > help
+? M [Pull him out] > pull
+-- how
+M: E7. It hung. It just HUNG there. By the corner of the bag. LOOKING at me.
+-- holding
+M: ...No.
+~ He's holding on to something.
+? M Let go of the chips, Alan. > letgo
+-- letgo
+M: It's the PRINCIPLE!
+? M I'll buy you the chips. > buy
+? M How much did you lose? > lose
+? M [Pull him out] > pull
+-- help
+F: I pressed E7 again. He got a second one on the hand.
+-- lose
+M: One seventy-five.
+me: You've been here for five hours, sir.
+M: ...It's not about the MONEY!
+-- buy
+~ You put in the money. You press E7. The bag moves, and hangs. By the corner. Looking at you.
+~ Something changes in you. You take off your jacket.
+@good E7 | When the next unit came, there were two of you. It took the fire department an hour. You split the chips.
+-- pull
+! steady "Slowly. It's an arm." > out > stuck
+-- out
+~ He's out. In his hand: E7. He's kept it whole.
+M: ...Do you want one?
+@good The principle | They were a bit warm. It's the best bag of chips he's ever had. Zoe's film was on the news.
+-- stuck
+F: Now they're BOTH in there!
+@ok Two arms of the law | They got you out first. You'd have liked it if they hadn't said that out loud.
+
+== phonebooth Long distance
+call Somebody's been in a phone booth for nine hours. There's a line. In this day and age, there's a LINE.
+at phone
+topic town
+person P f retiree "Dorothea Winters" at 0.6 1.4 pose stand_wait
+person C m tourist "Klaus Reiter" at -2.4 2.6 pose stand_stressed caller mood 2
+person D m beachbum "Smokey" at -3.6 3.8 pose stand_smoke
+-- start
+C: My phone's DEAD! I need ONE minute!
+P: Shhh. I'm on hold.
+? P On hold with whom, ma'am? > who
+? D What do you need the phone for? > smokey
+? C Use mine, sir. > mine
+? P [Listen in] > listen
+-- who
+P: The telephone company. I want to cancel my telephone.
+-- smokey
+D: I don't. I saw a line.
+-- mine
+C: You're an angel. MAMA? MAMA, I'm at a TELEPHONE!
+! set klaus
+-- listen
+~ Pan flute. Then a voice: "You are number... four." It's been number four since nine o'clock.
+! set four
+? P You've been number four for a while. > stillfour
+? P [Take the receiver] > take
+-- stillfour
+P: I was number six hundred yesterday. You don't leave when you're number FOUR, dear.
+? P [Take the receiver] > take
+? P [Get her a chair] > chair
+-- take
+me: This is the police.
+~ The pan flute stops. "...How can I help you, sir?"
+P: Oh, he's GOOD.
+@good Your call is important to us | Canceled in forty seconds. She got nine hours refunded, and asked them to keep the pan flute.
+-- chair
+~ You get her a chair, and a coffee. Smokey holds her purse. At ten past six, she's number one.
+{klaus} C: She's on! SHE'S ON! Mama, SHE'S ON!
+@good Number one | Fourteen people were there when they answered. Everybody cheered. They'd closed for the day.
+
+== dumpster Finders keepers
+call There's somebody in the dumpster. They're singing.
+at dumpster
+topic town
+roll art fortune
+person D f eccentric "Gertie Vandermeer" at 0.6 1.8 pose stand_wait
+person S m clerk "Hank Mull" at -3 3 pose stand_armscrossed caller mood 2
+thing P prop_am_box_cardboard_04a "a flat parcel" at 2.2 2.8
+-- start
+S: She's in there every NIGHT! That's MY garbage!
+D: You threw it OUT, dear. That's what makes it garbage.
+? S What's the problem with that? > problem
+? D What did you find? > find
+? P [Look at the parcel] > parcel
+? D Do you need a meal, ma'am? > meal
+-- problem
+S: It's... I just... it's MINE!
+~ You look at the garbage. You look at him. He hears it himself.
+-- find
+D: Tonight? A toaster, a wig, and this gentleman's bank statements. You should shred those, Hank.
+! set bank
+-- meal
+D: I've got four houses, sweetie. I do this for the exercise.
+-- parcel
+{art} ~ A painting: a small gray sea. On the back, a stamp of a museum that was robbed in 1990.
+{art} ! set painting
+{fortune} ~ A lottery ticket. Last week's. You know the numbers, because everybody knows the numbers.
+{fortune} ! set ticket
+{painting} ? S Where did you get this painting? > where
+{ticket} ? S Do you play the lottery, sir? > lottery
+{bank} ? S She could've robbed you. She didn't. > trust
+? D Out of the dumpster, please. > out
+-- where
+S: That? It was behind the fridge when I bought the store. It's UGLY.
+@good The gray sea | Four million dollars, behind a fridge. The reward was split in two. Gertie says the frame was nicer.
+-- lottery
+S: Every week. I threw it away. I never win.
+D: ...Hank. Sit down, Hank.
+@good Sit down, Hank | Eleven million. He'd thrown it in the trash, and she gave it to him. They have a toaster each, and a boat.
+-- trust
+S: ...You read all that, and you didn't...
+D: You're a careful man with a sick mother, Hank. Put some lemon in her tea.
+@good Lemon in her tea | He leaves the good boxes on top now, folded. And once a week, a slice of cake with her name on it.
+-- out
+D: Spoilsport.
+@ok Property of the city | Once it's on the street it belongs to nobody, it turns out. You looked it up afterward. She was right.
+
+== bus Fare enough
+call The passengers of a bus are out on the sidewalk, voting. On what, the caller doesn't know.
+at busstop
+when day
+topic town
+person D m guard "Reggie Poole" at 1.6 2.6 pose stand_armscrossed caller mood 2
+person P f protester "Lena Ortiz" at -1.8 3 pose stand_generic_gangvibe mood 1
+person O m retiree "Cyrus Webb" at 0 4.6 pose stand_wait
+-- start
+P: All in favor of continuing the journey WITHOUT Reggie!
+D: I'm the DRIVER, Lena!
+? P What is this about? > about
+? D What did you do? > did
+? O How do you feel about it? > old
+? P You can't vote out a bus driver. > vote
+-- about
+P: He passed my stop. He LOOKED at me, and he PASSED my stop.
+-- did
+D: She was still eating a SOUP! There's a SIGN!
+! set soup
+-- old
+O: I just want to get to my eye appointment. I THINK that's a bus.
+! set eyes
+-- vote
+P: It's a DEMOCRACY!
+O: I vote for the soup.
+{soup} ? D What kind of soup was it? > kind
+{eyes} ? me This man has an appointment. > appointment
+? D Get back in, and drive. > drive
+-- kind
+D: ...Chicken. With the little stars.
+P: My mother's. It's the last of what she froze.
+D: ...I didn't know that.
+~ He opens the door, and takes the sign down. It takes him a while. It's a good screw.
+@good Little stars | There's a new sign: "No food. Except soup." It's the most popular line in town.
+-- appointment
+~ Eleven people carry an old man onto a bus. He keeps saying that he can walk.
+@good All in favor | He got there with four minutes to spare. He can see now. He says you're younger than you sounded.
+-- drive
+@ok The ayes have it | The bus left four minutes late, in silence. At the next stop somebody had started a petition.
+
+== lottery Hands off my ticket
+call Two people are holding on to the same lottery ticket, and neither of them will let go.
+at store gas vending
+topic town
+person A m redneck "Duane Pickett" at -0.8 3.4 pose stand_stressed caller mood 2
+person B f clerk "Priscilla Yun" at 0.8 3.4 pose stand_stressed mood 2
+person C m local "Marv" at 4 4 pose stand_drink
+-- start
+A: I PAID for it!
+B: You were a dollar SHORT! I put in the DOLLAR!
+~ They each have a corner. It's starting to tear.
+! temper 50 > rip
+? A How much is it worth? > worth
+? B Is that true, about the dollar? > dollar
+? C Did you see it? > marv
+? me Nobody pulls. Everybody breathes. > breathe
+-- worth
+A: We haven't LOOKED yet!
+~ You stare at them.
+? A You're fighting, and you haven't looked? > look
+-- dollar
+B: He had one. He needed two. I said, "it's your lucky day". I SAID that.
+-- marv
+C: Sure. It was my dollar. I put it on the counter.
+B: ...That was YOUR dollar?
+! set marv
+-- breathe
+! temper -30
+B: In. ...Out.
+-- look
+! temper off
+~ They scratch it together, with your car key. First a cherry. Then another cherry.
+{marv} C: Come on, cherry.
+~ Then a lemon.
+A: ...A lemon.
+B: Free ticket, though. It says "free ticket".
+@good Try again | They play every Friday now, all three of them. They're down two hundred dollars, and up two friends.
+-- rip
+~ Rrrrrip.
+~ Nobody says a word. Each of them has a half. On the one half: a cherry. On the other half: two cherries.
+C: ...Oh no.
+@bad Two halves | Ten thousand dollars. "Void if torn." They've had it framed, in two frames, on two walls.
+
+== shopper Black Friday, all year
+call Two shoppers are fighting over the last television. They're both inside the box.
+at store
+when day
+topic town
+person A f day "Bonnie Crowe" at -1.4 4 pose stand_armscrossed mood 2
+person B m fan "Travis Mote" at 1.4 4 pose stand_armscrossed mood 2
+person M f clerk "Kim, assistant manager" at -4 2.4 pose stand_exhausted caller mood 1
+thing T prop_am_cart_shopping_01a "the cart" at 0 6
+-- start
+M: It's eighty-five inches. They've been at it since we opened. I'm so tired, officer.
+? A Who had it first? > first
+? B What do you need it for? > need
+? M Is there really only one? > one
+? T [Look in the cart] > cart
+-- first
+A: I had my HAND on it!
+B: I had my FOOT on it!
+-- need
+B: The game. On Sunday. My dad can't see so good any more. He says eighty-five, he'd get the numbers on the shirts.
+! set dad
+-- one
+M: There's a second one in the back. I've been waiting for them to stop, so I could TELL them.
+! set second
+-- cart
+~ Only the box is in it. The box is empty. The television is still on the wall.
+! set empty
+{dad} ? A It's for his dad, ma'am. He can't see. > dad
+{second} ? me There's a second one! > second
+{empty} ? A You're fighting over an empty box. > empty
+? me Nobody gets it. > nobody
+-- dad
+A: ...I wanted it for the AQUARIUM channel.
+A: Take it. TAKE it. Go Barracudas.
+@good Go Barracudas | He could read the numbers. All of them. Bonnie was there on Sunday, on the couch, with a dip.
+-- second
+~ Silence. Then they both run for the back, and get stuck in the door.
+@good Two at a time | They each got one. Kim got the rest of the day off. She slept through it.
+-- empty
+~ They look. They look for a good while.
+B: ...We've been fighting for a BOX.
+A: It's a good box.
+@ok A good box | His kids live in it now. It's a castle. The television was on sale again on Monday, for less.
+-- nobody
+M: THANK you.
+@ok Sold out | They were back on Monday, both of them, at six. With helmets.
+
+== streetpreacher The end is near
+call Two preachers have set up on the same corner. One says the end is near. The other one says it was last week.
+at bench statue store busstop
+when day
+topic town
+person A m elegant "Brother Ezekiel" at -2.2 3.6 pose stand_generic_gangvibe mood 1
+person B f elegant "Sister Prudence" at 2.2 3.6 pose stand_generic_gangvibe mood 1
+person C m day "Morris Katz" at -5 5 pose stand_exhausted caller mood 1
+thing M prop_am_speaker_megaphone_01a "the megaphone" at 0 5
+-- start
+A: REPENT! The end is on THURSDAY!
+B: It was LAST Thursday! We're ALL in the AFTERLIFE!
+C: I sell shoes. In there. I've sold NO shoes.
+? A Why Thursday? > thursday
+? B What makes you think it's over? > over
+? C How long has this been going on? > long
+? M [Take the batteries out] > battery
+? B If this is the afterlife, who am I? > who
+-- thursday
+A: It is written. On a cereal box, but it IS written.
+-- over
+B: Look around! The TRAFFIC! The HEAT! The PRICES!
+~ You look around. You have to admit that it'd explain a lot.
+-- long
+C: Since Easter. I dream about it. In my dream I'm also not selling shoes.
+-- who
+B: ...You? You're the one at the gate. With the list.
+~ They both look at you. Something changes in their faces. They stand up very straight.
+? A Were you kind to each other today? > kind
+? A You're both on it. Now go home. > golist
+-- kind
+A: ...No.
+B: Not very.
+A: That was a good sermon on Tuesday, Prudence.
+B: Your voice carries beautifully, Ezekiel.
+@good On the list | They do it as a duet now. On Sundays, in the park. Morris sells them both shoes.
+-- golist
+@ok The end was near | They went home very quietly. They wave at your car, whenever it goes by. With both hands.
+-- battery
+! carry M
+~ The silence comes down like rain. Then you hear them, without the megaphone. They're both quite hoarse.
+C: Would the two of you like some water? ...And maybe a chair. And a shoe.
+@good Room temperature | It turns out they only shouted because the other one did. They share the megaphone now: ten minutes each, never on weekdays.
+
+== construction Mind the gap
+call The caller's house has been painted. He didn't order that. It's pink.
+at site lawn
+when day
+topic town
+person C m rich "Bernard Holt" at -2.4 3.6 pose stand_stressed caller mood 2
+person F f foreman "Dolly Marsh" at 2 4 pose stand_clipboard_inventory
+person W m builder "Little Joe" at 4 6 pose stand_smoke
+-- start
+C: It was WHITE this morning! I went to PLAY GOLF!
+F: Work order says pink. "Flamingo Dream." Number forty-one.
+? C What number is your house? > number
+? F Can I see the order? > order
+? W Did nobody ring the bell? > bell
+? C How does it look? > look
+-- number
+C: FOURTEEN!
+F: ...Joe. Which way up were you holding it?
+! set number
+-- order
+~ 41. Or 14. There's a coffee ring on it.
+! set number
+-- bell
+W: Sure. A lady opened. She said, "Oh, finally."
+! set lady
+-- look
+C: It's PINK!
+~ In the evening light it's actually rather beautiful. You keep that to yourself.
+{lady} ? C Who opened the door, sir? > wife
+{number} ? F Paint it white again. For free. > white
+? me [Look at number forty-one] > other
+-- wife
+C: ...Margaret. My wife. I've been saying "we'll see" since 2008.
+~ A curtain moves upstairs. Somebody's laughing behind it.
+@good We'll see | It stays pink. He says it's growing on him. She's looking at the garage now, and whistling.
+-- white
+F: That's three coats, Joe.
+W: Four. It's Flamingo Dream. It comes through.
+@ok It comes through | They painted it four times. When it rains, it's still a little pink. The street's fond of it.
+-- other
+~ Number forty-one has a sign on the door: "Painters, please come in. We've been waiting since MARCH."
+@good Since March | They did both, in the end. There are two pink houses in the street now, and a third one's thinking about it.
+
+== scooter Too fast, too furious, too old
+call Three senior citizens on mobility scooters are racing down the sidewalk. One of them has flames on it.
+at bench store lookout beach
+when day
+topic town
+person A m partyretiree "Speedy Gonzalo" at -1.4 4 pose stand_wait mood 1
+person B f partyretiree "Turbo Trudy" at 1.4 4 pose stand_wait mood 1
+person C f day "Paige Lowell" at -5 2.4 pose stand_stressed caller mood 1
+car V mobilityscooter "the one with the flames" at 0.4 7.4
+-- start
+C: They came round the corner SIDE BY SIDE!
+B: And we'd do it AGAIN!
+? A How fast do these go? > fast
+? B What are you racing for? > for
+? V [Look at the scooter] > look
+? A License and registration, please. > license
+-- fast
+A: From the factory? Eight.
+B: He asked how fast they GO, Gonzalo.
+A: ...Thirty-one.
+! set fast
+-- for
+B: The last pudding. It's Thursday. It's BUTTERSCOTCH.
+-- look
+~ Two extra batteries, a spoiler, and a sticker: "MY OTHER HIP IS A PORSCHE".
+! set mods
+-- license
+A: They took it in 2011. That's why I have THIS.
+{fast} ? A Thirty-one is too fast for a sidewalk. > slow
+{mods} ? B Who does your engine work? > mechanic
+? me [Block the road for them. Once.] > race
+-- slow
+A: At my age, officer, EVERYTHING'S urgent.
+! warn A
+@ok A strong warning | They promised to keep it under eight. They drove off at eight. Until the corner.
+-- mechanic
+B: ME. Thirty years at the speedway. They never let me drive.
+? me [Block the road for them. Once.] > race
+? B The academy needs somebody like you. > teach
+-- race
+! steady "Hold back the traffic" > go > crash
+-- go
+~ A quarter of a mile. Eleven seconds of silence, and then the whine of two electric motors. Everybody on the street stops.
+@good Butterscotch | Trudy won by a walking stick. She split the pudding. The time still stands.
+-- crash
+~ A delivery van gets past you. It brakes. The scooters go round it, left and right, like water. Nobody spills a drop.
+@ok Like water | Nobody was hurt. The driver of the van wants to know who they were. He's a racing driver.
+-- teach
+@good Professor Turbo | She teaches the pursuit course now. Three cadets have cried. Your corners have never been better.
+
+== lostchild Lost and found and lost
+call A tourist has lost his wife. She's also called: she's lost her husband.
+at statue bench beach store
+when day
+topic town
+person A m tourist "Horst Weber" at -1.6 3 pose stand_stressed caller mood 1
+person B f tourist "Inge Weber" at 11 12 pose stand_checkmap hidden mood 1
+-- start
+A: She was RIGHT here! I looked at a boat for ONE minute!
+? A What does she look like? > look
+? A Where did you agree to meet? > meet
+? A Do you have a phone? > phone
+? me [Look around] > search
+-- look
+A: Like Inge!
+~ You wait. That's the whole description.
+-- meet
+A: "By the big one." I thought she meant the big TREE.
+-- phone
+A: She has the phone. I have the CHARGER.
+-- search
+! follow A
+! find B > found
+-- found
+B: There you are! Officer, I've lost my husband. He looks like Horst.
+? B He's right behind me. > behind
+? B Shall we have an ice cream first? > ice
+? B When did you last see him? > last
+-- behind
+! to A B
+A: INGE! I was at the big TREE!
+B: I said "the big ONE", Horst! The big ICE CREAM!
+@good By the big one | Married for forty-four years. They were lost again before you'd reached the car. This time it was the car.
+-- ice
+B: ...You know, that's the first sensible thing anybody has said on this vacation.
+~ You sit there for ten minutes. She tells you about Bremen. It sounds nice.
+@ok Two scoops | He found you both by himself, in the end. He was very proud. He'd brought a boat, a small one, in a bottle.
+-- last
+B: By a boat. In 1981 he looked at a boat, too. I went to have lunch, and he was still there.
+> behind
+
+== bench This seat is taken
+call A man won't let anybody sit on a park bench. He's put a coat on it.
+at bench
+topic town
+roll friend stubborn
+person M m retiree "Otis Granger" at -0.8 1.6 pose stand_wait mood 1
+person C f young "Harper Quinn" at 2.4 3 pose stand_armscrossed caller mood 1
+-- start
+C: It's a public BENCH! I've got a cast on my FOOT!
+M: It's taken.
+? M By whom, sir? > whom
+? M You can't reserve a bench, sir. > cant
+? C Is there another one? > other
+? M [Sit down on it] > sit
+-- whom
+{friend} M: Eugene. He's always here at four.
+{friend} ! set eugene
+{stubborn} M: By my coat. It's a good coat. It's had a hard life.
+-- other
+C: It's over there. In the SUN.
+-- cant
+M: I've been reserving it since the day they put it up. I PUT it up.
+! set built
+-- sit
+{friend} M: That's EUGENE'S side!
+{stubborn} ~ You sit down on the coat. There's something in it. It meows.
+{stubborn} ! set cat
+{eugene} ? M Where's Eugene today? > eugene
+{built} ? M You built this bench? > built
+{cat} ? M What's under the coat? > cat
+? M Move the coat, please. > move
+-- eugene
+M: ...He's late. He's been late since February.
+C: ...Oh. I can sit on the ground. It's fine.
+M: No. Sit. He'd have given up his seat for a cast. He was better than me, that way. Do you play chess?
+@good Four o'clock | She comes at four. She's terrible at it. He's never been so happy to win.
+-- built
+M: City parks, thirty-one years. Number two hundred and six. There's a name under the seat.
+~ You look. "O. Granger. Sit down. Stay a while."
+C: Then you should do what it SAYS.
+@good Number two hundred and six | He moved over. There's room for three on it, if you like each other.
+-- cat
+M: She's just had them. Four. I can't very well MOVE them.
+C: KITTENS?
+@good Taken | The bench is reserved until they can walk. There's a sign, from the city. Harper took the gray one.
+-- move
+~ He moves the coat. He sits on the other end, very small, and looks at the time.
+@ok A public bench | She sat. He left at five. He forgot the coat.

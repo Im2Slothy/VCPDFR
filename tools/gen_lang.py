@@ -38,13 +38,15 @@ SECTIONS = [
 # The last section: texts that start in lowercase, mostly pieces of a longer one ("on foot", "heading %s"). Some are only
 # ever in the log; which ones can't be told from the source, so they're optional and not counted in "how much is done".
 PIECES = "Pieces of longer texts: optional, do the ones you see on the screen in English"
+ODD = "Odd calls (the voices stay English)"  # (as many texts as all the rest: they don't count in how far a translation is)
 
 # No text of these is on the screen (what the microphone listens for, the voice service, names of places and people).
 SKIP_FILES = {"lang_texts.inc", "places.inc", "agency_recipes.inc", "eleven.cpp", "crash.cpp", "natives.cpp", "natives.h",
               "discord.cpp", "counter.cpp", "elights.cpp", "vparts.cpp", "weaponparts.cpp", "wash.cpp", "anim.cpp", "game.cpp",
               "offroad.cpp", "offroad.h", "approach.cpp", "approach.h", "pathdrive.h", "slot_locks.inc", "slots.inc",
               "paint_candidates.inc", "paints.inc", "radiofx.h", "wayin.h", "safespot.h", "gurney.h", "lightbar.cpp",
-              "airlight.cpp", "wraith_art.inc", "wraithart.h", "wraithstate.h", "testdrive.cpp"}
+              "airlight.cpp", "wraith_art.inc", "wraithart.h", "wraithstate.h", "testdrive.cpp", "situations.inc", "spots.inc",
+              "oddlooks.inc", "oddsound.h"}
 # Of this file, only what's given to these is shown: the rest is what the microphone listens for.
 ONLY = {"voice.cpp": {"notify", "say", "pick"}}
 # Lowercase words on their own are nearly always ids ("dui", "roadrage"): only these are on the screen.
@@ -352,6 +354,28 @@ def is_piece(text):
     return text[0].islower()
 
 
+def situations():
+    """The odd calls (situations/*.txt): titles, what the caller says, every spoken line, choice and ending."""
+    folder, out = os.path.join(ROOT, "situations"), []
+    for n in sorted(os.listdir(folder)):
+        if n == "HOWTO.txt" or not n.endswith(".txt"):
+            continue
+        with open(os.path.join(folder, n), encoding="utf-8") as f:
+            for line in f:
+                line = re.sub(r"^\{[^}]*\}\s*", "", line.strip())
+                if m := re.match(r"== \S+ (.+)", line):
+                    out.append(m.group(1))
+                elif line.startswith("call "):
+                    out += line[5:].split("|")
+                elif m := re.match(r"\? \S+ (?:\[by hand\] )?(.+?) > \S+$", line):
+                    out.append(m.group(1))
+                elif m := re.match(r"@\w+ (.+?) \| (.+)", line):
+                    out += m.groups()
+                elif m := re.match(r"(?:~|\w+:) (.+)", line):
+                    out.append(m.group(1))
+    return [t.strip() for t in out]
+
+
 def collect():
     names = sorted(n for n in os.listdir(SRC) if n.endswith((".cpp", ".h", ".inc")) and n not in SKIP_FILES)
     by_file = {}
@@ -374,6 +398,8 @@ def collect():
                     seen.add(t)
                     (pieces if is_piece(t) else rows).append(t)
         out.append((title, rows))
+    rows = [t for t in dict.fromkeys(situations()) if t not in seen]
+    out.append((ODD, rows))
     out.append((PIECES, pieces))
     return out
 
@@ -395,7 +421,7 @@ def inc(sections):
            "struct Section { const char* title; int count; bool counted; };",
            "const Section kSections[] = {"]
     for title, rows in sections:
-        out.append("    {%s, %d, %s}," % (cpp(title), len(rows), "false" if title == PIECES else "true"))
+        out.append("    {%s, %d, %s}," % (cpp(title), len(rows), "false" if title in (PIECES, ODD) else "true"))
     out += ["};", "const char* const kTexts[] = {"]
     for title, rows in sections:
         out.append("    // " + title)

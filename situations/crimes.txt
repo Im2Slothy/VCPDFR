@@ -1,0 +1,902 @@
+# Crimes, more or less.
+
+== bagtwist They stole my bag
+call Purse snatching. The victim is chasing the thief. The victim is winning.
+at store bench busstop street
+topic crimes
+roll cash cake
+person V f partyretiree "Dolores Quintana" at 1 3.4 pose stand_exhausted caller mood 1
+person T m tweaker "Benny Lutz" at 2.4 4.6 pose sit_ground_exhausted mood 1 crime "Robbery"
+thing B prop_am_box_cardboard_01a "what was in the bag" at 3.4 3.4
+-- start
+V: I got him. You can have him now. I'm eighty-one.
+T: She's FAST. Why is she so FAST?
+? V Are you hurt, ma'am? > hurt
+? T What did you want with her bag? > want
+? B [Look at what was in the bag] > bag
+-- hurt
+V: HIM? No. Me? No. I ran the marathon in ninety-nine. And in two thousand and three. And in March.
+! set runs
+-- want
+T: Bus fare. I've got an interview tomorrow. In Port Gellhorn. I didn't think she'd... CATCH me.
+! set interview
+-- bag
+{cash} ~ Eleven thousand dollars, in envelopes: "roof", "teeth", "Paris".
+{cash} ! set found
+{cake} ~ Half a cake, in foil, and a brick. An ordinary house brick.
+{cake} V: It gives you a good swing.
+{found} ? V Ma'am, that's a lot of money to run around with. > money
+{interview} ? V He says it was for a bus. To an interview. > interview
+{runs} ? T You robbed a marathon runner. > marathon
+? T Stand up. You're under arrest. > arrest
+-- money
+V: The bank closes at four, and I was in the middle of a run.
+T: ...I had ELEVEN THOUSAND DOLLARS in my hand?
+@good Paris | You drove her to the bank. She sent a card from the Eiffel Tower. She'd run up it.
+-- interview
+V: What kind of a job?
+T: Bicycle courier.
+V: You'd better practice. You breathe all wrong.
+@good In through the nose | She dropped the charges. He runs with her at six, every morning. He got the job. He still can't catch her.
+-- marathon
+T: Nobody SAID!
+V: It's on the SHIRT, dear.
+~ It's on the shirt.
+> arrest
+-- arrest
+! arrest T "Robbery"
+@ok It's on the shirt | One count of robbery. He asked to be driven, not walked. His legs had gone.
+
+== politerobber The most polite robbery
+call A holdup alarm at a store. The clerk says there's no hurry.
+at store gas
+code 3
+topic crimes
+roll toy real
+person R m poor "Walter Simms" at 0.8 3 pose stand_stressed mood 1 crime "Attempted robbery" armed
+person C f clerk "Nia Brooks" at -2.4 3 pose stand_armscrossed caller mood 0
+-- start
+R: I'm so sorry about this. Is that the police? Oh, thank goodness.
+C: He asked if I was having a good day. THEN he asked for the money.
+? R Hands where I can see them! > hands
+? C What did he take? > take
+? R Why are you still here? > here
+? C Did he threaten you? > threat
+-- take
+C: Forty-one dollars and a sandwich. He left a receipt.
+! set receipt
+-- threat
+C: He showed me the gun, and then he said "it's not loaded, don't worry".
+-- here
+R: She said she'd get in trouble if I left before you came. I've had jobs like that.
+-- hands
+! hands R
+{toy} ~ It's green. It has a little cap on the front. It holds about half a pint of water.
+{toy} ! set water
+{real} ~ It's real. It isn't loaded. There's a tag on it from a pawnshop: "$60, sold".
+{real} ! set gun
+? R What do you need forty-one dollars for? > need
+{water} ? R This is a water pistol, sir. > water
+{gun} ? R It's still armed robbery. > arrest
+-- need
+R: Insulin. My wife's. It's forty-one dollars short. It's always SOMETHING short.
+~ Nia looks at the register, then out of the window.
+{receipt} ? C He left you a receipt? > receipt
+{gun} ? R It's still armed robbery. > arrest
+{water} ? R I have to take you in, Walter. > arrest
+? me [Put forty-one dollars on the counter] > pay
+-- water
+R: It leaks, too.
+? R What do you need forty-one dollars for? > need
+? R I have to take you in, Walter. > arrest
+-- receipt
+C: "IOU 41 dollars and one turkey sandwich. Walter Simms, 12 Palmetto Court." Who DOES that?
+C: ...You know what? I think he bought it on credit. We do that. Since today.
+@good On credit | Walter paid it back in three weeks, a dollar too much. The pharmacy has got a jar on the counter now. Nia keeps it full.
+-- pay
+~ You put it down. Nia puts the sandwich next to it. Nobody writes anything down.
+{gun} R: And the... the thing?
+{gun} me: That stays with me. For good.
+@good Forty-one dollars | No robbery took place. The alarm was a fault in the wiring. That's what it says, and that's your signature.
+-- arrest
+! arrest R "Attempted robbery"
+R: That's fair. Could somebody take this to my wife? It has to stay cold.
+@ok Somebody could | You took it to her. She'd made dinner for two. The judge read your report twice, and gave him six months, outside.
+
+== getaway The getaway driver
+call A bank says there's a man parked outside with the engine running, and a mask on. He's been there for two days.
+at bank
+topic crimes
+person D m tweaker "Freddie Knox" at 2 6 with V mood 1 crime "Conspiracy"
+person M f teller "Sandra Boyle" at -3 2.4 pose stand_cellphone caller mood 1
+car V primo "the getaway car" at 2 6 face 90
+-- start
+M: He waves at us in the morning. We brought him a coffee yesterday.
+? D Turn off the engine! > engine
+? D What are you waiting for? > wait
+? V [Look inside the car] > look
+? M Has anybody robbed the bank? > robbed
+-- engine
+D: If I turn it off, it doesn't start again! That's why it's been ON!
+-- robbed
+M: Not since I've been here. We had a man who took all the pens.
+-- look
+~ Fourteen coffee cups, a map, and a sheet of paper: "THURSDAY 2 PM. WAIT FOR US."
+! set note
+-- wait
+D: Nobody.
+~ He looks at the door of the bank. He looks at his watch.
+{note} ? D Which Thursday, Freddie? > thursday
+? D Take off the mask, please. > mask
+-- mask
+D: What mask?
+~ He takes it off. Underneath he has the lines of it on his face.
+D: They're not coming, are they?
+> thursday
+-- thursday
+D: ...They said Thursday. I came on Tuesday, to be safe. What's today?
+? D It's Friday. > friday
+? D Who are "they"? > they
+-- friday
+D: ...They did it WITHOUT me?
+M: Nobody did it, sweetheart.
+D: Then they FORGOT me?
+~ It's hard to say which is worse. He seems to know.
+? D Who are "they"? > they
+? D You haven't done anything yet. Go home. > home
+-- they
+D: My brothers. They're... home, I think. They said, "go and wait at the bank, Freddie". They do that. Last year it was the zoo.
+? D That isn't a robbery. That's a mean joke. > joke
+? D You haven't done anything yet. Go home. > home
+-- joke
+M: Do you want to come in, Freddie? It's warm. We've got a machine. It does cocoa.
+@good He does the pens now | He's worked there since April, at the door. He waves at everybody. His brothers aren't allowed in.
+-- home
+~ He turns the key. Nothing. He'd turned it off after all.
+@ok Without a getaway | You gave him a push. It's the only getaway you've ever helped with.
+
+== twins It wasn't me
+call A witness has recognized a burglar on the street. Then they've recognized him again, forty feet further on.
+at store bench food street
+topic crimes
+roll left right
+person A m local "Ronald Peel" at -1.6 4 pose stand_armscrossed mood 1 crime "Burglary"
+person B m local "Donald Peel" at 1.6 4 pose stand_armscrossed mood 1 crime "Burglary"
+person W f day "Ellen Marsh" at -5 2 pose stand_stressed caller mood 1
+-- start
+W: It was HIM. Or him. One of them had my TELEVISION.
+A: It was him.
+B: It was him.
+? A Where were you last night? > anight
+? B Where were you last night? > bnight
+? W What do you remember about him? > remember
+? A When did your mother last call? > mother
+-- remember
+W: He had a bad cough. And he said "excuse me" to the cat.
+! set cough
+-- anight
+A: At home. With Donald.
+{left} ~ He coughs. He tries to do it quietly.
+-- bnight
+B: At home. With Ronald.
+{right} ~ He coughs. He tries to turn it into a yawn.
+-- mother
+{left} A: Sunday. She's not talking to me.
+{left} B: She's talking to ME.
+{right} B: She's not talking to me since Sunday.
+{right} A: She's talking to ME.
+~ They look at each other. That was more than they wanted to say.
+{cough} ? A You've got a cough, Ronald. > pickleft
+{cough} ? B You've got a cough, Donald. > pickright
+? A Then I'm taking both of you. > both
+? W Do you have a cat, ma'am? > cat
+-- cat
+W: Mister Buttons. He's in the bag.
+~ She opens the bag. A cat climbs out, looks at the two of them, and goes straight to one.
+{left} ~ To Ronald. It sits down on his foot.
+{right} ~ To Donald. It sits down on his foot.
+! set cough
+-- pickleft
+{left} A: ...It was the CAT, wasn't it?
+{left} ! arrest A "Burglary"
+{left} @good Mister Buttons never forgets | The television was at their mother's. She'd thought it was a present. She's not talking to either of them now.
+{right} A: It's an ALLERGY!
+{right} ! arrest A "Burglary"
+{right} @bad The other one | You had the wrong one. Donald was at the jail to visit him the same evening. He coughed the whole time.
+-- pickright
+{right} B: ...It was the CAT, wasn't it?
+{right} ! arrest B "Burglary"
+{right} @good Mister Buttons never forgets | The television was at their mother's. She'd thought it was a present. She's not talking to either of them now.
+{left} B: It's an ALLERGY!
+{left} ! arrest B "Burglary"
+{left} @bad The other one | You had the wrong one. Ronald was at the jail to visit him the same evening. He coughed the whole time.
+-- both
+! arrest A "Burglary"
+! arrest B "Burglary"
+A: It was him.
+B: It was him.
+@ok One of these men | They were put in one cell. By midnight they'd both confessed: each one, for the other.
+
+== weed It's oregano
+call A man's flagging down cars to complain. He says somebody has sold him oregano.
+at gas bench beach bar
+topic crimes
+roll oregano worse
+person C m tweaker "Rusty Bowers" at -1 3.4 pose stand_stressed caller mood 1
+person S m young "Lil Basil" at 9 11 pose stand_smoke hidden mood 1 crime "Fraud"
+-- start
+C: Finally! I want to report a crime. I bought drugs, and they're not DRUGS.
+~ You take out your notebook. You put it back. You take it out again.
+? C You want to report WHAT? > what
+? C Can I see it? > see
+? C Who sold it to you? > who
+? C You know that buying it's a crime too? > crime
+-- what
+C: FRAUD! I've got RIGHTS! I'm a CONSUMER!
+-- see
+{oregano} ~ It's oregano. It's quite good oregano.
+{worse} ~ It isn't oregano. It isn't what he thinks, either. You've seen a poster about this one. You don't open it any further.
+{worse} ! set bad
+-- who
+C: The kid by the corner. He's got a hat. He said "it's home-grown".
+! set kid
+-- crime
+C: ...Is it a crime if it's OREGANO?
+~ It's an excellent question. You'll be thinking about it all week.
+{kid} ? me [Look for the kid with the hat] > look
+{bad} ? C Did you smoke any of this? > smoke
+? C Go home and make a pizza. > pizza
+-- smoke
+C: One. An hour ago. Why? ...Why are you looking at me like that?
+! ems
+! set help
+{kid} ? me [Look for the kid with the hat] > look
+? C Sit down. Stay with me. > sit
+-- sit
+C: My arms feel like somebody else's.
+@good Consumer protection | He was in the hospital for two days. The doctor says one more hour, and it'd been a different kind of call. He's writing a review.
+-- look
+! find S > found
+-- found
+{oregano} S: It's a SPICE! Selling spice is LEGAL!
+{worse} S: I just sell it, man, I don't know what's IN it!
+? S How much of it did you sell today? > today
+? S You're under arrest. > run
+-- today
+{oregano} S: All of it. My grandma's window is EMPTY.
+{oregano} ? S Does your grandma know? > grandma
+{worse} S: Nine. ...Nine people. Oh God. Are they okay?
+{worse} ? S You're going to help me find them. > nine
+? S You're under arrest. > run
+-- grandma
+S: ...No. Please. Take me to jail.
+@good Worse than jail | You took him to his grandma. He's planted eleven pots since, and the sauce is famous on three streets.
+-- nine
+S: I've got their numbers. I'll call them. I'll call all of them right now.
+! radio "All nine reached. All nine alive. Good work out there."
+@good All nine | He called every one, and he was crying by the third. It's the only reason he got a year and not ten.
+-- run
+! chase S "Selling drugs, or something like it" > got > lost
+-- got
+@ok In custody, and in the sauce | The lab wrote you a very long letter. It had a recipe in it.
+-- lost
+@bad A smell of pizza | He got away. For a while you could follow him by the smell.
+-- pizza
+{worse} @bad Two exits | He didn't make a pizza. They found him at the gas station the same night, and he was lucky. You'd held it in your hand.
+{oregano} @ok Margherita | He made a pizza. He says it changed him. He wants to know who he should thank.
+
+== hostagecake Let the cake go
+call A hostage situation at a birthday. The hostage is a cake.
+at yard court food
+topic crimes
+person H m husband "Gary Pell" at 0 5 pose stand_stressed mood 2
+person W f day "Yvonne Pell" at -4 2.4 pose stand_armscrossed caller mood 1
+person B m day "Kurt, the brother" at 4 4 pose stand_drink mood 1
+thing C prop_am_plate_cake_01a "the hostage" with H
+-- start
+H: Nobody comes any CLOSER, or it goes on the FLOOR!
+W: It's three LAYERS, Gary! Think about what you're DOING!
+! temper 50 > drop
+? H What do you want, Gary? > want
+? H Everybody stay calm. > calm
+? W What happened? > happened
+? B What did you do? > brother
+? H [Take a step closer] > step
+-- want
+H: An APOLOGY. And a corner piece. I've never had a CORNER piece. In FORTY-FIVE YEARS.
+! set corner
+! temper -10
+-- calm
+H: I AM CALM! THIS IS ME CALM!
+! temper +10
+-- happened
+W: Kurt gave a speech. It was about Gary's HAIR.
+! set hair
+-- brother
+B: It was a JOKE. "Gary's hair isn't gone, it's working from home." It's FUNNY!
+H: It's MY BIRTHDAY!
+! temper +10
+! set hair
+-- step
+H: ONE more step! It's got STRAWBERRIES on it!
+! temper +15
+{hair} ? B Say sorry to your brother. > sorry
+{corner} ? W Is there a knife somewhere? > knife
+? H Put the cake down and we'll talk. > down
+-- sorry
+B: ...I'm sorry, Gary. Dad did it to me, and I hated it.
+H: He called you "Kurt the Dirt".
+B: For TWENTY YEARS.
+! temper off
+? H You can let it go now. Slowly. > release
+-- knife
+! temper off
+W: A cake knife. Gary: ALL four corners. They're yours.
+H: ...All four?
+? H You can let it go now. Slowly. > release
+-- release
+! steady "Take the cake. Slowly. SLOWLY." > saved > drop
+-- saved
+! drop H
+~ You have the cake. The cake's all right. Everybody breathes out.
+@good All corners | Nobody hurt, three layers, forty-five candles. You were given a middle piece.
+-- drop
+! temper off
+! drop H
+~ It takes a very long time to fall.
+W: ...
+B: ...
+H: ...It's still good on this side.
+@ok The floor piece | They ate it off the ground, all of them, with their hands. Gary says it was the best birthday he's ever had.
+-- down
+H: That's what they ALL say! And then somebody else gets the CORNER!
+! temper +10
+
+== golfcart Fore
+call Somebody's stolen a golf ball. The caller would like to stress that it was a hole in one.
+at golf
+when day
+topic crimes
+person C m rich "Judge Whitaker" at -2 4 pose stand_golf_shortiron caller mood 2
+person P m golfer "Teddy Vance" at 2 4 pose stand_wait mood 1
+thing B prop_am_golf_bag_01a "the golf bag" at 3.4 5
+thing G prop_am_golf_ball_01a "a golf ball" at 0 7
+-- start
+C: Hole in ONE. At the seventh. FORTY YEARS I've been waiting. And he says he didn't SEE it.
+P: I was tying my shoe.
+? P Did you see the ball go in? > see
+? C Were there other witnesses? > witness
+? B [Look in the bag] > bag
+? P Was it really a hole in one? > really
+? G [Look at the ball on the grass] > ball
+-- see
+P: I saw a ball. I couldn't say whose.
+-- witness
+C: A DUCK!
+-- bag
+~ Fourteen clubs, a flask, and a ball with three initials on it: J.W.W.
+~ And two more balls. With the same three initials.
+! set balls
+-- ball
+~ This one says T.V. It's under a leaf, eleven feet from where Teddy said it was.
+! set teddy
+-- really
+P: Off the record? ...Yes. It was beautiful. It rolled in like a letter.
+! set yes
+{yes} ? P Tell him that. > tell
+{balls} ? P How did the judge's balls get in there? > steal
+{teddy} ? P Yours was moved, wasn't it? > cheat
+? C It's a golf ball, Your Honor. > only
+-- tell
+P: I bet him my BOAT, officer! In 1986! I didn't think he'd ever DO it!
+C: ...I'd forgotten about the boat.
+~ Teddy closes his eyes.
+@good Hole in one | It's a small boat. They fish in it together. The ball's on the mantelpiece. The duck was invited.
+-- steal
+P: He's a TERRIBLE player! I pick them out of the lake for him! So he doesn't feel BAD!
+C: ...All those times I thought I'd found them.
+@good A generous thief | Forty years of balls in a lake, and never a word. The judge dropped the charges. He's never dropped a friend.
+-- cheat
+P: Everybody does it!
+C: Teddy. You've beaten me by ONE STROKE. For THIRTY YEARS.
+@ok One stroke | The court will be in session on Saturday, at the club, with whiskey. The sentence is expected to be harsh.
+-- only
+C: "Only" a... I'll remember that, officer. When you bring me your next warrant.
+@bad I'll remember that | You had a warrant for him on Monday. He read it very slowly. Twice.
+
+== sitenight The night shift
+call Somebody's working on a building site. It's three in the morning, and nobody ordered that.
+at site
+when night
+topic crimes
+roll copper dad
+person W m builder "Emmett Rowe" at 1 5 pose stand_stressed mood 1 crime "Theft of copper"
+person G m guard "Phil" at -4 2.4 pose stand_exhausted caller
+thing C prop_am_wheelbarrow_01a "the wheelbarrow" at 2.6 6
+-- start
+G: I wasn't asleep. I was resting my eyes, and I HEARD him.
+? W What are you doing here? > doing
+? C [Look in the wheelbarrow] > barrow
+? G Do you know him? > know
+? W Show me your hands. > hands
+-- doing
+{copper} W: Overtime.
+{dad} W: The third step. It's wrong. It's a quarter inch too high. Somebody's going to fall.
+{dad} ! set step
+-- barrow
+{copper} ~ Four hundred pounds of copper pipe, and a sandwich.
+{copper} ! set pipe
+{dad} ~ Cement, a level, and a thermos. He's brought his own cement.
+{dad} ! set own
+-- know
+{copper} G: He said he's from the electric company. At THREE. I wrote it down.
+{dad} G: Emmett? Sure. They let him go in March. He's sixty-six.
+{dad} ! set fired
+-- hands
+! hands W
+~ They're the hands of somebody who has worked all his life.
+{pipe} ? W That's a lot of overtime. > run
+{step} ? W Show me the step. > showstep
+{fired} ? W You don't work here any more, Emmett. > nomore
+? W You have to leave. Now. > leave
+-- run
+! chase W "Theft of copper" > got > lost
+-- got
+W: You know what they PAY for this stuff?
+@good Heavy metal | He'd have got further without the pipe down his trousers. All of them had running water on Monday.
+-- lost
+@bad Hot water | Gone, with a wheelbarrow. The building had no water until June. Phil's got an alarm clock now.
+-- showstep
+~ You go up the stairs in the dark. At the third step you trip.
+W: You see?
+G: ...I've been tripping over that since FEBRUARY.
+? W How long do you need? > howlong
+? W You have to leave. Now. > leave
+-- howlong
+W: An hour. If somebody holds the light.
+! steady "Hold the light" > good > dark
+-- good
+@good A quarter of an inch | It's the best step in the building. They found out who'd done it. He's got a job there: the third step of everything.
+-- dark
+W: I can work in the dark. I've done it for forty years.
+@ok Somebody has to | It's a bit crooked, on the left. Nobody has ever tripped on it.
+-- nomore
+W: I know. I just... I get up at three. I put on my boots. And then I'm here.
+? W Show me the step. > showstep
+? W You have to leave. Now. > leave
+-- leave
+! leave W
+{copper} @bad You let him go | He took the wheelbarrow with him. You held the gate open for him.
+{dad} @ok The third step | He went home. In May, an inspector broke his ankle there. On the third step.
+
+== dineanddash Dine and don't
+call A man has eaten eleven burgers and can't run away.
+at food bar
+topic crimes
+person E m fan "Bruno Stitch" at 1 4 pose sit_ground_exhausted mood 1 crime "Defrauding an innkeeper"
+person C f vendor "Marge Dunley" at -2.4 3 pose stand_armscrossed caller mood 2
+thing P prop_am_food_box_pizza_01a "the evidence" at 2.6 4.6
+-- start
+C: ELEVEN. With the fries! And then he says "watch me run"!
+E: I was gonna. I got as far as here.
+? E Can you stand up? > stand
+? E Why eleven? > why
+? C How much does he owe you? > owe
+? P [Look at the evidence] > evidence
+-- stand
+E: No.
+! set heavy
+-- evidence
+~ It's a twelfth burger. There's one bite out of it. It looks like a goodbye.
+! set twelfth
+-- owe
+C: A hundred and nine dollars. And I'm out of PICKLES.
+-- why
+E: It says on the wall. "Eat twelve, get your picture up." I never had my picture up anywhere.
+! set wall
+{wall} ? C Is there a contest, ma'am? > contest
+{twelfth} ? E There's one left, Bruno. > one
+{heavy} ? E You're under arrest. When you can. > arrest
+? E How are you going to pay for this? > pay
+-- contest
+C: That sign's from 1988! My FATHER put it up! ...Nobody's ever got past nine.
+? E There's one left, Bruno. > one
+-- one
+E: I can't.
+~ People have stopped. Somebody starts to clap, slowly. Then somebody else.
+! steady "Easy, Bruno. Breathe. Chew." > done > no
+-- done
+~ He swallows. Nobody moves. He lifts one finger. Then the whole street goes mad.
+C: ...I'll get the CAMERA.
+@good Twelve | He's on the wall, between a boxer and a dog. He looks awful. He's never looked happier.
+-- no
+~ He puts it down again. He shakes his head. You've seen people lose before, but not like this.
+C: ...Eleven's still two more than anybody.
+@ok Eleven | There's a new sign: "Eat twelve, get your picture up. Eat eleven, wash the dishes." He was there until Sunday.
+-- pay
+E: Dishes?
+C: Dishes.
+@ok Dishes | A hundred and nine dollars, at eleven an hour. He's stayed on. He's a very good cook, it turns out.
+-- arrest
+! arrest E "Defrauding an innkeeper"
+~ It took four of you, and a hand truck.
+@bad Transport | He was sick in the car. You've driven a different one since.
+
+== stolencar Somebody stole my car
+call A stolen car. The caller's standing right next to it.
+at gas store bench lawn
+topic crimes
+roll his mix
+person C m eccentric "Milton Krebs" at -1.8 3 pose stand_stressed caller mood 1
+person D f day "Holly Barnes" at 7 9 pose stand_wait mood 1
+car V primo "the car" at 1.8 6 face 90
+-- start
+C: Somebody took my car, and put THIS one here! It looks the SAME!
+? C How do you know that it isn't yours? > know
+? V [Look inside] > look
+? C Try the key, sir. > key
+? D Is this your car, ma'am? > hers
+-- know
+C: The SEAT. My seat's further back. And it smells of HAPPY people.
+-- look
+{his} ~ A registration: Milton Krebs. A bag from a car wash. A little tree that says "New Car".
+{his} ! set wash
+{mix} ~ A child's drawing, sunglasses, and a parking ticket for one Holly Barnes.
+{mix} ! set drawing
+-- key
+{his} ~ It fits. It turns. The radio comes on, with his station.
+{his} C: They copied the KEY!
+{mix} ~ It fits. It turns. ...It isn't his car, but it turns.
+-- hers
+{his} D: No, I'm just waiting for my sister.
+{mix} D: ...That's mine. It's the same as that one. Over there. Oh. Oh NO.
+{mix} ! set drawing
+{wash} ? C When did you last have it washed, sir? > washed
+{drawing} ? D Did you drive here in HIS car? > swapped
+? C It's your car, Milton. Go home. > home
+-- washed
+C: Never. My wife did that. ...My daughter was here yesterday. She said, "Dad, I borrowed the car."
+C: She CLEANED it.
+~ He sits down in it. He moves the seat back. He smells the little tree for some time.
+@good New Car | Case solved: a loving daughter. He's still looking for the french fry he kept in the ashtray.
+-- swapped
+D: It STARTED! I thought, why's the seat so far BACK? I drove my KIDS to SCHOOL in it!
+C: ...Did they like it?
+D: They said it smelled of dogs and adventure.
+@good Dogs and adventure | Same model, same color, same key. They park next to each other on purpose now. He's invited to the school play.
+-- home
+{his} @ok The same car | He drove home in it, very suspiciously. He's written to the factory.
+{mix} @bad The other same car | He drove home in it. At six, a Holly Barnes reported her car stolen. She was standing right next to it.
+
+== atm Free money
+call A cash machine is giving out twice what people ask for. There's a line. Nobody has called the bank. One person called you.
+at bank
+topic crimes
+person A f protester "Honest Annie" at -3 2.4 pose stand_armscrossed caller mood 1
+person B m hypebeast "Trey Dolan" at 0.6 2.4 pose stand_wait mood 1
+person C f retiree "Lucille Moon" at 2 3 pose stand_wait
+person D m funeral "Mortimer Lane" at 3.4 3.6 pose stand_wait
+-- start
+A: It's THEFT. I told them. They said, "get in line."
+B: It's a GLITCH, man. The bank does it to us every MONTH!
+? B How many times have you been? > times
+? C Ma'am, you know this isn't right? > lucille
+? D And you, sir? > undertaker
+? me [Try it with your own card] > try
+? me Everybody back! It's closed! > close
+-- times
+B: Four. ...teen.
+-- lucille
+C: They took sixty dollars off me in fees in January. I'm nearly there, dear.
+! set fees
+-- undertaker
+D: I'm only paying in.
+~ You look at him. He's paying in.
+D: Somebody's got to. For balance.
+! set balance
+-- try
+~ You ask for twenty. You get forty. The whole line looks at you. Annie looks at you the longest.
+! set tried
+? me [Put the twenty back] > back
+? me [Put it in your pocket] > pocket
+-- back
+~ There's no slot for it. You push it under the door. Then there's a silence, and Trey gets out his wallet.
+B: ...MAN. Now I've gotta.
+@good Under the door | They found eleven hundred dollars under the door on Monday, and a note: "It was too much. L. Moon kept sixty."
+-- pocket
+A: I SAW that. I've got it on FILM.
+@bad Twenty dollars | It cost you a hearing, a letter, and eleven Saturdays. It's the most expensive twenty dollars you've ever had.
+-- close
+B: Aw, COME ON!
+{balance} D: It's a pity. I'd nearly got it even.
+{fees} C: Sixty exactly! Bye, dear!
+@good Out of order | You stood in front of it until the bank came. They gave you a pen. It ran out on Wednesday.
+
+== bodyguard Rug delivery
+call Two men are carrying a rolled-up rug to a car. There's a foot sticking out.
+at lawn porch trailer
+when night
+code 3
+topic crimes
+roll mannequin sleeper
+person A m builder "Sal Rizzo" at -1.2 5 pose stand_exhausted mood 1
+person B m builder "Vito Rizzo" at 1.4 5 pose stand_smoke mood 1
+person N f retiree "Agatha Crisp" at -7 7 pose stand_binoculars caller
+thing M prop_am_mannequin_01a "the foot" at 3.4 7.4 hidden
+-- start
+B: Evening, officer. Nice night. We're just... moving. A rug.
+A: Don't talk to him, Vito.
+? B Whose foot is that? > foot
+? A Put it down, slowly. > down
+? N What did you see? > saw
+? B Where are you taking it? > where
+-- foot
+B: What foot?
+A: THAT foot, Vito.
+B: ...Huh.
+-- saw
+N: They went in with a rug. They came out with a rug and a FOOT. I've got the times.
+-- where
+A: To the dump.
+B: To my mother's.
+~ They look at each other.
+! set lie
+-- down
+! show M
+? M [Unroll the rug] > unroll
+{lie} ? A The dump, or his mother's? > which
+-- which
+A: The rug goes to his mother. What's IN it goes to the dump.
+? M [Unroll the rug] > unroll
+-- unroll
+~ You roll it out. One turn, two turns.
+{mannequin} ~ A window dummy. With a wig, and lipstick, and a cocktail dress.
+{mannequin} B: That's Denise.
+{mannequin} ? B Who's Denise? > denise
+{mannequin} ? A Is there anything else in it? > else
+{sleeper} ~ A man. He opens one eye. "Are we there?"
+{sleeper} A: ...PAULIE?
+{sleeper} ? A Who's Paulie? > paulie
+-- denise
+A: She sat in his passenger seat for nine years. For the fast lane.
+B: We're getting MARRIED, me and Rosa. It's not right, any more. So we're... letting her go.
+@good Goodbye, Denise | She's in the window of a bridal shop now. He waves when he drives past. In the slow lane.
+-- else
+B: There's a ticket for the fast lane. From today. We got caught.
+~ It says: "Passenger didn't blink."
+@ok Didn't blink | A hundred and sixty-four dollars. He's kept the ticket, and she's kept the dress.
+-- paulie
+A: Our brother! We've been looking for him since FRIDAY!
+~ "I lay down on the rug," says Paulie. "It was a good party. Then it got dark."
+N: Shall I write that he's alive?
+@good Special delivery | He had a stiff neck and a good story. The rug's still at the mother's. Nobody's allowed to lie on it.
+
+== wrongdoor The wrong house
+call A burglar has called 911 on himself. He says there's something in the house.
+at porch
+when night
+code 3
+topic crimes
+roll dog granny
+person B m tweaker "Nicky Slade" at 1.4 3.4 pose stand_stressed caller mood 1 crime "Burglary"
+animal D crm_dog_rottweiler_m_00 "the guard dog" at 0.2 1.2 hidden
+person G f partyretiree "Nana Fay" at -0.7 1.3 hidden
+-- start
+B: Arrest me. Please. Right now. Put me in the CAR.
+? B What's in the house? > what
+? B Did you break in there? > broke
+? me [Knock] > knock
+? me [Look through the window] > window
+-- what
+{dog} B: It didn't BARK. It just LOOKED at me. And then it closed the DOOR.
+{granny} B: She was sitting in the DARK. She said, "I've been expecting somebody."
+-- broke
+B: YES! I confess! Write it DOWN!
+! set confess
+-- window
+{dog} ~ Two eyes. They're at the height of yours.
+{granny} ~ A lamp goes on. A small old lady is laying a table. For two.
+-- knock
+{dog} ! show D
+{dog} D: (It sits down in the doorway. It has his wallet in its mouth, and one of his shoes.)
+{granny} ! show G
+{granny} G: Is he still here? He didn't finish his SOUP.
+{dog} ? D [Ask for the wallet back] > wallet
+{granny} ? G Did he hurt you, ma'am? > hurt
+{granny} ? G What did you do to him? > did
+{confess} ? B Turn around, then. > arrest
+-- wallet
+~ It thinks about it. It gives you the shoe.
+{confess} ? B Turn around, then. > arrest
+? D Good dog. Keep the wallet. > keep
+-- keep
+B: My LICENSE is in there!
+@good Finders keepers | Nicky turned himself in, with one bare foot. The dog had its picture in the paper. It didn't smile.
+-- hurt
+G: Him? He's a baby. He was going to take the silver, and I said "that's for Sundays, sit down".
+? G What did you do to him? > did
+? B You're going back in there. For the soup. > soup
+-- did
+G: I asked him what his mother would say. Then I told him what mine did to people. She was in the war.
+B: She had PHOTOS.
+? B You're going back in there. For the soup. > soup
+{confess} ? B Turn around, then. > arrest
+-- soup
+B: Please. No.
+G: There's dumplings, dear.
+@good Expecting somebody | He goes every Tuesday. He's fixed the window he came in by. He says it's the dumplings, and that he's afraid not to.
+-- arrest
+! arrest B "Burglary"
+B: THANK you. Can you lock it from the INSIDE?
+@good He came quietly | The fastest confession in the history of the station. He asked for a cell without a window.
+
+== standoffpizza Nobody move
+call A man has barricaded himself in, and wants a helicopter. The caller is the pizza delivery.
+at porch trailer
+code 3
+topic crimes
+person P m husband "Clyde Barrow Jr." at 0.4 1.2 pose stand_stressed mood 2 armed
+person D f young "Mina, the pizza lady" at -3.4 5 pose stand_wait caller
+thing Z prop_am_food_box_pizza_01a "the pizza" with D
+-- start
+P: STAY BACK! I want a HELICOPTER, and a MILLION DOLLARS, and a LARGE PEPPERONI!
+D: I've got one of those.
+! temper 45 > boil
+? P What's your name? > name
+? P Is there anybody in there with you? > who
+? P What happened today? > today
+? D How long have you been here? > mina
+? P Put the gun down first! > gun
+-- name
+P: Clyde. And don't say "like Bonnie and". EVERYBODY says that.
+! temper -5
+-- who
+P: ...No. She took the dog.
+! set dog
+! temper -5
+? P What's the dog's name? > dog
+? P What happened today? > today
+-- mina
+D: Since the "thirty minutes or free". That was two hours ago. So it's free.
+! set free
+-- gun
+P: YOU put it down!
+! temper +15
+-- today
+P: The bank's got the house. As of noon. I was just gonna sit here till they took the walls away.
+! set bank
+! temper -10
+{bank} ? P Then the walls can wait till you've eaten. > eat
+{dog} ? P What's the dog's name? > dog
+{free} ? D Would you put it down on the step? > step
+-- dog
+P: ...Biscuit. He sleeps on my feet.
+! temper -10
+me: Somebody needs to be there when Biscuit's back.
+P: That's a dirty trick, officer.
+me: It is. Is it working?
+P: ...Yeah.
+> eat
+-- step
+! go D 0.6 4
+D: It's cold, and it's half anchovy. I'm sorry. Somebody has mixed it up.
+~ He looks at the pizza. He looks at the gun. He needs two hands for one of them.
+> eat
+-- eat
+! temper off
+! drop P
+P: ...I'll come out. Is there any more of that?
+~ You sit on the step, the three of you, and eat a cold pizza.
+{bank} me: There's a woman at legal aid. She eats banks for breakfast. I'll drive you.
+{bank} @good Half anchovy | He's still in the house. The bank had mixed up two numbers. Biscuit sleeps on his feet.
+{!bank} @good Thirty minutes or free | No helicopter, no million. One large pepperoni. He got help, and he's written to Mina.
+-- boil
+! fight P "Aggravated assault" > down > away
+-- down
+D: Was that necessary?
+~ You think about it for a long time.
+@ok It went cold | Nobody died. He's in a room with a lock. Nobody had asked him how his day was.
+-- away
+@bad Out the back | He went out by the back, and he's still out there, and he still hasn't eaten.
+
+== graffiti A great artist
+call Somebody's spraying a wall. The owner of the wall can't decide if he's angry.
+at store court gas site
+when night
+topic crimes
+person A f artist "Mouse" at 1.4 4 pose stand_wait mood 1 crime "Criminal mischief"
+person O m clerk "Mister Abadi" at -2.6 3 pose stand_armscrossed caller
+thing C prop_am_stepladder_05a "the ladder" at 3 5
+-- start
+O: It's vandalism! Look at it! Look at the... the light on the water. How did she DO that?
+A: You're not supposed to look yet. It isn't finished.
+? A Did you have permission? > permission
+? O What do you want to do, sir? > want
+? A What is it going to be? > what
+? A Step away from the wall. > run
+-- permission
+A: Did HE? (She points at the advertisement for mattresses above it.)
+-- want
+O: I want to be ANGRY! I've been standing here for twenty minutes, trying to be ANGRY!
+-- what
+A: The street. How it was, before. There was a tree. There was a woman with oranges.
+O: ...That's my mother.
+! set mother
+~ He goes closer. He puts his hand on the wall, right next to the paint.
+{mother} ? O Do you want her to finish it? > finish
+? A Step away from the wall. > run
+-- finish
+O: She had an apron. A yellow one. Can you do a yellow one?
+A: Hold the ladder.
+! steady "Hold the ladder" > good > splash
+-- good
+@good The woman with the oranges | People come from three counties to see it. He puts an orange down in front of it, every morning.
+-- splash
+~ The ladder goes, the bucket goes. There's now a large yellow sun, exactly where you'd put one.
+A: ...Don't touch it. DON'T touch it. That's PERFECT.
+@good The sun, by a police officer | It's in the guidebook: "Unknown artist, and one police officer". Your uniform's in the frame shop.
+-- run
+! chase A "Criminal mischief" > got > lost
+-- got
+O: Did you have to?
+@ok Unfinished | Half a street, half a tree, and half a woman. He's never painted over it. He asked when she gets out.
+-- lost
+@ok Mouse got away | It was finished the next morning. Nobody had seen anything. Mister Abadi had paint on his hands.
+
+== impostor Good cop, fake cop
+call A police officer's pulling people over. Nobody at the station knows him.
+at gas store lawn bench
+code 3
+topic crimes
+roll fan crook
+person F m guard "Officer Randy Dix" at 1.4 3.6 pose stand_clipboard_inventory mood 1 crime "Impersonating an officer" armed
+person V f day "Clara Benson" at -2.6 3.4 pose stand_stressed caller mood 1
+-- start
+F: Evening, partner! I've got this one. You can carry on.
+V: He wants to search my CAR. His badge says "SHERIFF OF FUN".
+? F What's your unit? > unit
+? F Show me your badge. > badge
+? V What did he want? > want
+? F Who's your captain? > captain
+-- unit
+F: Uh. Adam... Twelve.
+~ That's a television show.
+-- badge
+~ It's made of plastic. Up close, it does say "SHERIFF OF FUN".
+! set badge
+-- want
+{fan} V: He said my taillight's out. He gave me a bulb. He put it IN.
+{fan} ! set bulb
+{crook} V: Forty dollars. In cash. He said it'd save me the paperwork.
+{crook} ! set cash
+-- captain
+F: Captain... America?
+~ He closes his eyes when he hears himself.
+{bulb} ? F Why are you doing this, Randy? > why
+{cash} ? F How many people paid you today? > paid
+{badge} ? F Give me the badge and the belt. > give
+? F Turn around. You're under arrest. > run
+-- why
+F: I took the test six times. I pass everything. Then there's the swimming.
+{bulb} ? F What do you do when you've pulled them over? > do
+? F Turn around. You're under arrest. > run
+-- do
+F: Bulbs. Wipers. I check the tires. ...I've got a jack in the trunk.
+V: He did, he fixed my MIRROR as well.
+? F You can do that without a badge. > good
+-- good
+@good Roadside assistance | "Dix's Free Fix." He's got a yellow light now, a legal one. You taught him to swim on Wednesdays. The test is in May.
+-- give
+{fan} F: ...Can I keep the notebook?
+{fan} @ok Sheriff of Fun | He kept the notebook. It's full of license plates, and next to each one: "left front, a bit low".
+{crook} > run
+-- paid
+F: Is that a trick question?
+> run
+-- run
+! chase F "Impersonating an officer" > got > lost
+-- got
+{fan} @ok Cuffed with his own cuffs | They were plastic. They opened by themselves. He sat still in the back anyway, and asked about everything.
+{crook} @good Badge and grudge | Eleven people got forty dollars back. He'd kept a list, for taxes.
+-- lost
+@bad Adam Twelve | He got away. He used his siren. It was his own voice.

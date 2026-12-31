@@ -25,6 +25,7 @@ enum class Kind
   Fire,
   Air,
   Convicted,
+  Odd, // an odd call: how it ended
   Count
 };
 struct Event
@@ -103,6 +104,7 @@ inline int news(Kind k) // how big it is
   case Kind::Escape: return 38;
   case Kind::Convicted: return 35;
   case Kind::Air: return 30;
+  case Kind::Odd: return 42;
   default: return 0;
   }
 }
@@ -178,6 +180,13 @@ inline Article article(const Event& e, uint64_t seed)
     a.head = one({"GUILTY", "THE COURT HAS SPOKEN"});
     a.text = who + " heard the verdict without a word: " + what + ".";
     a.picture = "court";
+    break;
+  case Kind::Odd:
+    a.head = who;
+    for (char& c : a.head)
+      c = c >= 'a' && c <= 'z' ? char(c - 32) : c;
+    a.text = what + (seed % 3 == 0 ? " It happened in " + where + ", where people are still talking about it." : seed % 3 == 1 ? std::string(" The officer declined to comment, and was seen smiling.") : " This was in " + where + ". Of course it was.");
+    a.picture = "tape";
     break;
   default: break;
   }

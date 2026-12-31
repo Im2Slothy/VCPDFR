@@ -36,6 +36,7 @@
 #include "airone.h"
 #include "detective.h"
 #include "heist.h"
+#include "odd.h"
 #include "paper.h"
 #include "jobs.h"
 
@@ -90,6 +91,7 @@ void shutdownWorld()
   detective::clear();
   airone::clear();
   heist::clear();
+  odd::clear();
   paper::clear();
   drivetest::clear();
   testdrive::clear();
@@ -476,6 +478,7 @@ void openSettings()
                                          "Roughly how often somebody on the street waves you over to tell you something.",
                                          [] { street::saveSettings(); }));
               items.push_back(ui::toggle("Robberies", &heist::enabled, "Bank robberies, armored trucks and hold-ups with people inside.", [] { heist::saveSettings(); }));
+              items.push_back(ui::toggle("Odd calls", &odd::enabled, "Neighbors at war, animals in the wrong place, parties, and everything else people call the police for.", [] { odd::saveSettings(); }));
               items.push_back(ui::toggle("Newspaper", &paper::enabled, "The front page about what you did, a little into your shift.", [] { paper::saveSettings(); }));
               items.push_back(ui::choice("Callout distance", {"Near", "Medium", "Far"}, &callouts::distance,
                                          core::fmt("How far away calls happen: near %s to %s, medium %s to %s, far %s to %s.",
@@ -1353,6 +1356,8 @@ void findPlates()
     people.push_back(who);
   for (const callouts::Person& who : detective::people()) // (your case)
     people.push_back(who);
+  for (const callouts::Person& who : odd::people()) // (an odd call)
+    people.push_back(who);
 
   auto plateFor = [&](const Ped& p, const callouts::Person* cp) {
     ui::Plate pl;
@@ -2158,6 +2163,7 @@ void scriptMain()
       }
       PERF("ambient", ambient::tick(now));
       PERF("heist", heist::tick(now));
+      PERF("odd", odd::tick(now));
       PERF("paper", paper::tick(now));
       PERF("detective", detective::tick(now));
       PERF("air one", airone::tick(now));
@@ -2199,6 +2205,7 @@ void scriptMain()
       fleet::clearPreview();
     menuWasOpen = ui::isOpen();
     airone::draw(now);
+    odd::draw(now);
     paper::draw(now);
     if (!repair::up())
       PERF("hud", drawHud());

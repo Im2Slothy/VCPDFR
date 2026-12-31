@@ -27,6 +27,7 @@ bool youTalking();
 void youSay(const std::string& words, std::function<void()> then = nullptr, bool loudspeaker = false);
 // You're still asking something (one question at a time).
 bool asking();
+bool speaking(); // somebody near you (or you) is saying something, or about to
 // While one of these lives, what you'd say has been said already: by you, into the microphone.
 struct SaidIt
 {

@@ -1,0 +1,821 @@
+# Animals: chickens, goats, gators and the people who love them too much.
+
+== rooster Sunrise, every hour
+call A neighbor says a rooster has been screaming since four in the morning. The owner says it's allowed to.|Noise complaint. The suspect is a chicken.
+at yard lawn trailer
+topic animals
+roll lonely battery
+person W f retiree "Wanda Kessler" at -2 3 pose stand_armscrossed caller mood 2
+person D m trailer "Dale Purvis" at 2.5 4 pose stand_smoke
+animal R crb_chicken_leghorn_m_00 "the rooster" at 1 6
+-- start
+! wander R
+! sound R crow
+W: Officer. Four in the morning. Then five. Then every hour, like it's a job.
+D: He's expressing himself!
+W: He's expressing himself into my bedroom, Dale!
+? W How long has this been going on? > long
+? D Does the rooster have a name? > name
+? D Why does he do it all day? > why
+? W What would make you happy here? > want
+? R [Look the rooster in the eye] > eye
+-- long
+W: Since Easter. I've written it all down. Three hundred and eleven times.
+~ They hold up a notebook. It really is three hundred and eleven times.
+-- name
+D: Officer, meet Lieutenant Cluckers. He outranks you, probably.
+-- why
+{lonely} D: The hen died in March. He's been calling for her ever since. I didn't have the heart.
+{lonely} W: ...You never told me that, Dale.
+{lonely} ! set knows
+{battery} D: I got him this lamp, so he's warm at night. It goes on and off, on and off...
+{battery} me: So he thinks the sun comes up every hour.
+{battery} D: Oh. Oh no.
+{battery} ! set knows
+-- want
+W: I want to sleep. That's all. I don't want to eat him. I thought about it, but I don't want to.
+> decide
+-- eye
+~ The rooster looks back at you. Neither of you blinks. You lose.
+-- decide
+? D You're getting a ticket for the noise. > ticket
+? R [Take the rooster into custody] > try
+{knows,lonely} ? W Could he have some company? > company
+{knows,battery} ? D Turn off the lamp. Tonight. > lamp
+? D Keep him inside until eight, both of you shake on it. > shake
+-- company
+W: My sister has hens. Four of them. Loud ones, too, they'd deserve each other.
+D: You'd do that? For the lieutenant?
+W: I'd do it for me, Dale.
+! sound R off
+@good The lieutenant finds love | The rooster moves in with four hens on the other side of the canal. The street sleeps until seven.
+-- lamp
+D: One lamp. All this time, one lamp.
+W: Three hundred and eleven times, Dale.
+! sound R off
+@good Lights out | The lamp is off, and the sun now rises once a day. Wanda has put the notebook away.
+-- shake
+D: Fine. Eight o'clock.
+W: Eight thirty.
+D: Eight fifteen, and you say good morning to him.
+@ok A deal at a quarter past eight | They shook on it. The rooster wasn't consulted.
+-- ticket
+! ticket D "Animal noise, a rooster"
+D: A ticket. For nature. This is what my taxes are for.
+W: Thank you, officer. I'm going to frame a copy.
+@ok Crowing without a license | Dale got the ticket. The rooster got the last word, at four in the morning.
+-- try
+D: You can't arrest him, he hasn't done anything!
+W: Get him, officer! He goes left, he always goes left!
+! catch R > got
+? D Forget it. You two work it out. > shake
+-- got
+! sound R off
+! carry R
+~ He stops crowing. He seems to have been waiting for somebody with authority.
+? car [Put him in the back seat] > jailed
+? D [Give the rooster back] > back
+-- jailed
+! drop R
+D: Lieutenant! Don't say anything without a lawyer!
+@good Jailbird | He was booked for disturbing the peace, spent an afternoon at the station and was let out for good behavior. There's a picture of it at the front desk.
+-- back
+! drop R
+D: I'll put a blanket over his house. He thinks it's night then. Why didn't I think of that?
+@good Good night, Lieutenant | One blanket, and the street is quiet until eight.
+
+== gatortub The new member of the spa
+call There's an alligator in a hot tub. The caller would like it to leave.|An alligator in a hot tub, and the tub is on.
+at tub
+topic animals
+roll calm hungry
+person C m rich "Preston Vane" at 3 4 pose stand_stressed caller mood 1
+person G f swamp "Junie Tibbs" at -6 9 pose stand_smoke hidden
+animal A crr_alligator_american_m_00 "the alligator" at 1.4 1.6
+-- start
+C: It's in there. It's just... in there. It has the jets on.
+C: I pay four thousand a month for this place!
+? C Did you try to get it out? > tried
+? C Who else have you called? > called
+? A [Take a closer look] > look
+? C Is anybody hurt? > hurt
+-- tried
+C: I threw a towel at it. It ate the towel.
+-- called
+C: A trapper. Junie something. They said "don't get in", and laughed, and hung up.
+! set junie
+-- hurt
+C: My feelings! And a very good towel.
+-- look
+~ Six feet of alligator. It opens one eye, and closes it again. It has had a long week.
+? A [Coax it out with some chicken] > chicken
+? A [Grab the tail and pull] > pull
+? me [Wait for the trapper] > trapper
+? C Turn off the heat, and we wait. > cold
+-- chicken
+~ Preston hands you a rotisserie chicken from the kitchen, with a fork.
+! go A 0 9
+~ It climbs out, takes the chicken quite politely, and walks off toward the water.
+{calm} @good Table for one | The alligator left with a chicken. Preston left the tub to the next one: they moved to the ninth floor.
+{hungry} ~ Then it turns around. The chicken was a starter.
+{hungry} ! to A me run
+{hungry} C: Run! RUN! Why are you still standing there!
+{hungry} ! wait 6 > trapper
+-- pull
+~ This is how it starts, in every story they tell about somebody at the station.
+! steady "Hold on to the tail" > won > lost
+-- won
+! go A 2 9 run
+C: You PULLED it! By the TAIL!
+~ It gives you a look that says you'll meet again, and heads for the water.
+! remember gatorhand
+@good Gator wrestler | You pulled an alligator out of a hot tub with your bare hands. They'll never let you pay for coffee again.
+-- lost
+~ It shakes you off as if you were the towel, and settles back in. With the jets on.
+> trapper
+-- trapper
+! show G
+! go G 2 3
+G: Evening. That's Gerald. He does this every winter. His back's bad.
+C: You KNOW him?
+G: Come on, Gerald. Out you come. Mind the step.
+! to A G
+! wait 7 > gone
+-- gone
+G: He just likes the bubbles, mister. You could leave it on low for him.
+@good Gerald has a bad back | The trapper has known him for eleven years. Preston now rents the tub out on Tuesdays, no questions asked.
+-- cold
+C: How long will that take?
+~ Forty minutes. You learn a lot about real estate.
+! go A 0 8
+~ The water is cold, and it leaves by itself, without a word.
+@ok Checked out | It left when the heating did. It'll be back in January: they always are.
+
+== parrot The witness repeats itself
+call Somebody is screaming for help in a house, over and over. The caller can't see anybody.|Screaming, and a voice yelling "Help, he's going to kill me". A neighbor hears it through the wall.
+at porch
+code 3
+topic animals
+roll show real
+person N m local "Curtis Bell" at -3 5 pose stand_cellphone caller mood 1
+person O f retiree "Mabel Ott" at 0.4 0.8 hidden
+animal P crb_parrot_macawscarlet_m_00 "the parrot" at 1.3 1.2 hidden
+-- start
+N: I heard it three times now. "Help, he's going to kill me." In there.
+N: It stopped when you pulled up. That's worse, isn't it?
+? me [Knock on the door] > knock
+? N Who lives there? > lives
+? me [Listen at the door] > listen
+-- lives
+N: Mabel. Lives alone since the divorce. Never any trouble, just the TV. Loud.
+-- listen
+P: "HELP! HE'S GOING TO KILL ME! ...Mabel, where's the remote?"
+~ That's an odd thing to say when somebody is killing you.
+-- knock
+! show O
+O: Police? At this hour? What did he do now?
+me: Who's "he", ma'am?
+O: Well. You'd better meet him.
+! show P
+P: "HELP! HE'S GOING TO KILL ME! Next, on Vice City Homicide."
+O: He watches with me. He only remembers the good parts.
+? P Do you want to press charges? > charges
+? O Has he ever said anything that wasn't on TV? > other
+? N Come and meet the victim. > meet
+-- charges
+P: "I want my LAWYER!"
+O: Season four.
+-- meet
+! go N -1 3
+N: A parrot. I called in a murder on a parrot.
+P: "It was the NEIGHBOR!"
+N: ...That one's a bit much.
+> close
+-- other
+{show} O: "Mabel, where's the remote." That was my husband. Nine years, and I still hear him say it.
+{show} > close
+{real} O: He's been saying something new since Sunday. "Put it under the boat, Ray." I don't know any Ray.
+{real} me: Who's your neighbor on the other side?
+{real} O: Ray. Why?
+{real} ! set ray
+{real} > close
+-- close
+{ray} ? me [Have a look under Ray's boat] > ray
+? O Could you teach him something nicer? > nicer
+? O Turn it down a little, please. > down
+-- ray
+~ Under the tarp of the neighbor's boat: eleven outboard motors, all with other people's names on them.
+P: "Put it under the boat, Ray."
+! remember parrotwitness
+@good The bird sang | Ray is charged with stealing eleven outboard motors. The state's only witness will be paid in sunflower seeds.
+-- nicer
+O: We could try. Say it, sweetie: "Good evening, officer."
+P: "Good evening, officer. HE'S BEHIND YOU!"
+@good Good evening, officer | He's learning. The neighbors have been told what to expect, and Curtis comes over on Thursdays for the show.
+-- down
+O: I'll turn it down. He won't like it.
+P: "You can't handle the TRUTH!"
+@ok No murder tonight | A television at half the volume, and a parrot with opinions.
+
+== goatroof Goat on a hot roof
+call There's a goat on top of a car, and it won't come down. The owner of the car is on scene. So is the owner of the goat.
+at lawn trailer farm
+topic animals
+person K m phony "Kip Lansing" at -3 4 pose stand_stressed caller mood 2
+person B f farmer "Bettina Cruz" at 3 5 pose stand_armscrossed
+car V tailgater2 "the car" at 0 7 face 90
+animal G crm_goat_alpine_m_00 "the goat" at 0 9.6
+-- start
+K: Look at my hood! Look at it! Those are HOOVES!
+B: He likes high places. You parked a high place next to his field.
+? K How did he get up there? > how
+? B Can you call him down? > call
+? G [Try talking to the goat] > talk
+? K What do you want to happen here? > want
+-- how
+K: I went in to use the bathroom! Three minutes! He was up there chewing my antenna!
+-- call
+B: Him? He came with the name Kevin and he doesn't answer to it.
+-- talk
+G: (He looks you in the eyes, and eats something you'd rather not identify.)
+-- want
+K: I want that goat ARRESTED.
+B: For what, standing?
+> decide
+-- decide
+? G [Catch the goat] > catch
+? B Do you have insurance for him? > insured
+? K You parked on their land, didn't you? > land
+-- catch
+B: Go slow. He can smell confidence.
+! catch G > got
+? B All right, this is your goat. You do it. > owner
+-- got
+~ Kevin gives up at once. He just wanted somebody to try.
+! carry G
+? B [Hand over the goat] > hand
+? car [Goat in the back seat] > jail
+-- hand
+! drop G
+B: Oh, he likes you! He never likes anybody.
+K: And my HOOD?
+B: I'll knock it out with a hammer. I fix tractors, honey, I can fix that.
+@good Kevin came down | One goat back in its field, one hood hammered flat for free. Kip took a picture with him in the end.
+-- jail
+! drop G
+B: You're really taking him?
+K: YES! Thank you!
+~ He ate the report, half a seat belt and the floor mat before you reached the corner. You brought him back.
+@ok Goat to go | Kevin was in custody for four minutes. The patrol car will be in the shop for a week.
+-- owner
+! to B G
+B: Kevin. KEVIN. I'm opening the feed bucket.
+! to G B run
+~ He is there before the end of the sentence.
+@good The feed bucket | It always is. Bettina pays for the scratches in eggs, for a year.
+-- insured
+B: He's on the farm policy. Under "machinery".
+K: ...So it'd pay for the hood?
+@good Filed under machinery | The insurance pays. Kevin is listed as "a tractor, brown, with horns".
+-- land
+K: It didn't SAY it was private.
+B: It says so on the sign he parked in front of.
+! ticket K "Parking on private property"
+K: I got stepped on by a goat and I get the TICKET?
+@ok The goat was in the right | Kip got a ticket. Kevin got the antenna.
+
+== peacock The scream in the garden
+call A caller hears what they describe as "a baby or a demon" in the yard. They've locked themselves in.|Horrible screaming in a back yard. It stops, and then it starts again.
+at yard
+when night
+code 3
+topic animals
+person C m day "Leonard Fitch" at 0.6 1 hidden mood 1
+person H f mansion "Celeste Duval" at 7 12 pose stand_look_inwindow_creepy hidden
+animal P crb_peafowl_indian_m_00 "the peacock" at -4 9
+-- start
+~ The yard is dark. Something is moving at the far end.
+! sound P horn
+? me [Call out: "Police!"] > callout
+! near P 5 > see
+-- callout
+me: Police! Whoever's there, come out with your hands up!
+! show C
+C: Oh, thank God. It's by the fence. I think it's a child, or it's possessed.
+? C Stay behind me. > behind
+! near P 5 > see
+-- behind
+! follow C
+C: I'm behind you. I'm very far behind you.
+-- see
+! show C
+~ It turns around, and opens a tail six feet wide.
+C: That's... that's a peacock.
+P: (It screams. It's the worst sound you've ever heard, and it's proud of it.)
+? C Is it yours? > yours
+? P [Catch it] > catch
+? me [Look around the neighborhood] > owner
+-- yours
+C: Do I look like I own a peacock? I own a futon.
+-- owner
+! show H
+! go H 2 8
+H: Bartholomew! There you are! He only does that when he's lonely. Or happy. Or when it's Tuesday.
+C: He's been screaming under my window for an HOUR.
+H: Then he likes you.
+? H Take him home, and close the gate this time. > home
+? H You need a permit for that. > permit
+? C He could visit sometimes? > visit
+-- catch
+! catch P > got
+? me [Look for the owner first] > owner
+-- got
+! carry P
+~ He's all feathers and outrage.
+> owner2
+-- owner2
+! show H
+! go H 2 8
+H: Bartholomew! Unhand him! Gently!
+? H [Hand over the peacock] > home
+? car [Keep him overnight] > night
+-- home
+! drop P
+! to P H
+H: Come along. You've made enough friends for one night.
+@good Bartholomew goes home | The gate has a new lock. The screaming now comes from Mrs. Duval's own yard, where it belongs.
+-- night
+! drop P
+H: He'll need the big cell. He does the tail in the mornings.
+@ok A guest at the station | He kept nine prisoners and a desk sergeant awake all night. Two of them confessed.
+-- permit
+! ticket H "Exotic bird without a permit"
+H: Without a... he has a permit! He ate it!
+@ok Without papers | A ticket, a new permit, and a frame for it that he can't reach.
+-- visit
+C: ...On weekends. If he keeps it down.
+H: He won't. But he'll bring you a feather.
+@good Every other weekend | Leonard has eleven feathers now, and has started saying "we".
+
+== snakecar Something in the engine
+call A driver says there's a snake in the car. They got out. The snake did not.
+at gas store
+topic animals
+person C f day "Tamsin Boyle" at -2 3 pose stand_stressed caller mood 1
+car V primo "the car" at 3 5 face 0
+animal S crr_snake_pythonburmese_m_00 "the python" at 3 1.8 hidden
+person M m gladesman "Royce Tully" at -5 6 pose stand_drink
+-- start
+C: It was in the vents! I turned on the air and it LOOKED at me!
+M: Python, I bet. State pays you for those. By the foot.
+? C How big is it? > big
+? V [Open the hood] > hood
+? M You know about snakes? > knows
+? C Where have you been driving? > been
+-- big
+C: The part I saw was this long. And it didn't end.
+-- been
+C: Through the Grassrivers. I stopped to take ONE picture.
+-- knows
+M: Caught two hundred and six. The first two hundred bit me.
+! set royce
+-- hood
+! show S
+~ Ten feet of Burmese python, wrapped around a warm engine as if it paid rent.
+C: OH, that's so much worse than what I thought!
+{royce} ? M Can you get it out of there? > pro
+? S [Grab it behind the head] > grab
+? C Do you need the car today? > need
+-- need
+C: I need a NEW car today.
+-- grab
+! steady "Hold the head still" > won > lost
+-- won
+! carry S
+~ It winds itself round your arm, and stays there. You are now the warm engine.
+? M [Hand it to somebody who knows how] > sold
+? car [Put it in the trunk] > trunk
+-- lost
+~ It's faster than you. Now it's behind the dashboard.
+C: That's the RADIO! It's in the RADIO!
+M: Move over, officer. Let a bitten man work.
+> pro
+-- pro
+! to M V
+M: Come on, girl. Easy. There's nothing for you in a compact.
+~ He has it out in under a minute, and doesn't spill his drink.
+> sold
+-- sold
+M: Ten foot four. That's the rent.
+C: I'm never using the air conditioning again.
+@good Two hundred and seven | An invasive python is off the road, and Royce made the rent. Tamsin drives with the windows down.
+-- trunk
+~ Wildlife officers took it at the station. They counted ten feet and four inches, and one missing sandwich.
+@good A long passenger | You drove a python across town. It only got out once.
+
+== monkey Monkey business
+call A monkey is stealing from people outside a store. Yes, a monkey.|A small monkey in a diaper is taking people's sunglasses. Three callers so far.
+at store food gas
+when day
+topic animals
+roll trained lost
+person V m tourist "Gunther Haas" at -2 3 pose stand_stressed caller mood 2
+person O m scammer "Mickey Danvers" at 5 9 pose stand_cellphone crime "Theft"
+animal M crm_monkey_capuchinwhiteheaded_m_00 "the monkey" at 1 5
+-- start
+V: It has my glasses! And my wallet! And it was RUDE about it!
+~ The monkey sits a few steps away, with sunglasses on. They suit it.
+? V What exactly did it take? > took
+? O Is that your monkey? > owner
+? M [Watch what it does] > watch
+? M [Go after it] > catch
+-- took
+V: Glasses, four hundred dollars, and a sandwich. The sandwich I gave. The rest, no.
+-- watch
+{trained} ~ It looks left, looks right, and hands something small to the man with the phone.
+{trained} ! set saw
+{lost} ~ It takes the sunglasses off, looks at its own face in them, and puts them back on. Nobody is telling it to do anything.
+-- owner
+{trained} O: Never seen it before. Cute, though. Does it... do things?
+{lost} O: Mine? No, man. That thing took my lunch yesterday.
+{saw} ? O Then what did it just give you? > caught
+-- caught
+O: That's... a tip?
+! chase O "Theft with a trained animal" > jail > away
+-- jail
+~ There are eleven wallets and nineteen pairs of sunglasses in the backpack. And a banana, for later.
+! set gang
+> catch
+-- away
+V: He's gone! But the monkey is still here!
+> catch
+-- catch
+! catch M > got
+? V [Offer it the rest of your lunch] > trade
+-- trade
+~ It looks at the sandwich. It looks at the glasses. It thinks about it for quite a while.
+~ Then it hands you the glasses, takes the sandwich, and sits on your shoulder.
+> got
+-- got
+! carry M
+~ It goes through your pockets, and gives you back your own badge.
+{gang} @good The brains of the operation | A pickpocket and his partner are off the street. The partner now lives at the zoo, and steals only from the keepers.
+{trained,!gang} @ok One of two | You have the monkey. Whoever taught it that is still out there, looking for a smaller one.
+{lost} @good A small-time criminal | It had been missing from a roadside zoo for nine days. Everybody got their glasses back, except the ones it liked.
+
+== catburglar Burglar, about nine pounds
+call Somebody is moving around inside the house. The caller is hiding in the bathroom.|Burglary in progress. The caller can hear them going through the kitchen.
+at porch
+when night
+code 3
+topic animals
+roll cat raccoon
+person C m husband "Everett Sloan" at 0.6 0.9 hidden mood 1
+animal T crm_cat_domestic_m_00 "the burglar" at 1.6 1.6 hidden
+animal N crm_raccoon_northern_m_00 "the raccoon" at -1.6 1.6 hidden
+-- start
+~ The front door is ajar. Something falls over inside, and rolls.
+? me [Listen at the door] > listen
+? me Police! Come out with your hands up! > shout
+? me [Go in quietly] > quiet
+-- listen
+~ Crunching. Whoever it is, they've found the cereal.
+-- shout
+~ Silence. Then the crunching goes on.
+> quiet
+-- quiet
+~ You push the door open with your foot, light first.
+{cat} ! show T
+{cat} ~ In the beam: two green eyes, a tail, and a whole roast chicken.
+{raccoon} ! show N
+{raccoon} ~ In the beam: a small masked figure with both hands in a box of cereal. It doesn't stop.
+! show C
+C: Did you get him? How many are there?
+{cat} ? T [Take the chicken back] > chicken
+{cat} ? C Is this your cat? > whose
+{raccoon} ? N Freeze! > freeze
+{raccoon} ? C Did you leave the door open? > door
+? C There's one. He's about nine pounds. > one
+-- chicken
+~ It growls. It has nine lives, and it's ready to spend one on this chicken.
+-- whose
+C: I don't have a cat. ...Do I have a cat?
+~ It walks past you into the living room, and lies down on the good chair.
+@good Now you have a cat | He calls it Officer. It hasn't been arrested since, although there's been a second chicken.
+-- freeze
+~ It raises both hands. There's cereal in them.
+C: Is he... surrendering?
+? N [Show it the door] > out
+? C Take a picture. Nobody is going to believe this. > picture
+-- out
+! go N 0 14
+~ It leaves through the front door, on its hind legs, with the box.
+@good The masked man | One box of cereal, stolen. The suspect is described as short, masked and unapologetic.
+-- picture
+@good Hands up | The picture is on the board at the station: a raccoon with its hands in the air, and you in the back, trying not to laugh.
+-- door
+C: ...For the breeze.
+> freeze
+-- one
+C: Nine POUNDS? I was in the bathtub with a plunger!
+@ok A big night for a small burglar | No arrest. Everett sleeps with the door closed now, and the plunger next to the bed.
+
+== goose The goose is loose
+call A goose won't let anybody into the building. It's been there since this morning.|A goose is holding a sidewalk.
+at busstop bench dock
+when day
+topic animals
+person P m postal "Alvin Moss" at -4 5 pose stand_armscrossed caller mood 1
+person R f yoga "Skye Lindgren" at 5 7 pose stand_wait
+animal G crb_goose_canada_m_00 "the goose" at 0 2.4
+-- start
+G: (Hiss.)
+P: Neither snow nor rain, they say. They never said anything about geese.
+? P Has it hurt anybody? > hurt
+? R Do you know anything about this? > knows
+? G [Walk right up to it] > brave
+? G [Look at what it's sitting on] > nest
+-- hurt
+P: My pride. And it ate a letter from the tax office, so I'm of two minds about it.
+-- knows
+R: She's protecting something. You can see it in her shoulders. I'm a healer.
+-- brave
+! to G me run
+~ It comes straight at you, wings out. You have a badge, a radio and a taser, and none of them help.
+! wait 5 > brave2
+-- brave2
+P: I told you. She doesn't respect the uniform. Any uniform.
+? P Has it hurt anybody? > hurt
+? G [Look at what it's sitting on] > nest
+? G [Catch it] > catch
+-- catch
+! catch G > got
+? G [Look at what it's sitting on] > nest
+-- got
+! carry G
+~ You are holding a goose. The goose is also holding you, by the ear.
+? me [Look where it was sitting] > nest2
+? car [Take it in] > jail
+-- nest2
+! drop G
+> nest
+-- jail
+! drop G
+~ In the back seat it's calm. Looking out of the window. You'd say it's done this before.
+R: But... the eggs...
+@bad Three eggs | You arrested their mother. You drove back ten minutes later, and let her go with an apology. She didn't accept it.
+-- nest
+~ Three eggs, in a nest made of flyers and somebody's scarf.
+R: I KNEW it. Shoulders.
+? P Could the mail go round the other side for a month? > round
+? me [Tape off the nest] > tape
+-- round
+P: The other side has a dog. ...Fine. For the eggs.
+@good Special delivery | The mail goes round the back until they hatch. Alvin has asked to be told about it.
+-- tape
+~ You put up real police tape. Nobody crosses it. She watches you do it, and hisses once, a little softer.
+@good Police line, do not cross | Three goslings, twenty-eight days later. They followed a patrol car for two blocks.
+
+== iguana Falling iguanas
+call Iguanas are falling out of the trees. One of them landed on somebody.|It's cold tonight, by our standards. The caller has been hit by a lizard.
+at bench lawn yard
+when early
+topic animals
+person C f tourist "Marjorie Banks" at -2 2.5 pose stand_stressed caller mood 1
+animal A crr_iguana_green_m_00 "the first iguana" at 0.5 3
+animal B crr_iguana_green_m_00 "the second iguana" at 2 4.5
+person K m local "Ozzie Trent" at 4 6 pose stand_eat_handheldfood
+-- start
+C: It's raining lizards! Where I'm from it rains RAIN!
+K: First winter, huh?
+? C Are you hurt? > hurt
+? K What is going on? > what
+? A [Touch it] > touch
+-- hurt
+C: It hit me on the hat. If I hadn't had the hat!
+-- what
+K: Under forty-five degrees they switch off. Like a phone. They fall out, the sun comes up, they walk home.
+! set knows
+-- touch
+~ Cold as a stone, stiff as a board. One eye follows you, very slowly.
+{knows} ? A [Carry it into the sun] > sun
+? A [Bag it as evidence] > bag
+? C They're only sleeping. > sleeping
+-- sleeping
+C: With their eyes OPEN?
+K: Wait till you see the one that lives in my toilet.
+-- bag
+~ You're filling in the label when the bag moves.
+! drop A
+! wander A
+C: It's ALIVE! It's in your BAG!
+@ok It got better | The evidence walked out of the bag, across the hood, and up a tree. The label says "deceased". You left it on.
+-- sun
+! carry A
+~ You carry a frozen iguana across the grass like a tray of drinks.
+! pause 2
+! drop A
+~ Five minutes in the sun. A toe. Then a leg. Then it looks at you as if you'd overslept.
+! wander A
+! wander B
+K: Now you've got one for life, officer.
+@good Room temperature | Two iguanas thawed, one tourist educated. She bought a bigger hat.
+
+== dogcustody Whose dog is it anyway
+call A fight over a dog. Both callers say the other one is stealing it.|Two people, one dog, and they both called.
+at bench court lookout lawn
+topic animals
+roll his hers neither
+person A m hiker "Theo Brandt" at -2.4 3.5 pose stand_armscrossed caller mood 2
+person B f young "Lacey Monroe" at 2.4 3.5 pose stand_armscrossed caller mood 2
+person C f retiree "Dolores Finch" at 7 10 pose stand_wait hidden
+animal D crm_dog_retrieverlabrador_m_00 "the dog" at 0 4.2
+-- start
+A: That's Bruno. Six years. Tell her!
+B: His name is WAFFLES and he was in my yard this morning!
+? A Prove he's yours. > provea
+? B Prove he's yours. > proveb
+? D [Check the collar] > collar
+? A Both of you: ten steps back. Now call him. > call
+-- provea
+{his} A: He has a scar under the left ear. From a pelican. Don't ask.
+{!his} A: He's... brown. Look at him. That's exactly how brown Bruno is.
+-- proveb
+{hers} B: He sits when you say "taxes". My dad thought it was funny.
+{!hers} B: He came when I called! When I had ham!
+-- collar
+~ No tag. The collar is chewed through.
+{his} ~ Under the left ear: a small scar. About the size of a pelican.
+{his} ! set proof
+? D Taxes. > taxes
+-- taxes
+{hers} ! pose D none
+{hers} ~ The dog sits down at once, looking worried.
+{hers} ! set proof
+{!hers} ~ The dog looks at you. He doesn't know about taxes. Lucky dog.
+-- call
+A: Bruno! Here, boy! BRUNO!
+B: Waffles! Waffles, HAM!
+{his} ! to D A
+{hers} ! to D B
+{neither} ! wander D
+{neither} ~ The dog looks at one, then at the other, and walks off to smell a bush.
+{neither} ! show C
+{neither} ! go C 0 6
+{neither} C: THERE you are, Mister Pickles! I've been up and down this whole street!
+{neither} ! to D C run
+{neither} ! set third
+{!neither} ~ He doesn't have to think about it.
+{!neither} ! set proof
+> decide
+-- decide
+? A He's yours, Theo. > givea
+? B He's yours, Lacey. > giveb
+{third} ? C Mister Pickles? > pickles
+? A Then we cut him in half. > solomon
+-- givea
+{his} B: ...He does look at you like that. I'm sorry. I lost mine in August.
+{his} A: There's a litter coming at my sister's. I'll... write down the number.
+{his} @good Bruno goes home | He got the right dog, she got a phone number. In March she got a puppy: she calls it Pelican.
+{!his} ~ The dog has to be carried to the car. He's looking back all the way.
+{!his} @bad The wrong leash | He didn't bark. That was the worst part.
+-- giveb
+{hers} A: Taxes. I should've known. Bruno never cared about money.
+{hers} @good Waffles it is | He sat all the way home, every time somebody on the radio said the word.
+{!hers} ~ He goes along for the ham. When it's finished, he starts looking around.
+{!hers} @bad Bought with ham | Three days later he was back on the same corner, waiting for the right person.
+-- pickles
+C: He gets out every Thursday and lets people fight over him. He's done it since he was a puppy.
+A: ...Unbelievable.
+B: I bought HAM.
+@good Mister Pickles does it again | Everybody had to laugh, in the end. Mister Pickles had two dinners that day, and is planning on three.
+-- solomon
+A: You can't do that!
+B: What is WRONG with you?
+A: ...Give him to her. Just don't hurt him.
+B: No, no, you take him! Officer, please!
+{third} C: You touch that dog and I'll have your badge, young person.
+~ Now you know something about all of them. The dog licks your hand.
+@good Solomon would be proud | They share him: weekdays and weekends. He has two names, two beds, and a pelican scar nobody asks about.
+
+== pigparade This little piggy
+call A pig is walking down the road. It seems to know where it's going.
+at farm trailer lawn gas
+topic animals
+person F m farmer "Hollis Greer" at -4 6 pose stand_stressed caller
+person K f young "Annabel Greer" at 4 8 pose stand_armscrossed hidden
+animal P crm_pig_yorkshireamerican_m_00 "the pig" at 1 4
+-- start
+! wander P
+F: That's four hundred pounds of prize pork, and the fair is on SATURDAY.
+? F How did it get out? > out
+? F What happens after the fair? > after
+? P [Head it off] > catch
+? P [Scratch it behind the ear] > scratch
+-- out
+F: Somebody opened the gate. Latch was up. Pigs are smart, but they don't have thumbs.
+! show K
+! go K 3 4
+K: ...It was me. His name is Harold. And he's not PORK.
+-- after
+F: What do you think happens after the fair?
+! show K
+! go K 3 4
+K: THAT'S what I'm saying, Grandpa!
+! set truth
+-- scratch
+~ It leans on your leg with its whole weight, and closes its eyes. You can't go anywhere now.
+-- catch
+! catch P > got
+? K Would you call him for me? > call
+-- call
+! show K
+K: Harold! Marshmallows!
+! to P K run
+~ He turns on a dime, all four hundred pounds of him.
+> decide
+-- got
+~ Nobody lifts four hundred pounds. You lay a hand on his back, and he decides to come along.
+> decide
+-- decide
+! show K
+! go K 1 4
+K: You can't let him take him to the fair. Please.
+F: It's a farm, honey. It's not a hotel.
+? F What would he win on Saturday? > win
+? F It's your pig. Take him home. > law
+? K What if somebody bought him? > buy
+-- win
+F: Three hundred dollars and a ribbon.
+? F Then let him win, and keep him. > ribbon
+? F It's your pig. Take him home. > law
+? K What if somebody bought him? > buy
+-- law
+K: I hate it here.
+F: She'll get over it. ...She will, won't she?
+@ok The law is the law | Harold went home. On Friday night the gate was open again, and this time nobody called.
+-- ribbon
+F: Keep him? For what?
+K: For ME, Grandpa.
+F: ...He does come when you call. That's more than my dog does.
+@good Best in show | Harold took first prize, and went home in the front seat. He has his own marshmallow budget.
+-- buy
+K: I have sixty-one dollars.
+F: ...Sold.
+@good Sold for sixty-one dollars | Hollis hasn't cashed it. The five and the one are in a frame over the kitchen door, under the ribbon.
+
+== swanlake The king of the pond
+call A swan is attacking golfers. The club wants it dealt with quietly.|One swan, four golfers. The golfers are losing.
+at golf
+when day
+topic animals
+person M m elegant "Barrington Cole" at -3 4 pose stand_armscrossed caller mood 1
+person G m golfer "Chip Haverford" at 3 5 pose sit_ground_exhausted mood 2
+animal S crb_swan_trumpeter_m_00 "the swan" at 0 9
+-- start
+M: Discretion, officer. We have a member in the bunker and he won't come out.
+G: It broke my NINE IRON! With its NECK!
+? G What did you do to it? > did
+? M How long has it lived here? > lived
+? S [Approach the swan] > near
+-- did
+G: Nothing! I was looking for my ball!
+~ The ball is next to a nest. So is a divot.
+! set nest
+-- lived
+M: Longer than the club. It's on the logo.
+-- near
+! to S me run
+S: (It opens its wings. They're wider than your car.)
+? S [Bow to it] > bow
+? S [Stand your ground] > ground
+-- bow
+~ You bow. It thinks about it. It bows back.
+G: What... what just happened?
+! wander S
+> decide
+-- ground
+! steady "Don't look away" > won > lost
+-- won
+~ A minute goes by. The swan looks away first. Nobody at this club has ever seen that.
+! wander S
+> decide
+-- lost
+~ You wake up in the bunker, next to a member.
+G: Welcome. It's quite nice down here once you accept it.
+> decide
+-- decide
+{nest} ? M Close this hole until the eggs are out. > close
+? G Play your ball from somewhere else. > drop
+? M [Suggest a trap] > trap
+-- close
+M: Close the seventh? In the season? ...It IS on the logo.
+@good Closed for a private event | The seventh is closed for five weeks. The members send flowers. It ate them.
+-- drop
+G: That's a penalty stroke!
+me: Would you like to discuss it with the swan?
+G: ...One stroke is fine.
+@good Take the penalty | It's in the club rules now: "A ball near the swan belongs to the swan."
+-- trap
+M: Oh, splendid. Quietly, please.
+@bad Bird removed | It was moved forty miles. It walked back. It took eleven days, and it remembers your face.

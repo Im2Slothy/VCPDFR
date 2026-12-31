@@ -1,0 +1,458 @@
+# Out in the country.
+
+== still Grandma's medicine
+call There's a smell coming from a barn, and the cows are walking sideways.
+at farm camp
+topic country
+person G f swamp "Mawmaw Tibbs" at 1.4 4 pose stand_smoke mood 0 crime "Making liquor without a license"
+person J m redneck "Junior Tibbs" at -2.4 5 pose stand_drink_drunk bac 0.16
+thing K prop_am_barrel_oildrum_rack_01a "the rack of barrels" at 3.6 8
+animal C crm_cattle_holstein_f_00 "the cow" at -6 9
+-- start
+G: Evening, honey. You look thin. Junior, get the officer a chair.
+~ The cow leans against the barn. It hiccups.
+? G What's in the barrels, ma'am? > barrels
+? G What's wrong with the cow? > cow
+? J Have you been drinking? > junior
+? K [Smell it] > smell
+? G Do you sell it? > sell
+-- barrels
+G: Medicine.
+J: It's REAL good medicine.
+-- cow
+G: She got into the leftovers. She'll have a head tomorrow.
+-- junior
+J: I'm TESTING. It's a RESPONSIBILITY.
+-- smell
+~ Your eyes water. A fly goes past the barrel, and falls out of the air.
+! set smell
+-- sell
+G: To the church. And the fire department. And your captain, at Christmas.
+! set captain
+? G You can't do this without a license. > license
+{captain} ? G ...MY captain? > mycaptain
+{smell} ? K [Take a small sip, for evidence] > sip
+? G [Pour it out] > pour
+-- license
+G: How much is one of those?
+~ You look it up. It isn't that much. You look at the cow. You fill in the form together at the kitchen table.
+@good Mawmaw's Number 9 | It's legal now, and it's in four stores. The cow's on the label.
+-- mycaptain
+G: He takes six. Says it's for his knee.
+~ You think about the captain's knee.
+@ok Chain of command | You saw nothing, and smelled less. At Christmas there was a jar on your desk. The label said "knee".
+-- sip
+~ You don't remember much of the next hour. There was a song. You knew all the words.
+G: I like this one. This one's got manners.
+@bad Under the influence of evidence | You woke up under a quilt, with your boots off and your report written. It's the best one you've ever turned in. It rhymes.
+-- pour
+G: Well. If you have to, honey.
+~ It takes the paint off the barn. The grass there still hasn't come back.
+@ok Down the drain | Eleven barrels. She gave you a sandwich for the road. She started again on Monday.
+
+== cropcircle Tractor rodeo
+call Two farmers are racing tractors. On the highway. Slowly.
+at farm gas trailer
+when day
+topic country
+person A m farmer "Orville Dunn" at -2 4 pose stand_armscrossed mood 1
+person B f farmer "Peg Mackey" at 2 4 pose stand_armscrossed mood 1
+person C m day "Stuart Lamb" at -5.6 2 pose stand_stressed caller mood 2
+car T tractor2 "Orville's tractor" at -3.4 9
+car U tractor2 "Peg's tractor" at 3.4 9
+-- start
+C: I was behind them for ELEVEN MILES! They were NECK AND NECK!
+A: I was ahead.
+B: By a NOSE. It's your EXHAUST pipe, Orville, that's not a NOSE.
+? A What are you racing for? > for
+? B How fast were you going? > fast
+? C Did they block the road? > block
+? T [Look under the hood] > hood
+-- for
+A: Her grandfather lost a field to mine, in a tractor race. 1951. She wants it back.
+! set field
+-- fast
+B: Nineteen.
+A: TWENTY.
+-- block
+C: They WAVED at me!
+-- hood
+~ That's not a tractor engine. That's half of a drag racer.
+A: ...It came like that.
+! set engine
+{engine} ? B He's got a racing engine in there. > cheat
+{field} ? A Do it properly. On the field. > properly
+? A Not on a public road. Either of you. > ticket
+-- cheat
+B: Orville Dunn! You CHEATED?
+A: So did your grandfather! He had a JET ENGINE!
+B: ...He did?
+A: That's how he LOST. He went right past the finish, and into the lake.
+@good The jet tractor of 1951 | They pulled it out of the lake that summer. It took them until August. They've both stopped talking about the field.
+-- properly
+! steady "Hold the flag" > race > early
+-- race
+~ You drop the flag. Four minutes later one of them crosses the line. The other one crosses it holding on to the same rope.
+@good A tie, on purpose | They'd tied the tractors together. It's half and half now, the field. There's a race every year, and the whole county brings chairs.
+-- early
+~ You drop it early. Nobody was ready. Orville drives backward through a fence.
+@ok False start | Peg won, technically. The field had a hole in the fence, and forty cows had voted with their feet.
+-- ticket
+! ticket A "Racing on a highway, 20 mph"
+! ticket B "Racing on a highway, 19 mph"
+B: NINETEEN? He gets TWENTY?
+@ok By one mile per hour | It's official now, on a police document: he was faster. He's framed it. She hasn't forgiven you.
+
+== scarecrow The scarecrow moved
+call A caller says her scarecrow's in a different place every morning.
+at farm yard trailer
+when night
+topic country
+roll walks sleeper
+person F f farmer "Ada Birch" at -2.4 3 pose stand_stressed caller mood 1
+person S m beachbum "Whit" at 2.8 8.4 pose stand_wait hidden mood 1
+thing C prop_am_mannequin_01a "the scarecrow" at 2 8
+-- start
+F: On Monday it was by the gate. Last night it was at the WINDOW.
+~ There it is, at the end of the field. It has its back to you.
+? F Who put it there? > who
+? F Is anything missing? > missing
+? C [Walk up to it] > walk
+? me [Turn off the flashlight, and wait] > wait
+-- who
+F: My husband. Before he passed. It has his hat on.
+! set hat
+-- missing
+F: Eggs. Two or three. And the fence is FIXED. I never fixed it.
+! set fence
+-- walk
+! hide C
+! show S
+~ You're ten feet away when it breathes in.
+S: Please don't shoot. I'm just the scarecrow.
+> meet
+-- wait
+~ Twenty minutes of dark. Then the scarecrow stretches, yawns, and picks up a hammer.
+! hide C
+! show S
+> meet
+-- meet
+? S What are you doing here? > doing
+{fence} ? S You fixed the fence. > fixed
+? S You're scaring her. > scare
+? S You're trespassing. > trespass
+-- doing
+S: I needed a place to sleep, and the job was open. Nobody looks at a scarecrow.
+-- scare
+S: I only went to the window because the stove was on. She'd fallen asleep. I knocked.
+! set stove
+{stove} ? F He knocked because the stove was on. > told
+? S You're trespassing. > trespass
+-- fixed
+S: And the gate, and the pump. For the eggs. I don't take what I don't work for.
+? F Ada, come and meet your scarecrow. > told
+-- told
+! to F S
+F: ...You're thinner than the last one.
+{hat} F: Keep the hat on. It looks right.
+@good Outstanding in his field | Whit has the room over the barn, and a wage. There's a proper scarecrow now. He made it. It looks a bit like you.
+-- trespass
+! warn S
+S: Yes, sir. I'll get my things. It's just the hammer.
+@bad The birds came back | He left before sunrise. By the end of the month the corn was gone, and the pump. Ada leaves the gate open now.
+
+== roadkill Dinner is served
+call A man's cooking something by the side of the road. The caller would rather not say what.
+at camp trailer gas dock
+topic country
+person C m gladesman "Chef Remy Boudreaux" at 1 4.4 pose stand_wait
+person W f day "Candace Hill" at -3 3 pose stand_stressed caller mood 1
+person T m phony "Julian Ashcroft" at 4 6 pose stand_eat_handheldfood
+thing G prop_am_bbq_02a "the grill" at 1.6 6
+-- start
+W: It had a TAIL. I SAW a TAIL.
+C: They all have a tail, ma'am. That's how you know which end is dinner.
+T: It's EXTRAORDINARY.
+? C What are you cooking? > what
+? T Who are you, sir? > who
+? C Do you have a food permit? > permit
+? G [Lift the lid] > lid
+? G [Try some] > try
+-- what
+C: Today's special. It was special till about nine this morning, when the truck came.
+-- who
+T: I write about restaurants. I've eaten in Paris, I've eaten in Tokyo. I'm on my THIRD plate.
+! set critic
+-- permit
+C: It's not a restaurant. It's a man, with a fire, who's generous.
+-- lid
+~ Steam, garlic, and a small foot. You put the lid back.
+-- try
+~ You close your eyes and take a bite. Then you open them again.
+~ It's the best thing you've eaten this year. You don't ask.
+! set tried
+{tried} ? C Can I have the recipe? > recipe
+{critic} ? T Are you going to write about this? > write
+? C Put the fire out, please. > out
+-- recipe
+C: Drive slow. That's the recipe.
+@good Drive slow | You've had it three more times since. You've started to look at the shoulder of the road in a different way.
+-- write
+T: Four stars. The fifth, when there's a CHAIR.
+C: I had a chair. That's what we're cooking on.
+@good Four stars and a tail | You need to book two months ahead now. The place is called "Shoulder".
+-- out
+! ticket C "Open fire at the roadside"
+C: Shame. You got kind eyes, but you'll go hungry.
+@ok Kitchen closed | He was right about that. You had a gas station burrito, and thought about garlic.
+
+== ghosttown Trick or treasure
+call Somebody's digging in the graveyard. At night. The caller's across the street and won't go any nearer.
+at graves
+when night
+topic country
+code 3
+roll dog fake
+person D m poor "Elmer Hatch" at 1 6 pose stand_till_soil mood 1
+person P f funeral "Morticia Lane" at -4 4 pose stand_wait hidden
+thing C prop_am_box_cardboard_03a "the small box" at 2.4 7
+-- start
+~ A lantern, a shovel, and a man up to his knees in the ground.
+? me Police! Drop the shovel! > drop
+? me [Go closer without a word] > close
+? me [Watch him for a while] > watch
+-- watch
+{dog} ~ He digs. He stops, and wipes his face. It isn't sweat.
+{fake} ~ He digs. He checks a map. He looks at a photo of a watch.
+{fake} ! set watchphoto
+-- close
+! near D 4 > drop
+~ A branch breaks under your foot. It's always a branch.
+> drop
+-- drop
+! pose D stand_stressed
+D: Oh Lord. I thought you were... never mind what I thought.
+? D What are you doing? > doing
+? C [Look in the box] > box
+? D Whose grave is this? > whose
+-- doing
+{dog} D: I'm not taking anything OUT. I'm putting something in.
+{fake} D: I'm... gardening?
+-- box
+{dog} ~ A blanket. A leash. A tennis ball. You close it again, softly.
+{dog} ! set dogbox
+{fake} ~ Two gold teeth, a brooch, and a list with nine other names on it.
+{fake} ! set loot
+-- whose
+{dog} D: My wife's. Ruth. That was her dog. He lay by the door for two years.
+{fake} D: Nobody's! I mean, somebody's. Not MINE.
+{dog} ? D It's against the law, Elmer. > law
+{dogbox} ? D [Take the other shovel] > shovel
+{loot} ? D You're under arrest. > run
+{fake} ? D You're under arrest. > run
+-- shovel
+~ You dig. Neither of you says anything. It's done in twenty minutes.
+! show P
+P: (She's standing by the gate. She's seen all of it. She turns round, very slowly, and looks at the moon instead.)
+@good By the door | The grass has grown over it. The next morning somebody had put a tennis ball there. It wasn't you.
+-- law
+D: I know. ...I know it is.
+@bad Section four, paragraph two | He took the box home again. He buried him in the yard. It was a rented yard.
+-- run
+! chase D "Grave robbery" > got > lost
+-- got
+@good Six feet under arrest | Nine families got something back. One of them got a grandfather's watch, still running.
+-- lost
+@bad Gone with the gold | He got over the wall. They've put a guard on the gate since. He looks at the ground a lot.
+
+== mower Low speed chase
+call A man's driving a lawn mower down the road. He's on his way to the liquor store. He lost his license for the car.
+at trailer lawn gas
+topic country
+person M m trailer "Skeeter Dobbs" at 0 4.4 pose stand_drink_drunk bac 0.17 mood 1 crime "DUI"
+person W f trailer "Loretta Dobbs" at -3.4 3 pose stand_armscrossed caller mood 2
+car V caddy "the ride" at 2.6 7 face 90
+-- start
+M: It's not a CAR! It doesn't say CAR on it!
+W: Tell him, officer. Tell him what a CAR is.
+? M Have you had anything to drink? > drink
+? M What do you call it? > call
+? W What happened to the lawn mower? > mower
+? M Step away from the vehicle, Skeeter. > step
+-- drink
+M: Not since the last one.
+-- call
+M: Independence.
+-- mower
+W: He drove it into the pond. This one's from the golf course.
+! set stolen
+-- step
+M: You said VEHICLE! You didn't say CAR! That's a CONFESSION!
+? M [Give him a field sobriety test] > test
+{stolen} ? M You took this from a golf course? > golf
+? M I can drive you. Home. > home
+-- test
+me: Say the alphabet backward.
+M: I couldn't do that SOBER!
+~ Everybody thinks about that. It's a fair point.
+? M You're still under arrest. > arrest
+? M I can drive you. Home. > home
+-- golf
+M: It was just STANDING there. With the KEY in it. On a big LAWN.
+? M You're still under arrest. > arrest
+-- arrest
+! fight M "DUI in a golf cart" > down > down
+-- down
+W: You leave him in there till MONDAY.
+@good Independence day is over | It counts. It's a vehicle. It always counts. The golf course sent you a thank-you card and two free rounds.
+-- home
+M: ...With the siren?
+! lead M car > ride
+-- ride
+@ok With the siren | He slept in the back. Loretta took the wheels off everything in the yard that night. Even the grill.
+
+== beehive Forty thousand witnesses
+call There's a swarm of bees on the caller's truck. Inside the truck is the caller.
+at farm gas store lawn
+when day
+topic country
+person C m farmer "Lyman Post" at 1.6 6 with V mood 1 caller
+person B f hippie "Bea Sutter" at -3 4 pose stand_wait
+car V primo "the truck" at 1.6 6 face 90
+thing X prop_am_box_cardboard_01a "the empty hive box" at -4 6
+-- start
+C: DON'T OPEN THE DOOR!
+B: They're just resting. They've got the queen on your side mirror. It's an honor, really.
+? C Are you allergic? > allergic
+? B Can you move them? > move
+? V [Knock on the window] > knock
+? B What do they want? > want
+-- allergic
+C: I DON'T KNOW! I'VE NEVER WANTED TO FIND OUT!
+-- knock
+~ Forty thousand heads turn. You take the hand away again, very slowly.
+-- want
+B: A home. Same as everybody.
+-- move
+B: If somebody holds the box. And doesn't breathe too much. And doesn't smell of bananas.
+~ You had a banana this morning.
+? B I'll hold the box. > hold
+? X [Hold the box] > hold
+? B I had a banana. > banana
+-- banana
+B: ...Then it's going to be exciting.
+-- hold
+! steady "Hold the box. Don't breathe." > in > stung
+-- in
+~ They pour in like water. The sound goes into your bones. One of them sits on your badge for a moment.
+B: She likes you.
+C: IS IT OVER? CAN I PEE NOW?
+@good Bee and Bea | Forty thousand arrests, without one sting. There's a jar of honey at the front desk: "For the calm one."
+-- stung
+~ You breathed.
+~ You run. You haven't run like that since the academy. They stay with you for three blocks.
+@ok The banana incident | Eleven stings, and a new record for the three blocks. The bees moved in at Bea's. They've forgiven you.
+
+== airboat Swamp taxi
+call A tour guide has left eleven tourists on an island. He says it's their own fault.
+at dock camp
+when day
+topic country
+person G m gladesman "Cooter Vance" at 1 3.4 pose stand_smoke mood 2
+person T f tourist "Ingrid Holm" at -2.4 3 pose stand_stressed caller mood 1
+-- start
+T: My MOTHER is on that island!
+G: They fed him. I said, "don't feed him". They fed him a WEDDING cake.
+? G Fed who? > who
+? T What happened out there? > happened
+? G Are they in danger? > danger
+? T How did you get back? > back
+-- who
+G: Big Terrence. Fourteen foot. He'd been on a DIET.
+-- happened
+T: He was looking at us. My uncle said, "he looks sad". So we gave him a piece.
+! set sad
+-- danger
+G: From Terrence? No. He's asleep. He's got a tummy ache. He's lying on the BOAT, though.
+! set boat
+-- back
+T: I SWAM.
+G: ...You SWAM? Through THERE?
+~ He takes off his hat. He looks at her differently now.
+! set swam
+{boat} ? G Then what gets him off the boat? > off
+{swam} ? G She swam it, Cooter. You go and get them. > shame
+? G Get them now, or I'll arrest you. > law
+-- off
+G: Singing. He hates singing.
+T: My uncle's in a CHOIR.
+@good The choir of the Grassrivers | Eleven Norwegians sang on an island for twenty minutes. The alligator left at the second verse. It's part of the tour now.
+-- shame
+G: Yes, ma'am. Right away, ma'am.
+@good She swam it | He went at once. He's offered her a job. She's thinking about it. Her mother's against it.
+-- law
+G: Fine. But I'm charging for the cake.
+@ok Refund denied | They were back before dark. The review has one star, and eleven signatures. Terrence has five.
+
+== church Bingo night
+call A bingo game at the church has turned violent. A caller says "somebody called it early".
+at trailer farm graves court
+topic country
+roll cheat honest
+person A f partyretiree "Verna Stokes" at -2.4 4 pose stand_armscrossed mood 2 crime "Cheating at gambling"
+person B f retiree "Hazel Finney" at 2.4 4 pose stand_armscrossed caller mood 2
+person P m elegant "Pastor Green" at 0 6.4 pose stand_stressed mood 1
+thing C prop_am_box_cardboard_02a "the box of cards" at 1.6 7.6
+-- start
+! temper 40 > boil
+B: She had B-NINE! Nobody called B-NINE!
+A: I had it in my HEART, Hazel!
+P: Ladies. LADIES. This is a house of God. There are SNACKS.
+? A Can I see your card? > card
+? B What was the prize? > prize
+? P Did you call B-nine? > call
+? C [Check the cards] > check
+-- card
+{cheat} ~ The nine is in a different ink. It smells of lipstick.
+{cheat} ! set ink
+{honest} ~ It's all there. B-nine as well, a bit smudged. It looks real.
+-- prize
+B: A HAM.
+P: It's quite a good ham.
+! set ham
+-- call
+{cheat} P: I called B-FIVE.
+{honest} P: I... may have thought it, and not said it. I was looking at the ham.
+{honest} ! set pastor
+-- check
+~ Forty cards. On one of them, somebody's written: "Hazel cheats too. V."
+! set both
+! temper -10
+{ink} ? A This is lipstick, Verna. > lipstick
+{pastor} ? P Tell them, Pastor. > confess
+{both} ? B It says here that you cheat as well. > both
+{ham} ? P Cut the ham in half. > half
+-- lipstick
+A: It's CORAL SUNSET. ...Oh, fine. FINE. My late husband always won me the ham.
+B: ...Well, why didn't you SAY so, you old fool? Take the ham.
+@good Coral sunset | They ate it together. It was, everybody agrees, quite a good ham.
+-- confess
+P: It was me. I got distracted. It was the glaze.
+@good The pastor's confession | He's been forgiven. He isn't allowed to sit near the ham any more.
+-- both
+B: ...Since 1998.
+A: I KNEW it!
+B: You TAUGHT me, Verna!
+@good Since 1998 | They've been banned from bingo. They've started a poker night, in the back of a laundromat. You've heard it's brutal.
+-- half
+@ok The judgment of ham | Half and half. They each weighed it, on the way out. Twice.
+-- boil
+! attack A B
+P: Not the FOLDING CHAIRS!
+? A SIT DOWN! BOTH OF YOU! > down
+-- down
+! stay A
+! stay B
+! ticket A "Affray, bingo"
+! ticket B "Affray, bingo"
+@ok B-nine, but not benign | Two tickets, three folding chairs, one ham. The ham's in evidence. It was, until Thursday.

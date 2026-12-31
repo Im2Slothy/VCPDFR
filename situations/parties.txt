@@ -1,0 +1,530 @@
+# Parties and noise.
+
+== houseparty My parents are back tomorrow
+call A loud party. The caller says there are people on the roof, and one in the mailbox.|Noise complaint, about sixty people. The music can be heard from the bridge.
+at yard lawn
+when night
+topic parties
+weight 7
+person H m young "Brody Sinclair" at -1.6 3.4 pose stand_drink mood 1
+person G f raver "Lux" at 2.6 6 pose stand_dance_techno_cringe_max
+person F m raver "Pax" at 4 7.4 pose stand_dance_hiphop_cringe_med
+person N f retiree "Edna Marsh" at -9 6 pose stand_armscrossed caller mood 2
+thing S prop_am_speaker_07a "the big speaker" at 1 8.6
+-- start
+! sound S bass
+H: OH no. Hi! Hello! We were JUST turning it down!
+~ Nobody was turning it down.
+? H Who's the owner of this house? > owner
+? S [Pull the plug] > plug
+? G [Dance with them for a minute] > dance
+? N What's the problem, ma'am? > edna
+? H Is anybody here under twenty-one? > age
+-- owner
+H: My parents. They're in Cancun. They're back tomorrow. At NINE. They'll SMELL it.
+! set parents
+-- edna
+N: The problem? They didn't INVITE me. I've lived here for thirty years!
+! set edna
+-- age
+H: No! ...Define "anybody".
+~ You asked everyone for a card. Everybody was twenty-one, and most of them were born on the same day.
+-- dance
+! me stand_dance_hiphop_cringe_med 7
+G: The cop is GOOD! THE COP IS GOOD!
+~ Somebody is filming. Of course somebody is filming.
+! set danced
+-- plug
+! sound S off
+! pose G stand_wait
+! pose F stand_wait
+~ Silence. Sixty people look at you. Somewhere a cup rolls down the stairs.
+? me Party's over! Everybody home, and nobody drives! > over
+{parents} ? H You've got till nine to clean this. > clean
+{edna} ? N Would you like to come in, ma'am? > invite
+? H [Write a ticket] > ticket
+{danced} ? S [Plug it in again, half as loud] > half
+-- over
+! leave G
+! leave F
+F: Best party ever. Worst ending.
+@ok Last song | Nobody drove, nobody fell off the roof. The one in the mailbox had to be cut out in the morning.
+-- clean
+H: It's IMPOSSIBLE! There's CHEESE on the CEILING!
+me: Then you'd better get a ladder. All sixty of you.
+@good Cancun time | At five to nine the house was cleaner than it had ever been. That's how they found out.
+-- invite
+N: Well! If you insist! Where's the punch?
+! go N 1 6
+! sound S bass
+@good Edna's in the house | She stayed until four. The music was turned down when SHE got tired of it.
+-- ticket
+! ticket H "Noise violation"
+H: Can you mail it to... no. Don't mail it. Please don't mail it.
+@ok Mailed on Monday | His parents had it framed.
+-- half
+! sound S bass
+G: THE COP IS STAYING! 
+@good The good cop | Half as loud, twice as long. The video has two million views. The chief has seen it four times.
+
+== seniorrave Lights out was at nine
+call Noise complaint at a retirement community. The noise is techno.|The night nurse says the residents have locked them out.
+at yard tub court
+when night
+topic parties
+person E f partyretiree "DJ Ethel" at 0 6 pose stand_dance_techno_cringe_max
+person M m partyretiree "Murray Katz" at 2.6 4.4 pose stand_cheer_drink bac 0.07
+person N m day "Nurse Colby" at -4 2.6 pose stand_stressed caller mood 1
+thing S prop_am_speaker_08a "the sound system" at -1.2 8
+-- start
+! sound S bass
+N: Lights out is at NINE. It's in the brochure!
+E: THIS ONE GOES OUT TO BINGO!
+? E Ma'am, it's a bit loud. > loud
+? N What's the harm? > harm
+? M What's the occasion? > occasion
+? S [Look at the volume] > volume
+-- loud
+E: WHAT?
+me: I SAID IT'S LOUD!
+E: THANK YOU, DEAR!
+-- harm
+N: Hips! There are nine new hips in there, and they've been out of the box for a MONTH!
+-- volume
+~ It goes to ten. It's on twelve. Somebody has written the twelve on it by hand.
+-- occasion
+M: Sylvia turned ninety. She said, "no cake, no speeches, I want to feel it in my FLOOR."
+! set sylvia
+? N One hour. For Sylvia. > hour
+? E Do you take requests? > request
+-- request
+E: For the police? Always. What do you want to hear?
+? E Something slow. > slow
+? E Something faster. > fast
+-- slow
+~ She thinks about it, and takes something out of a sleeve with both hands. Sixty years fall off everybody in the yard.
+M: They played this in the Neptune Ballroom. May I, Colby?
+! sound S off
+@good Last dance at the Neptune | They all went to bed by themselves at eleven. The nurse was the last one on the floor.
+-- fast
+! me stand_dance_techno_cringe_max 6
+E: THAT'S THE SPIRIT! MIND THE WALKERS!
+@good Twelve on the dial | No hips were harmed. You were. You couldn't turn your head until Thursday.
+-- hour
+N: One hour. And I want everybody to DRINK something. Water, Murray!
+@good Sylvia felt it in her floor | One hour turned into three. The brochure says "lights out at nine (except Sylvia)".
+
+== drumcircle The circle
+call Drumming. Four hours of it. The caller is begging.
+at beach bench graves lookout
+topic parties
+person L m hippie "River" at 0 5 pose sit_ground_meditate
+person A f hippie "Sage" at 2.2 6 pose sit_ground_yoga
+person C m tourist "Walter Blum" at -4 2 pose stand_stressed caller mood 2
+thing D prop_am_drum_conga_01a "a spare drum" at -1.4 6.6
+-- start
+! sound L drums
+C: It never CHANGES. Four hours. I've started to WALK to it.
+? L Good evening. When does it end? > end
+? A Do you have a permit? > permit
+? D [Sit down at the drum] > drum
+? L [Take the drums] > take
+-- end
+L: End, man? It's a circle.
+~ You have to admit that he has a point.
+-- permit
+A: The moon gave us one.
+~ You ask to see it. She points up.
+-- drum
+! steady "Keep the beat" > good > bad
+-- good
+~ You find it. Everybody hears it. For a minute there's no police and no tourists, only the thing itself.
+L: You've done this before. In another life. You were a drum.
+C: ...That was actually quite nice.
+? L Now everybody stops together. On four. > four
+-- bad
+~ You lose it at once, and take the whole circle down with you. Silence.
+A: What... what did you DO?
+C: THANK YOU!
+@good A drum solo by the police | Four hours of drumming, ended in nine seconds by somebody with no rhythm at all.
+-- four
+! sound L off
+~ One. Two. Three. Four. The sea, and nothing else.
+@good On four | They pack up smiling. The tourist asks where one could buy a drum. A small one.
+-- take
+! sound L off
+~ You take the drums. They start clapping. You can't take their hands. You checked.
+@ok Hands | They clapped until midnight. It was a little quieter, and a little worse.
+
+== wedding Speak now
+call Somebody's trying to stop a wedding. The caller is the florist.
+at beach yard lookout golf
+when day
+topic parties
+roll love joke
+person B f elegant "Amara Voss" at -1.4 5.6 pose stand_stressed
+person G m elegant "Philip Dane" at 1.4 5.6 pose stand_wait mood 1
+person X m young "Dean Cutter" at 0 2.6 pose stand_stressed mood 1 bac 0.06
+person F f hippie "Fern Abbott" at -5 3 pose stand_wait caller
+-- start
+X: I have the right! He ASKED! He said "speak now"!
+G: It's an EXPRESSION, Dean!
+? X What do you want to say? > say
+? B What do you want? > bride
+? G Who is this man? > who
+? F What happened? > florist
+-- florist
+F: He came running out of the bushes. MY bushes. They were hydrangeas.
+-- who
+G: Her ex. No. MY best friend. ...Both. It's a long story.
+-- bride
+{love} B: I want... I want five minutes. With nobody looking at me. Is that a crime?
+{love} ! set doubt
+{joke} B: To get MARRIED! I've been standing in these shoes since ELEVEN!
+-- say
+{love} X: That I should've said it in March. I had it on the tip of my tongue. All of March.
+{joke} X: That he has my ladder! He's had it since AUGUST! And he's going on a HONEYMOON!
+{joke} G: ...Oh my God. The ladder.
+{joke} ! set ladder
+{love} ! set march
+? X You've said it. Now go. > go
+{doubt} ? B You can have five minutes. I'll stand here. > five
+{ladder} ? G Give the man his ladder. > ladder
+? X You're coming with me. > arrest
+-- five
+! go B 0 14
+~ You stand there with your arms crossed. Nobody passes. After five minutes she comes back, without the shoes.
+! go B -1 4
+B: I'm not marrying either of you today. There's cake. It's paid for. Eat it.
+@good Runaway bride, walking | The cake was eaten. The flowers went to a hospital. Amara went to Portugal, and sent you a postcard.
+-- ladder
+G: It's in the van. It's in the VAN, Dean! I put it there so I wouldn't forget!
+X: ...Then I've nothing else. Congratulations. Sorry about the bushes.
+@good Forever hold your peace | They're married. Dean got his ladder, and caught the bouquet.
+-- go
+! leave X
+{love} ~ He goes. She looks after him just a little too long. Everybody sees it, and nobody says it.
+@ok You may now kiss | They were married at a quarter past. The florist cried, about the hydrangeas.
+-- arrest
+X: For TALKING?
+! arrest X "Disturbing an assembly"
+@bad Objection | The judge asked if the priest had in fact asked the question. He had. You had to apologize to a man in half a hydrangea.
+
+== karaoke One more song
+call A man at a bar won't give the microphone back. He's been singing for two hours.
+at bar
+when night
+topic parties
+person S m local "Lonnie Tate" at 0 4 pose stand_drink_drunk bac 0.14 mood 1
+person B f clerk "Roxy" at -3 3 pose stand_armscrossed caller mood 2
+person C f fan "Deb Harlow" at 3 5 pose stand_exhausted
+thing M prop_am_speaker_portable_01a "the karaoke machine" at 1 5.4
+-- start
+S: AAAAND IIIIII...
+B: Same song. Nineteen times. I've counted, because I can't do anything else any more.
+? S Sir, it's somebody else's turn. > turn
+? B Did you unplug it? > unplug
+? S Why that song? > why
+? M [Join in on the chorus] > join
+-- turn
+S: NO! She's coming at ten! She said TEN!
+~ It's a quarter to one.
+! set ten
+-- unplug
+B: He kept GOING. It was better with the music.
+-- why
+S: It was ours. We danced to it in the parking lot of a tire store.
+! set tires
+-- join
+! me stand_cheer 5
+~ You know the words. You wish you didn't. The whole bar joins in, out of exhaustion.
+! set sang
+? S That was the last one, Lonnie. It was a good one. > last
+-- last
+S: ...Yeah. It was, wasn't it?
+? S Let me drive you home. > home
+{tires} ? S Shall I take you by the tire store? > tires
+{ten} ? S She isn't coming, is she? > coming
+-- coming
+S: No. She told me on Tuesday. I thought, if I sing it well enough...
+C: I'd have come. ...It got good around the eleventh time.
+S: Yeah?
+@good Number twenty | Deb bought him a water. They sang the twentieth together, quietly, on the curb. It wasn't the same song.
+-- home
+! lead S car > drove
+-- drove
+@ok Home by one | He sang in the car. He sang on the stairs. At one fifteen it was over, and you still can't get it out of your head.
+-- tires
+! lead S car > store
+-- store
+@good Four for the price of three | You two stood in the parking lot of a tire store for a while. He didn't sing. He said thank you.
+
+== mimes The silent treatment
+call Two mimes are fighting. The caller can't say what about.
+at store food statue beach
+when day
+topic parties
+person A m artist "Marcel" at -1.6 4 pose stand_armscrossed mood 2
+person B m artist "Bip" at 1.6 4 pose stand_generic_gangvibe mood 2
+person C f day "Lorna Yates" at -4 2 pose stand_eat_handheldfood caller
+-- start
+A: (He points at the other one. He points at the ground. He draws a square in the air, very slowly.)
+B: (He walks into the square. The first one is outraged.)
+C: It's been like this for an hour. I think that's his corner. I think it's a WALL?
+? A Is he in your spot, sir? > spot
+? B What do you say? > say
+? A [Mime handcuffs] > cuffs
+? A [Walk round the wall] > wall
+-- spot
+A: (He nods. He nods with his whole body. He puts both hands on his heart, and then on you.)
+-- say
+B: (He shows you a watch that isn't there. He shows you a calendar that isn't there. Tuesday. Tuesdays are his.)
+! set tuesday
+-- wall
+A: (He clasps his hands together. FINALLY, somebody who sees it.)
+! set wall
+{tuesday} ? A It's Tuesday, Marcel. > itstuesday
+{wall} ? A [Move the wall ten feet over] > move
+-- cuffs
+B: (He offers his wrists. He's cuffed. He's in a cell. He's old. He's dying. He gets a round of applause.)
+C: Oh, he's GOOD.
+? B [Applaud] > applaud
+-- applaud
+A: (He's jealous. He sits down in an electric chair that isn't there.)
+~ There are two hundred people around you now. The hat is full.
+@good A captive audience | They're a duo now. The show is called "Arrest". You've been offered a part, with no lines.
+-- itstuesday
+A: (He looks at the watch that isn't there. His shoulders drop. He opens a door that isn't there, and closes it softly behind him.)
+@good It's Tuesday | Bip has Tuesdays. The wall stays where it is, out of respect.
+-- move
+! steady "Lift with your legs" > moved > dropped
+-- moved
+A: (He wipes his forehead. He shakes your hand. He offers you a drink of nothing. It's cold.)
+@good Load-bearing | You moved a wall that wasn't there, and it took three of you. Your back hurt for a day.
+-- dropped
+~ You let go. Everybody jumps back. Somebody in the crowd screams.
+B: "My FOOT!"
+~ It was the first word he'd said in eleven years.
+@ok The first word | He's broken the silence, and possibly a toe that isn't there. It's under review by the guild.
+
+== bouncer Not on the list
+call A bouncer says somebody is threatening him. The caller says he's a prince.
+at bar
+when night
+topic parties
+roll real fake
+person B m guard "Tank Morrow" at -1 2.6 pose stand_armscrossed caller mood 1
+person P m rich "Prince Leopold" at 1.6 4 pose stand_cellphone mood 2
+person G f elegant "Ines Duarte" at 3.6 5 pose stand_wait
+-- start
+P: I've closed better places than THIS! I've closed COUNTRIES!
+B: He's not on the list.
+? P You're a prince of what, sir? > prince
+? B Is he on any list? > list
+? G Are you with him? > with
+? P Do you have identification? > id
+-- prince
+P: Of Lower Sealand-Bavaria. It's between things.
+-- list
+B: He's on the list of guys who aren't on the list.
+-- with
+{real} G: I'm his security. I've told him four times to eat something first.
+{fake} G: We met an hour ago. He said he'd buy me an island. He asked me for cab money.
+{fake} ! set cab
+-- id
+{real} ~ A diplomatic passport. It has a crest, and a very bad photo. You run it. It takes a while. Then the radio goes quiet.
+{real} ! radio "Uh... that one's real. Be nice to him, please. The mayor's on the other line."
+{real} ! set royal
+{fake} ~ A library card. The name on it is Leonard Pratt.
+{fake} ! set pratt
+{royal} ? B He's a real prince. > realprince
+{pratt} ? P Leonard. > leonard
+{cab} ? P You owe this lady cab money. > cabmoney
+? P Go home, sir. Whoever you are. > home
+-- realprince
+B: He's still not on the list.
+P: ...I respect that. Nobody has said no to me since 1994. What's your name? Do you like snow?
+@good Head of palace security | Tank sends postcards. He wears a sash now. Nobody gets in there either.
+-- leonard
+P: ...How many times have I overdue books?
+me: Nine.
+P: A man can dream, officer.
+@good Leonard of the library | He gave it up quietly. He does story time for children on Saturdays now. He's a prince in most of them.
+-- cabmoney
+P: Twenty. I have it. I have eleven.
+G: Keep it, your highness. It was the best story I've heard all month.
+@good Eleven dollars and an island | He drew her the island on a napkin, and signed it over. She's kept it.
+-- home
+! leave P
+{real} @bad An incident | There was a letter. It had wax on it. You're not allowed into Lower Sealand-Bavaria until 2041.
+{fake} @ok Good night, sweet prince | He took the bus. He gave the driver a medal.
+
+== icecream The ice cream war
+call Two ice cream trucks are blocking the street. Both of them are playing the song.
+at lawn court beach
+when day
+topic parties
+person A m vendor "Mister Swirly" at -2 3.4 pose stand_armscrossed caller mood 2
+person B f vendor "Frosty Pam" at 2 3.4 pose stand_armscrossed mood 2
+person K m day "Todd Lemke" at 0 6.4 pose stand_wait
+car T taco "the first truck" at -5.6 7.6 face 90
+car U taco "the second truck" at 5.6 8 face -90
+-- start
+! sound T bell
+A: This street's been mine since the CREAM WAR of 2009!
+B: You LOST that war!
+! temper 40 > boil
+? A What happened in 2009? > war
+? B You can't both park here. > park
+? K Are you all right, sir? > dad
+? T [Turn off the music] > music
+? B [Order a cone] > cone
+-- war
+A: She dropped her prices. I dropped her sprinkles. In a canal.
+! temper +10
+-- park
+B: Free country! Free toppings!
+-- dad
+K: I've got eleven kids in the yard, and they've all heard the song.
+-- music
+! sound T off
+~ The silence is terrible. Eleven small faces come up over the hedge.
+! temper -10
+-- cone
+B: On the house.
+A: MINE'S on the house, and it's BIGGER!
+~ You now have two ice creams. It's ninety-four degrees. You have about a minute.
+? A [Taste both, and say who's best] > judge
+? me [Swap them] > swap
+-- judge
+! temper off
+? A Yours is better, Swirly. > swirly
+? B Yours is better, Pam. > pam
+? A They're the same. It's the same ice cream. > same
+-- swap
+~ You give Pam his, and Swirly hers. They each take a bite, angrily. Then they each take another one.
+A: ...Is that real vanilla?
+B: ...You put SALT in this?
+@good A truce, with sprinkles | It's one truck now: "Swirly and Pam". They play the song at half speed. It's quite romantic.
+-- swirly
+B: Fine. FINE. I'll take the north side. But I'm taking the SONG.
+@ok The north side | The street is divided. The song's in court.
+-- pam
+A: Forty years of cream, and I'm beaten by a PAM.
+@ok The south side | He drives the beach now. He says the sand's a topping.
+-- same
+~ They look at each other. They look at the cones.
+A: ...Who's your supplier?
+B: Big Lenny. Who's YOURS?
+A: ...Big Lenny charges you HOW much?
+@good The common enemy | Big Lenny has had two visitors, and a very cold evening. The price has come down.
+-- boil
+! attack A B
+~ It's mostly whipped cream. It gets everywhere. You'll find some on Friday.
+? A That's ENOUGH! > stop
+-- stop
+! stay A
+! stay B
+! ticket A "Disorderly conduct, dairy"
+! ticket B "Disorderly conduct, dairy"
+@ok Soft serve and protect | Two tickets, eleven free ice creams, and a uniform that smells of vanilla in the sun.
+
+== filmcrew Cut!
+call A man is holding a crowd at gunpoint. The crowd looks bored.|Armed man on the street, hostages. One of the callers mentioned "lighting".
+at store street bank
+code 3
+topic parties
+person D f artist "Vera Kaplan" at -2 4 pose stand_clipboard_inventory mood 2
+person A m elegant "Rex Holliday" at 1.6 5 pose stand_cellphone mood 1
+person T m young "Extra number four" at 3.6 6.4 pose stand_wait
+thing C prop_am_speaker_megaphone_01a "the megaphone" at -3.4 5
+-- start
+A: Nobody MOVES! ...Is he in this scene? He's not in my script.
+D: CUT! Who's THIS? I didn't order a cop until FOUR!
+? D I'm a real police officer. > real
+? A Put the gun down! Now! > gun
+? T Are you being held hostage? > hostage
+? D Where is your permit? > permit
+-- real
+D: They all say that, darling. Lovely costume. The shoes are wrong.
+-- gun
+A: It's rubber. Feel it. It wobbles.
+~ It wobbles.
+-- hostage
+T: Kind of? I've been here since six. There was one bagel.
+! set bagel
+-- permit
+D: It's a GUERRILLA production.
+me: So no.
+D: So no.
+? D Then you're done for today. > done
+? D What do you need a cop for at four? > part
+{bagel} ? D Feed your extras. Then we talk. > feed
+-- part
+D: He comes in and says "It's over, Johnny." We've had nine of them. They all SMILE.
+? A It's over, Johnny. > line
+? D I'm not acting for you. > done
+-- line
+~ You say it the way you've said it for years, to people who weren't acting.
+A: ...
+D: ...Did we get that? PLEASE tell me we got that.
+@good It's over, Johnny | It won a prize in Toronto. You're in it for four seconds. People still say it to you at the supermarket.
+-- feed
+D: Oh, all right. PIZZA! For everybody!
+T: He's my favorite character.
+@good Craft services | They got a permit, and lunch. Extra number four has a name in the credits: "Hostage with pizza".
+-- done
+! ticket D "Filming without a permit"
+D: You'll never work in this town again!
+@ok That's a wrap | One ticket. She filmed that too.
+
+== dancebattle Settle it like adults
+call A crowd's gathering, and two groups are about to go at each other. The caller says there's cardboard.
+at court beach bench gas
+topic parties
+person A m young "Tiny" at -2.4 4 pose stand_armscrossed mood 1
+person B f young "Quickstep" at 2.4 4 pose stand_armscrossed mood 1
+person C m local "Barry" at -5 2 pose stand_look_inwindow_creepy caller
+thing S prop_am_excon_boombox_01a "the boombox" at 0 6.6
+-- start
+C: It's a gang thing! They've been STARING at each other! In MATCHING TRACKSUITS!
+A: Officer. We're about to settle something.
+? A With what? > what
+? B What is it about? > about
+? S [Look at the boombox] > box
+? me No fighting today. Go home. > home
+-- what
+A: With the ART OF DANCE.
+C: Oh. ...Oh, that's much better.
+-- about
+B: Who gets the gym on Thursdays. He's got a crew. I've got nine-year-olds. It's a CLASS.
+! set class
+-- box
+~ It's ready. It just needs somebody neutral to press the button.
+? S [Press play] > play
+-- play
+! sound S bass
+! pose A stand_dance_hiphop_cringe_med
+! pause 4
+B: That's cute. Watch.
+! pose B stand_dance_techno_cringe_max
+! pause 4
+A: Your turn, officer.
+B: Yeah! COP! COP! COP!
+? me [Show them] > show
+? A You win. > awin
+? B You win. > bwin
+-- show
+! me stand_dance_hiphop_cringe_med 7
+~ Complete silence. Then somebody at the back says: "Oh, that's so BAD." And then they all lose it.
+@good So bad it's good | Everybody won. The gym is shared on Thursdays. They do a move there now called "The Officer".
+-- awin
+{class} A: ...Nine-year-olds? You teach KIDS? Nobody told me that. Take Thursdays. We'll take Fridays.
+@good He dances on Fridays | Tiny comes by on Thursdays too. He's teaching them the worm.
+-- bwin
+B: The nine-year-olds will be SO loud about this.
+@good Quickstep takes it | The gym's hers. Tiny asked if there was an age limit. There is, but they made an exception.
+-- home
+! leave A
+! leave B
+@ok No dancing | They went home. The boombox stayed. The question of Thursdays is still open, and so is the crime of killing the mood.

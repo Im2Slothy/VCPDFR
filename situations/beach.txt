@@ -1,0 +1,408 @@
+# Beach and water.
+
+== treasure X marks the spot
+call A man is digging a very large hole on the beach. He's down to his shoulders.
+at beach
+topic beach
+roll chest pipe
+person D m eccentric "Captain Mel" at 0 5 pose stand_till_soil mood 1
+person W f day "Heather Quill" at -4 3 pose stand_armscrossed caller
+thing B prop_am_fishing_box_tackle_01a "the tackle box" at 1.8 5.8
+-- start
+W: My umbrella fell in. My UMBRELLA. It's gone.
+D: The map says HERE!
+? D Can I see the map? > map
+? D How deep are you going? > deep
+? D You can't dig here, sir. > cant
+? B [Look in the tackle box] > box
+-- map
+~ It's a placemat, from a seafood restaurant. There's a maze on the other side.
+D: They'd HIDE it like that, wouldn't they? In plain SIGHT!
+! set map
+-- deep
+D: Until I hit it or China!
+-- box
+~ Three sandwiches, a compass that points at the sandwiches, and a photograph of a boy with a shovel.
+! set photo
+-- cant
+D: One more foot. Please. ONE.
+{photo} ? D Who's the boy in the picture? > boy
+? D [Give him one more foot] > foot
+? D Fill it in. Now. > fill
+-- boy
+D: My grandson. We dug every summer. He's a lawyer now. He says "Grandpa, there's nothing there."
+> foot
+-- foot
+! steady "Dig" > hit > collapse
+-- hit
+{chest} ~ CLONK. That isn't sand.
+{chest} ~ A box, a small one, with a rusted lock. Inside: eleven marbles, a tooth, and a note: "For Grandpa. Keep digging. Danny, age 7."
+{chest} D: ...He BURIED it. He must've... that was in NINETY-FOUR!
+{chest} @good Danny, age seven | He couldn't speak for a while. He called him from your phone. Danny is coming on Saturday, with a shovel.
+{pipe} ~ CLONK. Then a hiss. Then it rains, from below.
+{pipe} W: MY UMBRELLA!
+{pipe} @ok Thar she blows | It was the main water line. Four blocks had no showers until Tuesday. The umbrella came up again, forty feet from there.
+-- collapse
+~ The edge gives way. You're now both in the hole.
+D: ...Sandwich?
+@ok Hole in two | It took four lifeguards and a rope. The sandwiches were good. He's asked if you're free next weekend.
+-- fill
+D: All of it?
+W: And find my UMBRELLA!
+@ok Buried again | He filled it in, all of it. If there was something down there, it's still there. He's marked it on the placemat.
+
+== whale It's not a whale
+call A whale has washed up on the beach. People are pouring water over it.|Beached animal. The caller thinks it's a whale. The caller isn't sure.
+at beach dock
+topic beach
+person V f protester "Marina Sloane" at -2 4 pose stand_stressed caller mood 1
+person F m fisher "Gus Pappas" at 3 4.4 pose stand_drink
+thing W prop_am_inflatable_alligator_01a "the whale" at 0.6 7
+-- start
+V: Stay BACK! She needs AIR! Somebody bring a BUCKET!
+F: I tried to tell her.
+? V How long has she been here? > long
+? F What did you try to tell her? > tell
+? W [Put a hand on it] > touch
+? V What does she need? > need
+-- long
+V: An hour. She hasn't blinked. She's so BRAVE.
+-- tell
+F: Watch this. (He takes a pin out of his hat.)
+? F Put the pin away. > pin
+? F Go ahead. > goahead
+-- pin
+F: Suit yourself. It says "ages three and up" on her tail.
+! set tail
+? V Ma'am, there's a price on her tail. > tell2
+? V She's... in good hands. > hands
+? W [Help carry it into the water] > carry
+-- need
+V: The SEA. She needs to go HOME.
+? W [Help carry it into the water] > carry
+-- touch
+~ It's warm, it's smooth, and it squeaks.
+{tail} ? V Ma'am, there's a price on her tail. > tell2
+? V She's... in good hands. > hands
+? W [Help carry it into the water] > carry
+-- goahead
+~ Pfffffffffffffft. It takes almost two minutes. Nobody says anything.
+V: ...
+F: I'm sorry. I thought it'd be funny.
+@bad All the air went out | It wasn't funny. He bought her a new one. She said it wasn't the same.
+-- tell2
+V: ...Oh. Oh NO. I sang to her.
+F: It was a nice song, though.
+@good Ages three and up | They laughed until it hurt. The next real one that washed up had eleven people there in minutes, with buckets. She'd trained them all.
+-- hands
+V: Thank you. Nobody believed me.
+F: (He opens his mouth. He looks at you. He closes it again.)
+@ok A good friend | She stayed until sundown. Then she took the whale home, on the bus. She knows, of course. She'd known for a while.
+-- carry
+~ One, two, three. It's surprisingly light. The sea takes it, and it goes off on the wind like a ship.
+V: BE FREE!
+F: That's gonna be somebody's emergency in the next county.
+@good Somebody else's whale | It was sighted off Lake Leonida, and then in the Bahamas. The navy has a file on it.
+
+== kayak The naked truth about kayaks
+call A man is refusing to get out of a kayak. The kayak's on a parking lot.
+at beach dock store
+when day
+topic beach
+person K m tourist "Norbert Fiske" at 0.4 5 pose sit_ground mood 1
+person R f hippie "Bree Lawson" at -3 3 pose stand_armscrossed caller mood 1
+thing B prop_am_boat_covered_kayak_01a "the kayak" at 1.8 5.6
+-- start
+R: He rented it for an hour. That was on FRIDAY.
+K: I'm not stuck. I'm RESTING.
+? K Are you stuck, sir? > stuck
+? R Why is it in a parking lot? > lot
+? K Let me help you out. > help
+? K How long have you been in there? > long
+-- stuck
+K: ...A little.
+! set stuck
+-- lot
+R: We drove him here. We thought the bumps would loosen him.
+-- long
+K: I've read a whole book.
+-- help
+? K [Pull] > pull
+? K [Use sunscreen] > cream
+{stuck} ? K What did you eat out there? > eat
+-- eat
+K: Everything. It was all-inclusive.
+-- pull
+! steady "Pull, don't twist" > out > worse
+-- cream
+~ It takes the whole bottle. Factor fifty.
+! steady "He's very slippery" > out > worse
+-- out
+~ POP. It's the sound of a very large cork. People clap.
+K: My LEGS! Hello, you two!
+@good Pop | He tipped a hundred dollars, and signed the kayak. Bree has written "ONE HOUR" on all of them.
+-- worse
+~ You now have one shoe, and a man who's in deeper than before.
+R: I'll call the fire department.
+K: Tell them to bring a sandwich.
+@ok All-inclusive | They cut the kayak. He kept the front half. It's a bookshelf now.
+
+== jellyfish The wrong kind of help
+call Somebody's been stung by a jellyfish, and somebody else is offering to help. The first one is screaming about the second one.
+at beach
+when day
+topic beach
+person V m husband "Colin Webb" at 0.6 5 pose sit_ground_exhausted mood 1
+person H m beachbum "Sandy Pete" at 3 4.4 pose stand_wait
+person W f day "Fiona Webb" at -2.4 4 pose stand_stressed caller mood 1
+-- start
+V: KEEP HIM AWAY FROM ME!
+H: It's an old REMEDY, man!
+W: He says he has to PEE on him!
+? H Please don't do that. > dont
+? V Where does it hurt? > where
+? W Vinegar. Is there any vinegar? > vinegar
+? H Do you do this often? > often
+-- dont
+H: It works!
+me: It doesn't.
+H: ...It DOESN'T?
+! set told
+-- where
+V: The leg! And my DIGNITY!
+-- often
+H: Four times this summer.
+~ You take a moment to think about four people.
+-- vinegar
+W: There's a fish and chips stand!
+H: I'll get it. I know the guy. I'm sorry, man. I really thought it was a thing.
+? V It's going to sting, and then it won't. > treat
+-- treat
+~ Half a bottle of malt vinegar. He smells like a Friday.
+V: Oh. Oh, that's... oh, thank you.
+{told} H: So all these years...
+{told} @good Salt and vinegar | Sandy Pete carries a bottle with him now. He's helped nineteen people. The first four have never been told.
+{!told} @ok With chips | Colin's fine. Nobody had told Pete, though, and in August there was another call.
+
+== surfboard My wave
+call Two surfers are fighting over a wave. The wave has left.
+at beach
+when day
+topic beach
+person A m young "Kai Rollins" at -2 4 pose stand_armscrossed mood 2
+person B m beachbum "Old Duke" at 2 4 pose stand_armscrossed mood 2
+thing S prop_am_surfboard_01a "the surfboard" at 0 6
+-- start
+A: He dropped in on me! That was MY wave!
+B: Son, I've been on that wave since NINETEEN SEVENTY-ONE.
+? A Where's the wave now? > where
+? B Is there a rule about this? > rule
+? A Did he hit you with the board? > hit
+? S [Look at the board] > board
+-- where
+~ All three of you look at the sea. It's completely flat.
+A: ...It was really good, though.
+-- rule
+B: Three. Don't drop in, don't paddle around, don't talk to the police.
+-- hit
+A: It hit ME. On its own. It's a big board, man.
+-- board
+~ Older than you are. A hundred names scratched into it. The last ones have dates next to them.
+! set names
+{names} ? B Whose names are these? > names
+? A Next wave's his, the one after's yours. > turns
+? me [Close the beach for a fight] > close
+-- names
+B: Everybody I ever shared a wave with. ...What's your name, kid?
+A: Kai.
+~ The old man takes out a pocket knife. It isn't what you think.
+@good One more name | There are a hundred and one names on it. Kai was the one who carried it, in October, when they scattered the ashes past the reef.
+-- turns
+B: At this rate? I'll be dead.
+A: Take mine, old man.
+@good After you | They sat there till dark, waiting for a wave. It never came. Best session of the year.
+-- close
+@bad Closed for no waves | Forty people went home because of a wave nobody could see. You got a lot of looks.
+
+== yacht The captain is six
+call A boat's going round in circles near the dock, and there's a child's voice on the radio. The father is on the dock, swimming badly.
+at dock
+when day
+topic beach
+person F m rich "Sterling Rhodes" at -2 2.6 pose stand_stressed caller mood 1
+person M f fisher "Rosa Quintero" at 3 3 pose stand_fishing
+-- start
+F: That's my BOAT! And that's my DAUGHTER, and she's DRIVING it!
+M: She's good. Better than him.
+? F How old is she? > old
+? F How did you get off the boat? > off
+? M Can you reach her? > reach
+? me [Take the radio] > radio
+-- old
+F: Six! And a HALF! She'll tell you about the half!
+! set half
+-- off
+F: She said "Daddy, look, a dolphin." There was no DOLPHIN.
+-- reach
+M: By radio. Channel nine. She only answers to "Captain".
+! set captain
+-- radio
+{captain} me: Captain, this is the police. Permission to speak?
+{captain} ~ The radio crackles. "Granted."
+{!captain} me: Hello there, sweetie. Can you hear me?
+{!captain} ~ A long silence. "This is CAPTAIN Ruby. Who's this?"
+? me Captain, what do you want? > want
+? me Captain, pull the red lever. Slowly. > lever
+{half} ? me Captain, how old are you? > age
+-- age
+~ "Six and a HALF." You can hear her standing up straighter.
+-- want
+~ "He said we'd go fishing. He's been on the phone since breakfast. The phone's in the water now."
+F: ...She said there was a dolphin.
+! set phone
+? me Captain, pull the red lever. Slowly. > lever
+-- lever
+! steady "Talk her in: a little left... a little right" > in > bump
+-- in
+~ She lays forty feet of boat along the dock as if it were a bicycle. Rosa takes off her hat.
+{phone} F: Permission to come aboard, Captain? I've got all day.
+{phone} @good Permission granted | They caught nothing, all day long. She let him steer for a bit.
+{!phone} @good Captain Ruby | No damage. She asked if you needed a boat unit. She's on the list, for in about twelve years.
+-- bump
+~ BONK. Some paint, some wood, and a pelican that'll never trust anyone again.
+~ "I did that on PURPOSE," says the radio.
+@ok A firm landing | Nobody hurt. Rosa's teaching her to dock on Sundays. Sterling pays in fish.
+
+== metal Metal detector
+call Two men with metal detectors have found the same thing at the same time.
+at beach bench
+when day
+topic beach
+roll ring bomb
+person A m retiree "Arnie Klopp" at -1.8 4 pose stand_till_soil caller mood 2
+person B m retiree "Sheldon Voss" at 1.8 4 pose stand_till_soil mood 2
+thing X prop_am_roadcone_02a "the spot" at 0 5.4
+-- start
+A: I beeped first!
+B: You BEEP all the TIME, Arnie! It's your KNEE!
+? A What did you find? > what
+? X [Dig it up] > dig
+? B How long have you known each other? > known
+? A Fifty-fifty? > half
+-- what
+A: We don't know. It's shallow. It's round. It's MINE.
+-- known
+B: Thirty years. We don't speak.
+-- half
+A: With HIM?
+-- dig
+{ring} ~ A ring. White gold, and inside it: "L & T, always". Sand in the letters.
+{ring} ? A Do you know who lost it? > lost
+{ring} ? B What's it worth? > worth
+{bomb} ~ It's round, it's metal, it has a date on it: 1943. It has little horns.
+{bomb} ? me Everybody back! NOW! > back
+{bomb} ? X [Touch one of the horns] > horn
+-- lost
+B: There was a girl here in June. She came every day for two weeks. She was on her KNEES, Arnie. You gave her your water.
+A: ...She left a number. I've got it on the fridge.
+@good L and T, always | She drove four hours that night. They put both of the men at the head table. Next to each other.
+-- worth
+B: Two thousand.
+A: ...It says ALWAYS on it, Sheldon.
+B: I KNOW what it says. I was only answering the officer.
+> lost
+-- back
+A: Is that a... HELP ME UP, SHELDON!
+~ You've never seen two men of seventy run like that. They were holding hands.
+! backup
+@good Beach closed | A sea mine from 1943. The navy blew it up that evening. Arnie and Sheldon watched from a bench, and shared a bag of peanuts.
+-- horn
+~ You touch it. It clicks.
+~ You've never been so still in your life. A minute goes by. A crab walks past.
+A: What's it DOING?
+me: Walk. Away. Both of you.
+@bad It clicks | It was a dud. You learned that after four hours in the same position. The bomb squad still calls you "the crab".
+
+== gatorfloat Man on a flamingo
+call A man on an inflatable is being blown out to sea. He's waving. It might be for help.
+at beach dock
+when day
+topic beach
+person W f trailer "Tammy Ledger" at -2 3 pose stand_armscrossed caller
+person F m fisher "Emilio Cruz" at 2.6 4 pose stand_fishing
+person D m trailer "Buck Ledger" at 12 9 pose lying_ground_onback_exhausted hidden bac 0.12
+-- start
+W: That's Buck. He said he'd just be a minute. That was in the last county.
+F: He went past an hour ago. He asked if I had ice.
+? W Can he swim? > swim
+? F Which way does the wind go here? > wind
+? W Does he have a phone? > phone
+? me [Follow the shore] > search
+-- swim
+W: He can FLOAT.
+-- wind
+F: It turns with the tide. He'll come back in down there, by the rocks. They all do. Coolers, mostly.
+! set wind
+-- phone
+W: He's texting me. "Tell them I'm fine." "Tell them to bring ice."
+-- search
+{!wind} ~ You run up the beach. Then somebody tells you it's the other way.
+! find D > found
+-- found
+D: Did I make it? Is this Cuba?
+? D You're four hundred feet from where you left. > here
+? D Welcome to Havana, sir. > cuba
+-- here
+D: ...Really? I've been gone for HOURS. I made PEACE with things.
+@good Four hundred feet | Tammy had a sandwich ready. He's written down what he'd made peace with. It's quite a nice list.
+-- cuba
+D: I KNEW it! Tammy's gonna be so MAD!
+W: BUCK! YOU'RE IN FRONT OF THE HOTEL!
+D: ...She's in Cuba too?
+@good Viva Buck | He believed it until dinner. He's still telling it as if it were true, and Tammy lets him.
+
+== lifeguard Nobody's drowning here
+call A man has made himself the lifeguard. He's rescued fourteen people. None of them were drowning.
+at beach tub
+when day
+topic beach
+person L m yoga "Chad Buckner" at 0 4 pose stand_binoculars
+person V f day "Wilma Best" at -3 3 pose stand_exhausted caller mood 2
+person W m tourist "Ulrich Baum" at 3 4.6 pose stand_stressed
+-- start
+V: He's rescued me THREE TIMES. I was WADING.
+W: I was on my TOWEL.
+L: You're WELCOME.
+? L Are you a lifeguard, sir? > are
+? L Why are you doing this? > why
+? V What did he do, exactly? > did
+? W Were you in any danger? > danger
+-- are
+L: In here. (He points at his chest.) They turned me down. My whistle was "too much".
+! set whistle
+-- did
+V: He carries you. Like a BRIDE. And he puts you down in the PARKING lot.
+-- danger
+W: Only from HIM.
+-- why
+L: Because in 2016 I was looking at my phone. Okay? And somebody else had to jump in.
+! set phone
+~ Nobody says anything for a while.
+{phone} ? L Did they make it? > make
+{whistle} ? L What if somebody gave you a course? > course
+? L Hand me the whistle. > hand
+? me [Pretend to drown] > drown
+-- make
+L: Yeah. She's eleven now. She sends me a card.
+V: ...Oh, for heaven's sake. Come here. You can carry me ONE more time.
+@good The fifteenth rescue | He's on the waiting list for the junior program: as a teacher. Wilma wrote the letter.
+-- course
+L: They'd TAKE me?
+@good Certified | He passed, with a remark: "Whistle still too much". He's saved two people since. They really were drowning.
+-- hand
+L: ...It's just a whistle.
+@ok A quiet beach | He sat in the sand for a while. Then he went home. Wilma said it felt less safe, somehow.
+-- drown
+~ You go in up to your knees, and shout. He gets to you in under four seconds.
+L: I'VE GOT YOU! I'VE GOT YOU, OFFICER!
+@good Like a bride | He put you down in the parking lot, next to your car. There are photographs.

@@ -84,6 +84,8 @@ Time between people coming up to you
 Roughly how often somebody on the street waves you over to tell you something.	
 Robberies	
 Bank robberies, armored trucks and hold-ups with people inside.	
+Odd calls	
+Neighbors at war, animals in the wrong place, parties, and everything else people call the police for.	
 Newspaper	
 The front page about what you did, a little into your shift.	
 Callout distance	
@@ -4128,6 +4130,9 @@ NOWHERE TO HIDE
 GUILTY	
 THE COURT HAS SPOKEN	
 %s heard the verdict without a word: %s.	
+It happened in %s, where people are still talking about it.	
+The officer declined to comment, and was seen smiling.	
+This was in %s. Of course it was.	
 Neighbors brought the detectives a key lime pie. It has been logged as evidence.	
 The prosecutor calls the file "the tidiest I've had on my desk this year".	
 Flowers have been left outside. Anyone who saw something can call the department, day or night.	
@@ -4465,6 +4470,58 @@ Motor pool: patrol car list cleared.
 Motor pool	
 Go on duty to get a patrol car	
 Get a patrol car	
+Dispatch: they called back, it's been settled. Disregard.	
+Ending %d of %d%s	
+Ticket for %s	
+Something moves, close by, %s.	
+You hear something %s.	
+Slowly. It bolts when you run.	
+Grab %s	
+So close.	
+They've stopped talking	
+With your own hands.	
+You say this.	
+Your car	
+What do you do?	
+What about %s?	
+This was not that kind of call	
+%s is dead. Nobody will remember what the call was about, only how it ended.	
+Arrested on the spot	
+%s goes with you: %s. The rest of the story stays untold.	
+The wrong one in cuffs	
+You took in %s, who hadn't done anything you can write down.	
+Handled	
+You drove off	
+They're still there, telling each other what the police are like.	
+That's that	
+Nothing more to do here.	
+CALLED IT IN	
+This is about to blow	
+Tempers are rising	
+They're listening	
+In the green, %d more	
+Odd calls: %d of %d seen	
+Pick one, and see which endings you've had.	
+Trouble at home	
+Neighbors	
+Animals	
+Parties and noise	
+Strange ones	
+Beach and water	
+Out in the country	
+Around town	
+Crimes, more or less	
+%s: no place (at ...)	
+%s: dispatch has nothing to say (call ...)	
+%s: no beat called start	
+%s: nobody in it	
+%s is with nobody called %s	
+%s needs an id, a look and a name	
+%s needs a look and a name	
+%s needs more	
+%s leads nowhere	
+%s can go two ways: > one > other	
+%s needs a beat to go to	
 Sunday	
 Monday	
 Tuesday	
@@ -7039,6 +7096,3385 @@ The bar called you a cab.
 It was going to be thirty dollars. Thirty! Oh, this is going to be more than thirty.	
 I'm the sober one.	
 
+# ---- Odd calls (the voices stay English) ----
+Sunrise, every hour	
+A neighbor says a rooster has been screaming since four in the morning. The owner says it's allowed to.	
+Noise complaint. The suspect is a chicken.	
+Officer. Four in the morning. Then five. Then every hour, like it's a job.	
+He's expressing himself!	
+He's expressing himself into my bedroom, Dale!	
+How long has this been going on?	
+Does the rooster have a name?	
+Why does he do it all day?	
+What would make you happy here?	
+[Look the rooster in the eye]	
+Since Easter. I've written it all down. Three hundred and eleven times.	
+They hold up a notebook. It really is three hundred and eleven times.	
+Officer, meet Lieutenant Cluckers. He outranks you, probably.	
+The hen died in March. He's been calling for her ever since. I didn't have the heart.	
+...You never told me that, Dale.	
+I got him this lamp, so he's warm at night. It goes on and off, on and off...	
+So he thinks the sun comes up every hour.	
+Oh. Oh no.	
+I want to sleep. That's all. I don't want to eat him. I thought about it, but I don't want to.	
+The rooster looks back at you. Neither of you blinks. You lose.	
+You're getting a ticket for the noise.	
+[Take the rooster into custody]	
+Could he have some company?	
+Turn off the lamp. Tonight.	
+Keep him inside until eight, both of you shake on it.	
+My sister has hens. Four of them. Loud ones, too, they'd deserve each other.	
+You'd do that? For the lieutenant?	
+I'd do it for me, Dale.	
+The lieutenant finds love	
+The rooster moves in with four hens on the other side of the canal. The street sleeps until seven.	
+One lamp. All this time, one lamp.	
+Three hundred and eleven times, Dale.	
+Lights out	
+The lamp is off, and the sun now rises once a day. Wanda has put the notebook away.	
+Fine. Eight o'clock.	
+Eight thirty.	
+Eight fifteen, and you say good morning to him.	
+A deal at a quarter past eight	
+They shook on it. The rooster wasn't consulted.	
+A ticket. For nature. This is what my taxes are for.	
+Thank you, officer. I'm going to frame a copy.	
+Crowing without a license	
+Dale got the ticket. The rooster got the last word, at four in the morning.	
+You can't arrest him, he hasn't done anything!	
+Get him, officer! He goes left, he always goes left!	
+Forget it. You two work it out.	
+He stops crowing. He seems to have been waiting for somebody with authority.	
+[Put him in the back seat]	
+[Give the rooster back]	
+Lieutenant! Don't say anything without a lawyer!	
+Jailbird	
+He was booked for disturbing the peace, spent an afternoon at the station and was let out for good behavior. There's a picture of it at the front desk.	
+I'll put a blanket over his house. He thinks it's night then. Why didn't I think of that?	
+Good night, Lieutenant	
+One blanket, and the street is quiet until eight.	
+The new member of the spa	
+There's an alligator in a hot tub. The caller would like it to leave.	
+An alligator in a hot tub, and the tub is on.	
+It's in there. It's just... in there. It has the jets on.	
+I pay four thousand a month for this place!	
+Did you try to get it out?	
+Who else have you called?	
+[Take a closer look]	
+I threw a towel at it. It ate the towel.	
+A trapper. Junie something. They said "don't get in", and laughed, and hung up.	
+My feelings! And a very good towel.	
+Six feet of alligator. It opens one eye, and closes it again. It has had a long week.	
+[Coax it out with some chicken]	
+[Grab the tail and pull]	
+[Wait for the trapper]	
+Turn off the heat, and we wait.	
+Preston hands you a rotisserie chicken from the kitchen, with a fork.	
+It climbs out, takes the chicken quite politely, and walks off toward the water.	
+Table for one	
+The alligator left with a chicken. Preston left the tub to the next one: they moved to the ninth floor.	
+Then it turns around. The chicken was a starter.	
+Run! RUN! Why are you still standing there!	
+This is how it starts, in every story they tell about somebody at the station.	
+You PULLED it! By the TAIL!	
+It gives you a look that says you'll meet again, and heads for the water.	
+Gator wrestler	
+You pulled an alligator out of a hot tub with your bare hands. They'll never let you pay for coffee again.	
+It shakes you off as if you were the towel, and settles back in. With the jets on.	
+Evening. That's Gerald. He does this every winter. His back's bad.	
+You KNOW him?	
+Come on, Gerald. Out you come. Mind the step.	
+He just likes the bubbles, mister. You could leave it on low for him.	
+Gerald has a bad back	
+The trapper has known him for eleven years. Preston now rents the tub out on Tuesdays, no questions asked.	
+How long will that take?	
+Forty minutes. You learn a lot about real estate.	
+The water is cold, and it leaves by itself, without a word.	
+Checked out	
+It left when the heating did. It'll be back in January: they always are.	
+The witness repeats itself	
+Somebody is screaming for help in a house, over and over. The caller can't see anybody.	
+Screaming, and a voice yelling "Help, he's going to kill me". A neighbor hears it through the wall.	
+I heard it three times now. "Help, he's going to kill me." In there.	
+It stopped when you pulled up. That's worse, isn't it?	
+[Knock on the door]	
+Who lives there?	
+[Listen at the door]	
+Mabel. Lives alone since the divorce. Never any trouble, just the TV. Loud.	
+"""HELP! HE'S GOING TO KILL ME! ...Mabel, where's the remote?"""	
+That's an odd thing to say when somebody is killing you.	
+Police? At this hour? What did he do now?	
+Who's "he", ma'am?	
+Well. You'd better meet him.	
+"""HELP! HE'S GOING TO KILL ME! Next, on Vice City Homicide."""	
+He watches with me. He only remembers the good parts.	
+Do you want to press charges?	
+Has he ever said anything that wasn't on TV?	
+Come and meet the victim.	
+"""I want my LAWYER!"""	
+Season four.	
+A parrot. I called in a murder on a parrot.	
+"""It was the NEIGHBOR!"""	
+...That one's a bit much.	
+"Mabel, where's the remote." That was my husband. Nine years, and I still hear him say it.	
+He's been saying something new since Sunday. "Put it under the boat, Ray." I don't know any Ray.	
+Who's your neighbor on the other side?	
+Ray. Why?	
+[Have a look under Ray's boat]	
+Could you teach him something nicer?	
+Turn it down a little, please.	
+Under the tarp of the neighbor's boat: eleven outboard motors, all with other people's names on them.	
+"""Put it under the boat, Ray."""	
+The bird sang	
+Ray is charged with stealing eleven outboard motors. The state's only witness will be paid in sunflower seeds.	
+We could try. Say it, sweetie: "Good evening, officer."	
+"""Good evening, officer. HE'S BEHIND YOU!"""	
+Good evening, officer	
+He's learning. The neighbors have been told what to expect, and Curtis comes over on Thursdays for the show.	
+I'll turn it down. He won't like it.	
+"""You can't handle the TRUTH!"""	
+No murder tonight	
+A television at half the volume, and a parrot with opinions.	
+Goat on a hot roof	
+There's a goat on top of a car, and it won't come down. The owner of the car is on scene. So is the owner of the goat.	
+Look at my hood! Look at it! Those are HOOVES!	
+He likes high places. You parked a high place next to his field.	
+How did he get up there?	
+Can you call him down?	
+[Try talking to the goat]	
+What do you want to happen here?	
+I went in to use the bathroom! Three minutes! He was up there chewing my antenna!	
+Him? He came with the name Kevin and he doesn't answer to it.	
+(He looks you in the eyes, and eats something you'd rather not identify.)	
+I want that goat ARRESTED.	
+For what, standing?	
+[Catch the goat]	
+Do you have insurance for him?	
+You parked on their land, didn't you?	
+Go slow. He can smell confidence.	
+All right, this is your goat. You do it.	
+Kevin gives up at once. He just wanted somebody to try.	
+[Hand over the goat]	
+[Goat in the back seat]	
+Oh, he likes you! He never likes anybody.	
+And my HOOD?	
+I'll knock it out with a hammer. I fix tractors, honey, I can fix that.	
+Kevin came down	
+One goat back in its field, one hood hammered flat for free. Kip took a picture with him in the end.	
+You're really taking him?	
+YES! Thank you!	
+He ate the report, half a seat belt and the floor mat before you reached the corner. You brought him back.	
+Goat to go	
+Kevin was in custody for four minutes. The patrol car will be in the shop for a week.	
+Kevin. KEVIN. I'm opening the feed bucket.	
+He is there before the end of the sentence.	
+The feed bucket	
+It always is. Bettina pays for the scratches in eggs, for a year.	
+He's on the farm policy. Under "machinery".	
+...So it'd pay for the hood?	
+Filed under machinery	
+The insurance pays. Kevin is listed as "a tractor, brown, with horns".	
+It didn't SAY it was private.	
+It says so on the sign he parked in front of.	
+I got stepped on by a goat and I get the TICKET?	
+The goat was in the right	
+Kip got a ticket. Kevin got the antenna.	
+The scream in the garden	
+A caller hears what they describe as "a baby or a demon" in the yard. They've locked themselves in.	
+Horrible screaming in a back yard. It stops, and then it starts again.	
+The yard is dark. Something is moving at the far end.	
+[Call out: "Police!"]	
+Police! Whoever's there, come out with your hands up!	
+Oh, thank God. It's by the fence. I think it's a child, or it's possessed.	
+Stay behind me.	
+I'm behind you. I'm very far behind you.	
+It turns around, and opens a tail six feet wide.	
+That's... that's a peacock.	
+(It screams. It's the worst sound you've ever heard, and it's proud of it.)	
+Is it yours?	
+[Catch it]	
+[Look around the neighborhood]	
+Do I look like I own a peacock? I own a futon.	
+Bartholomew! There you are! He only does that when he's lonely. Or happy. Or when it's Tuesday.	
+He's been screaming under my window for an HOUR.	
+Then he likes you.	
+Take him home, and close the gate this time.	
+You need a permit for that.	
+He could visit sometimes?	
+[Look for the owner first]	
+He's all feathers and outrage.	
+Bartholomew! Unhand him! Gently!	
+[Hand over the peacock]	
+[Keep him overnight]	
+Come along. You've made enough friends for one night.	
+Bartholomew goes home	
+The gate has a new lock. The screaming now comes from Mrs. Duval's own yard, where it belongs.	
+He'll need the big cell. He does the tail in the mornings.	
+A guest at the station	
+He kept nine prisoners and a desk sergeant awake all night. Two of them confessed.	
+Without a... he has a permit! He ate it!	
+Without papers	
+A ticket, a new permit, and a frame for it that he can't reach.	
+...On weekends. If he keeps it down.	
+He won't. But he'll bring you a feather.	
+Every other weekend	
+Leonard has eleven feathers now, and has started saying "we".	
+Something in the engine	
+A driver says there's a snake in the car. They got out. The snake did not.	
+It was in the vents! I turned on the air and it LOOKED at me!	
+Python, I bet. State pays you for those. By the foot.	
+How big is it?	
+[Open the hood]	
+You know about snakes?	
+Where have you been driving?	
+The part I saw was this long. And it didn't end.	
+Through the Grassrivers. I stopped to take ONE picture.	
+Caught two hundred and six. The first two hundred bit me.	
+Ten feet of Burmese python, wrapped around a warm engine as if it paid rent.	
+OH, that's so much worse than what I thought!	
+Can you get it out of there?	
+[Grab it behind the head]	
+Do you need the car today?	
+I need a NEW car today.	
+It winds itself round your arm, and stays there. You are now the warm engine.	
+[Hand it to somebody who knows how]	
+[Put it in the trunk]	
+It's faster than you. Now it's behind the dashboard.	
+That's the RADIO! It's in the RADIO!	
+Move over, officer. Let a bitten man work.	
+Come on, girl. Easy. There's nothing for you in a compact.	
+He has it out in under a minute, and doesn't spill his drink.	
+Ten foot four. That's the rent.	
+I'm never using the air conditioning again.	
+Two hundred and seven	
+An invasive python is off the road, and Royce made the rent. Tamsin drives with the windows down.	
+Wildlife officers took it at the station. They counted ten feet and four inches, and one missing sandwich.	
+A long passenger	
+You drove a python across town. It only got out once.	
+Monkey business	
+A monkey is stealing from people outside a store. Yes, a monkey.	
+A small monkey in a diaper is taking people's sunglasses. Three callers so far.	
+It has my glasses! And my wallet! And it was RUDE about it!	
+The monkey sits a few steps away, with sunglasses on. They suit it.	
+What exactly did it take?	
+Is that your monkey?	
+[Watch what it does]	
+[Go after it]	
+Glasses, four hundred dollars, and a sandwich. The sandwich I gave. The rest, no.	
+It looks left, looks right, and hands something small to the man with the phone.	
+It takes the sunglasses off, looks at its own face in them, and puts them back on. Nobody is telling it to do anything.	
+Never seen it before. Cute, though. Does it... do things?	
+Mine? No, man. That thing took my lunch yesterday.	
+Then what did it just give you?	
+That's... a tip?	
+There are eleven wallets and nineteen pairs of sunglasses in the backpack. And a banana, for later.	
+He's gone! But the monkey is still here!	
+[Offer it the rest of your lunch]	
+It looks at the sandwich. It looks at the glasses. It thinks about it for quite a while.	
+Then it hands you the glasses, takes the sandwich, and sits on your shoulder.	
+It goes through your pockets, and gives you back your own badge.	
+The brains of the operation	
+A pickpocket and his partner are off the street. The partner now lives at the zoo, and steals only from the keepers.	
+One of two	
+You have the monkey. Whoever taught it that is still out there, looking for a smaller one.	
+A small-time criminal	
+It had been missing from a roadside zoo for nine days. Everybody got their glasses back, except the ones it liked.	
+Burglar, about nine pounds	
+Somebody is moving around inside the house. The caller is hiding in the bathroom.	
+Burglary in progress. The caller can hear them going through the kitchen.	
+The front door is ajar. Something falls over inside, and rolls.	
+Police! Come out with your hands up!	
+[Go in quietly]	
+Crunching. Whoever it is, they've found the cereal.	
+Silence. Then the crunching goes on.	
+You push the door open with your foot, light first.	
+In the beam: two green eyes, a tail, and a whole roast chicken.	
+In the beam: a small masked figure with both hands in a box of cereal. It doesn't stop.	
+Did you get him? How many are there?	
+[Take the chicken back]	
+Is this your cat?	
+Freeze!	
+Did you leave the door open?	
+There's one. He's about nine pounds.	
+It growls. It has nine lives, and it's ready to spend one on this chicken.	
+I don't have a cat. ...Do I have a cat?	
+It walks past you into the living room, and lies down on the good chair.	
+Now you have a cat	
+He calls it Officer. It hasn't been arrested since, although there's been a second chicken.	
+It raises both hands. There's cereal in them.	
+Is he... surrendering?	
+[Show it the door]	
+Take a picture. Nobody is going to believe this.	
+It leaves through the front door, on its hind legs, with the box.	
+The masked man	
+One box of cereal, stolen. The suspect is described as short, masked and unapologetic.	
+The picture is on the board at the station: a raccoon with its hands in the air, and you in the back, trying not to laugh.	
+...For the breeze.	
+Nine POUNDS? I was in the bathtub with a plunger!	
+A big night for a small burglar	
+No arrest. Everett sleeps with the door closed now, and the plunger next to the bed.	
+The goose is loose	
+A goose won't let anybody into the building. It's been there since this morning.	
+A goose is holding a sidewalk.	
+(Hiss.)	
+Neither snow nor rain, they say. They never said anything about geese.	
+Has it hurt anybody?	
+Do you know anything about this?	
+[Walk right up to it]	
+[Look at what it's sitting on]	
+My pride. And it ate a letter from the tax office, so I'm of two minds about it.	
+She's protecting something. You can see it in her shoulders. I'm a healer.	
+It comes straight at you, wings out. You have a badge, a radio and a taser, and none of them help.	
+I told you. She doesn't respect the uniform. Any uniform.	
+You are holding a goose. The goose is also holding you, by the ear.	
+[Look where it was sitting]	
+[Take it in]	
+In the back seat it's calm. Looking out of the window. You'd say it's done this before.	
+But... the eggs...	
+Three eggs	
+You arrested their mother. You drove back ten minutes later, and let her go with an apology. She didn't accept it.	
+Three eggs, in a nest made of flyers and somebody's scarf.	
+I KNEW it. Shoulders.	
+Could the mail go round the other side for a month?	
+[Tape off the nest]	
+The other side has a dog. ...Fine. For the eggs.	
+Special delivery	
+The mail goes round the back until they hatch. Alvin has asked to be told about it.	
+You put up real police tape. Nobody crosses it. She watches you do it, and hisses once, a little softer.	
+Police line, do not cross	
+Three goslings, twenty-eight days later. They followed a patrol car for two blocks.	
+Falling iguanas	
+Iguanas are falling out of the trees. One of them landed on somebody.	
+It's cold tonight, by our standards. The caller has been hit by a lizard.	
+It's raining lizards! Where I'm from it rains RAIN!	
+First winter, huh?	
+What is going on?	
+[Touch it]	
+It hit me on the hat. If I hadn't had the hat!	
+Under forty-five degrees they switch off. Like a phone. They fall out, the sun comes up, they walk home.	
+Cold as a stone, stiff as a board. One eye follows you, very slowly.	
+[Carry it into the sun]	
+[Bag it as evidence]	
+They're only sleeping.	
+With their eyes OPEN?	
+Wait till you see the one that lives in my toilet.	
+You're filling in the label when the bag moves.	
+It's ALIVE! It's in your BAG!	
+It got better	
+The evidence walked out of the bag, across the hood, and up a tree. The label says "deceased". You left it on.	
+You carry a frozen iguana across the grass like a tray of drinks.	
+Five minutes in the sun. A toe. Then a leg. Then it looks at you as if you'd overslept.	
+Now you've got one for life, officer.	
+Room temperature	
+Two iguanas thawed, one tourist educated. She bought a bigger hat.	
+Whose dog is it anyway	
+A fight over a dog. Both callers say the other one is stealing it.	
+Two people, one dog, and they both called.	
+That's Bruno. Six years. Tell her!	
+His name is WAFFLES and he was in my yard this morning!	
+Prove he's yours.	
+[Check the collar]	
+Both of you: ten steps back. Now call him.	
+He has a scar under the left ear. From a pelican. Don't ask.	
+He's... brown. Look at him. That's exactly how brown Bruno is.	
+He sits when you say "taxes". My dad thought it was funny.	
+He came when I called! When I had ham!	
+No tag. The collar is chewed through.	
+Under the left ear: a small scar. About the size of a pelican.	
+Taxes.	
+The dog sits down at once, looking worried.	
+The dog looks at you. He doesn't know about taxes. Lucky dog.	
+Bruno! Here, boy! BRUNO!	
+Waffles! Waffles, HAM!	
+The dog looks at one, then at the other, and walks off to smell a bush.	
+THERE you are, Mister Pickles! I've been up and down this whole street!	
+He doesn't have to think about it.	
+He's yours, Theo.	
+He's yours, Lacey.	
+Mister Pickles?	
+Then we cut him in half.	
+...He does look at you like that. I'm sorry. I lost mine in August.	
+There's a litter coming at my sister's. I'll... write down the number.	
+Bruno goes home	
+He got the right dog, she got a phone number. In March she got a puppy: she calls it Pelican.	
+The dog has to be carried to the car. He's looking back all the way.	
+The wrong leash	
+He didn't bark. That was the worst part.	
+Taxes. I should've known. Bruno never cared about money.	
+Waffles it is	
+He sat all the way home, every time somebody on the radio said the word.	
+He goes along for the ham. When it's finished, he starts looking around.	
+Bought with ham	
+Three days later he was back on the same corner, waiting for the right person.	
+He gets out every Thursday and lets people fight over him. He's done it since he was a puppy.	
+...Unbelievable.	
+I bought HAM.	
+Mister Pickles does it again	
+Everybody had to laugh, in the end. Mister Pickles had two dinners that day, and is planning on three.	
+You can't do that!	
+What is WRONG with you?	
+...Give him to her. Just don't hurt him.	
+No, no, you take him! Officer, please!	
+You touch that dog and I'll have your badge, young person.	
+Now you know something about all of them. The dog licks your hand.	
+Solomon would be proud	
+They share him: weekdays and weekends. He has two names, two beds, and a pelican scar nobody asks about.	
+This little piggy	
+A pig is walking down the road. It seems to know where it's going.	
+That's four hundred pounds of prize pork, and the fair is on SATURDAY.	
+How did it get out?	
+What happens after the fair?	
+[Head it off]	
+[Scratch it behind the ear]	
+Somebody opened the gate. Latch was up. Pigs are smart, but they don't have thumbs.	
+...It was me. His name is Harold. And he's not PORK.	
+What do you think happens after the fair?	
+THAT'S what I'm saying, Grandpa!	
+It leans on your leg with its whole weight, and closes its eyes. You can't go anywhere now.	
+Would you call him for me?	
+Harold! Marshmallows!	
+He turns on a dime, all four hundred pounds of him.	
+Nobody lifts four hundred pounds. You lay a hand on his back, and he decides to come along.	
+You can't let him take him to the fair. Please.	
+It's a farm, honey. It's not a hotel.	
+What would he win on Saturday?	
+It's your pig. Take him home.	
+What if somebody bought him?	
+Three hundred dollars and a ribbon.	
+Then let him win, and keep him.	
+I hate it here.	
+She'll get over it. ...She will, won't she?	
+The law is the law	
+Harold went home. On Friday night the gate was open again, and this time nobody called.	
+Keep him? For what?	
+For ME, Grandpa.	
+...He does come when you call. That's more than my dog does.	
+Best in show	
+Harold took first prize, and went home in the front seat. He has his own marshmallow budget.	
+I have sixty-one dollars.	
+...Sold.	
+Sold for sixty-one dollars	
+Hollis hasn't cashed it. The five and the one are in a frame over the kitchen door, under the ribbon.	
+The king of the pond	
+A swan is attacking golfers. The club wants it dealt with quietly.	
+One swan, four golfers. The golfers are losing.	
+Discretion, officer. We have a member in the bunker and he won't come out.	
+It broke my NINE IRON! With its NECK!	
+What did you do to it?	
+How long has it lived here?	
+[Approach the swan]	
+Nothing! I was looking for my ball!	
+The ball is next to a nest. So is a divot.	
+Longer than the club. It's on the logo.	
+(It opens its wings. They're wider than your car.)	
+[Bow to it]	
+[Stand your ground]	
+You bow. It thinks about it. It bows back.	
+What... what just happened?	
+A minute goes by. The swan looks away first. Nobody at this club has ever seen that.	
+You wake up in the bunker, next to a member.	
+Welcome. It's quite nice down here once you accept it.	
+Close this hole until the eggs are out.	
+Play your ball from somewhere else.	
+[Suggest a trap]	
+Close the seventh? In the season? ...It IS on the logo.	
+Closed for a private event	
+The seventh is closed for five weeks. The members send flowers. It ate them.	
+That's a penalty stroke!	
+Would you like to discuss it with the swan?	
+...One stroke is fine.	
+Take the penalty	
+It's in the club rules now: "A ball near the swan belongs to the swan."	
+Oh, splendid. Quietly, please.	
+Bird removed	
+It was moved forty miles. It walked back. It took eleven days, and it remembers your face.	
+X marks the spot	
+A man is digging a very large hole on the beach. He's down to his shoulders.	
+My umbrella fell in. My UMBRELLA. It's gone.	
+The map says HERE!	
+Can I see the map?	
+How deep are you going?	
+You can't dig here, sir.	
+[Look in the tackle box]	
+It's a placemat, from a seafood restaurant. There's a maze on the other side.	
+They'd HIDE it like that, wouldn't they? In plain SIGHT!	
+Until I hit it or China!	
+Three sandwiches, a compass that points at the sandwiches, and a photograph of a boy with a shovel.	
+One more foot. Please. ONE.	
+Who's the boy in the picture?	
+[Give him one more foot]	
+Fill it in. Now.	
+My grandson. We dug every summer. He's a lawyer now. He says "Grandpa, there's nothing there."	
+CLONK. That isn't sand.	
+A box, a small one, with a rusted lock. Inside: eleven marbles, a tooth, and a note: "For Grandpa. Keep digging. Danny, age 7."	
+...He BURIED it. He must've... that was in NINETY-FOUR!	
+Danny, age seven	
+He couldn't speak for a while. He called him from your phone. Danny is coming on Saturday, with a shovel.	
+CLONK. Then a hiss. Then it rains, from below.	
+MY UMBRELLA!	
+Thar she blows	
+It was the main water line. Four blocks had no showers until Tuesday. The umbrella came up again, forty feet from there.	
+The edge gives way. You're now both in the hole.	
+...Sandwich?	
+Hole in two	
+It took four lifeguards and a rope. The sandwiches were good. He's asked if you're free next weekend.	
+All of it?	
+And find my UMBRELLA!	
+Buried again	
+He filled it in, all of it. If there was something down there, it's still there. He's marked it on the placemat.	
+It's not a whale	
+A whale has washed up on the beach. People are pouring water over it.	
+Beached animal. The caller thinks it's a whale. The caller isn't sure.	
+Stay BACK! She needs AIR! Somebody bring a BUCKET!	
+I tried to tell her.	
+How long has she been here?	
+What did you try to tell her?	
+[Put a hand on it]	
+What does she need?	
+An hour. She hasn't blinked. She's so BRAVE.	
+Watch this. (He takes a pin out of his hat.)	
+Put the pin away.	
+Suit yourself. It says "ages three and up" on her tail.	
+Ma'am, there's a price on her tail.	
+She's... in good hands.	
+[Help carry it into the water]	
+The SEA. She needs to go HOME.	
+It's warm, it's smooth, and it squeaks.	
+Pfffffffffffffft. It takes almost two minutes. Nobody says anything.	
+...	
+I'm sorry. I thought it'd be funny.	
+All the air went out	
+It wasn't funny. He bought her a new one. She said it wasn't the same.	
+...Oh. Oh NO. I sang to her.	
+It was a nice song, though.	
+Ages three and up	
+They laughed until it hurt. The next real one that washed up had eleven people there in minutes, with buckets. She'd trained them all.	
+Thank you. Nobody believed me.	
+(He opens his mouth. He looks at you. He closes it again.)	
+A good friend	
+She stayed until sundown. Then she took the whale home, on the bus. She knows, of course. She'd known for a while.	
+One, two, three. It's surprisingly light. The sea takes it, and it goes off on the wind like a ship.	
+BE FREE!	
+That's gonna be somebody's emergency in the next county.	
+Somebody else's whale	
+It was sighted off Lake Leonida, and then in the Bahamas. The navy has a file on it.	
+The naked truth about kayaks	
+A man is refusing to get out of a kayak. The kayak's on a parking lot.	
+He rented it for an hour. That was on FRIDAY.	
+I'm not stuck. I'm RESTING.	
+Are you stuck, sir?	
+Why is it in a parking lot?	
+Let me help you out.	
+How long have you been in there?	
+...A little.	
+We drove him here. We thought the bumps would loosen him.	
+I've read a whole book.	
+[Pull]	
+[Use sunscreen]	
+What did you eat out there?	
+Everything. It was all-inclusive.	
+It takes the whole bottle. Factor fifty.	
+POP. It's the sound of a very large cork. People clap.	
+My LEGS! Hello, you two!	
+Pop	
+He tipped a hundred dollars, and signed the kayak. Bree has written "ONE HOUR" on all of them.	
+You now have one shoe, and a man who's in deeper than before.	
+I'll call the fire department.	
+Tell them to bring a sandwich.	
+All-inclusive	
+They cut the kayak. He kept the front half. It's a bookshelf now.	
+The wrong kind of help	
+Somebody's been stung by a jellyfish, and somebody else is offering to help. The first one is screaming about the second one.	
+KEEP HIM AWAY FROM ME!	
+It's an old REMEDY, man!	
+He says he has to PEE on him!	
+Please don't do that.	
+Where does it hurt?	
+Vinegar. Is there any vinegar?	
+Do you do this often?	
+It works!	
+It doesn't.	
+...It DOESN'T?	
+The leg! And my DIGNITY!	
+Four times this summer.	
+You take a moment to think about four people.	
+There's a fish and chips stand!	
+I'll get it. I know the guy. I'm sorry, man. I really thought it was a thing.	
+It's going to sting, and then it won't.	
+Half a bottle of malt vinegar. He smells like a Friday.	
+Oh. Oh, that's... oh, thank you.	
+So all these years...	
+Salt and vinegar	
+Sandy Pete carries a bottle with him now. He's helped nineteen people. The first four have never been told.	
+With chips	
+Colin's fine. Nobody had told Pete, though, and in August there was another call.	
+My wave	
+Two surfers are fighting over a wave. The wave has left.	
+He dropped in on me! That was MY wave!	
+Son, I've been on that wave since NINETEEN SEVENTY-ONE.	
+Where's the wave now?	
+Is there a rule about this?	
+Did he hit you with the board?	
+[Look at the board]	
+All three of you look at the sea. It's completely flat.	
+...It was really good, though.	
+Three. Don't drop in, don't paddle around, don't talk to the police.	
+It hit ME. On its own. It's a big board, man.	
+Older than you are. A hundred names scratched into it. The last ones have dates next to them.	
+Whose names are these?	
+Next wave's his, the one after's yours.	
+[Close the beach for a fight]	
+Everybody I ever shared a wave with. ...What's your name, kid?	
+Kai.	
+The old man takes out a pocket knife. It isn't what you think.	
+One more name	
+There are a hundred and one names on it. Kai was the one who carried it, in October, when they scattered the ashes past the reef.	
+At this rate? I'll be dead.	
+Take mine, old man.	
+After you	
+They sat there till dark, waiting for a wave. It never came. Best session of the year.	
+Closed for no waves	
+Forty people went home because of a wave nobody could see. You got a lot of looks.	
+The captain is six	
+A boat's going round in circles near the dock, and there's a child's voice on the radio. The father is on the dock, swimming badly.	
+That's my BOAT! And that's my DAUGHTER, and she's DRIVING it!	
+She's good. Better than him.	
+How old is she?	
+How did you get off the boat?	
+Can you reach her?	
+[Take the radio]	
+Six! And a HALF! She'll tell you about the half!	
+She said "Daddy, look, a dolphin." There was no DOLPHIN.	
+By radio. Channel nine. She only answers to "Captain".	
+Captain, this is the police. Permission to speak?	
+The radio crackles. "Granted."	
+Hello there, sweetie. Can you hear me?	
+A long silence. "This is CAPTAIN Ruby. Who's this?"	
+Captain, what do you want?	
+Captain, pull the red lever. Slowly.	
+Captain, how old are you?	
+"Six and a HALF." You can hear her standing up straighter.	
+"""He said we'd go fishing. He's been on the phone since breakfast. The phone's in the water now."""	
+...She said there was a dolphin.	
+She lays forty feet of boat along the dock as if it were a bicycle. Rosa takes off her hat.	
+Permission to come aboard, Captain? I've got all day.	
+Permission granted	
+They caught nothing, all day long. She let him steer for a bit.	
+Captain Ruby	
+No damage. She asked if you needed a boat unit. She's on the list, for in about twelve years.	
+BONK. Some paint, some wood, and a pelican that'll never trust anyone again.	
+"I did that on PURPOSE," says the radio.	
+A firm landing	
+Nobody hurt. Rosa's teaching her to dock on Sundays. Sterling pays in fish.	
+Metal detector	
+Two men with metal detectors have found the same thing at the same time.	
+I beeped first!	
+You BEEP all the TIME, Arnie! It's your KNEE!	
+What did you find?	
+[Dig it up]	
+How long have you known each other?	
+Fifty-fifty?	
+We don't know. It's shallow. It's round. It's MINE.	
+Thirty years. We don't speak.	
+With HIM?	
+A ring. White gold, and inside it: "L & T, always". Sand in the letters.	
+Do you know who lost it?	
+What's it worth?	
+It's round, it's metal, it has a date on it: 1943. It has little horns.	
+Everybody back! NOW!	
+[Touch one of the horns]	
+There was a girl here in June. She came every day for two weeks. She was on her KNEES, Arnie. You gave her your water.	
+...She left a number. I've got it on the fridge.	
+L and T, always	
+She drove four hours that night. They put both of the men at the head table. Next to each other.	
+Two thousand.	
+...It says ALWAYS on it, Sheldon.	
+I KNOW what it says. I was only answering the officer.	
+Is that a... HELP ME UP, SHELDON!	
+You've never seen two men of seventy run like that. They were holding hands.	
+Beach closed	
+A sea mine from 1943. The navy blew it up that evening. Arnie and Sheldon watched from a bench, and shared a bag of peanuts.	
+You touch it. It clicks.	
+You've never been so still in your life. A minute goes by. A crab walks past.	
+What's it DOING?	
+Walk. Away. Both of you.	
+It clicks	
+It was a dud. You learned that after four hours in the same position. The bomb squad still calls you "the crab".	
+Man on a flamingo	
+A man on an inflatable is being blown out to sea. He's waving. It might be for help.	
+That's Buck. He said he'd just be a minute. That was in the last county.	
+He went past an hour ago. He asked if I had ice.	
+Can he swim?	
+Which way does the wind go here?	
+Does he have a phone?	
+[Follow the shore]	
+He can FLOAT.	
+It turns with the tide. He'll come back in down there, by the rocks. They all do. Coolers, mostly.	
+He's texting me. "Tell them I'm fine." "Tell them to bring ice."	
+You run up the beach. Then somebody tells you it's the other way.	
+Did I make it? Is this Cuba?	
+You're four hundred feet from where you left.	
+Welcome to Havana, sir.	
+...Really? I've been gone for HOURS. I made PEACE with things.	
+Four hundred feet	
+Tammy had a sandwich ready. He's written down what he'd made peace with. It's quite a nice list.	
+I KNEW it! Tammy's gonna be so MAD!	
+BUCK! YOU'RE IN FRONT OF THE HOTEL!	
+...She's in Cuba too?	
+Viva Buck	
+He believed it until dinner. He's still telling it as if it were true, and Tammy lets him.	
+Nobody's drowning here	
+A man has made himself the lifeguard. He's rescued fourteen people. None of them were drowning.	
+He's rescued me THREE TIMES. I was WADING.	
+I was on my TOWEL.	
+You're WELCOME.	
+Are you a lifeguard, sir?	
+Why are you doing this?	
+What did he do, exactly?	
+Were you in any danger?	
+In here. (He points at his chest.) They turned me down. My whistle was "too much".	
+He carries you. Like a BRIDE. And he puts you down in the PARKING lot.	
+Only from HIM.	
+Because in 2016 I was looking at my phone. Okay? And somebody else had to jump in.	
+Nobody says anything for a while.	
+Did they make it?	
+What if somebody gave you a course?	
+Hand me the whistle.	
+[Pretend to drown]	
+Yeah. She's eleven now. She sends me a card.	
+...Oh, for heaven's sake. Come here. You can carry me ONE more time.	
+The fifteenth rescue	
+He's on the waiting list for the junior program: as a teacher. Wilma wrote the letter.	
+They'd TAKE me?	
+He passed, with a remark: "Whistle still too much". He's saved two people since. They really were drowning.	
+...It's just a whistle.	
+A quiet beach	
+He sat in the sand for a while. Then he went home. Wilma said it felt less safe, somehow.	
+You go in up to your knees, and shout. He gets to you in under four seconds.	
+I'VE GOT YOU! I'VE GOT YOU, OFFICER!	
+Like a bride	
+He put you down in the parking lot, next to your car. There are photographs.	
+Grandma's medicine	
+There's a smell coming from a barn, and the cows are walking sideways.	
+Evening, honey. You look thin. Junior, get the officer a chair.	
+The cow leans against the barn. It hiccups.	
+What's in the barrels, ma'am?	
+What's wrong with the cow?	
+[Smell it]	
+Do you sell it?	
+Medicine.	
+It's REAL good medicine.	
+She got into the leftovers. She'll have a head tomorrow.	
+I'm TESTING. It's a RESPONSIBILITY.	
+Your eyes water. A fly goes past the barrel, and falls out of the air.	
+To the church. And the fire department. And your captain, at Christmas.	
+You can't do this without a license.	
+...MY captain?	
+[Take a small sip, for evidence]	
+[Pour it out]	
+How much is one of those?	
+You look it up. It isn't that much. You look at the cow. You fill in the form together at the kitchen table.	
+Mawmaw's Number 9	
+It's legal now, and it's in four stores. The cow's on the label.	
+He takes six. Says it's for his knee.	
+You think about the captain's knee.	
+Chain of command	
+You saw nothing, and smelled less. At Christmas there was a jar on your desk. The label said "knee".	
+You don't remember much of the next hour. There was a song. You knew all the words.	
+I like this one. This one's got manners.	
+Under the influence of evidence	
+You woke up under a quilt, with your boots off and your report written. It's the best one you've ever turned in. It rhymes.	
+Well. If you have to, honey.	
+It takes the paint off the barn. The grass there still hasn't come back.	
+Down the drain	
+Eleven barrels. She gave you a sandwich for the road. She started again on Monday.	
+Tractor rodeo	
+Two farmers are racing tractors. On the highway. Slowly.	
+I was behind them for ELEVEN MILES! They were NECK AND NECK!	
+I was ahead.	
+By a NOSE. It's your EXHAUST pipe, Orville, that's not a NOSE.	
+What are you racing for?	
+Did they block the road?	
+[Look under the hood]	
+Her grandfather lost a field to mine, in a tractor race. 1951. She wants it back.	
+Nineteen.	
+TWENTY.	
+They WAVED at me!	
+That's not a tractor engine. That's half of a drag racer.	
+...It came like that.	
+He's got a racing engine in there.	
+Do it properly. On the field.	
+Not on a public road. Either of you.	
+Orville Dunn! You CHEATED?	
+So did your grandfather! He had a JET ENGINE!	
+...He did?	
+That's how he LOST. He went right past the finish, and into the lake.	
+The jet tractor of 1951	
+They pulled it out of the lake that summer. It took them until August. They've both stopped talking about the field.	
+You drop the flag. Four minutes later one of them crosses the line. The other one crosses it holding on to the same rope.	
+A tie, on purpose	
+They'd tied the tractors together. It's half and half now, the field. There's a race every year, and the whole county brings chairs.	
+You drop it early. Nobody was ready. Orville drives backward through a fence.	
+False start	
+Peg won, technically. The field had a hole in the fence, and forty cows had voted with their feet.	
+NINETEEN? He gets TWENTY?	
+By one mile per hour	
+It's official now, on a police document: he was faster. He's framed it. She hasn't forgiven you.	
+The scarecrow moved	
+A caller says her scarecrow's in a different place every morning.	
+On Monday it was by the gate. Last night it was at the WINDOW.	
+There it is, at the end of the field. It has its back to you.	
+Who put it there?	
+Is anything missing?	
+[Walk up to it]	
+[Turn off the flashlight, and wait]	
+My husband. Before he passed. It has his hat on.	
+Eggs. Two or three. And the fence is FIXED. I never fixed it.	
+You're ten feet away when it breathes in.	
+Please don't shoot. I'm just the scarecrow.	
+Twenty minutes of dark. Then the scarecrow stretches, yawns, and picks up a hammer.	
+You fixed the fence.	
+You're scaring her.	
+You're trespassing.	
+I needed a place to sleep, and the job was open. Nobody looks at a scarecrow.	
+I only went to the window because the stove was on. She'd fallen asleep. I knocked.	
+He knocked because the stove was on.	
+And the gate, and the pump. For the eggs. I don't take what I don't work for.	
+Ada, come and meet your scarecrow.	
+...You're thinner than the last one.	
+Keep the hat on. It looks right.	
+Outstanding in his field	
+Whit has the room over the barn, and a wage. There's a proper scarecrow now. He made it. It looks a bit like you.	
+Yes, sir. I'll get my things. It's just the hammer.	
+The birds came back	
+He left before sunrise. By the end of the month the corn was gone, and the pump. Ada leaves the gate open now.	
+Dinner is served	
+A man's cooking something by the side of the road. The caller would rather not say what.	
+It had a TAIL. I SAW a TAIL.	
+They all have a tail, ma'am. That's how you know which end is dinner.	
+It's EXTRAORDINARY.	
+What are you cooking?	
+Who are you, sir?	
+Do you have a food permit?	
+[Lift the lid]	
+[Try some]	
+Today's special. It was special till about nine this morning, when the truck came.	
+I write about restaurants. I've eaten in Paris, I've eaten in Tokyo. I'm on my THIRD plate.	
+It's not a restaurant. It's a man, with a fire, who's generous.	
+Steam, garlic, and a small foot. You put the lid back.	
+You close your eyes and take a bite. Then you open them again.	
+It's the best thing you've eaten this year. You don't ask.	
+Can I have the recipe?	
+Are you going to write about this?	
+Put the fire out, please.	
+Drive slow. That's the recipe.	
+Drive slow	
+You've had it three more times since. You've started to look at the shoulder of the road in a different way.	
+Four stars. The fifth, when there's a CHAIR.	
+I had a chair. That's what we're cooking on.	
+Four stars and a tail	
+You need to book two months ahead now. The place is called "Shoulder".	
+Shame. You got kind eyes, but you'll go hungry.	
+Kitchen closed	
+He was right about that. You had a gas station burrito, and thought about garlic.	
+Trick or treasure	
+Somebody's digging in the graveyard. At night. The caller's across the street and won't go any nearer.	
+A lantern, a shovel, and a man up to his knees in the ground.	
+Police! Drop the shovel!	
+[Go closer without a word]	
+[Watch him for a while]	
+He digs. He stops, and wipes his face. It isn't sweat.	
+He digs. He checks a map. He looks at a photo of a watch.	
+A branch breaks under your foot. It's always a branch.	
+Oh Lord. I thought you were... never mind what I thought.	
+What are you doing?	
+[Look in the box]	
+Whose grave is this?	
+I'm not taking anything OUT. I'm putting something in.	
+I'm... gardening?	
+A blanket. A leash. A tennis ball. You close it again, softly.	
+Two gold teeth, a brooch, and a list with nine other names on it.	
+My wife's. Ruth. That was her dog. He lay by the door for two years.	
+Nobody's! I mean, somebody's. Not MINE.	
+It's against the law, Elmer.	
+[Take the other shovel]	
+You're under arrest.	
+You dig. Neither of you says anything. It's done in twenty minutes.	
+(She's standing by the gate. She's seen all of it. She turns round, very slowly, and looks at the moon instead.)	
+By the door	
+The grass has grown over it. The next morning somebody had put a tennis ball there. It wasn't you.	
+I know. ...I know it is.	
+Section four, paragraph two	
+He took the box home again. He buried him in the yard. It was a rented yard.	
+Six feet under arrest	
+Nine families got something back. One of them got a grandfather's watch, still running.	
+Gone with the gold	
+He got over the wall. They've put a guard on the gate since. He looks at the ground a lot.	
+Low speed chase	
+A man's driving a lawn mower down the road. He's on his way to the liquor store. He lost his license for the car.	
+It's not a CAR! It doesn't say CAR on it!	
+Tell him, officer. Tell him what a CAR is.	
+What do you call it?	
+What happened to the lawn mower?	
+Step away from the vehicle, Skeeter.	
+Not since the last one.	
+Independence.	
+He drove it into the pond. This one's from the golf course.	
+You said VEHICLE! You didn't say CAR! That's a CONFESSION!	
+[Give him a field sobriety test]	
+You took this from a golf course?	
+I can drive you. Home.	
+Say the alphabet backward.	
+I couldn't do that SOBER!	
+Everybody thinks about that. It's a fair point.	
+You're still under arrest.	
+It was just STANDING there. With the KEY in it. On a big LAWN.	
+You leave him in there till MONDAY.	
+Independence day is over	
+It counts. It's a vehicle. It always counts. The golf course sent you a thank-you card and two free rounds.	
+...With the siren?	
+With the siren	
+He slept in the back. Loretta took the wheels off everything in the yard that night. Even the grill.	
+Forty thousand witnesses	
+There's a swarm of bees on the caller's truck. Inside the truck is the caller.	
+DON'T OPEN THE DOOR!	
+They're just resting. They've got the queen on your side mirror. It's an honor, really.	
+Are you allergic?	
+Can you move them?	
+[Knock on the window]	
+What do they want?	
+I DON'T KNOW! I'VE NEVER WANTED TO FIND OUT!	
+Forty thousand heads turn. You take the hand away again, very slowly.	
+A home. Same as everybody.	
+If somebody holds the box. And doesn't breathe too much. And doesn't smell of bananas.	
+You had a banana this morning.	
+I'll hold the box.	
+[Hold the box]	
+I had a banana.	
+...Then it's going to be exciting.	
+They pour in like water. The sound goes into your bones. One of them sits on your badge for a moment.	
+She likes you.	
+IS IT OVER? CAN I PEE NOW?	
+Bee and Bea	
+Forty thousand arrests, without one sting. There's a jar of honey at the front desk: "For the calm one."	
+You breathed.	
+You run. You haven't run like that since the academy. They stay with you for three blocks.	
+The banana incident	
+Eleven stings, and a new record for the three blocks. The bees moved in at Bea's. They've forgiven you.	
+Swamp taxi	
+A tour guide has left eleven tourists on an island. He says it's their own fault.	
+My MOTHER is on that island!	
+They fed him. I said, "don't feed him". They fed him a WEDDING cake.	
+Fed who?	
+What happened out there?	
+Are they in danger?	
+How did you get back?	
+Big Terrence. Fourteen foot. He'd been on a DIET.	
+He was looking at us. My uncle said, "he looks sad". So we gave him a piece.	
+From Terrence? No. He's asleep. He's got a tummy ache. He's lying on the BOAT, though.	
+I SWAM.	
+...You SWAM? Through THERE?	
+He takes off his hat. He looks at her differently now.	
+Then what gets him off the boat?	
+She swam it, Cooter. You go and get them.	
+Get them now, or I'll arrest you.	
+Singing. He hates singing.	
+My uncle's in a CHOIR.	
+The choir of the Grassrivers	
+Eleven Norwegians sang on an island for twenty minutes. The alligator left at the second verse. It's part of the tour now.	
+Yes, ma'am. Right away, ma'am.	
+She swam it	
+He went at once. He's offered her a job. She's thinking about it. Her mother's against it.	
+Fine. But I'm charging for the cake.	
+Refund denied	
+They were back before dark. The review has one star, and eleven signatures. Terrence has five.	
+Bingo night	
+A bingo game at the church has turned violent. A caller says "somebody called it early".	
+She had B-NINE! Nobody called B-NINE!	
+I had it in my HEART, Hazel!	
+Ladies. LADIES. This is a house of God. There are SNACKS.	
+Can I see your card?	
+What was the prize?	
+Did you call B-nine?	
+[Check the cards]	
+The nine is in a different ink. It smells of lipstick.	
+It's all there. B-nine as well, a bit smudged. It looks real.	
+A HAM.	
+It's quite a good ham.	
+I called B-FIVE.	
+I... may have thought it, and not said it. I was looking at the ham.	
+Forty cards. On one of them, somebody's written: "Hazel cheats too. V."	
+This is lipstick, Verna.	
+Tell them, Pastor.	
+It says here that you cheat as well.	
+Cut the ham in half.	
+It's CORAL SUNSET. ...Oh, fine. FINE. My late husband always won me the ham.	
+...Well, why didn't you SAY so, you old fool? Take the ham.	
+Coral sunset	
+They ate it together. It was, everybody agrees, quite a good ham.	
+It was me. I got distracted. It was the glaze.	
+The pastor's confession	
+He's been forgiven. He isn't allowed to sit near the ham any more.	
+...Since 1998.	
+I KNEW it!	
+You TAUGHT me, Verna!	
+Since 1998	
+They've been banned from bingo. They've started a poker night, in the back of a laundromat. You've heard it's brutal.	
+The judgment of ham	
+Half and half. They each weighed it, on the way out. Twice.	
+Not the FOLDING CHAIRS!	
+SIT DOWN! BOTH OF YOU!	
+B-nine, but not benign	
+Two tickets, three folding chairs, one ham. The ham's in evidence. It was, until Thursday.	
+They stole my bag	
+Purse snatching. The victim is chasing the thief. The victim is winning.	
+I got him. You can have him now. I'm eighty-one.	
+She's FAST. Why is she so FAST?	
+Are you hurt, ma'am?	
+What did you want with her bag?	
+[Look at what was in the bag]	
+HIM? No. Me? No. I ran the marathon in ninety-nine. And in two thousand and three. And in March.	
+Bus fare. I've got an interview tomorrow. In Port Gellhorn. I didn't think she'd... CATCH me.	
+Eleven thousand dollars, in envelopes: "roof", "teeth", "Paris".	
+Half a cake, in foil, and a brick. An ordinary house brick.	
+It gives you a good swing.	
+Ma'am, that's a lot of money to run around with.	
+He says it was for a bus. To an interview.	
+You robbed a marathon runner.	
+Stand up. You're under arrest.	
+The bank closes at four, and I was in the middle of a run.	
+...I had ELEVEN THOUSAND DOLLARS in my hand?	
+Paris	
+You drove her to the bank. She sent a card from the Eiffel Tower. She'd run up it.	
+What kind of a job?	
+Bicycle courier.	
+You'd better practice. You breathe all wrong.	
+In through the nose	
+She dropped the charges. He runs with her at six, every morning. He got the job. He still can't catch her.	
+Nobody SAID!	
+It's on the SHIRT, dear.	
+It's on the shirt.	
+It's on the shirt	
+One count of robbery. He asked to be driven, not walked. His legs had gone.	
+The most polite robbery	
+A holdup alarm at a store. The clerk says there's no hurry.	
+I'm so sorry about this. Is that the police? Oh, thank goodness.	
+He asked if I was having a good day. THEN he asked for the money.	
+Hands where I can see them!	
+What did he take?	
+Why are you still here?	
+Did he threaten you?	
+Forty-one dollars and a sandwich. He left a receipt.	
+He showed me the gun, and then he said "it's not loaded, don't worry".	
+She said she'd get in trouble if I left before you came. I've had jobs like that.	
+It's green. It has a little cap on the front. It holds about half a pint of water.	
+It's real. It isn't loaded. There's a tag on it from a pawnshop: "$60, sold".	
+What do you need forty-one dollars for?	
+This is a water pistol, sir.	
+It's still armed robbery.	
+Insulin. My wife's. It's forty-one dollars short. It's always SOMETHING short.	
+Nia looks at the register, then out of the window.	
+He left you a receipt?	
+I have to take you in, Walter.	
+[Put forty-one dollars on the counter]	
+It leaks, too.	
+"IOU 41 dollars and one turkey sandwich. Walter Simms, 12 Palmetto Court." Who DOES that?	
+...You know what? I think he bought it on credit. We do that. Since today.	
+On credit	
+Walter paid it back in three weeks, a dollar too much. The pharmacy has got a jar on the counter now. Nia keeps it full.	
+You put it down. Nia puts the sandwich next to it. Nobody writes anything down.	
+And the... the thing?	
+That stays with me. For good.	
+Forty-one dollars	
+No robbery took place. The alarm was a fault in the wiring. That's what it says, and that's your signature.	
+That's fair. Could somebody take this to my wife? It has to stay cold.	
+Somebody could	
+You took it to her. She'd made dinner for two. The judge read your report twice, and gave him six months, outside.	
+The getaway driver	
+A bank says there's a man parked outside with the engine running, and a mask on. He's been there for two days.	
+He waves at us in the morning. We brought him a coffee yesterday.	
+Turn off the engine!	
+What are you waiting for?	
+[Look inside the car]	
+Has anybody robbed the bank?	
+If I turn it off, it doesn't start again! That's why it's been ON!	
+Not since I've been here. We had a man who took all the pens.	
+Fourteen coffee cups, a map, and a sheet of paper: "THURSDAY 2 PM. WAIT FOR US."	
+Nobody.	
+He looks at the door of the bank. He looks at his watch.	
+Which Thursday, Freddie?	
+Take off the mask, please.	
+What mask?	
+He takes it off. Underneath he has the lines of it on his face.	
+They're not coming, are they?	
+...They said Thursday. I came on Tuesday, to be safe. What's today?	
+It's Friday.	
+Who are "they"?	
+...They did it WITHOUT me?	
+Nobody did it, sweetheart.	
+Then they FORGOT me?	
+It's hard to say which is worse. He seems to know.	
+You haven't done anything yet. Go home.	
+My brothers. They're... home, I think. They said, "go and wait at the bank, Freddie". They do that. Last year it was the zoo.	
+That isn't a robbery. That's a mean joke.	
+Do you want to come in, Freddie? It's warm. We've got a machine. It does cocoa.	
+He does the pens now	
+He's worked there since April, at the door. He waves at everybody. His brothers aren't allowed in.	
+He turns the key. Nothing. He'd turned it off after all.	
+Without a getaway	
+You gave him a push. It's the only getaway you've ever helped with.	
+It wasn't me	
+A witness has recognized a burglar on the street. Then they've recognized him again, forty feet further on.	
+It was HIM. Or him. One of them had my TELEVISION.	
+It was him.	
+Where were you last night?	
+What do you remember about him?	
+When did your mother last call?	
+He had a bad cough. And he said "excuse me" to the cat.	
+At home. With Donald.	
+He coughs. He tries to do it quietly.	
+At home. With Ronald.	
+He coughs. He tries to turn it into a yawn.	
+Sunday. She's not talking to me.	
+She's talking to ME.	
+She's not talking to me since Sunday.	
+They look at each other. That was more than they wanted to say.	
+You've got a cough, Ronald.	
+You've got a cough, Donald.	
+Then I'm taking both of you.	
+Do you have a cat, ma'am?	
+Mister Buttons. He's in the bag.	
+She opens the bag. A cat climbs out, looks at the two of them, and goes straight to one.	
+To Ronald. It sits down on his foot.	
+To Donald. It sits down on his foot.	
+...It was the CAT, wasn't it?	
+Mister Buttons never forgets	
+The television was at their mother's. She'd thought it was a present. She's not talking to either of them now.	
+It's an ALLERGY!	
+The other one	
+You had the wrong one. Donald was at the jail to visit him the same evening. He coughed the whole time.	
+You had the wrong one. Ronald was at the jail to visit him the same evening. He coughed the whole time.	
+One of these men	
+They were put in one cell. By midnight they'd both confessed: each one, for the other.	
+It's oregano	
+A man's flagging down cars to complain. He says somebody has sold him oregano.	
+Finally! I want to report a crime. I bought drugs, and they're not DRUGS.	
+You take out your notebook. You put it back. You take it out again.	
+You want to report WHAT?	
+You know that buying it's a crime too?	
+FRAUD! I've got RIGHTS! I'm a CONSUMER!	
+It's oregano. It's quite good oregano.	
+It isn't oregano. It isn't what he thinks, either. You've seen a poster about this one. You don't open it any further.	
+The kid by the corner. He's got a hat. He said "it's home-grown".	
+...Is it a crime if it's OREGANO?	
+It's an excellent question. You'll be thinking about it all week.	
+[Look for the kid with the hat]	
+Did you smoke any of this?	
+Go home and make a pizza.	
+One. An hour ago. Why? ...Why are you looking at me like that?	
+Sit down. Stay with me.	
+My arms feel like somebody else's.	
+Consumer protection	
+He was in the hospital for two days. The doctor says one more hour, and it'd been a different kind of call. He's writing a review.	
+It's a SPICE! Selling spice is LEGAL!	
+I just sell it, man, I don't know what's IN it!	
+How much of it did you sell today?	
+All of it. My grandma's window is EMPTY.	
+Does your grandma know?	
+Nine. ...Nine people. Oh God. Are they okay?	
+You're going to help me find them.	
+...No. Please. Take me to jail.	
+Worse than jail	
+You took him to his grandma. He's planted eleven pots since, and the sauce is famous on three streets.	
+I've got their numbers. I'll call them. I'll call all of them right now.	
+All nine	
+He called every one, and he was crying by the third. It's the only reason he got a year and not ten.	
+In custody, and in the sauce	
+The lab wrote you a very long letter. It had a recipe in it.	
+A smell of pizza	
+He got away. For a while you could follow him by the smell.	
+Two exits	
+He didn't make a pizza. They found him at the gas station the same night, and he was lucky. You'd held it in your hand.	
+Margherita	
+He made a pizza. He says it changed him. He wants to know who he should thank.	
+Let the cake go	
+A hostage situation at a birthday. The hostage is a cake.	
+Nobody comes any CLOSER, or it goes on the FLOOR!	
+It's three LAYERS, Gary! Think about what you're DOING!	
+What do you want, Gary?	
+Everybody stay calm.	
+What did you do?	
+[Take a step closer]	
+An APOLOGY. And a corner piece. I've never had a CORNER piece. In FORTY-FIVE YEARS.	
+I AM CALM! THIS IS ME CALM!	
+Kurt gave a speech. It was about Gary's HAIR.	
+It was a JOKE. "Gary's hair isn't gone, it's working from home." It's FUNNY!	
+It's MY BIRTHDAY!	
+ONE more step! It's got STRAWBERRIES on it!	
+Say sorry to your brother.	
+Is there a knife somewhere?	
+Put the cake down and we'll talk.	
+...I'm sorry, Gary. Dad did it to me, and I hated it.	
+He called you "Kurt the Dirt".	
+For TWENTY YEARS.	
+You can let it go now. Slowly.	
+A cake knife. Gary: ALL four corners. They're yours.	
+...All four?	
+You have the cake. The cake's all right. Everybody breathes out.	
+All corners	
+Nobody hurt, three layers, forty-five candles. You were given a middle piece.	
+It takes a very long time to fall.	
+...It's still good on this side.	
+The floor piece	
+They ate it off the ground, all of them, with their hands. Gary says it was the best birthday he's ever had.	
+That's what they ALL say! And then somebody else gets the CORNER!	
+Fore	
+Somebody's stolen a golf ball. The caller would like to stress that it was a hole in one.	
+Hole in ONE. At the seventh. FORTY YEARS I've been waiting. And he says he didn't SEE it.	
+I was tying my shoe.	
+Did you see the ball go in?	
+Were there other witnesses?	
+[Look in the bag]	
+Was it really a hole in one?	
+[Look at the ball on the grass]	
+I saw a ball. I couldn't say whose.	
+A DUCK!	
+Fourteen clubs, a flask, and a ball with three initials on it: J.W.W.	
+And two more balls. With the same three initials.	
+This one says T.V. It's under a leaf, eleven feet from where Teddy said it was.	
+Off the record? ...Yes. It was beautiful. It rolled in like a letter.	
+Tell him that.	
+How did the judge's balls get in there?	
+Yours was moved, wasn't it?	
+It's a golf ball, Your Honor.	
+I bet him my BOAT, officer! In 1986! I didn't think he'd ever DO it!	
+...I'd forgotten about the boat.	
+Teddy closes his eyes.	
+Hole in one	
+It's a small boat. They fish in it together. The ball's on the mantelpiece. The duck was invited.	
+He's a TERRIBLE player! I pick them out of the lake for him! So he doesn't feel BAD!	
+...All those times I thought I'd found them.	
+A generous thief	
+Forty years of balls in a lake, and never a word. The judge dropped the charges. He's never dropped a friend.	
+Everybody does it!	
+Teddy. You've beaten me by ONE STROKE. For THIRTY YEARS.	
+One stroke	
+The court will be in session on Saturday, at the club, with whiskey. The sentence is expected to be harsh.	
+"Only" a... I'll remember that, officer. When you bring me your next warrant.	
+I'll remember that	
+You had a warrant for him on Monday. He read it very slowly. Twice.	
+The night shift	
+Somebody's working on a building site. It's three in the morning, and nobody ordered that.	
+I wasn't asleep. I was resting my eyes, and I HEARD him.	
+[Look in the wheelbarrow]	
+Do you know him?	
+Show me your hands.	
+Overtime.	
+The third step. It's wrong. It's a quarter inch too high. Somebody's going to fall.	
+Four hundred pounds of copper pipe, and a sandwich.	
+Cement, a level, and a thermos. He's brought his own cement.	
+He said he's from the electric company. At THREE. I wrote it down.	
+Emmett? Sure. They let him go in March. He's sixty-six.	
+They're the hands of somebody who has worked all his life.	
+That's a lot of overtime.	
+Show me the step.	
+You don't work here any more, Emmett.	
+You have to leave. Now.	
+You know what they PAY for this stuff?	
+Heavy metal	
+He'd have got further without the pipe down his trousers. All of them had running water on Monday.	
+Hot water	
+Gone, with a wheelbarrow. The building had no water until June. Phil's got an alarm clock now.	
+You go up the stairs in the dark. At the third step you trip.	
+You see?	
+...I've been tripping over that since FEBRUARY.	
+How long do you need?	
+An hour. If somebody holds the light.	
+A quarter of an inch	
+It's the best step in the building. They found out who'd done it. He's got a job there: the third step of everything.	
+I can work in the dark. I've done it for forty years.	
+Somebody has to	
+It's a bit crooked, on the left. Nobody has ever tripped on it.	
+I know. I just... I get up at three. I put on my boots. And then I'm here.	
+You let him go	
+He took the wheelbarrow with him. You held the gate open for him.	
+The third step	
+He went home. In May, an inspector broke his ankle there. On the third step.	
+Dine and don't	
+A man has eaten eleven burgers and can't run away.	
+ELEVEN. With the fries! And then he says "watch me run"!	
+I was gonna. I got as far as here.	
+Can you stand up?	
+Why eleven?	
+How much does he owe you?	
+[Look at the evidence]	
+It's a twelfth burger. There's one bite out of it. It looks like a goodbye.	
+A hundred and nine dollars. And I'm out of PICKLES.	
+It says on the wall. "Eat twelve, get your picture up." I never had my picture up anywhere.	
+Is there a contest, ma'am?	
+There's one left, Bruno.	
+You're under arrest. When you can.	
+How are you going to pay for this?	
+That sign's from 1988! My FATHER put it up! ...Nobody's ever got past nine.	
+I can't.	
+People have stopped. Somebody starts to clap, slowly. Then somebody else.	
+He swallows. Nobody moves. He lifts one finger. Then the whole street goes mad.	
+...I'll get the CAMERA.	
+Twelve	
+He's on the wall, between a boxer and a dog. He looks awful. He's never looked happier.	
+He puts it down again. He shakes his head. You've seen people lose before, but not like this.	
+...Eleven's still two more than anybody.	
+Eleven	
+There's a new sign: "Eat twelve, get your picture up. Eat eleven, wash the dishes." He was there until Sunday.	
+Dishes?	
+Dishes.	
+Dishes	
+A hundred and nine dollars, at eleven an hour. He's stayed on. He's a very good cook, it turns out.	
+It took four of you, and a hand truck.	
+Transport	
+He was sick in the car. You've driven a different one since.	
+Somebody stole my car	
+A stolen car. The caller's standing right next to it.	
+Somebody took my car, and put THIS one here! It looks the SAME!	
+How do you know that it isn't yours?	
+[Look inside]	
+Try the key, sir.	
+Is this your car, ma'am?	
+The SEAT. My seat's further back. And it smells of HAPPY people.	
+A registration: Milton Krebs. A bag from a car wash. A little tree that says "New Car".	
+A child's drawing, sunglasses, and a parking ticket for one Holly Barnes.	
+It fits. It turns. The radio comes on, with his station.	
+They copied the KEY!	
+It fits. It turns. ...It isn't his car, but it turns.	
+No, I'm just waiting for my sister.	
+...That's mine. It's the same as that one. Over there. Oh. Oh NO.	
+When did you last have it washed, sir?	
+Did you drive here in HIS car?	
+It's your car, Milton. Go home.	
+Never. My wife did that. ...My daughter was here yesterday. She said, "Dad, I borrowed the car."	
+She CLEANED it.	
+He sits down in it. He moves the seat back. He smells the little tree for some time.	
+New Car	
+Case solved: a loving daughter. He's still looking for the french fry he kept in the ashtray.	
+It STARTED! I thought, why's the seat so far BACK? I drove my KIDS to SCHOOL in it!	
+...Did they like it?	
+They said it smelled of dogs and adventure.	
+Dogs and adventure	
+Same model, same color, same key. They park next to each other on purpose now. He's invited to the school play.	
+The same car	
+He drove home in it, very suspiciously. He's written to the factory.	
+The other same car	
+He drove home in it. At six, a Holly Barnes reported her car stolen. She was standing right next to it.	
+Free money	
+A cash machine is giving out twice what people ask for. There's a line. Nobody has called the bank. One person called you.	
+It's THEFT. I told them. They said, "get in line."	
+It's a GLITCH, man. The bank does it to us every MONTH!	
+How many times have you been?	
+Ma'am, you know this isn't right?	
+And you, sir?	
+[Try it with your own card]	
+Everybody back! It's closed!	
+Four. ...teen.	
+They took sixty dollars off me in fees in January. I'm nearly there, dear.	
+I'm only paying in.	
+You look at him. He's paying in.	
+Somebody's got to. For balance.	
+You ask for twenty. You get forty. The whole line looks at you. Annie looks at you the longest.	
+[Put the twenty back]	
+[Put it in your pocket]	
+There's no slot for it. You push it under the door. Then there's a silence, and Trey gets out his wallet.	
+...MAN. Now I've gotta.	
+Under the door	
+They found eleven hundred dollars under the door on Monday, and a note: "It was too much. L. Moon kept sixty."	
+I SAW that. I've got it on FILM.	
+Twenty dollars	
+It cost you a hearing, a letter, and eleven Saturdays. It's the most expensive twenty dollars you've ever had.	
+Aw, COME ON!	
+It's a pity. I'd nearly got it even.	
+Sixty exactly! Bye, dear!	
+Out of order	
+You stood in front of it until the bank came. They gave you a pen. It ran out on Wednesday.	
+Rug delivery	
+Two men are carrying a rolled-up rug to a car. There's a foot sticking out.	
+Evening, officer. Nice night. We're just... moving. A rug.	
+Don't talk to him, Vito.	
+Whose foot is that?	
+Put it down, slowly.	
+Where are you taking it?	
+What foot?	
+THAT foot, Vito.	
+...Huh.	
+They went in with a rug. They came out with a rug and a FOOT. I've got the times.	
+To the dump.	
+To my mother's.	
+They look at each other.	
+[Unroll the rug]	
+The dump, or his mother's?	
+The rug goes to his mother. What's IN it goes to the dump.	
+You roll it out. One turn, two turns.	
+A window dummy. With a wig, and lipstick, and a cocktail dress.	
+That's Denise.	
+Who's Denise?	
+Is there anything else in it?	
+A man. He opens one eye. "Are we there?"	
+...PAULIE?	
+Who's Paulie?	
+She sat in his passenger seat for nine years. For the fast lane.	
+We're getting MARRIED, me and Rosa. It's not right, any more. So we're... letting her go.	
+Goodbye, Denise	
+She's in the window of a bridal shop now. He waves when he drives past. In the slow lane.	
+There's a ticket for the fast lane. From today. We got caught.	
+It says: "Passenger didn't blink."	
+Didn't blink	
+A hundred and sixty-four dollars. He's kept the ticket, and she's kept the dress.	
+Our brother! We've been looking for him since FRIDAY!	
+"""I lay down on the rug,"" says Paulie. ""It was a good party. Then it got dark."""	
+Shall I write that he's alive?	
+He had a stiff neck and a good story. The rug's still at the mother's. Nobody's allowed to lie on it.	
+The wrong house	
+A burglar has called 911 on himself. He says there's something in the house.	
+Arrest me. Please. Right now. Put me in the CAR.	
+What's in the house?	
+Did you break in there?	
+[Knock]	
+[Look through the window]	
+It didn't BARK. It just LOOKED at me. And then it closed the DOOR.	
+She was sitting in the DARK. She said, "I've been expecting somebody."	
+YES! I confess! Write it DOWN!	
+Two eyes. They're at the height of yours.	
+A lamp goes on. A small old lady is laying a table. For two.	
+(It sits down in the doorway. It has his wallet in its mouth, and one of his shoes.)	
+Is he still here? He didn't finish his SOUP.	
+[Ask for the wallet back]	
+Did he hurt you, ma'am?	
+What did you do to him?	
+Turn around, then.	
+It thinks about it. It gives you the shoe.	
+Good dog. Keep the wallet.	
+My LICENSE is in there!	
+Finders keepers	
+Nicky turned himself in, with one bare foot. The dog had its picture in the paper. It didn't smile.	
+Him? He's a baby. He was going to take the silver, and I said "that's for Sundays, sit down".	
+You're going back in there. For the soup.	
+I asked him what his mother would say. Then I told him what mine did to people. She was in the war.	
+She had PHOTOS.	
+Please. No.	
+There's dumplings, dear.	
+Expecting somebody	
+He goes every Tuesday. He's fixed the window he came in by. He says it's the dumplings, and that he's afraid not to.	
+THANK you. Can you lock it from the INSIDE?	
+He came quietly	
+The fastest confession in the history of the station. He asked for a cell without a window.	
+Nobody move	
+A man has barricaded himself in, and wants a helicopter. The caller is the pizza delivery.	
+STAY BACK! I want a HELICOPTER, and a MILLION DOLLARS, and a LARGE PEPPERONI!	
+I've got one of those.	
+Is there anybody in there with you?	
+What happened today?	
+Put the gun down first!	
+Clyde. And don't say "like Bonnie and". EVERYBODY says that.	
+...No. She took the dog.	
+What's the dog's name?	
+Since the "thirty minutes or free". That was two hours ago. So it's free.	
+YOU put it down!	
+The bank's got the house. As of noon. I was just gonna sit here till they took the walls away.	
+Then the walls can wait till you've eaten.	
+Would you put it down on the step?	
+...Biscuit. He sleeps on my feet.	
+Somebody needs to be there when Biscuit's back.	
+That's a dirty trick, officer.	
+It is. Is it working?	
+...Yeah.	
+It's cold, and it's half anchovy. I'm sorry. Somebody has mixed it up.	
+He looks at the pizza. He looks at the gun. He needs two hands for one of them.	
+...I'll come out. Is there any more of that?	
+You sit on the step, the three of you, and eat a cold pizza.	
+There's a woman at legal aid. She eats banks for breakfast. I'll drive you.	
+Half anchovy	
+He's still in the house. The bank had mixed up two numbers. Biscuit sleeps on his feet.	
+Thirty minutes or free	
+No helicopter, no million. One large pepperoni. He got help, and he's written to Mina.	
+Was that necessary?	
+You think about it for a long time.	
+It went cold	
+Nobody died. He's in a room with a lock. Nobody had asked him how his day was.	
+Out the back	
+He went out by the back, and he's still out there, and he still hasn't eaten.	
+A great artist	
+Somebody's spraying a wall. The owner of the wall can't decide if he's angry.	
+It's vandalism! Look at it! Look at the... the light on the water. How did she DO that?	
+You're not supposed to look yet. It isn't finished.	
+Did you have permission?	
+What do you want to do, sir?	
+What is it going to be?	
+Step away from the wall.	
+Did HE? (She points at the advertisement for mattresses above it.)	
+I want to be ANGRY! I've been standing here for twenty minutes, trying to be ANGRY!	
+The street. How it was, before. There was a tree. There was a woman with oranges.	
+...That's my mother.	
+He goes closer. He puts his hand on the wall, right next to the paint.	
+Do you want her to finish it?	
+She had an apron. A yellow one. Can you do a yellow one?	
+Hold the ladder.	
+The woman with the oranges	
+People come from three counties to see it. He puts an orange down in front of it, every morning.	
+The ladder goes, the bucket goes. There's now a large yellow sun, exactly where you'd put one.	
+...Don't touch it. DON'T touch it. That's PERFECT.	
+The sun, by a police officer	
+It's in the guidebook: "Unknown artist, and one police officer". Your uniform's in the frame shop.	
+Did you have to?	
+Unfinished	
+Half a street, half a tree, and half a woman. He's never painted over it. He asked when she gets out.	
+Mouse got away	
+It was finished the next morning. Nobody had seen anything. Mister Abadi had paint on his hands.	
+Good cop, fake cop	
+A police officer's pulling people over. Nobody at the station knows him.	
+Evening, partner! I've got this one. You can carry on.	
+He wants to search my CAR. His badge says "SHERIFF OF FUN".	
+What's your unit?	
+Show me your badge.	
+What did he want?	
+Who's your captain?	
+Uh. Adam... Twelve.	
+That's a television show.	
+It's made of plastic. Up close, it does say "SHERIFF OF FUN".	
+He said my taillight's out. He gave me a bulb. He put it IN.	
+Forty dollars. In cash. He said it'd save me the paperwork.	
+Captain... America?	
+He closes his eyes when he hears himself.	
+Why are you doing this, Randy?	
+How many people paid you today?	
+Give me the badge and the belt.	
+Turn around. You're under arrest.	
+I took the test six times. I pass everything. Then there's the swimming.	
+What do you do when you've pulled them over?	
+Bulbs. Wipers. I check the tires. ...I've got a jack in the trunk.	
+He did, he fixed my MIRROR as well.	
+You can do that without a badge.	
+Roadside assistance	
+"Dix's Free Fix." He's got a yellow light now, a legal one. You taught him to swim on Wednesdays. The test is in May.	
+...Can I keep the notebook?	
+Sheriff of Fun	
+He kept the notebook. It's full of license plates, and next to each one: "left front, a bit low".	
+Is that a trick question?	
+Cuffed with his own cuffs	
+They were plastic. They opened by themselves. He sat still in the back anyway, and asked about everything.	
+Badge and grudge	
+Eleven people got forty dollars back. He'd kept a list, for taxes.	
+Adam Twelve	
+He got away. He used his siren. It was his own voice.	
+The neighbor called	
+A neighbor hears shouting and something breaking. It isn't the first time.	
+Domestic disturbance. The caller lives next door and wants to stay out of it.	
+Great. Somebody called the cops. Was it Opal? It was Opal.	
+It's fine, officer. We were just talking.	
+There's a broken plate on the step behind them.	
+Come over here and talk to me. Just you and me.	
+Lower your voice.	
+What broke?	
+No. No, I'm... it's fine.	
+They look at Travis before they answer.	
+A plate. I dropped it.	
+She dropped it.	
+This IS my low voice!	
+Screaming, then a crash, then nothing. The nothing is what I called about.	
+Fine. FINE. I'll walk with you.	
+At the car, with some distance between them, the shoulders come down.	
+Tell me what happened.	
+Now it's just us. What happened?	
+Do you have somewhere to go tonight?	
+I lost the job. I threw a plate. At the wall. AT THE WALL.	
+There's a fresh scratch across the back of his hand.	
+Is there somewhere you can stay tonight?	
+He grabbed my arm. ...He's grabbed it before.	
+They pull the sleeve up. Four marks, and older ones under them.	
+He threw it at the wall. He's never touched me. He yells, then he cries. I just want it to stop.	
+Go and cool off somewhere, Travis.	
+My sister's. She keeps telling me to come.	
+Go tonight. I'll wait while you pack. This is the number, day and night.	
+She's LYING! Renee, tell them!	
+I'm done telling them things for you, Travis.	
+The door is locked from the inside	
+Travis went to jail, Renee to a sister's. She kept the card with the number, and she has used it.	
+Not this time	
+Travis went to jail. An advocate called Renee in the morning, and she picked up.	
+No! He didn't do anything to me!	
+A night apart	
+It was a plate, and a wall. He was out by noon. She'd have liked to be asked.	
+My brother's. He's got a couch.	
+He leaves. You saw the marks, and you let him leave.	
+He came back at three	
+Opal called again that night. Somebody else took it.	
+Go to Ray's. Sleep. Call me tomorrow when you're you.	
+One night on a couch	
+He called the next day, and the day after that he had an interview. The plate was from his mother anyway.	
+You think you can come to MY house and tell ME...	
+...Is he going to be okay?	
+It stops here	
+He swung at you, on his own porch, in front of a neighbor. That made it simple.	
+Over the fence	
+He got away, and she's afraid of the doorbell now.	
+Married for nineteen hours	
+Somebody is trying to break down a front door in formal wear.	
+A man in a suit is throwing shoes at a window. Expensive shoes.	
+It's my house! It's MY house! We bought it TOGETHER! Priya! PRIYA!	
+Is there somebody inside?	
+Do you have a key?	
+[Knock, like a normal person]	
+My wife. Since yesterday. Four thirty.	
+In my other suit. The one she cut the sleeves off.	
+I said something in my speech.	
+What did you say?	
+I thanked my ex. For the... for the potato salad. She MADE the potato salad!	
+Good evening, officer. I don't know this man.	
+Priya!	
+I married somebody who thinks before he speaks. Have you seen him?	
+It was good potato salad, though?	
+It's his house too, ma'am.	
+Say sorry. Not to me. To her.	
+Try again, and no jokes this time.	
+...It was VERY good potato salad. That's what makes me so angry.	
+I'm sorry. I looked at two hundred people and I panicked. You're the only one I was looking at.	
+...The sleeves were a nice suit.	
+I never liked it.	
+Till death do us part, take two	
+She let him in. You were given a piece of wedding cake through the car window.	
+Then he can have the garage. It's half of the house.	
+The better half	
+He slept in the garage, on a pool float, in half a suit. They're doing fine now.	
+The last straw	
+A husband has locked himself in the car and says he isn't coming out until somebody else does the dishes.	
+Forty minutes he's been in there. With the radio on. With the AIR on!	
+I'm not coming out!	
+Sir, could you open the window?	
+What is this about?	
+[Knock on the glass]	
+Dishes. He made a lasagna. Do you know what a lasagna does to a kitchen?	
+One inch. That's what you get.	
+Every night. Eleven years. I cook AND I wash. Somebody should write that down.	
+I'm writing it down.	
+Was it a good lasagna?	
+Eleven years, he says.	
+You know you're blocking the driveway?	
+You write it down. He watches the pen.	
+Put "and the trash".	
+It was my BEST ONE.	
+It was really good, Hector.	
+...You never said that.	
+My mouth was full!	
+Eleven? ...I thought you liked it. You SING in there.	
+I sing so I don't cry, Gloria!	
+It's MY driveway!	
+A free man	
+It's his driveway, and his car, and no law against sitting in it. He came out at two in the morning, for lasagna.	
+How about you wash, and he dries?	
+Buy a dishwasher.	
+Case closed, plates clean	
+They do it together now. He still sings. She does the harmonies.	
+With what money?	
+With the radio money. I can sit in here with no radio.	
+Peace has a rinse cycle	
+The dishwasher came on Friday. He sat in the car anyway, for old times' sake.	
+She only wants to help	
+A caller says there's an intruder in the kitchen, and she's reorganizing the cabinets.	
+She has a key. I never gave her a key. She MADE a key.	
+The spices were next to the STOVE, officer. In the heat. I raised her better.	
+Who is she?	
+How did you get the key?	
+What's in the basket?	
+Do you want her out?	
+My husband's mother. She lives eleven minutes away. She's timed it.	
+I borrowed his for an hour. While he slept. A mother does what she must.	
+Their whites. They were washing them with colors. COLORS, officer.	
+I want to open a cabinet and find a cup. That's all I want in this world.	
+Ma'am, hand me the key.	
+Technically, this is trespassing.	
+She's lonely. You do see that?	
+And if there's a fire? Who'll save the linen?	
+She puts it in your hand. It has a ribbon on it.	
+Thank you. Both of you. ...The spices do look nice.	
+Knock first	
+She rings the bell now. Every time. For a very long time.	
+I've been called many things in this house, but never BY the police.	
+A formal warning	
+She's framed it. It hangs in the kitchen, at the right height.	
+...He died in spring. Her husband. She hasn't sat down since.	
+I don't like it when it's quiet. That's all.	
+Come on Sundays. We'll cook. You can do the spices.	
+Sundays at Whitney's	
+She comes at ten, with an apron. The cups are where nobody can find them, and nobody minds.	
+It's coming from inside the house	
+A smoke alarm has been chirping for three days, and the neighbors think somebody might be dead in there.	
+Welfare check. A chirping noise, no answer at the door.	
+Every nine seconds. Three days. I hear it in my SLEEP. And nobody's seen Walter.	
+When did you last see him?	
+[Knock, loudly]	
+Tuesday. He waved. Well, he waved me away.	
+A tidy room, one plate, one cup, a television with the sound off.	
+Nothing. Chirp. You knock again, as if you meant it.	
+WHAT? Hold on, my ears are on the nightstand!	
+I heard you the first time. I'm not deaf, I'm BUSY.	
+Your alarm, sir. It's been three days.	
+Is everything all right?	
+Everything's fine! It's lovely and quiet here!	
+No. I can't get up there any more. There. Now you know. You'll want my car keys next.	
+What alarm?	
+He takes his ears out and he sleeps like a baby. And I lie THERE.	
+I know it's going. I've been looking at it for three days. I used to build houses.	
+[Climb up and change the battery]	
+Shall we do it together?	
+I hold, you climb. And you do it my way.	
+You're on the floor. The alarm is on the floor. It chirps.	
+Twenty years I did that. Never fell once. ...Here, put your hand on my shoulder.	
+Silence. The whole street seems to breathe out.	
+Come back in a year. There's another one in the hall.	
+Nine volts	
+Walter bought you a coffee the week after. He'd put in the one in the hall himself, with a longer stick.	
+Oh. OH. Listen to that. NOTHING.	
+Listen to that	
+Nobody was dead. Everybody slept. Cass brought him a cake, and a spare battery.	
+Fifty-fifty	
+A couple is dividing up their things on the lawn. With a saw.	
+The judge said HALF. So it's half.	
+You can't saw a SOFA, Sherry!	
+Watch me!	
+Put the saw down, please.	
+What's left to divide?	
+Whose flamingo is this?	
+Is there anything you two agree on?	
+It's not even plugged in. I wanted to see his face.	
+The sofa, the flamingo, and the boat. We don't talk about the boat.	
+That you should leave.	
+That's one.	
+Mine. I won it for her.	
+Then it's MINE, you just SAID so!	
+They both look at it. It's plastic, and it has one leg.	
+Where did he win it?	
+[Confiscate the flamingo]	
+...County fair. Ninety-eight. He threw forty balls to get it. His arm hung down for a week.	
+Forty-one.	
+You threw forty-one balls for her?	
+[Leave them alone for a minute]	
+She liked the flamingo.	
+I liked you, you idiot. The flamingo's hideous.	
+Forty-one balls	
+They're not getting back together. But nobody's sawing anything, and she comes over to watch the game, on the whole sofa.	
+You look at your radio for a while. When you look up, they're both sitting on the sofa, in the yard, not talking. It's a good kind of not talking.	
+A sofa with a view	
+The movers were sent home. For now, they said. That was in the spring.	
+Hey! HEY!	
+You can't take that!	
+For the first time today, they're on the same side.	
+A common enemy	
+They came to the station together to get it back. They'd had to share a car.	
+Cushions. They're hitting each other with sofa cushions.	
+Enough! Both of you!	
+[Let them get it out]	
+Upholstered assault	
+Two tickets, no injuries, and feathers all the way to the corner.	
+Somebody's in the closet	
+A babysitter says there's somebody in the house. They can hear breathing.	
+The caller is whispering. There's somebody in the closet, and it isn't one of the children.	
+The kids are asleep. I went to get a blanket, and it BREATHED.	
+The parents are at a dinner. They're not back until eleven.	
+Stay out here. Lock the door behind me.	
+Did you see a face?	
+Who else has a key?	
+I saw a shoe. A big one.	
+Nobody! Them. That's all. And... nobody.	
+Upstairs, at the end of the hall. The closet door is open by the width of a finger.	
+Police! Come out, slowly!	
+[Pull the door open]	
+[Listen]	
+Breathing. Then crunching. Then a very small belch.	
+Breathing. Fast, and trying not to.	
+A grown man, sitting between the coats, with a whole birthday cake.	
+He's past you before the door has finished opening.	
+The door flies open. He's past you, and down the stairs.	
+A hand comes out. It's holding a fork.	
+Please don't tell my wife.	
+MISTER FARROW?	
+I told her I'd stay at the dinner. It's tiny food, Jodie. It's all FOAM.	
+You broke into your own house.	
+You still get paid for tonight.	
+Give me one good reason not to tell her.	
+No crime in the closet	
+A man may hide in his own closet, with his own cake. He has to replace it before Saturday, though.	
+Double. She gets double. And I was never here.	
+Double pay	
+Jodie got twice the money and half the cake. Mrs. Farrow still wonders about the crumbs.	
+There's three slices left.	
+That's a good reason.	
+Three slices	
+You're not proud of it. It was lemon.	
+That's the one from the coffee shop! He's been FOLLOWING me!	
+I just wanted to talk to her.	
+From inside a CLOSET?	
+Out of the closet, into a cell	
+He had her address in his pocket, and her shifts. She has a restraining order now, and a very big dog.	
+He knows where I work.	
+He knows where she works	
+He got away. There's a car outside her house every night now. Yours, when you're on.	
+Sixty years of marriage	
+An elderly caller says his wife has pulled a gun on him.	
+A caller says his wife is holding him at gunpoint in the yard. He sounds bored.	
+There she is. Armed and dangerous. Do your job.	
+It's a HOSE, Morty.	
+You said "gun", sir.	
+Did you point it at him?	
+Why did you call us?	
+[Secure the weapon]	
+It has a pistol grip! It says so on the box!	
+He was on fire.	
+You were on fire?	
+A little. My sleeve. I was grilling.	
+He was asleep. At the grill.	
+She said I never do anything exciting.	
+She saved your life, sir.	
+You know that's a crime, a false call?	
+How long have you two been married?	
+Sixty years in June.	
+You get less for murder.	
+What's the secret?	
+He's deaf on the left, so I sleep on the left.	
+What?	
+The secret	
+They asked you to dance at the anniversary. You did. She leads.	
+You secure it. It's still on. Morty is now wet from the other side as well.	
+Oh, I LIKE this one, Morty. This one can stay.	
+...Sixty years, and she's still putting me out.	
+Come inside, you old fool. You smell like a barbecue.	
+Put out by his wife	
+One singed sleeve, one marriage in good order.	
+So arrest me. At my age that's a cruise.	
+An exciting evening	
+He has the ticket on the fridge. It's the most exciting thing that's happened to him since the fire.	
+Grandpa's great escape	
+Somebody has walked out of a care home with a suitcase and an oxygen tank. The daughter thinks he's close to the caller's street.	
+He's eighty-four and he's packed a SUITCASE. He left a note. It says "Gone fishing".	
+What is he wearing?	
+Where would he go?	
+Has he done this before?	
+[Start looking]	
+Pajamas, a tie, and his good shoes. He says you dress for travel.	
+There's a dock. Where he met Mom. But it's a parking garage now.	
+This is the fourth time. He's getting better at it.	
+You're blocking my sun, officer.	
+Mister Hutchins? Carol's worried about you.	
+Going somewhere?	
+Is it about the dock?	
+Carol was born worried. Came out looking at her watch.	
+There's a bus at ten past. There's always been a bus at ten past.	
+There hasn't been a bus here since 1991.	
+I'm going that way. Want a lift?	
+Let's go back to Carol.	
+July, sixty-one. She was sitting there with her feet in the water. Asked me if I could swim. I couldn't.	
+I jumped in anyway.	
+In a police car? ...Do I get the siren?	
+You get the siren.	
+Hot dog.	
+You drove him down to the water. Not that dock, but one like it. He sat with his feet in it for half an hour, and told you about her.	
+Ten past	
+Carol takes him there every Sunday now. He packs the suitcase himself.	
+DAD! I've been... you're wearing the TIE.	
+I had a date, Carol.	
+Back by dinner	
+He's home, he's fed, and he's drawing a map. The fifth time is going to be a beauty.	
+Aunt Rose's teeth	
+A family is fighting on the lawn after a funeral. Over a set of teeth.	
+Aunt Rose promised me the gold teeth!	
+She was WEARING them, Muriel! She's STILL wearing them!	
+Is that true?	
+What did she promise, exactly?	
+Is there a will?	
+The deceased is wearing them. It's a very fine smile.	
+"Muriel, one day all this will be yours." And she SMILED.	
+To have one lunch. One. Without somebody weighing the spoons.	
+There is. The family didn't wait for the end.	
+Read us the end.	
+"""To Muriel and Clifford, who'll be fighting by now: the teeth are brass. I sold the gold ones in 1987 and went to Rio."""	
+...Brass.	
+RIO?	
+Somebody starts laughing. It takes a while before you see it's both of them.	
+Rio	
+There was a photograph in the envelope: Aunt Rose on a beach, with a very young man, showing all her teeth.	
+Oh dear. The hats. Mind the hats.	
+That's enough! At a FUNERAL?	
+Is there anything that would stop them?	
+Rest in peace	
+They were separated by three uncles and you. Aunt Rose, by all accounts, would have loved it.	
+The flamingo war	
+Somebody has put sixty plastic flamingos on the caller's lawn. It's the third time.	
+A caller wants to report an occupation. By flamingos.	
+Every one of them is looking at my window. Every ONE.	
+Do you have an enemy, sir?	
+[Look under the flamingo]	
+Did you see who did this?	
+[Pull out the big one]	
+Gladys. Next door. I said her tomatoes were small. In 2019.	
+A tag: "You've been flocked! $20 to flock a friend. For the new church roof."	
+A tag, in careful handwriting: "One for every Sunday you didn't come. G."	
+I see everything, dear. I'm watering.	
+She's watering a plastic plant.	
+It says "G" here. Or was it the church?	
+It won't come out. It's set in concrete. Somebody planned this.	
+Well, SOMEBODY had to pay to flock him. Twenty dollars. Best money I ever spent.	
+He used to come over on Sundays. For cards. Then he said that thing about my tomatoes.	
+It's for a church roof. Flock somebody back?	
+She'd like you to come on Sunday, I think.	
+Take them down by tonight, please.	
+[Write it up as littering]	
+...How much for a hundred of them?	
+A roof for the church	
+The street has raised four thousand dollars. There's a flamingo on the mayor's lawn. Nobody knows how.	
+Cards? She CHEATS!	
+Every time, and it took you six years to notice!	
+...What time?	
+Sixty Sundays	
+He came at three, with a tomato from the store. A small one.	
+Spoilsport. He was LOOKING at them. I saw him smile.	
+The retreat	
+The flamingos left at dusk, in formation. One stayed. Nobody's touching it.	
+Sixty? I only put fifty-nine!	
+You all look at the flamingos. One of them blinks. No. Surely not.	
+Fifty-nine	
+A ticket for fifty-nine flamingos. The sixtieth flew off when you closed the car door.	
+Four inches	
+Two neighbors are measuring a hedge, and there's shouting.	
+It's four inches over. FOUR. I have a laser.	
+It's a LIVING THING, Winston! It BREATHES!	
+Why does it matter, four inches?	
+Could you take a bit off?	
+Let me see the laser.	
+How long has the hedge been here?	
+Today it's four. Then it's five. Then it's ANARCHY.	
+I would have. If he'd ASKED. He sent a letter. From a LAWYER.	
+My mother planted it, the day we moved in.	
+...I didn't know that.	
+You point it at the hedge. Four inches. Then you point it at the fence. The fence is seven inches the other way.	
+Sir, your fence is on Trudy's side.	
+[Say nothing about the fence]	
+Oh? OH? Say that again. Slower. Let me get my phone.	
+...Perhaps four inches isn't so much.	
+Seven inches	
+The hedge stays. The fence stays. The laser has been put away, and nobody's ever going to mention it again.	
+Well?	
+It's a hedge, sir. Trudy, take a bit off the top. Winston, next time you ring the bell.	
+Ring the bell	
+She took off four inches. He brought the clippings to the dump himself, and stayed for iced tea.	
+He takes the clippers. She takes the laser. Neither of them knows how to use it.	
+He's cutting my MOTHER'S HEDGE!	
+Sir! Clippers! Down!	
+A bad haircut	
+The hedge has a hole in it now, exactly the size of Winston. It'll grow back. The friendship is less sure.	
+Six in the morning	
+Leaf blower. Six in the morning. The caller is in tears.	
+A noise complaint, the ninth from the same street this week.	
+There are no LEAVES! It's a PALM TREE!	
+WHAT?	
+Sir! Turn that off!	
+[Wave your badge]	
+Every day since he retired. I'm a nurse. I got home at FIVE.	
+Sorry! Can't hear a thing with this on. Beautiful morning!	
+It's NIGHT, Randall!	
+There's an ordinance. Nothing before eight.	
+What are you blowing, exactly?	
+What do you do for a living?	
+The... well. The driveway. It relaxes me. Forty years I got up at five. I don't know how to stop.	
+Emergency room. Nights.	
+...You're the one who sat with my brother. In May. You held his hand till we got there.	
+...Bed nine?	
+Eight? What am I supposed to do until EIGHT?	
+They need volunteers at the hospital, at six.	
+She'd sleep better if you did it at noon.	
+Read a book. Quietly.	
+[Take the leaf blower]	
+Do they have a driveway?	
+They have a very big driveway.	
+The cleanest driveway in the county	
+He's there every morning at six, in a vest. Imani sleeps till two.	
+I'll put it in the garage. I'll put it in the OCEAN. I'm so sorry, dear.	
+Bed nine	
+He leaves breakfast on her step now, at five, without a sound.	
+...I've always wanted to try the harmonica.	
+No. NO.	
+Something quieter	
+He took up the harmonica. The tenth call came on Thursday.	
+That's a six-hundred-dollar blower!	
+Evidence, seventy decibels	
+He bought a new one the same day. It's electric, and it plays a little tune when it starts.	
+Gnome alone	
+Garden gnomes are missing. The caller has a list, with names.	
+Eleven gnomes stolen in one night. The caller says it's personal.	
+Only Ferdinand is left. He was behind the hose. He saw EVERYTHING, and he won't talk.	
+Tell me about the others.	
+[Question Ferdinand]	
+Good day. Did you notice anything?	
+Did you see anybody last night?	
+[Search the area]	
+Otto, Little Otto, Bernadette, the Colonel, and seven without names. They were NEW.	
+(Ferdinand looks past you, at the house across the street. He's always looked that way. Still.)	
+Gnomes. In a street like this. I'm sure whoever it was did it for the VALUE of the street.	
+No. But that boy over there was carrying something heavy at midnight.	
+Gnomes? No. Why? Is there, like... a reward?	
+The lady over there was out with a wheelbarrow. In a bathrobe. I filmed it, it's got nine thousand views.	
+Behind the bushes: ten gnomes, in a circle, round an eleventh. It looks like a trial.	
+You're in a video with nine thousand views.	
+These were behind your bushes.	
+Your fingerprints are all over the Colonel.	
+[Bring them home]	
+It LOWERS the VALUE!	
+You'll put every one back. By hand.	
+Turn around, please.	
+Bernadette goes on the left.	
+...Which one is Bernadette?	
+The one with the BERRIES, Constance.	
+Bernadette goes on the left	
+It took her two hours. She knows all their names now. She asked if she might have one.	
+Do you know who my HUSBAND is?	
+Gnome and punishment	
+Her husband came to get her. He'd brought a gnome of his own, from the office, for his garden he said. She said nothing all the way home.	
+Anybody could have put them there. I'd like you to leave my shrubs.	
+The Colonel comes home	
+All eleven are back. Nobody was charged. There's a camera on Ferdinand now.	
+It was for a movie! "Lord of the Lawn"! I was gonna bring them back!	
+Does it have an ending yet?	
+Then bring them back. Now.	
+The gnomes win.	
+...Is there a part for an older woman?	
+Lord of the Lawn	
+It won second prize at the Vice City student festival. Beatrice plays the queen.	
+Otto! And LITTLE Otto! Oh, they're cold.	
+All present	
+Eleven gnomes, home before dark. The case stays open. Ferdinand knows.	
+My spot	
+Somebody's put a chair in a parking space, and somebody else has parked on the chair.	
+That chair was my FATHER'S chair!	
+It was in the ROAD.	
+You can't reserve a street, sir.	
+Didn't you see it?	
+[Examine the victim]	
+What did the chair mean to you?	
+Tell that to forty years of THIS STREET!	
+I saw it. I thought, that's not a car.	
+White plastic. Three legs. On the bottom, in marker: "V. Costa Sr. Do not move."	
+He sat in it every night and yelled at cars. He'd be yelling at HER now.	
+It says "V. Costa Sr." underneath.	
+...Oh. I didn't know it was somebody's.	
+My dad had a chair. ...Is there, like, somewhere you buy these?	
+Nine dollars at the hardware store.	
+Buy a new one, and leave the spot tonight.	
+Fix the chair, sir. It's one leg.	
+Nine dollars	
+She bought two. They sit there on Thursdays, and yell at cars.	
+Four legs	
+He fixed it with a hockey stick. It's stronger than before. It's never in the road again.	
+You know what I do with cars in my spot?	
+He sits down on the hood. It gives, slowly, with a long and expensive sound.	
+That's my MOM'S CAR!	
+Get off the hood, Vinnie.	
+Sitting it out	
+Two insurance claims: one car, one chair. The chair was worth more to him.	
+The caller's neighbor is doing something behind a tarp, at night, with a generator and a lot of plastic sheeting.	
+Shh. SHH. Listen. It hums. And yesterday he carried in ICE.	
+What do you think it is?	
+Good evening. What are you building?	
+[Look behind the tarp]	
+Bodies. Or a submarine.	
+Nothing! It's private! ...Do you have a warrant? You look like you have a warrant.	
+Shhh! He'll HEAR you! Is he still at the fence?	
+Eleven bathtubs. In them: a hundred and forty spiny lobsters, all out of season.	
+That's a lot of dinner.	
+A banner: "HAPPY 50TH DWIGHT". An ice bar in the shape of a submarine. Sixty folding chairs.	
+Is this for him?	
+It's nothing, sir. Go to bed.	
+I'm not selling them! I'm SAVING them! Do you know what people DO to them?	
+You're a criminal with a good heart.	
+Out of season is out of season.	
+We could take them back tonight. All of us. You have a big car.	
+The great lobster escape	
+It took three trips. There were lobsters in the police car until February.	
+Out of season	
+A hundred and forty counts. The judge asked to see one. It got loose in the courtroom.	
+On Saturday. He says nobody ever remembers. He's been watching me for a MONTH.	
+Sir, he's planning a party for you.	
+Nothing? It HUMS!	
+It's a very big fridge.	
+A very big fridge	
+On Saturday sixty people jumped out from behind a tarp. Dwight cried, and then apologized to every one of them.	
+For... me?	
+Oh, thank you, officer. THANK you. A month!	
+You ruined the surprise	
+There was a party. Everybody was very nice about it. Nobody looked at you.	
+Eyes in the sky	
+A drone is hovering outside the caller's window. They'd like to know if they can shoot it.	
+It was RIGHT there. Looking at my begonias. Can I shoot it?	
+No, ma'am. You can't shoot it.	
+What kind of a gun do you have?	
+[Look for whoever is flying it]	
+What did it want with begonias?	
+What if I shoot, and it happens to be there?	
+My late husband's. It hasn't been fired since the thing with the mailbox.	
+They took first prize. You don't think it's THEM?	
+Who's "them"?	
+The Garden Club of Kelly County. They've been after my soil for years.	
+I'm not doing anything! It's a hobby!	
+What were you filming?	
+Give me the controller.	
+...They pay me fifty bucks a garden. I'm not supposed to say who.	
+Who, Milo?	
+Flowers. I know how that sounds. It's for my grandma. She can't get out any more.	
+Did you think of asking?	
+The Garden Club. There's a whole MAP. They have CODE NAMES.	
+I KNEW it! I knew it! Begonia SPIES!	
+The begonia papers	
+Three members of the Garden Club have resigned. Darlene's soil is now kept in a safe.	
+Your grandma likes begonias?	
+She used to grow them.	
+Well, why didn't you SAY so? Bring her here. I'll put a chair out.	
+Room with a view	
+She comes on Wednesdays. They argue about fertilizer. The drone brings the lemonade.	
+That's my college fund!	
+Grounded	
+The drone is in the evidence room. Now and then somebody takes it for a spin round the parking lot.	
+Password	
+The caller's neighbor has been stealing. When asked what, the caller said "my internet".	
+Four hundred gigabytes. Last MONTH. I pay for that!	
+I look at my grandson's pictures, dear.	
+What makes you think it's her?	
+What do you use it for, ma'am?	
+What's the password?	
+Because the name of the device is "IDA'S BEAST".	
+..."password".	
+With a small P.	
+The pictures. The weather. And I stream a little.	
+What do you stream?	
+I'm in the top hundred. They call me Granny Reaper.	
+...YOU'RE Granny Reaper? You killed me ELEVEN TIMES on Saturday!	
+You always hide behind the same crate, dear.	
+Would you play on the same team?	
+You owe the man some internet money.	
+Change your password, sir.	
+Would you... would you teach me the thing with the ladder?	
+Bring your own snacks.	
+Granny Reaper and the Kid	
+They're ranked forty-first in the state. She does the shooting. He does the snacks.	
+How much? I made two thousand last week.	
+Paid in full	
+She bought him his own line. It's faster. He still loses.	
+To what?	
+Not your birthday. That was the last one.	
+Password2	
+It took her four minutes.	
+It isn't even July	
+Fireworks, or shots. The caller can't tell, and the dog's under the bed.	
+Explosions in a back yard. It's nobody's birthday.	
+OFFICER! You're just in time! Stand back!	
+A portable toilet, with about forty fireworks taped to it.	
+What is that?	
+Is there anybody in it?	
+Nobody lights anything.	
+That's Apollo Eighteen.	
+...Wade, where's Uncle Pete?	
+He went to the... oh.	
+A man of about seventy, asleep, with a magazine. There's a fuse going under the door.	
+[Pull out the fuse]	
+Too late! It's lit!	
+It's not lit! ...Is it lit? Cletus, did you light it?	
+I thought you SAID light it!	
+Everybody down!	
+It goes out between your fingers, an inch from the door.	
+From inside: "OCCUPIED!"	
+Uncle Pete. You nearly went to the MOON.	
+Houston, we have an uncle	
+Apollo Eighteen never left the pad. Uncle Pete finished his magazine.	
+It lifts. It actually lifts, about four feet, turning slowly, in all the colors there are. Then it comes down again.	
+The door opens. An old man steps out, smoking a little. "Again," he says.	
+One small step for Pete	
+No charges from Pete, who has asked for a window seat next time. You wrote it up as "a plumbing issue".	
+Nobody checked	
+Nobody was badly hurt. You'll be hearing "Did you look inside?" at the station for the rest of your life.	
+I see trouble	
+Two fortune tellers are threatening each other. Both of them say they knew you'd come.	
+You're late. I saw you here at a quarter past.	
+She saw NOTHING. She saw you on the scanner.	
+What is the problem?	
+What do you say happened?	
+Then tell me how this ends.	
+What am I thinking right now?	
+She opened up FORTY FEET from me. FORTY! I've cursed for less.	
+Did you curse her?	
+A small one. She'll lose an earring.	
+I lost an EARRING this MORNING!	
+She tells my customers I'm a fraud.	
+She told a man he'd meet a tall stranger. He's a BASKETBALL PLAYER.	
+You're thinking of a sandwich.	
+You were thinking of a sandwich.	
+You'll say something about sharing. She'll cry. I'll pretend I'm not.	
+You could share a shop?	
+[Say something completely different]	
+...I can't pay the rent. I've known since March. It was in the cards.	
+Mine too. I didn't want to say it. It's bad for business.	
+It was in the cards	
+"Zora and Dusk: second opinion free." There's a line every Friday.	
+Did you know the plural of octopus is octopuses?	
+...I did not see that coming.	
+Neither did I.	
+Unforeseen	
+They were so shaken that they went for a coffee together. They're still talking about you.	
+Everything must go	
+Somebody is holding a yard sale. The caller says the yard, and everything in it, belongs to him.	
+I went to buy MILK. I come back, and there are PRICE TAGS on my LIFE.	
+Morning, officer! Everything's half off after noon.	
+Is this your house?	
+What are you buying?	
+[Look at the guitar]	
+I'm the... estate manager.	
+I'm not DEAD!	
+Then what's behind that blue door?	
+A... kitchen?	
+It's a closet. It's where the KITCHEN money was!	
+The mail! My picture is in the hall! He SOLD my picture from the hall!	
+Is that a picture of him?	
+Oh wow. It IS you. I bought it because you looked sad.	
+This lamp. And the cat was free.	
+THE CAT?	
+On the back, scratched into the wood: "R. Crane, 1974". There's a tag on it: four dollars.	
+Okay. So. Hypothetically.	
+Everything goes back. Every dollar, too.	
+Everything? I sold a COUCH.	
+...Fine. I know where they live. I offered delivery.	
+Returns accepted	
+Everything came home, including the cat. Dex carried the couch up the steps by himself. Twice, it was the wrong couch.	
+All sales final	
+Dex had nine other addresses in his book, all with "on vacation" next to them.	
+He took the lawn mower! He's getting away on my LAWN MOWER!	
+Four miles an hour	
+He really did get away. On a lawn mower. There's a photo of you behind it.	
+Independence day	
+A man has declared his back yard an independent country. The caller wants to know if that's allowed.	
+HALT! You're standing at the border of Quincelandia!	
+He got the property tax bill. This is how he's dealing with it.	
+I'd like to enter your country.	
+On what grounds, sir?	
+[Step over the border]	
+[Play the national anthem]	
+Taxation without... without a POOL! They taxed me for a pool! That's a POND! It has a FROG!	
+Since Monday. He's issued stamps. I'm on the two-dollar one.	
+It's mostly drums. Everybody stands up straight. So do you, to your own surprise.	
+That's an INVASION! Maureen! Sound the alarm!	
+Sound it yourself, Bartley.	
+Purpose of your visit?	
+Tourism.	
+Diplomacy.	
+I'm here about the frog.	
+To arrest the president.	
+Finally! You're the first! Here's your visa. There's a gift shop.	
+Tourist of the year	
+You have a stamp in your notebook, a mug, and a two-dollar Maureen. The tax bill was a mistake, by the way. He got a refund.	
+You stood for the anthem. I saw it. You're a friend of the people.	
+What do you offer?	
+I call the tax office about the pond. You rejoin the United States.	
+...Can I keep the stamps?	
+The Treaty of the Back Yard	
+Signed on a pizza box, by both parties. Quincelandia lasted nine days. The frog has a plaque.	
+...You want to see him?	
+He's a small green frog, with a small brown house. It says "Minister of Finance".	
+That's a pond, sir. I'll put it in writing.	
+A letter from the police	
+"The body of water contains one (1) frog and is, in my opinion, a pond." The bill was withdrawn.	
+Never! The people will rise!	
+The people are making a casserole, Bartley.	
+A bloodless coup	
+Quincelandia fell at a quarter past four. The first lady took down the cones, and set two more plates.	
+Property line	
+The caller's roommate has painted a line down the middle of everything. Including the caller's car.	
+Look at the porch. Look at the DOOR. Half of the DOORBELL is mine.	
+It's called a system.	
+What's the system?	
+Did something happen?	
+Where does the line end?	
+Left is mine. Right is his. The bathroom is on the left.	
+The BATHROOM is on the LEFT, officer.	
+I ate a yogurt.	
+It had my NAME on it!	
+His name is "Peach"?	
+In theory? It goes round the world.	
+Then you're standing on Jamal's side.	
+Buy the man a yogurt.	
+You painted his car. That's a crime.	
+Quentin looks down. He's on the right of the line. He was on the right of it the whole time.	
+...Oh no.	
+That'll be one yogurt.	
+The other side	
+The line was gone by the evening. It's still on the doorbell, and nobody dares to touch it.	
+One?	
+Six. It was the last of the SIX.	
+Six peach yogurts	
+They were in the fridge that night, on the left. Quentin put one of them on the right.	
+Only half a ticket?	
+Half a crime	
+A fine for half a car. Quentin paid half of it.	
+My parents are back tomorrow	
+A loud party. The caller says there are people on the roof, and one in the mailbox.	
+Noise complaint, about sixty people. The music can be heard from the bridge.	
+OH no. Hi! Hello! We were JUST turning it down!	
+Nobody was turning it down.	
+Who's the owner of this house?	
+[Pull the plug]	
+[Dance with them for a minute]	
+What's the problem, ma'am?	
+Is anybody here under twenty-one?	
+My parents. They're in Cancun. They're back tomorrow. At NINE. They'll SMELL it.	
+The problem? They didn't INVITE me. I've lived here for thirty years!	
+No! ...Define "anybody".	
+You asked everyone for a card. Everybody was twenty-one, and most of them were born on the same day.	
+The cop is GOOD! THE COP IS GOOD!	
+Somebody is filming. Of course somebody is filming.	
+Silence. Sixty people look at you. Somewhere a cup rolls down the stairs.	
+Party's over! Everybody home, and nobody drives!	
+You've got till nine to clean this.	
+Would you like to come in, ma'am?	
+[Write a ticket]	
+[Plug it in again, half as loud]	
+Best party ever. Worst ending.	
+Last song	
+Nobody drove, nobody fell off the roof. The one in the mailbox had to be cut out in the morning.	
+It's IMPOSSIBLE! There's CHEESE on the CEILING!	
+Then you'd better get a ladder. All sixty of you.	
+Cancun time	
+At five to nine the house was cleaner than it had ever been. That's how they found out.	
+Well! If you insist! Where's the punch?	
+Edna's in the house	
+She stayed until four. The music was turned down when SHE got tired of it.	
+Can you mail it to... no. Don't mail it. Please don't mail it.	
+Mailed on Monday	
+His parents had it framed.	
+THE COP IS STAYING!	
+The good cop	
+Half as loud, twice as long. The video has two million views. The chief has seen it four times.	
+Lights out was at nine	
+Noise complaint at a retirement community. The noise is techno.	
+The night nurse says the residents have locked them out.	
+Lights out is at NINE. It's in the brochure!	
+THIS ONE GOES OUT TO BINGO!	
+Ma'am, it's a bit loud.	
+What's the harm?	
+What's the occasion?	
+[Look at the volume]	
+I SAID IT'S LOUD!	
+THANK YOU, DEAR!	
+Hips! There are nine new hips in there, and they've been out of the box for a MONTH!	
+It goes to ten. It's on twelve. Somebody has written the twelve on it by hand.	
+Sylvia turned ninety. She said, "no cake, no speeches, I want to feel it in my FLOOR."	
+One hour. For Sylvia.	
+Do you take requests?	
+For the police? Always. What do you want to hear?	
+Something slow.	
+Something faster.	
+She thinks about it, and takes something out of a sleeve with both hands. Sixty years fall off everybody in the yard.	
+They played this in the Neptune Ballroom. May I, Colby?	
+Last dance at the Neptune	
+They all went to bed by themselves at eleven. The nurse was the last one on the floor.	
+THAT'S THE SPIRIT! MIND THE WALKERS!	
+Twelve on the dial	
+No hips were harmed. You were. You couldn't turn your head until Thursday.	
+One hour. And I want everybody to DRINK something. Water, Murray!	
+Sylvia felt it in her floor	
+One hour turned into three. The brochure says "lights out at nine (except Sylvia)".	
+The circle	
+Drumming. Four hours of it. The caller is begging.	
+It never CHANGES. Four hours. I've started to WALK to it.	
+Good evening. When does it end?	
+Do you have a permit?	
+[Sit down at the drum]	
+[Take the drums]	
+End, man? It's a circle.	
+You have to admit that he has a point.	
+The moon gave us one.	
+You ask to see it. She points up.	
+You find it. Everybody hears it. For a minute there's no police and no tourists, only the thing itself.	
+You've done this before. In another life. You were a drum.	
+...That was actually quite nice.	
+Now everybody stops together. On four.	
+You lose it at once, and take the whole circle down with you. Silence.	
+What... what did you DO?	
+THANK YOU!	
+A drum solo by the police	
+Four hours of drumming, ended in nine seconds by somebody with no rhythm at all.	
+One. Two. Three. Four. The sea, and nothing else.	
+On four	
+They pack up smiling. The tourist asks where one could buy a drum. A small one.	
+You take the drums. They start clapping. You can't take their hands. You checked.	
+Hands	
+They clapped until midnight. It was a little quieter, and a little worse.	
+Speak now	
+Somebody's trying to stop a wedding. The caller is the florist.	
+I have the right! He ASKED! He said "speak now"!	
+It's an EXPRESSION, Dean!	
+What do you want to say?	
+Who is this man?	
+He came running out of the bushes. MY bushes. They were hydrangeas.	
+Her ex. No. MY best friend. ...Both. It's a long story.	
+I want... I want five minutes. With nobody looking at me. Is that a crime?	
+To get MARRIED! I've been standing in these shoes since ELEVEN!	
+That I should've said it in March. I had it on the tip of my tongue. All of March.	
+That he has my ladder! He's had it since AUGUST! And he's going on a HONEYMOON!	
+...Oh my God. The ladder.	
+You've said it. Now go.	
+You can have five minutes. I'll stand here.	
+Give the man his ladder.	
+You're coming with me.	
+You stand there with your arms crossed. Nobody passes. After five minutes she comes back, without the shoes.	
+I'm not marrying either of you today. There's cake. It's paid for. Eat it.	
+Runaway bride, walking	
+The cake was eaten. The flowers went to a hospital. Amara went to Portugal, and sent you a postcard.	
+It's in the van. It's in the VAN, Dean! I put it there so I wouldn't forget!	
+...Then I've nothing else. Congratulations. Sorry about the bushes.	
+Forever hold your peace	
+They're married. Dean got his ladder, and caught the bouquet.	
+He goes. She looks after him just a little too long. Everybody sees it, and nobody says it.	
+You may now kiss	
+They were married at a quarter past. The florist cried, about the hydrangeas.	
+For TALKING?	
+Objection	
+The judge asked if the priest had in fact asked the question. He had. You had to apologize to a man in half a hydrangea.	
+One more song	
+A man at a bar won't give the microphone back. He's been singing for two hours.	
+AAAAND IIIIII...	
+Same song. Nineteen times. I've counted, because I can't do anything else any more.	
+Sir, it's somebody else's turn.	
+Did you unplug it?	
+Why that song?	
+[Join in on the chorus]	
+NO! She's coming at ten! She said TEN!	
+It's a quarter to one.	
+He kept GOING. It was better with the music.	
+It was ours. We danced to it in the parking lot of a tire store.	
+You know the words. You wish you didn't. The whole bar joins in, out of exhaustion.	
+That was the last one, Lonnie. It was a good one.	
+...Yeah. It was, wasn't it?	
+Let me drive you home.	
+Shall I take you by the tire store?	
+She isn't coming, is she?	
+No. She told me on Tuesday. I thought, if I sing it well enough...	
+I'd have come. ...It got good around the eleventh time.	
+Yeah?	
+Number twenty	
+Deb bought him a water. They sang the twentieth together, quietly, on the curb. It wasn't the same song.	
+Home by one	
+He sang in the car. He sang on the stairs. At one fifteen it was over, and you still can't get it out of your head.	
+Four for the price of three	
+You two stood in the parking lot of a tire store for a while. He didn't sing. He said thank you.	
+The silent treatment	
+Two mimes are fighting. The caller can't say what about.	
+(He points at the other one. He points at the ground. He draws a square in the air, very slowly.)	
+(He walks into the square. The first one is outraged.)	
+It's been like this for an hour. I think that's his corner. I think it's a WALL?	
+Is he in your spot, sir?	
+What do you say?	
+[Mime handcuffs]	
+[Walk round the wall]	
+(He nods. He nods with his whole body. He puts both hands on his heart, and then on you.)	
+(He shows you a watch that isn't there. He shows you a calendar that isn't there. Tuesday. Tuesdays are his.)	
+(He clasps his hands together. FINALLY, somebody who sees it.)	
+It's Tuesday, Marcel.	
+[Move the wall ten feet over]	
+(He offers his wrists. He's cuffed. He's in a cell. He's old. He's dying. He gets a round of applause.)	
+Oh, he's GOOD.	
+[Applaud]	
+(He's jealous. He sits down in an electric chair that isn't there.)	
+There are two hundred people around you now. The hat is full.	
+A captive audience	
+They're a duo now. The show is called "Arrest". You've been offered a part, with no lines.	
+(He looks at the watch that isn't there. His shoulders drop. He opens a door that isn't there, and closes it softly behind him.)	
+It's Tuesday	
+Bip has Tuesdays. The wall stays where it is, out of respect.	
+(He wipes his forehead. He shakes your hand. He offers you a drink of nothing. It's cold.)	
+Load-bearing	
+You moved a wall that wasn't there, and it took three of you. Your back hurt for a day.	
+You let go. Everybody jumps back. Somebody in the crowd screams.	
+"""My FOOT!"""	
+It was the first word he'd said in eleven years.	
+The first word	
+He's broken the silence, and possibly a toe that isn't there. It's under review by the guild.	
+Not on the list	
+A bouncer says somebody is threatening him. The caller says he's a prince.	
+I've closed better places than THIS! I've closed COUNTRIES!	
+He's not on the list.	
+You're a prince of what, sir?	
+Is he on any list?	
+Are you with him?	
+Do you have identification?	
+Of Lower Sealand-Bavaria. It's between things.	
+He's on the list of guys who aren't on the list.	
+I'm his security. I've told him four times to eat something first.	
+We met an hour ago. He said he'd buy me an island. He asked me for cab money.	
+A diplomatic passport. It has a crest, and a very bad photo. You run it. It takes a while. Then the radio goes quiet.	
+A library card. The name on it is Leonard Pratt.	
+He's a real prince.	
+Leonard.	
+You owe this lady cab money.	
+Go home, sir. Whoever you are.	
+He's still not on the list.	
+...I respect that. Nobody has said no to me since 1994. What's your name? Do you like snow?	
+Head of palace security	
+Tank sends postcards. He wears a sash now. Nobody gets in there either.	
+...How many times have I overdue books?	
+Nine.	
+A man can dream, officer.	
+Leonard of the library	
+He gave it up quietly. He does story time for children on Saturdays now. He's a prince in most of them.	
+Twenty. I have it. I have eleven.	
+Keep it, your highness. It was the best story I've heard all month.	
+Eleven dollars and an island	
+He drew her the island on a napkin, and signed it over. She's kept it.	
+An incident	
+There was a letter. It had wax on it. You're not allowed into Lower Sealand-Bavaria until 2041.	
+Good night, sweet prince	
+He took the bus. He gave the driver a medal.	
+The ice cream war	
+Two ice cream trucks are blocking the street. Both of them are playing the song.	
+This street's been mine since the CREAM WAR of 2009!	
+You LOST that war!	
+What happened in 2009?	
+You can't both park here.	
+Are you all right, sir?	
+[Turn off the music]	
+[Order a cone]	
+She dropped her prices. I dropped her sprinkles. In a canal.	
+Free country! Free toppings!	
+I've got eleven kids in the yard, and they've all heard the song.	
+The silence is terrible. Eleven small faces come up over the hedge.	
+On the house.	
+MINE'S on the house, and it's BIGGER!	
+You now have two ice creams. It's ninety-four degrees. You have about a minute.	
+[Taste both, and say who's best]	
+[Swap them]	
+Yours is better, Swirly.	
+Yours is better, Pam.	
+They're the same. It's the same ice cream.	
+You give Pam his, and Swirly hers. They each take a bite, angrily. Then they each take another one.	
+...Is that real vanilla?	
+...You put SALT in this?	
+A truce, with sprinkles	
+It's one truck now: "Swirly and Pam". They play the song at half speed. It's quite romantic.	
+Fine. FINE. I'll take the north side. But I'm taking the SONG.	
+The north side	
+The street is divided. The song's in court.	
+Forty years of cream, and I'm beaten by a PAM.	
+The south side	
+He drives the beach now. He says the sand's a topping.	
+They look at each other. They look at the cones.	
+...Who's your supplier?	
+Big Lenny. Who's YOURS?	
+...Big Lenny charges you HOW much?	
+The common enemy	
+Big Lenny has had two visitors, and a very cold evening. The price has come down.	
+It's mostly whipped cream. It gets everywhere. You'll find some on Friday.	
+That's ENOUGH!	
+Soft serve and protect	
+Two tickets, eleven free ice creams, and a uniform that smells of vanilla in the sun.	
+Cut!	
+A man is holding a crowd at gunpoint. The crowd looks bored.	
+Armed man on the street, hostages. One of the callers mentioned "lighting".	
+Nobody MOVES! ...Is he in this scene? He's not in my script.	
+CUT! Who's THIS? I didn't order a cop until FOUR!	
+I'm a real police officer.	
+Put the gun down! Now!	
+Are you being held hostage?	
+Where is your permit?	
+They all say that, darling. Lovely costume. The shoes are wrong.	
+It's rubber. Feel it. It wobbles.	
+It wobbles.	
+Kind of? I've been here since six. There was one bagel.	
+It's a GUERRILLA production.	
+So no.	
+Then you're done for today.	
+What do you need a cop for at four?	
+Feed your extras. Then we talk.	
+He comes in and says "It's over, Johnny." We've had nine of them. They all SMILE.	
+It's over, Johnny.	
+I'm not acting for you.	
+You say it the way you've said it for years, to people who weren't acting.	
+...Did we get that? PLEASE tell me we got that.	
+It's over, Johnny	
+It won a prize in Toronto. You're in it for four seconds. People still say it to you at the supermarket.	
+Oh, all right. PIZZA! For everybody!	
+He's my favorite character.	
+Craft services	
+They got a permit, and lunch. Extra number four has a name in the credits: "Hostage with pizza".	
+You'll never work in this town again!	
+That's a wrap	
+One ticket. She filmed that too.	
+Settle it like adults	
+A crowd's gathering, and two groups are about to go at each other. The caller says there's cardboard.	
+It's a gang thing! They've been STARING at each other! In MATCHING TRACKSUITS!	
+Officer. We're about to settle something.	
+With what?	
+What is it about?	
+[Look at the boombox]	
+No fighting today. Go home.	
+With the ART OF DANCE.	
+Oh. ...Oh, that's much better.	
+Who gets the gym on Thursdays. He's got a crew. I've got nine-year-olds. It's a CLASS.	
+It's ready. It just needs somebody neutral to press the button.	
+[Press play]	
+That's cute. Watch.	
+Your turn, officer.	
+Yeah! COP! COP! COP!	
+[Show them]	
+You win.	
+Complete silence. Then somebody at the back says: "Oh, that's so BAD." And then they all lose it.	
+So bad it's good	
+Everybody won. The gym is shared on Thursdays. They do a move there now called "The Officer".	
+...Nine-year-olds? You teach KIDS? Nobody told me that. Take Thursdays. We'll take Fridays.	
+He dances on Fridays	
+Tiny comes by on Thursdays too. He's teaching them the worm.	
+The nine-year-olds will be SO loud about this.	
+Quickstep takes it	
+The gym's hers. Tiny asked if there was an age limit. There is, but they made an exception.	
+No dancing	
+They went home. The boombox stayed. The question of Thursdays is still open, and so is the crime of killing the mood.	
+The one you pulled by the tail	
+There's an alligator at the door. The caller says it's asking for somebody. "You know how they look at you."	
+You know that look. You know that tail.	
+(Gerald opens one eye. Then the other one. He's thinking back.)	
+Do you two KNOW each other?	
+We've met.	
+[Apologize]	
+[Go for the tail again]	
+Call the trapper.	
+He's been here since the morning. Every time a car stops, he looks up.	
+I shouldn't have pulled your tail. It was undignified. For both of us.	
+A long pause. He breathes out through his nose. It's hard to say with an alligator.	
+Oh, it's YOU. He's been in a mood since. Eats with one eye open.	
+I've said sorry to him.	
+Is he angry with me?	
+He's an alligator. He's got two moods, and you've met the good one.	
+You say it. He looks at you for a whole minute. Then he puts his chin down on your boot. It weighs about as much as a car.	
+Well, I'll be. He LIKES you. Get the back end, will you? By the BELLY this time.	
+Old friends	
+He's in a pond of his own now, behind Junie's. He looks up when a car stops. It's you on Sundays, with a chicken.	
+SNAP. It was only the hat.	
+He kept the hat	
+They say he wears it. Junie sent a photograph.	
+He was waiting for exactly that.	
+You did it AGAIN? Who does it AGAIN?	
+Twice bitten	
+Your trousers are in a pond in Ambrosia. At the station they've hung an alligator over your desk. It's plastic. Mostly.	
+The witness is a bird	
+Somebody's threatening a witness. The witness is in a cage, and has just told them where to go.	
+I only want to TALK to the bird!	
+He came with a bag of CRACKERS, officer. He's trying to BRIBE him!	
+How's he holding up?	
+Tampering with a witness is five years.	
+Ray says the bird's a LIAR. Ray says it was the TV.	
+"""You can't PROVE it!"""	
+Season two.	
+He doesn't sleep. He says "all rise" at four in the morning.	
+It's a BIRD!	
+"""Put it under the boat, Ray. Earl's got the KEY."""	
+It becomes very quiet on the porch.	
+You've got the key, Earl?	
+I'm gonna make SOUP out of that...	
+"""CASE CLOSED!"""	
+All rise	
+The storage unit had forty more motors in it. The parrot testified for eleven minutes. The jury was out for four.	
+"""He went THAT way!"""	
+He went that way	
+He did go that way. The parrot has a guard now. It's learned the guard's ringtone.	
+He's back for the ham	
+The ham festival has been raided. The caller says you'd know who it was.	
+The PRIZE ham! Forty POUNDS! There's nothing left but the RIBBON!	
+I told them you'd come. I told them, "they SAW him, and said nothing."	
+[Look at the ground]	
+Did you see anybody?	
+What did you tell them, Jeb?	
+The footprint. You know the footprint. Next to it somebody has carefully put down a small heap of blackberries.	
+It was seven feet tall, and it said "HM".	
+Only that you're a person who can keep their mouth shut. That's rare.	
+He paid for it, ma'am. In berries.	
+It was a raccoon.	
+[Leave another ham at the edge of the trees]	
+Who's "HE"?	
+You and Jeb look at each other.	
+They were very good berries. There's a stall at the festival now that nobody works at. In the morning the ham's gone, and there's fruit.	
+Forty POUNDS?	
+It was a big one.	
+A big one	
+That's the second report with the word "raccoon" in it. The county's sent somebody to count the raccoons.	
+You put it on a stump, and turn your back. You count to a hundred. At sixty, somebody pats you on the head. Very carefully.	
+Sixty	
+You've never told anyone. There's a blackberry on your windowsill now and then. You live on the fourth floor.	
+Not of this earth	
+A caller has seen a light in the sky, and now there's something burned into the grass.	
+Lights over the field. The caller has already told the newspaper.	
+Don't step in it! It's still WARM!	
+A ring in the grass, and in the middle of it something round, and metal.	
+[Go up to it]	
+Had anything to drink tonight?	
+[Look around the edge of the field]	
+Three lights. They went left, and right. Then one of them said "beep".	
+Milk. They don't take you when you've had milk. Everybody knows that.	
+A label: "Property of the National Weather Service. Please return. Harmless."	
+Under the rim, a price: $14.99. It's a dish from a hardware store, with a bicycle light in it.	
+It's a weather balloon, sir.	
+Somebody's playing a joke on you.	
+I can't tell you what this is.	
+Nobody. Just frogs, and a fence.	
+...Beep?	
+Why him?	
+He's my uncle. He's been waiting for them for thirty years. I thought... one time. One time they should come.	
+Then finish it properly.	
+You tell him. Now.	
+Three lights, over the trees. They go left. They go right. Then they go up, and out.	
+...THANK YOU! COME BACK ANY TIME!	
+They came	
+Wendell sleeps like a child now. Kit's drones are back in the box. Nobody will ever tell him.	
+It was me, Uncle Wendell. I'm sorry.	
+You did all this? For ME? ...The one that went LEFT, how did you do that?	
+Close encounter	
+They build them together now. The Air Force has written them a letter.	
+That's EXACTLY what they'd write on it.	
+Please return	
+He returned it. He put a letter in the box: "To whom it may concern, wherever you are."	
+...I knew it. I KNEW it. My lips are sealed.	
+He tells the newspaper everything within the hour.	
+"POLICE REFUSE TO SAY WHAT IT WAS." It's the best headline this year. The Weather Service would still like its balloon back.	
+Fourteen ninety-nine?	
+He looks at it for a long time. Then he looks up again, just in case.	
+Fourteen ninety-nine	
+No crime, and no aliens. He's kept the dish. It gets eleven channels.	
+They came for you	
+It's Wendell Orr again. He says they've come back, and this time they asked for you by name.	
+They're right THERE. They've got SUITS. They don't BLINK.	
+Officer. We're from the government.	
+The government.	
+Which part of it?	
+Do you blink?	
+What did they ask you?	
+Let me see a badge.	
+The part with the weather.	
+Mister Smith blinks. One eye, and then the other.	
+If I'd seen a BALLOON. I said "that's what YOU call it".	
+It says "National Weather Service, Lost and Found".	
+We just want the balloon. It's nine hundred dollars. There's a form.	
+Give them the balloon, Wendell.	
+He'd like something in return.	
+...Take it. But I've WASHED it.	
+Lost and found	
+They took the balloon. They left a form. In the box for remarks, one of them wrote: "He's not wrong about the lights, though."	
+We're authorized to offer a mug.	
+What does it say on it?	
+"""I Looked Up."""	
+...DEAL.	
+I Looked Up	
+He drinks his milk out of it. Every night, on the porch, looking up.	
+Full moon	
+A naked... no. A HAIRY man is howling in the park. The caller has locked their car doors.	
+AWOOOOOOOOO!	
+(Awoo.)	
+He's one of THEM. Look at his ARMS!	
+Sir? Are you all right?	
+What are you, exactly?	
+[Ask the dog]	
+Have you got anything silver on you?	
+[Howl back]	
+It's Tuesday. It's always worst on Tuesdays.	
+A man. Mostly. Doctor says it's a skin thing. My ex says it's a me thing.	
+(He looks at the man, he looks at you. He's just here for the company.)	
+I have a SPOON.	
+She has it with her. In her purse. You decide not to ask.	
+You throw your head back. It comes from somewhere deep. Three blocks away, something answers.	
+...You too?	
+Why do you do it?	
+Do it where people can't hear you.	
+You ever have a day where words aren't enough?	
+You have. You've had about four of those this week.	
+Same time next month?	
+That's just called "crying in the car", officer.	
+Down, boy	
+He went home with the dog. There's been howling from a parked car since. With the windows up.	
+Howl club	
+First full moon of the month, by the big tree. It's eleven people now, two nurses, and a judge. Nadine brings the spoon.	
+Cash only	
+A man in a cape is asking people for blood. The caller says he had a clipboard.	
+Good EVENING. Would you like to give BLOOD?	
+You SEE? He just SAYS it!	
+What's the clipboard for?	
+Are you a vampire, sir?	
+Do you know this man?	
+Did he hurt you?	
+Name, age, type. Any tattoos in the last three months. It's all very ORDERLY.	
+I'm an ACTOR. The van has been empty since Monday. I said, what does this need? It needs THEATER.	
+He's a volunteer. He's the best we've ever had. The cape was his own idea. We got eleven people today.	
+He COMPLIMENTED my NECK!	
+It's a blood drive, sir.	
+I'm O positive. Where's the van?	
+Lose the cape, please.	
+...Do you get the cookie?	
+You get TWO cookies.	
+Two cookies	
+Earl gave a pint, and fainted beautifully. He's volunteered to be the werewolf.	
+It takes ten minutes. Vladislav holds your hand. He has to look away: he can't stand the sight of it.	
+O positive	
+Your picture's on the van now, next to him. "Even the police give BLOOD." You got three cookies.	
+Without the cape I'm just a man named Steve, asking for blood.	
+You think about that for a moment.	
+Just Steve	
+He did it in a sweater. They got two people. It turns out you need the cape.	
+Sad clown	
+A clown is standing at a bus stop. He's been there since noon. He isn't doing anything. That's what scares them.	
+He WAVED at me.	
+I was being friendly.	
+Is there a circus in town?	
+[Take a balloon]	
+What are you afraid of?	
+Waiting for the 14. It doesn't stop when it sees me. It's been past six times.	
+Birthday. The boy cried. Then the father cried. Then I cried. They still paid me, which was worse.	
+He's got big SHOES. Where are the FEET?	
+You take one. It's red. You stand there with a clown and a balloon, and a car goes by, and speeds up.	
+[Stop the next bus]	
+I'll drive you.	
+Maybe take off the nose, sir.	
+He takes off the nose. Underneath it there's another nose. He's been waiting all day to do that.	
+HA! ...Oh no. Oh no, I laughed.	
+You're good at this, you know.	
+You think so?	
+Do the nose again.	
+Another nose	
+Phyllis booked him for her granddaughter. The girl laughed so hard that she was sick. It was a triumph.	
+You step into the road and hold up your hand. The driver looks at you, looks at Bobo, and opens the door very slowly.	
+Thank you. ...Do you have change for a fifty?	
+The 14	
+He sat in the front. By the third stop everybody was singing. The driver waits for him now.	
+He gets in. Then his friend gets in. Then another one. You stop counting at nine.	
+Room for one more	
+Nobody knows where they all came from. The seats still squeak.	
+The future called	
+A man in a silver suit is warning people about Thursday.	
+YOU! You're in the police! What YEAR is it?	
+What happens on Thursday?	
+What year are you from?	
+[Look in the time machine]	
+Did he scare you?	
+You eat a burrito. DON'T eat the burrito.	
+2031. It's fine. It's a bit damp.	
+A cardboard box, a car battery, and a receipt. The receipt is dated next month.	
+You look at it again. A printing error, surely.	
+No, man, he told me to buy socks. He was really worried about it.	
+In four seconds, a bird. That trash can.	
+One. Two. Three. A pigeon lands on the trash can. It looks as surprised as you.	
+Nothing. You both look at the trash can for quite a while.	
+...It's possible I've already changed something.	
+...Do you need a lift home?	
+Is there somebody I could call for you?	
+Go easy on the shouting. That's all.	
+I won't eat the burrito.	
+Home's right here. It just hasn't been built yet.	
+Under construction	
+He sat down on an empty lot and waited. In spring they broke ground there. You drove by twice, to be sure.	
+My daughter. She's nine. ...She's forty. It depends on when you call.	
+She's forty. She came at once. She'd been looking since Sunday.	
+Forty, going on nine	
+He'd stopped taking his pills. He's home, he's well. He asked her to give you a pair of socks.	
+See you Thursday	
+He whispered it to people from then on. That was worse.	
+...That's all I came for.	
+He gets into the box, and pulls the lid down. You wait. You open it. There's only the battery.	
+Don't eat the burrito	
+On Thursday the whole station had burritos. You had a salad. You were the only one at work on Friday.	
+He hasn't moved	
+A man has been standing still for six hours. A bird has started building on him.	
+I gave him a dollar at NOON. He hasn't said thank you!	
+Twenty bucks says I can make him move.	
+Sir? Can you hear me?	
+[Look him in the eyes]	
+[Tell him a joke]	
+Leave him alone, please.	
+[Put a dollar in the hat]	
+(Nothing. Not even a breath.)	
+You look. He looks. A drop of sweat runs down his nose. It's asking you for help.	
+He bows, very slowly, and freezes again. In the bow. It looks painful.	
+What? I'm just gonna TICKLE him. A little. For science.	
+One finger, and you're under arrest.	
+Show's over, everybody! Thank you!	
+(He doesn't move. But a tear runs down the silver, and you know who it's for.)	
+He's gone, sir.	
+What do you call a cop who doesn't move?	
+...Decoy.	
+HE TALKED!	
+Decoy	
+It was a good joke. He uses it. He's been still for a living for nineteen years, and you're the one who got him.	
+Oh thank GOD. My LEG. I dropped my keys at one o'clock, and I couldn't... there's a bird, isn't there?	
+Two birds.	
+Two birds	
+He stood there for another three weeks, until they'd hatched. By choice, this time.	
+Nineteen years. Nobody's ever done that. ...Tell nobody I spoke.	
+Not a word	
+You told nobody. He gives you a small nod when you drive by. It takes him about a minute.	
+Swamp ape	
+Something seven feet tall and covered in hair has been seen by a trailer. The caller says it smells.	
+Skunk Ape. My daddy saw him in '74. He took a HAM.	
+What did it look like?	
+Put the gun away, sir.	
+[Follow the smell]	
+What would he want here?	
+Big. Hairy. Sad eyes.	
+It's for the noise, not for HIM. I'd never. He's PROTECTED. ...He should be.	
+Ham.	
+Behind the trees: broken branches. A footprint as long as your forearm. And a smell you'll remember.	
+[Follow the footprints]	
+[Go back. Slowly.]	
+A tall figure in a fur coat, with a leaf blower strap, trying to get a zipper down.	
+Don't shoot! It's STUCK! I've been in this since SUPPER!	
+Why, Rusty?	
+The tours. Nobody's booked since they paved the road. One picture, that's all we need. ONE.	
+He's out there with a GUN? He said it'd be a CAMERA!	
+Turn round. I'll get the zipper.	
+I could take a picture. A blurry one.	
+Out of the suit	
+He was very red and very grateful. The suit's drying on the fence, and it's scared off two campers already.	
+It tears, from top to bottom. Under it he has swimming trunks on, with ducks. You both look at the ducks.	
+Skunk Ape, molting	
+You lent him a blanket. The tours are booked out: "See the place where the Ape lost his coat."	
+It's a terrible picture. It's dark, it's blurred, you can see one arm. It's perfect.	
+The best worst picture in the state	
+It's on mugs now. The Colters run three tours a day. "Photo: a police officer, who wishes to remain anonymous."	
+A clearing. Moonlight. On a tree stump, very neatly, lies the bone of a ham.	
+Somebody breathes out, right behind you. When you turn round, there's only a branch, moving.	
+The ham bone	
+You put it in an evidence bag. The lab says: "Unknown. Please don't send us any more of these."	
+You go back. You don't run. You walk very, very fast.	
+You SAW him.	
+I saw nothing.	
+That's what my daddy said.	
+I saw nothing	
+The report says "raccoon". You looked at that word for some time before you signed it.	
+The voice in the wall	
+A voice is coming out of the caller's wall. It knows her name.	
+It said "Agnes, turn left in two hundred feet." I'm in the BATH!	
+I've blessed the bathroom. It said "recalculating".	
+When does it speak?	
+What do you think it is, Father?	
+[Listen at the wall]	
+Did you lose anything lately?	
+When I drive! ...No. When my SON drives. He has my old car.	
+Officially? I'm to rule out the plumbing first.	
+My telephone. In MARCH. I was wallpapering.	
+A voice, muffled, very calm: "You have arrived."	
+I haven't arrived ANYWHERE!	
+You papered over your phone, Agnes.	
+[Cut a hole in the wallpaper]	
+Do the thing with the water again.	
+...I put it down on the ledge. I went to get the paste.	
+One old telephone, still charging on the wire behind the wall. A hundred and four missed calls.	
+They're all from YOU, Father!	
+You missed the bake sale, Agnes!	
+You have arrived	
+No demon. Four percent battery. The hole is behind a picture of the Pope.	
+He throws the water. There's a spark, a fizz, and a small sad tune. Then silence.	
+...It is DONE.	
+Oh, Father.	
+The power of plumbing	
+It'll never speak again. He's been asked to three more houses. You've decided to say nothing.	
+The very friendly people	
+A group in white robes has moved in. The caller's sister went to look, and now she's humming.	
+Tina? TINA! Officer, she sold her CAR!	
+I'm so happy, Greg. Hmmmmm.	
+Are you here because you want to be?	
+What do you people do here?	
+What did she say on the phone?	
+Yes! I sleep! I haven't slept since I was TWELVE!	
+Brother Dawn says wanting is a kind of rust.	
+We breathe. We hum. We let go of heavy things.	
+Such as cars.	
+Cars are VERY heavy.	
+Watches, with names on them. A list: "Give back on Sunday." Everything's there.	
+Watches, car keys, and a brochure for a speedboat. A page is folded down.	
+She said, "Greg, I've met myself, and I'm nice."	
+Tell them about the speedboat.	
+Why did you sell the car?	
+Tina, what color are your brother's eyes?	
+She's a grown woman, sir.	
+To pay YOU back, Greg. For the wedding. It's in the mail.	
+...Oh.	
+Hmmmm	
+Greg stayed for the afternoon. He sleeps now, too. He hums when he mows the lawn.	
+She has to look. She looks for a long time. The humming stops.	
+...They're like Dad's. Greg, what day is it?	
+Rust	
+She went home with him that day. Two of the others asked if there was room in the car.	
+It's a... MEDITATION boat.	
+You said we were going to walk on the WATER.	
+Enlightened	
+He was wanted in three states, under three names, all of them to do with the sun.	
+He took the keys. He took ALL the keys.	
+The dawn breaks away	
+He was seen on the water that evening. He wasn't walking.	
+A grown woman	
+She waved goodbye until the car was gone. You drove by the next day. The yard was empty, except for the box.	
+Grandpa's still talking	
+A caller says her dead husband has rung the doorbell. Four times.	
+There! THERE! That's Harold's ring! He always rang twice!	
+He's angry about the boat.	
+How do you know about a boat?	
+[Watch the doorbell]	
+What would you say to him?	
+What do you charge for this?	
+There's always a boat, darling.	
+Two hundred for the rich. ...Nothing, for the ones who cry.	
+She's never let me pay.	
+You wait in the dark. At ten past, a small hand comes up out of the flower bed, and presses.	
+(It looks at you. It presses again. It's waiting for something.)	
+Did Harold ever feed the raccoons?	
+It's only a raccoon, ma'am.	
+That I sold the boat. That I'm sorry. That it's quiet.	
+Oh. ...Of course. How silly.	
+She closes the door. You could have said that differently.	
+Only a raccoon	
+The doorbell rings every night at ten past. Nobody opens.	
+Every night. At ten past ten. He thought I didn't know. He used the good crackers.	
+She goes in. She comes back with the good crackers.	
+Ten past ten	
+It rings twice. She opens. Madame Oriel comes by on Thursdays, and it isn't for the money.	
+Asleep in the vault	
+A bank says somebody's been in there all night. He isn't robbing it. He's asleep.	
+He was in the VAULT. On the MONEY. In his SOCKS.	
+Good morning. Is there coffee?	
+How did you get in there?	
+Why didn't you call anybody?	
+How did you sleep?	
+I had a box. I went to look at my box. I sat down for a moment. The door closed. It's a VERY heavy door.	
+No. There's forty dollars MORE than there was.	
+I had a sandwich from the drawer. I left forty dollars.	
+There's no reception. It's a vault. I'd be worried if there were.	
+Like a baby. It's the first time in years that I didn't worry about money.	
+Who closed the vault last night?	
+Then it's a forty-dollar sandwich.	
+What's in the box?	
+Letters. My wife's. It's our anniversary. I like to read them where it's quiet.	
+...I closed it. I didn't look. I was late for a DATE. I'm so sorry.	
+Safe	
+They gave him a key to the reading room. It has a chair in it now, and a lamp.	
+...Me. Can you not write that down?	
+I'll write "a door closed".	
+Everything gets written down.	
+A door closed	
+It did. She checks it three times now. She calls out "Percy?" before she turns the wheel.	
+For the record	
+She kept her job. There's a new form: "Is there anybody in the vault? Yes / No / Asleep".	
+The forty-dollar sandwich	
+It was turkey. He says it was worth every cent.	
+The machine owes me	
+A man has his arm in a vending machine. He's been in it since lunch.	
+Don't laugh. She's been laughing for an HOUR.	
+I've been to get popcorn and come BACK.	
+How did this happen?	
+Are you holding on to something?	
+Did you try to help?	
+[Pull him out]	
+E7. It hung. It just HUNG there. By the corner of the bag. LOOKING at me.	
+...No.	
+He's holding on to something.	
+Let go of the chips, Alan.	
+It's the PRINCIPLE!	
+I'll buy you the chips.	
+How much did you lose?	
+I pressed E7 again. He got a second one on the hand.	
+One seventy-five.	
+You've been here for five hours, sir.	
+...It's not about the MONEY!	
+You put in the money. You press E7. The bag moves, and hangs. By the corner. Looking at you.	
+Something changes in you. You take off your jacket.	
+E7	
+When the next unit came, there were two of you. It took the fire department an hour. You split the chips.	
+He's out. In his hand: E7. He's kept it whole.	
+...Do you want one?	
+The principle	
+They were a bit warm. It's the best bag of chips he's ever had. Zoe's film was on the news.	
+Now they're BOTH in there!	
+Two arms of the law	
+They got you out first. You'd have liked it if they hadn't said that out loud.	
+Long distance	
+Somebody's been in a phone booth for nine hours. There's a line. In this day and age, there's a LINE.	
+My phone's DEAD! I need ONE minute!	
+Shhh. I'm on hold.	
+On hold with whom, ma'am?	
+What do you need the phone for?	
+Use mine, sir.	
+[Listen in]	
+The telephone company. I want to cancel my telephone.	
+I don't. I saw a line.	
+You're an angel. MAMA? MAMA, I'm at a TELEPHONE!	
+Pan flute. Then a voice: "You are number... four." It's been number four since nine o'clock.	
+You've been number four for a while.	
+[Take the receiver]	
+I was number six hundred yesterday. You don't leave when you're number FOUR, dear.	
+[Get her a chair]	
+This is the police.	
+The pan flute stops. "...How can I help you, sir?"	
+Your call is important to us	
+Canceled in forty seconds. She got nine hours refunded, and asked them to keep the pan flute.	
+You get her a chair, and a coffee. Smokey holds her purse. At ten past six, she's number one.	
+She's on! SHE'S ON! Mama, SHE'S ON!	
+Number one	
+Fourteen people were there when they answered. Everybody cheered. They'd closed for the day.	
+There's somebody in the dumpster. They're singing.	
+She's in there every NIGHT! That's MY garbage!	
+You threw it OUT, dear. That's what makes it garbage.	
+What's the problem with that?	
+[Look at the parcel]	
+Do you need a meal, ma'am?	
+It's... I just... it's MINE!	
+You look at the garbage. You look at him. He hears it himself.	
+Tonight? A toaster, a wig, and this gentleman's bank statements. You should shred those, Hank.	
+I've got four houses, sweetie. I do this for the exercise.	
+A painting: a small gray sea. On the back, a stamp of a museum that was robbed in 1990.	
+A lottery ticket. Last week's. You know the numbers, because everybody knows the numbers.	
+Where did you get this painting?	
+Do you play the lottery, sir?	
+She could've robbed you. She didn't.	
+Out of the dumpster, please.	
+That? It was behind the fridge when I bought the store. It's UGLY.	
+The gray sea	
+Four million dollars, behind a fridge. The reward was split in two. Gertie says the frame was nicer.	
+Every week. I threw it away. I never win.	
+...Hank. Sit down, Hank.	
+Sit down, Hank	
+Eleven million. He'd thrown it in the trash, and she gave it to him. They have a toaster each, and a boat.	
+...You read all that, and you didn't...	
+You're a careful man with a sick mother, Hank. Put some lemon in her tea.	
+Lemon in her tea	
+He leaves the good boxes on top now, folded. And once a week, a slice of cake with her name on it.	
+Spoilsport.	
+Property of the city	
+Once it's on the street it belongs to nobody, it turns out. You looked it up afterward. She was right.	
+Fare enough	
+The passengers of a bus are out on the sidewalk, voting. On what, the caller doesn't know.	
+All in favor of continuing the journey WITHOUT Reggie!	
+I'm the DRIVER, Lena!	
+How do you feel about it?	
+You can't vote out a bus driver.	
+He passed my stop. He LOOKED at me, and he PASSED my stop.	
+She was still eating a SOUP! There's a SIGN!	
+I just want to get to my eye appointment. I THINK that's a bus.	
+It's a DEMOCRACY!	
+I vote for the soup.	
+What kind of soup was it?	
+This man has an appointment.	
+Get back in, and drive.	
+...Chicken. With the little stars.	
+My mother's. It's the last of what she froze.	
+He opens the door, and takes the sign down. It takes him a while. It's a good screw.	
+Little stars	
+There's a new sign: "No food. Except soup." It's the most popular line in town.	
+Eleven people carry an old man onto a bus. He keeps saying that he can walk.	
+All in favor	
+He got there with four minutes to spare. He can see now. He says you're younger than you sounded.	
+The ayes have it	
+The bus left four minutes late, in silence. At the next stop somebody had started a petition.	
+Hands off my ticket	
+Two people are holding on to the same lottery ticket, and neither of them will let go.	
+I PAID for it!	
+You were a dollar SHORT! I put in the DOLLAR!	
+They each have a corner. It's starting to tear.	
+How much is it worth?	
+Is that true, about the dollar?	
+Did you see it?	
+Nobody pulls. Everybody breathes.	
+We haven't LOOKED yet!	
+You stare at them.	
+You're fighting, and you haven't looked?	
+He had one. He needed two. I said, "it's your lucky day". I SAID that.	
+Sure. It was my dollar. I put it on the counter.	
+...That was YOUR dollar?	
+In. ...Out.	
+They scratch it together, with your car key. First a cherry. Then another cherry.	
+Come on, cherry.	
+Then a lemon.	
+...A lemon.	
+Free ticket, though. It says "free ticket".	
+Try again	
+They play every Friday now, all three of them. They're down two hundred dollars, and up two friends.	
+Rrrrrip.	
+Nobody says a word. Each of them has a half. On the one half: a cherry. On the other half: two cherries.	
+Two halves	
+Ten thousand dollars. "Void if torn." They've had it framed, in two frames, on two walls.	
+Black Friday, all year	
+Two shoppers are fighting over the last television. They're both inside the box.	
+It's eighty-five inches. They've been at it since we opened. I'm so tired, officer.	
+Who had it first?	
+What do you need it for?	
+Is there really only one?	
+[Look in the cart]	
+I had my HAND on it!	
+I had my FOOT on it!	
+The game. On Sunday. My dad can't see so good any more. He says eighty-five, he'd get the numbers on the shirts.	
+There's a second one in the back. I've been waiting for them to stop, so I could TELL them.	
+Only the box is in it. The box is empty. The television is still on the wall.	
+It's for his dad, ma'am. He can't see.	
+There's a second one!	
+You're fighting over an empty box.	
+Nobody gets it.	
+...I wanted it for the AQUARIUM channel.	
+Take it. TAKE it. Go Barracudas.	
+Go Barracudas	
+He could read the numbers. All of them. Bonnie was there on Sunday, on the couch, with a dip.	
+Silence. Then they both run for the back, and get stuck in the door.	
+Two at a time	
+They each got one. Kim got the rest of the day off. She slept through it.	
+They look. They look for a good while.	
+...We've been fighting for a BOX.	
+It's a good box.	
+A good box	
+His kids live in it now. It's a castle. The television was on sale again on Monday, for less.	
+THANK you.	
+Sold out	
+They were back on Monday, both of them, at six. With helmets.	
+The end is near	
+Two preachers have set up on the same corner. One says the end is near. The other one says it was last week.	
+REPENT! The end is on THURSDAY!	
+It was LAST Thursday! We're ALL in the AFTERLIFE!	
+I sell shoes. In there. I've sold NO shoes.	
+Why Thursday?	
+What makes you think it's over?	
+[Take the batteries out]	
+If this is the afterlife, who am I?	
+It is written. On a cereal box, but it IS written.	
+Look around! The TRAFFIC! The HEAT! The PRICES!	
+You look around. You have to admit that it'd explain a lot.	
+Since Easter. I dream about it. In my dream I'm also not selling shoes.	
+...You? You're the one at the gate. With the list.	
+They both look at you. Something changes in their faces. They stand up very straight.	
+Were you kind to each other today?	
+You're both on it. Now go home.	
+Not very.	
+That was a good sermon on Tuesday, Prudence.	
+Your voice carries beautifully, Ezekiel.	
+On the list	
+They do it as a duet now. On Sundays, in the park. Morris sells them both shoes.	
+The end was near	
+They went home very quietly. They wave at your car, whenever it goes by. With both hands.	
+The silence comes down like rain. Then you hear them, without the megaphone. They're both quite hoarse.	
+Would the two of you like some water? ...And maybe a chair. And a shoe.	
+It turns out they only shouted because the other one did. They share the megaphone now: ten minutes each, never on weekdays.	
+Mind the gap	
+The caller's house has been painted. He didn't order that. It's pink.	
+It was WHITE this morning! I went to PLAY GOLF!	
+Work order says pink. "Flamingo Dream." Number forty-one.	
+What number is your house?	
+Can I see the order?	
+Did nobody ring the bell?	
+How does it look?	
+FOURTEEN!	
+...Joe. Which way up were you holding it?	
+41. Or 14. There's a coffee ring on it.	
+Sure. A lady opened. She said, "Oh, finally."	
+It's PINK!	
+In the evening light it's actually rather beautiful. You keep that to yourself.	
+Who opened the door, sir?	
+Paint it white again. For free.	
+[Look at number forty-one]	
+...Margaret. My wife. I've been saying "we'll see" since 2008.	
+A curtain moves upstairs. Somebody's laughing behind it.	
+We'll see	
+It stays pink. He says it's growing on him. She's looking at the garage now, and whistling.	
+That's three coats, Joe.	
+Four. It's Flamingo Dream. It comes through.	
+It comes through	
+They painted it four times. When it rains, it's still a little pink. The street's fond of it.	
+Number forty-one has a sign on the door: "Painters, please come in. We've been waiting since MARCH."	
+Since March	
+They did both, in the end. There are two pink houses in the street now, and a third one's thinking about it.	
+Too fast, too furious, too old	
+Three senior citizens on mobility scooters are racing down the sidewalk. One of them has flames on it.	
+They came round the corner SIDE BY SIDE!	
+And we'd do it AGAIN!	
+How fast do these go?	
+[Look at the scooter]	
+From the factory? Eight.	
+He asked how fast they GO, Gonzalo.	
+...Thirty-one.	
+The last pudding. It's Thursday. It's BUTTERSCOTCH.	
+Two extra batteries, a spoiler, and a sticker: "MY OTHER HIP IS A PORSCHE".	
+They took it in 2011. That's why I have THIS.	
+Thirty-one is too fast for a sidewalk.	
+Who does your engine work?	
+[Block the road for them. Once.]	
+At my age, officer, EVERYTHING'S urgent.	
+A strong warning	
+They promised to keep it under eight. They drove off at eight. Until the corner.	
+ME. Thirty years at the speedway. They never let me drive.	
+The academy needs somebody like you.	
+A quarter of a mile. Eleven seconds of silence, and then the whine of two electric motors. Everybody on the street stops.	
+Butterscotch	
+Trudy won by a walking stick. She split the pudding. The time still stands.	
+A delivery van gets past you. It brakes. The scooters go round it, left and right, like water. Nobody spills a drop.	
+Like water	
+Nobody was hurt. The driver of the van wants to know who they were. He's a racing driver.	
+Professor Turbo	
+She teaches the pursuit course now. Three cadets have cried. Your corners have never been better.	
+Lost and found and lost	
+A tourist has lost his wife. She's also called: she's lost her husband.	
+She was RIGHT here! I looked at a boat for ONE minute!	
+What does she look like?	
+Where did you agree to meet?	
+Do you have a phone?	
+[Look around]	
+Like Inge!	
+You wait. That's the whole description.	
+"By the big one." I thought she meant the big TREE.	
+She has the phone. I have the CHARGER.	
+There you are! Officer, I've lost my husband. He looks like Horst.	
+He's right behind me.	
+Shall we have an ice cream first?	
+INGE! I was at the big TREE!	
+I said "the big ONE", Horst! The big ICE CREAM!	
+By the big one	
+Married for forty-four years. They were lost again before you'd reached the car. This time it was the car.	
+...You know, that's the first sensible thing anybody has said on this vacation.	
+You sit there for ten minutes. She tells you about Bremen. It sounds nice.	
+Two scoops	
+He found you both by himself, in the end. He was very proud. He'd brought a boat, a small one, in a bottle.	
+By a boat. In 1981 he looked at a boat, too. I went to have lunch, and he was still there.	
+This seat is taken	
+A man won't let anybody sit on a park bench. He's put a coat on it.	
+It's a public BENCH! I've got a cast on my FOOT!	
+It's taken.	
+By whom, sir?	
+You can't reserve a bench, sir.	
+Is there another one?	
+[Sit down on it]	
+Eugene. He's always here at four.	
+By my coat. It's a good coat. It's had a hard life.	
+It's over there. In the SUN.	
+I've been reserving it since the day they put it up. I PUT it up.	
+That's EUGENE'S side!	
+You sit down on the coat. There's something in it. It meows.	
+Where's Eugene today?	
+You built this bench?	
+What's under the coat?	
+Move the coat, please.	
+...He's late. He's been late since February.	
+...Oh. I can sit on the ground. It's fine.	
+No. Sit. He'd have given up his seat for a cast. He was better than me, that way. Do you play chess?	
+Four o'clock	
+She comes at four. She's terrible at it. He's never been so happy to win.	
+City parks, thirty-one years. Number two hundred and six. There's a name under the seat.	
+You look. "O. Granger. Sit down. Stay a while."	
+Then you should do what it SAYS.	
+Number two hundred and six	
+He moved over. There's room for three on it, if you like each other.	
+She's just had them. Four. I can't very well MOVE them.	
+KITTENS?	
+Taken	
+The bench is reserved until they can walk. There's a sign, from the city. Harper took the gray one.	
+He moves the coat. He sits on the other end, very small, and looks at the time.	
+A public bench	
+She sat. He left at five. He forgot the coat.	
+
 # ---- Pieces of longer texts: optional, do the ones you see on the screen in English ----
 press a key...	
 press a button...	
@@ -7853,6 +11289,39 @@ a car
 a wall or a post	
 something behind it	
 something in front of it	
+odd calls	
+built in	
+, new	
+to your right	
+to your left	
+nothing ever sets {%s}	
+no beat called %s	
+nobody called %s	
+attack is for two people in the scene (against you: fight)	
+a scene needs a name and a title	
+before the first scene (== name Title)	
+a beat needs a name	
+two beats called %s	
+no kind of place called %s	
+when is any, day, night or early	
+no topic called %s	
+a roll needs two or more	
+a person is m or f	
+two called %s	
+a number goes after %s	
+something goes after %s	
+at needs two numbers	
+don't know what %s is	
+no } after {	
+nothing after the condition	
+an ending is @good Title	
+what became of it	
+an ending is good, ok or bad	
+a choice is ? WHO what you say > beat	
+no command after !	
+no command called %s	
+no sound called %s	
+don't know what this is: %s	
 navy blue	
 suit jacket	
 dress pants	

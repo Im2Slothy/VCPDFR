@@ -1,0 +1,49 @@
+Odd calls: how a scene is written
+=================================
+
+Every scene is plain text. The ones in this folder are built into the mod (python tools/gen_situations.py). Your own go in
+the mod's folder, mods\vcpdfr\situations\yours.txt: they are read when you first go on duty. A scene with a mistake is left
+out, and vcpdfr.log says which line. A scene with the name of a built-in one replaces it.
+
+  == rooster Sunrise, every hour         a short name, then the title
+  call A neighbor says a rooster...      what dispatch says (more than one: one is picked)
+  at yard lawn                           where: porch lawn yard trailer tub dog camp graves beach dock farm golf busstop
+                                         dumpster vending phone site court tents statue lookout bench store gas bar food
+                                         bank street
+  when any                               any, day, night, early
+  topic animals                          home neighbors animals parties strange beach country town crimes
+  code 2     weight 6                    code 3: lights and siren. weight: how often
+  after gatorfriend                      only once another scene has said: ! remember gatorfriend   (!x: only until then)
+  roll guilty innocent                   one of these is so, this time
+
+  person W f retiree "Wanda Kessler" at -1 3 pose stand_armscrossed caller mood 1 bac 0.1 hidden crime "Theft"
+  animal R crb_chicken_leghorn_m_00 "the rooster" at 2 4
+  thing S prop_am_speaker_portable_01a "the speaker" at 2 4 up 0.5 face 90 fixed
+  car C "caddy" "the golf cart" at 4 3
+                                         at: meters to the right and ahead. A house is behind you at a porch and a yard.
+                                         with C: in that car, or (a thing) in that person's hands
+
+  -- start                               a beat. It begins at start
+  W: Officer. Four in the morning.       somebody says something ("me": you do)
+  ~ The rooster looks at you.            something you notice
+  {guilty} D: ...                        only if that is so; {!guilty}, {a,!b} too. Goes before any line
+  ? W Who owns it? > owner               something you can say to W, and the beat it leads to
+  ? R [Catch it] > try                   something you can do by hand, at R
+  ?+ W Anything else? > more             stays after you've picked it
+  > beat                                 go there
+  @good Peace at last | What came of it. an ending: good, ok or bad
+
+A beat with choices of its own puts away the ones before it. One without leaves them standing, so you can ask three things in
+any order. After a beat with neither, it's your turn again.
+
+Commands: ! word ...
+  pose W stand_smoke     go W 3 5 [run]    to W D [run] (or: to W me)   follow W   stay W   leave W   run W   face W D
+  show W   hide W        hands W   cower W   attack W D   wander R      cuffs W on   arm W    board W C   drive W
+  arrest W "Theft"       ticket W "Noise"  warn W                       carry R   drop R      me stand_dance_hiphop_cringe_med 6
+  sound S bass           bass chirp alarm blower crow bark bell horn drums off
+  set flag  unset flag   remember flag  forget flag     radio "..."  ems  backup  pause 2
+  wait 20 > beat         if you do nothing for so long       near W 4 > beat      when you come that close
+  chance 50 > beat       now and then                        catch R > got        you have to sneak up on it
+  find H > found         it hides somewhere near             lead W C > there     walk W to C (or: car, yours)
+  chase W "Theft" > caught > away     fight W "Assault" > caught > away     steady "Hold the ladder" > did > didn't
+  temper 40 > boil       how angry they are, 0 to 100, rising while you wait. temper -20, temper +10, temper off

@@ -1,0 +1,568 @@
+# Strange ones.
+
+== ufo Not of this earth
+call A caller has seen a light in the sky, and now there's something burned into the grass.|Lights over the field. The caller has already told the newspaper.
+at farm yard camp lookout
+when night
+topic strange
+roll balloon prank
+person C m eccentric "Wendell Orr" at -2 3.4 pose stand_binoculars caller mood 1
+person S f young "Kit Navarro" at 9 12 pose stand_cellphone hidden mood 1
+thing T prop_am_satellite_dish_01a "the object" at 2 9
+thing R prop_am_roadcone_02a "the landing marker" at 0 8
+-- start
+C: Don't step in it! It's still WARM!
+~ A ring in the grass, and in the middle of it something round, and metal.
+? C What did you see? > saw
+? T [Go up to it] > look
+? C Had anything to drink tonight? > drink
+? me [Look around the edge of the field] > search
+-- saw
+C: Three lights. They went left, and right. Then one of them said "beep".
+-- drink
+C: Milk. They don't take you when you've had milk. Everybody knows that.
+-- look
+{balloon} ~ A label: "Property of the National Weather Service. Please return. Harmless."
+{balloon} ! set label
+{prank} ~ Under the rim, a price: $14.99. It's a dish from a hardware store, with a bicycle light in it.
+{prank} ! set price
+{label} ? C It's a weather balloon, sir. > balloon
+{price} ? C Somebody's playing a joke on you. > joke
+{label} ? C I can't tell you what this is. > secret
+-- search
+{balloon} ~ Nobody. Just frogs, and a fence.
+{prank} ! find S > found
+-- found
+S: ...Beep?
+? S Why him? > why
+-- why
+S: He's my uncle. He's been waiting for them for thirty years. I thought... one time. One time they should come.
+? S Then finish it properly. > finish
+? S You tell him. Now. > tell
+-- finish
+! show S
+~ Three lights, over the trees. They go left. They go right. Then they go up, and out.
+C: ...THANK YOU! COME BACK ANY TIME!
+@good They came | Wendell sleeps like a child now. Kit's drones are back in the box. Nobody will ever tell him.
+-- tell
+! show S
+! to S C
+S: It was me, Uncle Wendell. I'm sorry.
+C: You did all this? For ME? ...The one that went LEFT, how did you do that?
+@good Close encounter | They build them together now. The Air Force has written them a letter.
+-- balloon
+C: That's EXACTLY what they'd write on it.
+@good Please return | He returned it. He put a letter in the box: "To whom it may concern, wherever you are."
+-- secret
+C: ...I knew it. I KNEW it. My lips are sealed.
+~ He tells the newspaper everything within the hour.
+! remember ufocop
+@good No comment | "POLICE REFUSE TO SAY WHAT IT WAS." It's the best headline this year. The Weather Service would still like its balloon back.
+-- joke
+C: Fourteen ninety-nine?
+~ He looks at it for a long time. Then he looks up again, just in case.
+@ok Fourteen ninety-nine | No crime, and no aliens. He's kept the dish. It gets eleven channels.
+
+== ufoagain They came for you
+call It's Wendell Orr again. He says they've come back, and this time they asked for you by name.
+at farm camp lookout yard
+when night
+after ufocop
+topic strange
+person C m eccentric "Wendell Orr" at -2 3.4 pose stand_binoculars caller mood 1
+person A m rich "Mister Smith" at 2.4 5 pose stand_armscrossed mood 0
+person B m rich "Mister Smith" at 4 5.6 pose stand_wait mood 0
+-- start
+C: They're right THERE. They've got SUITS. They don't BLINK.
+A: Officer. We're from the government.
+B: The government.
+? A Which part of it? > part
+? B Do you blink? > blink
+? C What did they ask you? > asked
+? A Let me see a badge. > badge
+-- part
+A: The part with the weather.
+-- blink
+~ Mister Smith blinks. One eye, and then the other.
+-- asked
+C: If I'd seen a BALLOON. I said "that's what YOU call it".
+-- badge
+~ It says "National Weather Service, Lost and Found".
+A: We just want the balloon. It's nine hundred dollars. There's a form.
+? C Give them the balloon, Wendell. > give
+? A He'd like something in return. > trade
+-- give
+C: ...Take it. But I've WASHED it.
+@good Lost and found | They took the balloon. They left a form. In the box for remarks, one of them wrote: "He's not wrong about the lights, though."
+-- trade
+A: We're authorized to offer a mug.
+C: What does it say on it?
+A: "I Looked Up."
+C: ...DEAL.
+@good I Looked Up | He drinks his milk out of it. Every night, on the porch, looking up.
+
+== werewolf Full moon
+call A naked... no. A HAIRY man is howling in the park. The caller has locked their car doors.
+at bench graves camp court
+when night
+topic strange
+person W m beachbum "Lyle Hobbs" at 0 6 pose sit_ground mood 1
+person C f day "Nadine Frost" at -4 2 pose stand_stressed caller mood 1
+animal D crm_dog_dachshund_m_00 "the small dog" at 1.6 6.6
+-- start
+W: AWOOOOOOOOO!
+D: (Awoo.)
+C: He's one of THEM. Look at his ARMS!
+? W Sir? Are you all right? > right
+? W What are you, exactly? > what
+? D [Ask the dog] > dog
+? C Have you got anything silver on you? > silver
+? W [Howl back] > howl
+-- right
+W: It's Tuesday. It's always worst on Tuesdays.
+-- what
+W: A man. Mostly. Doctor says it's a skin thing. My ex says it's a me thing.
+-- dog
+D: (He looks at the man, he looks at you. He's just here for the company.)
+-- silver
+C: I have a SPOON.
+~ She has it with her. In her purse. You decide not to ask.
+-- howl
+! me stand_cheer 4
+~ You throw your head back. It comes from somewhere deep. Three blocks away, something answers.
+W: ...You too?
+? W Why do you do it? > why
+? W Do it where people can't hear you. > where
+-- why
+W: You ever have a day where words aren't enough?
+~ You have. You've had about four of those this week.
+? W Same time next month? > club
+? W Do it where people can't hear you. > where
+-- where
+W: That's just called "crying in the car", officer.
+@ok Down, boy | He went home with the dog. There's been howling from a parked car since. With the windows up.
+-- club
+@good Howl club | First full moon of the month, by the big tree. It's eleven people now, two nurses, and a judge. Nadine brings the spoon.
+
+== vampire Cash only
+call A man in a cape is asking people for blood. The caller says he had a clipboard.
+at store bar bank graves
+when night
+topic strange
+person V m elegant "Vladislav" at 0.6 4 pose stand_clipboard_inventory
+person C m local "Earl Tibbets" at -3 2.6 pose stand_stressed caller mood 1
+person N f day "Nurse Alba" at 5 7 pose stand_wait
+-- start
+V: Good EVENING. Would you like to give BLOOD?
+C: You SEE? He just SAYS it!
+? V What's the clipboard for? > board
+? V Are you a vampire, sir? > vampire
+? N Do you know this man? > nurse
+? C Did he hurt you? > hurt
+-- board
+V: Name, age, type. Any tattoos in the last three months. It's all very ORDERLY.
+-- vampire
+V: I'm an ACTOR. The van has been empty since Monday. I said, what does this need? It needs THEATER.
+! set actor
+-- nurse
+N: He's a volunteer. He's the best we've ever had. The cape was his own idea. We got eleven people today.
+! set actor
+-- hurt
+C: He COMPLIMENTED my NECK!
+{actor} ? C It's a blood drive, sir. > drive
+{actor} ? V I'm O positive. Where's the van? > give
+? V Lose the cape, please. > cape
+-- drive
+C: ...Do you get the cookie?
+V: You get TWO cookies.
+@good Two cookies | Earl gave a pint, and fainted beautifully. He's volunteered to be the werewolf.
+-- give
+~ It takes ten minutes. Vladislav holds your hand. He has to look away: he can't stand the sight of it.
+@good O positive | Your picture's on the van now, next to him. "Even the police give BLOOD." You got three cookies.
+-- cape
+V: Without the cape I'm just a man named Steve, asking for blood.
+~ You think about that for a moment.
+@ok Just Steve | He did it in a sweater. They got two people. It turns out you need the cape.
+
+== clown Sad clown
+call A clown is standing at a bus stop. He's been there since noon. He isn't doing anything. That's what scares them.
+at busstop bench lookout
+topic strange
+person K m artist "Bobo" at 0.4 2.6 pose stand_wait
+person C f day "Phyllis Grant" at -5 4 pose stand_cellphone caller mood 1
+thing B prop_am_balloon_bunch_01a "the balloons" at 1.8 3.2
+-- start
+C: He WAVED at me.
+K: I was being friendly.
+? K What are you doing here? > doing
+? K Is there a circus in town? > circus
+? B [Take a balloon] > balloon
+? C What are you afraid of? > afraid
+-- doing
+K: Waiting for the 14. It doesn't stop when it sees me. It's been past six times.
+! set bus
+-- circus
+K: Birthday. The boy cried. Then the father cried. Then I cried. They still paid me, which was worse.
+-- afraid
+C: He's got big SHOES. Where are the FEET?
+-- balloon
+~ You take one. It's red. You stand there with a clown and a balloon, and a car goes by, and speeds up.
+{bus} ? me [Stop the next bus] > stopbus
+? K I'll drive you. > drive
+? K Maybe take off the nose, sir. > nose
+-- nose
+K: ...
+~ He takes off the nose. Underneath it there's another nose. He's been waiting all day to do that.
+C: HA! ...Oh no. Oh no, I laughed.
+? K You're good at this, you know. > good
+-- good
+K: You think so?
+C: Do the nose again.
+@good Another nose | Phyllis booked him for her granddaughter. The girl laughed so hard that she was sick. It was a triumph.
+-- stopbus
+~ You step into the road and hold up your hand. The driver looks at you, looks at Bobo, and opens the door very slowly.
+K: Thank you. ...Do you have change for a fifty?
+@good The 14 | He sat in the front. By the third stop everybody was singing. The driver waits for him now.
+-- drive
+! lead K car > car
+-- car
+~ He gets in. Then his friend gets in. Then another one. You stop counting at nine.
+@good Room for one more | Nobody knows where they all came from. The seats still squeak.
+
+== timetraveler The future called
+call A man in a silver suit is warning people about Thursday.
+at statue bench store phone
+topic strange
+roll lucky doomed
+person T m eccentric "Commander Rick" at 0 4 pose stand_stressed mood 1
+person C m young "Omar Diaz" at -3 3 pose stand_cellphone caller
+thing B prop_am_box_cardboard_01a "the time machine" at 1.8 5.6
+-- start
+T: YOU! You're in the police! What YEAR is it?
+? T What happens on Thursday? > thursday
+? T What year are you from? > year
+? B [Look in the time machine] > machine
+? C Did he scare you? > scare
+? T Prove it. > prove
+-- thursday
+T: You eat a burrito. DON'T eat the burrito.
+! set burrito
+-- year
+T: 2031. It's fine. It's a bit damp.
+-- machine
+~ A cardboard box, a car battery, and a receipt. The receipt is dated next month.
+~ You look at it again. A printing error, surely.
+! set receipt
+-- scare
+C: No, man, he told me to buy socks. He was really worried about it.
+-- prove
+{lucky} T: In four seconds, a bird. That trash can.
+{lucky} ~ One. Two. Three. A pigeon lands on the trash can. It looks as surprised as you.
+{lucky} ! set bird
+{doomed} T: In four seconds, a bird. That trash can.
+{doomed} ~ Nothing. You both look at the trash can for quite a while.
+{doomed} T: ...It's possible I've already changed something.
+{bird} ? T ...Do you need a lift home? > lift
+? T Is there somebody I could call for you? > call
+? T Go easy on the shouting. That's all. > easy
+{burrito} ? T I won't eat the burrito. > promise
+-- lift
+T: Home's right here. It just hasn't been built yet.
+@good Under construction | He sat down on an empty lot and waited. In spring they broke ground there. You drove by twice, to be sure.
+-- call
+T: My daughter. She's nine. ...She's forty. It depends on when you call.
+~ She's forty. She came at once. She'd been looking since Sunday.
+@good Forty, going on nine | He'd stopped taking his pills. He's home, he's well. He asked her to give you a pair of socks.
+-- easy
+@ok See you Thursday | He whispered it to people from then on. That was worse.
+-- promise
+T: ...That's all I came for.
+~ He gets into the box, and pulls the lid down. You wait. You open it. There's only the battery.
+@good Don't eat the burrito | On Thursday the whole station had burritos. You had a salad. You were the only one at work on Friday.
+
+== statueman He hasn't moved
+call A man has been standing still for six hours. A bird has started building on him.
+at statue store beach bench
+when day
+topic strange
+person S m artist "The Living Statue" at 0 3.4 pose stand_wait
+person C f tourist "Hilda Krantz" at -3 2.6 pose stand_camera_takephoto caller mood 1
+person M m fan "Butch Raines" at 3.4 4.6 pose stand_drink mood 1 bac 0.08
+-- start
+C: I gave him a dollar at NOON. He hasn't said thank you!
+M: Twenty bucks says I can make him move.
+? S Sir? Can you hear me? > hear
+? S [Look him in the eyes] > eyes
+? S [Tell him a joke] > joke
+? M Leave him alone, please. > leave
+? S [Put a dollar in the hat] > dollar
+-- hear
+S: (Nothing. Not even a breath.)
+-- eyes
+~ You look. He looks. A drop of sweat runs down his nose. It's asking you for help.
+! set sweat
+-- dollar
+~ He bows, very slowly, and freezes again. In the bow. It looks painful.
+-- leave
+M: What? I'm just gonna TICKLE him. A little. For science.
+? M One finger, and you're under arrest. > warned
+{sweat} ? me Show's over, everybody! Thank you! > over
+-- warned
+! leave M
+S: (He doesn't move. But a tear runs down the silver, and you know who it's for.)
+{sweat} ? me Show's over, everybody! Thank you! > over
+? S He's gone, sir. > gone
+-- joke
+me: What do you call a cop who doesn't move?
+S: ...
+S: ...Decoy.
+C: HE TALKED!
+@good Decoy | It was a good joke. He uses it. He's been still for a living for nineteen years, and you're the one who got him.
+-- over
+S: Oh thank GOD. My LEG. I dropped my keys at one o'clock, and I couldn't... there's a bird, isn't there?
+C: Two birds.
+@good Two birds | He stood there for another three weeks, until they'd hatched. By choice, this time.
+-- gone
+S: Nineteen years. Nobody's ever done that. ...Tell nobody I spoke.
+@good Not a word | You told nobody. He gives you a small nod when you drive by. It takes him about a minute.
+
+== bigfoot Swamp ape
+call Something seven feet tall and covered in hair has been seen by a trailer. The caller says it smells.
+at trailer camp farm
+when night
+topic strange
+roll suit real
+person C m swamp "Jeb Colter" at -2 3 pose stand_binoculars caller armed mood 1
+person S m gladesman "Rusty Colter" at 9 11 pose stand_exhausted hidden bac 0.1
+-- start
+C: Skunk Ape. My daddy saw him in '74. He took a HAM.
+? C What did it look like? > look
+? C Put the gun away, sir. > gun
+? me [Follow the smell] > search
+? C What would he want here? > want
+-- look
+C: Big. Hairy. Sad eyes.
+-- gun
+C: It's for the noise, not for HIM. I'd never. He's PROTECTED. ...He should be.
+! set gun
+-- want
+C: Ham.
+-- search
+{suit} ! find S > found
+{real} ~ Behind the trees: broken branches. A footprint as long as your forearm. And a smell you'll remember.
+{real} ? me [Follow the footprints] > deeper
+{real} ? me [Go back. Slowly.] > back
+-- found
+~ A tall figure in a fur coat, with a leaf blower strap, trying to get a zipper down.
+S: Don't shoot! It's STUCK! I've been in this since SUPPER!
+? S Why, Rusty? > why
+-- why
+S: The tours. Nobody's booked since they paved the road. One picture, that's all we need. ONE.
+{gun} S: He's out there with a GUN? He said it'd be a CAMERA!
+? S Turn round. I'll get the zipper. > zipper
+? S I could take a picture. A blurry one. > picture
+-- zipper
+! steady "Easy with the zipper" > free > stuck
+-- free
+@good Out of the suit | He was very red and very grateful. The suit's drying on the fence, and it's scared off two campers already.
+-- stuck
+~ It tears, from top to bottom. Under it he has swimming trunks on, with ducks. You both look at the ducks.
+@ok Skunk Ape, molting | You lent him a blanket. The tours are booked out: "See the place where the Ape lost his coat."
+-- picture
+~ It's a terrible picture. It's dark, it's blurred, you can see one arm. It's perfect.
+@good The best worst picture in the state | It's on mugs now. The Colters run three tours a day. "Photo: a police officer, who wishes to remain anonymous."
+-- deeper
+~ A clearing. Moonlight. On a tree stump, very neatly, lies the bone of a ham.
+~ Somebody breathes out, right behind you. When you turn round, there's only a branch, moving.
+! remember ape
+@good The ham bone | You put it in an evidence bag. The lab says: "Unknown. Please don't send us any more of these."
+-- back
+~ You go back. You don't run. You walk very, very fast.
+C: You SAW him.
+me: I saw nothing.
+C: That's what my daddy said.
+@ok I saw nothing | The report says "raccoon". You looked at that word for some time before you signed it.
+
+== exorcist The voice in the wall
+call A voice is coming out of the caller's wall. It knows her name.
+at porch
+when night
+topic strange
+person C f retiree "Agnes Tull" at 0.6 1.3 pose stand_stressed caller mood 1
+person P m elegant "Father Molloy" at -2 2.6 pose stand_wait
+thing B prop_am_speaker_portable_01a "the thing in the wall" at 2.6 1.2 hidden
+-- start
+C: It said "Agnes, turn left in two hundred feet." I'm in the BATH!
+P: I've blessed the bathroom. It said "recalculating".
+? C When does it speak? > when
+? P What do you think it is, Father? > father
+? me [Listen at the wall] > listen
+? C Did you lose anything lately? > lost
+-- when
+C: When I drive! ...No. When my SON drives. He has my old car.
+-- father
+P: Officially? I'm to rule out the plumbing first.
+-- lost
+C: My telephone. In MARCH. I was wallpapering.
+! set phone
+-- listen
+~ A voice, muffled, very calm: "You have arrived."
+C: I haven't arrived ANYWHERE!
+{phone} ? C You papered over your phone, Agnes. > paper
+? me [Cut a hole in the wallpaper] > cut
+? P Do the thing with the water again. > water
+-- cut
+! show B
+> phone
+-- paper
+C: ...I put it down on the ledge. I went to get the paste.
+! show B
+> phone
+-- phone
+~ One old telephone, still charging on the wire behind the wall. A hundred and four missed calls.
+C: They're all from YOU, Father!
+P: You missed the bake sale, Agnes!
+@good You have arrived | No demon. Four percent battery. The hole is behind a picture of the Pope.
+-- water
+~ He throws the water. There's a spark, a fizz, and a small sad tune. Then silence.
+P: ...It is DONE.
+C: Oh, Father.
+@good The power of plumbing | It'll never speak again. He's been asked to three more houses. You've decided to say nothing.
+
+== cult The very friendly people
+call A group in white robes has moved in. The caller's sister went to look, and now she's humming.
+at yard camp farm beach
+topic strange
+roll yoga con
+person L m newager "Brother Dawn" at 0 5.4 pose sit_ground_meditate
+person S f newager "Tina Marlow" at 2.2 5 pose stand_wait
+person C m local "Greg Marlow" at -4 2 pose stand_stressed caller mood 1
+thing B prop_am_box_cardboard_02a "the box for watches" at -1.8 6.6
+-- start
+C: Tina? TINA! Officer, she sold her CAR!
+S: I'm so happy, Greg. Hmmmmm.
+? S Are you here because you want to be? > want
+? L What do you people do here? > do
+? B [Look in the box] > box
+? C What did she say on the phone? > phone
+-- want
+{yoga} S: Yes! I sleep! I haven't slept since I was TWELVE!
+{con} S: Brother Dawn says wanting is a kind of rust.
+{con} ! set rust
+-- do
+L: We breathe. We hum. We let go of heavy things.
+{con} me: Such as cars.
+{con} L: Cars are VERY heavy.
+-- box
+{yoga} ~ Watches, with names on them. A list: "Give back on Sunday." Everything's there.
+{con} ~ Watches, car keys, and a brochure for a speedboat. A page is folded down.
+{con} ! set boat
+-- phone
+C: She said, "Greg, I've met myself, and I'm nice."
+{boat} ? L Tell them about the speedboat. > boat
+{yoga} ? S Why did you sell the car? > car
+{rust} ? S Tina, what color are your brother's eyes? > eyes
+? C She's a grown woman, sir. > grown
+-- car
+S: To pay YOU back, Greg. For the wedding. It's in the mail.
+C: ...Oh.
+@good Hmmmm | Greg stayed for the afternoon. He sleeps now, too. He hums when he mows the lawn.
+-- eyes
+~ She has to look. She looks for a long time. The humming stops.
+S: ...They're like Dad's. Greg, what day is it?
+@good Rust | She went home with him that day. Two of the others asked if there was room in the car.
+-- boat
+L: It's a... MEDITATION boat.
+S: You said we were going to walk on the WATER.
+! chase L "Organized fraud" > got > lost
+-- got
+@good Enlightened | He was wanted in three states, under three names, all of them to do with the sun.
+-- lost
+S: He took the keys. He took ALL the keys.
+@bad The dawn breaks away | He was seen on the water that evening. He wasn't walking.
+-- grown
+@ok A grown woman | She waved goodbye until the car was gone. You drove by the next day. The yard was empty, except for the box.
+
+== seance Grandpa's still talking
+call A caller says her dead husband has rung the doorbell. Four times.
+at porch
+when night
+topic strange
+person C f rich "Constance Bell" at 0.6 1.3 pose stand_stressed caller mood 1
+person P f psychic "Madame Oriel" at -1.8 2.4 pose stand_smoke
+animal R crm_raccoon_northern_m_00 "the raccoon" at 3 1.6 hidden
+-- start
+! sound C bell
+C: There! THERE! That's Harold's ring! He always rang twice!
+P: He's angry about the boat.
+? P How do you know about a boat? > boat
+? me [Watch the doorbell] > watch
+? C What would you say to him? > say
+? P What do you charge for this? > charge
+-- boat
+P: There's always a boat, darling.
+-- charge
+P: Two hundred for the rich. ...Nothing, for the ones who cry.
+C: She's never let me pay.
+! set kind
+-- watch
+~ You wait in the dark. At ten past, a small hand comes up out of the flower bed, and presses.
+! show R
+! sound C off
+R: (It looks at you. It presses again. It's waiting for something.)
+? C Did Harold ever feed the raccoons? > fed
+? C It's only a raccoon, ma'am. > only
+-- say
+C: That I sold the boat. That I'm sorry. That it's quiet.
+! set quiet
+-- only
+C: Oh. ...Of course. How silly.
+~ She closes the door. You could have said that differently.
+@ok Only a raccoon | The doorbell rings every night at ten past. Nobody opens.
+-- fed
+C: Every night. At ten past ten. He thought I didn't know. He used the good crackers.
+~ She goes in. She comes back with the good crackers.
+@good Ten past ten | It rings twice. She opens. Madame Oriel comes by on Thursdays, and it isn't for the money.
+
+== bank_nap Asleep in the vault
+call A bank says somebody's been in there all night. He isn't robbing it. He's asleep.
+at bank
+when day
+topic strange
+person M f teller "Joanne Pike" at -1.6 3 pose stand_stressed caller mood 1
+person S m tourist "Percy Lund" at 1.6 4 pose sit_ground_exhausted mood 0
+-- start
+M: He was in the VAULT. On the MONEY. In his SOCKS.
+S: Good morning. Is there coffee?
+? S How did you get in there? > in
+? M Is anything missing? > missing
+? S Why didn't you call anybody? > call
+? S How did you sleep? > sleep
+-- in
+S: I had a box. I went to look at my box. I sat down for a moment. The door closed. It's a VERY heavy door.
+! set door
+-- missing
+M: No. There's forty dollars MORE than there was.
+S: I had a sandwich from the drawer. I left forty dollars.
+! set sandwich
+-- call
+S: There's no reception. It's a vault. I'd be worried if there were.
+-- sleep
+S: Like a baby. It's the first time in years that I didn't worry about money.
+{door} ? M Who closed the vault last night? > who
+{sandwich} ? M Then it's a forty-dollar sandwich. > deal
+? S What's in the box? > box
+-- box
+S: Letters. My wife's. It's our anniversary. I like to read them where it's quiet.
+M: ...I closed it. I didn't look. I was late for a DATE. I'm so sorry.
+@good Safe | They gave him a key to the reading room. It has a chair in it now, and a lamp.
+-- who
+M: ...Me. Can you not write that down?
+? M I'll write "a door closed". > kind
+? M Everything gets written down. > strict
+-- kind
+@good A door closed | It did. She checks it three times now. She calls out "Percy?" before she turns the wheel.
+-- strict
+@ok For the record | She kept her job. There's a new form: "Is there anybody in the vault? Yes / No / Asleep".
+-- deal
+@good The forty-dollar sandwich | It was turkey. He says it was worth every cent.

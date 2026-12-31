@@ -9,6 +9,8 @@ builds on:
 - **[6LS](https://github.com/LPDFRMOD/6LS)** (GPL-3.0): what VCLS, our Vice City Lights & Sirens, is based on.
 - **[Luxart Vehicle Control](https://github.com/TrevorBarns/luxart-vehicle-control)** (GPL-3.0): VCLS's siren panel and button
   sounds. Coded by Lt. Caine, ELS clicks by Faction, additional modification by TrevorBarns.
+- **[LeonidaWalker](https://github.com/Atlantic1929/LeonidaWalker)** by Atlantic1929 (MIT): a viewer for the game's map. We used it to
+  look at the porches, back yards and docks the odd calls happen at. None of it is in the mod.
 - **Jefflix** on Freesound (CC0): recordings of a real Whelen siren box, VCLS's
   [wail](https://freesound.org/people/Jefflix/sounds/157867/), [yelp](https://freesound.org/people/Jefflix/sounds/157866/),
   [piercer](https://freesound.org/people/Jefflix/sounds/157868/) and [horn](https://freesound.org/people/Jefflix/sounds/157869/).

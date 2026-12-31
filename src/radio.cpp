@@ -998,6 +998,8 @@ void youSay(const std::string& words, std::function<void()> then, bool loudspeak
   g_pedQueue.push_back(l);
 }
 
+bool speaking() { return g_pedBusy != 0 || !g_pedQueue.empty(); }
+
 bool asking()
 {
   for (const ThenPtr& t : g_thens)

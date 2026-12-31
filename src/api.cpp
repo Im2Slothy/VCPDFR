@@ -3,6 +3,7 @@
 // docs/SDK.md is the reference.
 #include "api.h"
 #include "heist.h"
+#include "odd.h"
 
 #include "core.h"
 #include "hud.h"
@@ -1496,7 +1497,9 @@ void addRows(ui::Items& items)
 // ---- Plugin callouts ----
 bool calloutCan(int i)
 {
-  if (i >= heist::kFirst) // (one of VCPDFR's own)
+  if (i >= odd::kFirst) // (one of VCPDFR's own)
+    return odd::can(i);
+  if (i >= heist::kFirst)
     return heist::can(i);
   const Script* s = script(i);
   if (!s)
@@ -1510,6 +1513,8 @@ bool calloutCan(int i)
 
 bool calloutPick(int i, Vector3* at, float* heading)
 {
+  if (i >= odd::kFirst)
+    return odd::pick(i, at, heading);
   if (i >= heist::kFirst)
     return heist::pick(i, at, heading);
   const Script* s = script(i);
@@ -1526,6 +1531,8 @@ bool calloutPick(int i, Vector3* at, float* heading)
 
 bool calloutApproach(int i)
 {
+  if (i >= odd::kFirst)
+    return odd::approach(i);
   if (i >= heist::kFirst)
     return heist::approach(i);
   const Script* s = script(i);
@@ -1541,6 +1548,8 @@ bool calloutApproach(int i)
 
 void calloutEvent(int i, CalloutStep step)
 {
+  if (i >= odd::kFirst)
+    return step == CalloutStep::OnScene ? odd::onScene(i) : void();
   if (i >= heist::kFirst)
     return step == CalloutStep::OnScene ? heist::onScene(i) : void();
   const Script* s = script(i);
@@ -1555,6 +1564,8 @@ void calloutEvent(int i, CalloutStep step)
 
 void calloutTick(int i)
 {
+  if (i >= odd::kFirst)
+    return odd::run(i);
   if (i >= heist::kFirst)
     return heist::run(i);
   const Script* s = script(i);
@@ -1566,6 +1577,8 @@ void calloutTick(int i)
 
 void calloutEnded(int i, const char* outcome)
 {
+  if (i >= odd::kFirst)
+    return odd::ended(i, outcome ? outcome : "Cancelled");
   if (i >= heist::kFirst)
     return heist::ended(i, outcome ? outcome : "Cancelled");
   if (i < 0 || i >= int(g_scripts.size()))
@@ -1579,6 +1592,8 @@ void calloutEnded(int i, const char* outcome)
 
 bool calloutAutoEnd(int i)
 {
+  if (i >= odd::kFirst)
+    return false; // (its story ends it)
   if (i >= heist::kFirst)
     return true;
   const Script* s = script(i);

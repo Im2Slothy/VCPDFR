@@ -7,6 +7,7 @@
 // other mods through ViceHook's event bus (docs/CALLOUTS.md).
 #include "airone.h"
 #include "heist.h"
+#include "odd.h"
 #include "jobs.h"
 #include "affairs.h"
 #include "police.h"
@@ -2181,8 +2182,11 @@ bool offer(bool spread = false, bool* more = nullptr)
   // first at all, older ones count less the more recent they are, and a call not seen lately counts extra.
   // Weights are softened (square root) so a weight 12 call isn't three times a weight 4 one.
   int usable = 0;
+  float plain = 0.f, strange = 0.f; // the odd calls outnumber the others by far: together they come up a little less than half the time
   for (const Def& d : g_defs)
-    usable += d.weight > 0 && !d.gone;
+    if (d.weight > 0 && !d.gone)
+      ++usable, (d.script >= odd::kFirst ? strange : plain) += std::sqrt(float(d.weight));
+  const float share = strange > 0.8f * plain && plain > 0.f ? 0.8f * plain / strange : 1.f;
   const long blocked = std::min<long>(12, usable / 3);
   std::vector<std::pair<float, int>> order;
   for (int i = 0; i < int(g_defs.size()); ++i)
@@ -2190,7 +2194,7 @@ bool offer(bool spread = false, bool* more = nullptr)
     const Def& d = g_defs[size_t(i)];
     if (d.weight <= 0 || d.gone)
       continue;
-    float w = std::sqrt(float(d.weight)) * jobrules::weight(jobs::now(), d.id);
+    float w = std::sqrt(float(d.weight)) * jobrules::weight(jobs::now(), d.id) * (d.script >= odd::kFirst ? share : 1.f);
     float tier = 1.f; // 0: held back (tried only after every other call failed to set up)
     const auto it = std::find(g_recentCalls.rbegin(), g_recentCalls.rend(), d.id);
     if (it != g_recentCalls.rend())
@@ -4693,12 +4697,13 @@ void addRows(ui::Items& items, bool status)
                 // Every call that can be given (callouts.ini, packs and the built-in ones), A to Z.
                 std::vector<std::pair<std::string, int>> calls;
                 for (int i = 0; i < int(g_defs.size()); ++i)
-                  if (usable(g_defs[size_t(i)]))
+                  if (usable(g_defs[size_t(i)]) && g_defs[size_t(i)].source != odd::kSource)
                   {
                     const std::string& t = g_defs[size_t(i)].title;
                     calls.push_back({trim(t.substr(0, t.find('|'))), i});
                   }
                 std::sort(calls.begin(), calls.end());
+                odd::rows(list); // (their own pages, by kind)
                 list.push_back(ui::section(core::fmt("%d calls", int(calls.size()))));
                 for (const auto& c : calls)
                 {
@@ -4716,7 +4721,7 @@ void addRows(ui::Items& items, bool status)
 
 void requestCall(const std::string& id)
 {
-  heist::asked();
+  heist::asked(), odd::asked();
   if (!duty::on())
     return core::notify("Go on duty first.");
   if (g.state != State::None)

@@ -1,0 +1,644 @@
+# Neighbors: the hedge, the leaf blower, the flamingos.
+
+== flamingos The flamingo war
+call Somebody has put sixty plastic flamingos on the caller's lawn. It's the third time.|A caller wants to report an occupation. By flamingos.
+at lawn
+topic neighbors
+roll church gerald
+person C m retiree "Harlan Biggs" at -2 3.4 pose stand_armscrossed caller mood 2
+person N f retiree "Gladys Moon" at 7 8 pose stand_wateringcan_planters
+thing A prop_am_garden_ornament_flamingo_01a "the first flamingo" at 1 4
+thing B prop_am_garden_ornament_flamingo_02a "the second flamingo" at 2.2 5.2
+thing D prop_am_garden_ornament_flamingo_01a "the third flamingo" at 0 6
+thing E prop_am_garden_ornament_flamingo_02a "the fourth flamingo" at 3.4 3.6
+thing F prop_am_garden_ornament_flamingo_01a "the big flamingo" at -0.6 7.6
+-- start
+C: Every one of them is looking at my window. Every ONE.
+? C Do you have an enemy, sir? > enemy
+? A [Look under the flamingo] > under
+? N Did you see who did this? > seen
+? F [Pull out the big one] > big
+-- enemy
+C: Gladys. Next door. I said her tomatoes were small. In 2019.
+-- under
+{church} ~ A tag: "You've been flocked! $20 to flock a friend. For the new church roof."
+{church} ! set tag
+{gerald} ~ A tag, in careful handwriting: "One for every Sunday you didn't come. G."
+{gerald} ! set tag
+-- seen
+N: I see everything, dear. I'm watering.
+~ She's watering a plastic plant.
+{tag} ? N It says "G" here. Or was it the church? > confess
+-- big
+~ It won't come out. It's set in concrete. Somebody planned this.
+-- confess
+{church} N: Well, SOMEBODY had to pay to flock him. Twenty dollars. Best money I ever spent.
+{gerald} N: He used to come over on Sundays. For cards. Then he said that thing about my tomatoes.
+{gerald} ! set cards
+> decide
+-- decide
+{church} ? C It's for a church roof. Flock somebody back? > back
+{cards} ? C She'd like you to come on Sunday, I think. > sunday
+? N Take them down by tonight, please. > down
+? C [Write it up as littering] > ticket
+-- back
+C: ...How much for a hundred of them?
+@good A roof for the church | The street has raised four thousand dollars. There's a flamingo on the mayor's lawn. Nobody knows how.
+-- sunday
+C: Cards? She CHEATS!
+N: Every time, and it took you six years to notice!
+C: ...What time?
+@good Sixty Sundays | He came at three, with a tomato from the store. A small one.
+-- down
+N: Spoilsport. He was LOOKING at them. I saw him smile.
+@ok The retreat | The flamingos left at dusk, in formation. One stayed. Nobody's touching it.
+-- ticket
+! ticket N "Littering, sixty counts"
+N: Sixty? I only put fifty-nine!
+~ You all look at the flamingos. One of them blinks. No. Surely not.
+@ok Fifty-nine | A ticket for fifty-nine flamingos. The sixtieth flew off when you closed the car door.
+
+== hedge Four inches
+call Two neighbors are measuring a hedge, and there's shouting.
+at lawn yard
+when day
+topic neighbors
+person A m mansion "Winston Hale" at -2.4 4 pose stand_armscrossed caller mood 2
+person B f day "Trudy Oakes" at 2.4 4 pose stand_hedgeclippers mood 2
+-- start
+! temper 35 > boil
+A: It's four inches over. FOUR. I have a laser.
+B: It's a LIVING THING, Winston! It BREATHES!
+? A Why does it matter, four inches? > why
+? B Could you take a bit off? > bit
+? A Let me see the laser. > laser
+? B How long has the hedge been here? > long
+-- why
+A: Today it's four. Then it's five. Then it's ANARCHY.
+! temper +10
+-- bit
+B: I would have. If he'd ASKED. He sent a letter. From a LAWYER.
+-- long
+B: My mother planted it, the day we moved in.
+A: ...I didn't know that.
+! temper -15
+-- laser
+~ You point it at the hedge. Four inches. Then you point it at the fence. The fence is seven inches the other way.
+? A Sir, your fence is on Trudy's side. > fence
+? me [Say nothing about the fence] > quiet
+-- fence
+! temper off
+B: Oh? OH? Say that again. Slower. Let me get my phone.
+A: ...Perhaps four inches isn't so much.
+@good Seven inches | The hedge stays. The fence stays. The laser has been put away, and nobody's ever going to mention it again.
+-- quiet
+A: Well?
+me: It's a hedge, sir. Trudy, take a bit off the top. Winston, next time you ring the bell.
+@good Ring the bell | She took off four inches. He brought the clippings to the dump himself, and stayed for iced tea.
+-- boil
+~ He takes the clippers. She takes the laser. Neither of them knows how to use it.
+B: He's cutting my MOTHER'S HEDGE!
+? A Sir! Clippers! Down! > down
+-- down
+! ticket A "Criminal mischief, hedge"
+@ok A bad haircut | The hedge has a hole in it now, exactly the size of Winston. It'll grow back. The friendship is less sure.
+
+== blower Six in the morning
+call Leaf blower. Six in the morning. The caller is in tears.|A noise complaint, the ninth from the same street this week.
+at lawn
+when early
+topic neighbors
+roll nightshift robot
+person B m husband "Randall Pugh" at 0.6 5 pose stand_leafblower mood 1
+person C f young "Imani Cole" at -4 3 pose stand_exhausted caller mood 2
+-- start
+! sound B blower
+C: There are no LEAVES! It's a PALM TREE!
+B: WHAT?
+? B Sir! Turn that off! > off
+? B [Wave your badge] > off
+? C How long has this been going on? > long
+-- long
+C: Every day since he retired. I'm a nurse. I got home at FIVE.
+-- off
+! sound B off
+! pose B stand_wait
+B: Sorry! Can't hear a thing with this on. Beautiful morning!
+C: It's NIGHT, Randall!
+? B There's an ordinance. Nothing before eight. > law
+? B What are you blowing, exactly? > what
+? C What do you do for a living? > nurse
+-- what
+B: The... well. The driveway. It relaxes me. Forty years I got up at five. I don't know how to stop.
+! set lost
+-- nurse
+C: Emergency room. Nights.
+B: ...You're the one who sat with my brother. In May. You held his hand till we got there.
+C: ...Bed nine?
+! set brother
+-- law
+B: Eight? What am I supposed to do until EIGHT?
+{lost} ? B They need volunteers at the hospital, at six. > volunteer
+{brother} ? B She'd sleep better if you did it at noon. > noon
+? B Read a book. Quietly. > book
+? B [Take the leaf blower] > take
+-- volunteer
+B: Do they have a driveway?
+C: They have a very big driveway.
+@good The cleanest driveway in the county | He's there every morning at six, in a vest. Imani sleeps till two.
+-- noon
+B: I'll put it in the garage. I'll put it in the OCEAN. I'm so sorry, dear.
+@good Bed nine | He leaves breakfast on her step now, at five, without a sound.
+-- book
+B: ...I've always wanted to try the harmonica.
+C: No. NO.
+@ok Something quieter | He took up the harmonica. The tenth call came on Thursday.
+-- take
+B: That's a six-hundred-dollar blower!
+@ok Evidence, seventy decibels | He bought a new one the same day. It's electric, and it plays a little tune when it starts.
+
+== gnomes Gnome alone
+call Garden gnomes are missing. The caller has a list, with names.|Eleven gnomes stolen in one night. The caller says it's personal.
+at lawn yard
+topic neighbors
+roll kid rival
+person C f retiree "Beatrice Plum" at -2 3.4 pose stand_stressed caller mood 1
+person R f rich "Constance Whitby" at 8 9 pose stand_armscrossed crime "Theft"
+person K m young "Tyler Boone" at 6 12 pose stand_cellphone
+thing G prop_am_gnome_01a "the last gnome" at 1.4 4
+thing H prop_am_gnome_02a "a missing gnome" at 12 12 hidden
+thing J prop_am_gnome_03a "another gnome" at 12.8 12.8 hidden
+-- start
+C: Only Ferdinand is left. He was behind the hose. He saw EVERYTHING, and he won't talk.
+? C Tell me about the others. > others
+? G [Question Ferdinand] > ferdinand
+? R Good day. Did you notice anything? > rival
+? K Did you see anybody last night? > kid
+? me [Search the area] > search
+-- others
+C: Otto, Little Otto, Bernadette, the Colonel, and seven without names. They were NEW.
+-- ferdinand
+G: (Ferdinand looks past you, at the house across the street. He's always looked that way. Still.)
+-- rival
+{rival} R: Gnomes. In a street like this. I'm sure whoever it was did it for the VALUE of the street.
+{rival} ! set smells
+{kid} R: No. But that boy over there was carrying something heavy at midnight.
+{kid} ! set smells
+-- kid
+{kid} K: Gnomes? No. Why? Is there, like... a reward?
+{rival} K: The lady over there was out with a wheelbarrow. In a bathrobe. I filmed it, it's got nine thousand views.
+{rival} ! set film
+-- search
+! find H > found
+-- found
+! show J
+~ Behind the bushes: ten gnomes, in a circle, round an eleventh. It looks like a trial.
+{rival,film} ? R You're in a video with nine thousand views. > confess
+{rival,!film} ? R These were behind your bushes. > deny
+{kid} ? K Your fingerprints are all over the Colonel. > kidtalk
+? H [Bring them home] > home
+-- confess
+R: It LOWERS the VALUE!
+? R You'll put every one back. By hand. > back
+? R Turn around, please. > jail
+-- back
+C: Bernadette goes on the left.
+R: ...Which one is Bernadette?
+C: The one with the BERRIES, Constance.
+@good Bernadette goes on the left | It took her two hours. She knows all their names now. She asked if she might have one.
+-- jail
+! arrest R "Theft of eleven gnomes"
+R: Do you know who my HUSBAND is?
+@good Gnome and punishment | Her husband came to get her. He'd brought a gnome of his own, from the office, for his garden he said. She said nothing all the way home.
+-- deny
+R: Anybody could have put them there. I'd like you to leave my shrubs.
+@ok The Colonel comes home | All eleven are back. Nobody was charged. There's a camera on Ferdinand now.
+-- kidtalk
+K: It was for a movie! "Lord of the Lawn"! I was gonna bring them back!
+? K Does it have an ending yet? > movie
+? K Then bring them back. Now. > home
+-- movie
+K: The gnomes win.
+C: ...Is there a part for an older woman?
+@good Lord of the Lawn | It won second prize at the Vice City student festival. Beatrice plays the queen.
+-- home
+C: Otto! And LITTLE Otto! Oh, they're cold.
+@ok All present | Eleven gnomes, home before dark. The case stays open. Ferdinand knows.
+
+== parkingwar My spot
+call Somebody's put a chair in a parking space, and somebody else has parked on the chair.
+at lawn bar food store
+topic neighbors
+person A m fan "Vinnie Costa" at -2 3 pose stand_armscrossed caller mood 2
+person B f hypebeast "Skylar Finch" at 3 2.6 pose stand_cellphone mood 1
+car V primo "the car" at 1 7 face 90
+thing C prop_am_chair_plastic_01a "what was a chair" at -1.4 5.2
+-- start
+! temper 45 > boil
+A: That chair was my FATHER'S chair!
+B: It was in the ROAD.
+? A You can't reserve a street, sir. > reserve
+? B Didn't you see it? > see
+? C [Examine the victim] > chair
+? A What did the chair mean to you? > father
+-- reserve
+A: Tell that to forty years of THIS STREET!
+! temper +10
+-- see
+B: I saw it. I thought, that's not a car.
+! temper +5
+-- chair
+~ White plastic. Three legs. On the bottom, in marker: "V. Costa Sr. Do not move."
+! set read
+-- father
+A: He sat in it every night and yelled at cars. He'd be yelling at HER now.
+! temper -10
+{read} ? B It says "V. Costa Sr." underneath. > sorry
+-- sorry
+B: ...Oh. I didn't know it was somebody's.
+! temper off
+B: My dad had a chair. ...Is there, like, somewhere you buy these?
+A: Nine dollars at the hardware store.
+? B Buy a new one, and leave the spot tonight. > buy
+? A Fix the chair, sir. It's one leg. > fix
+-- buy
+@good Nine dollars | She bought two. They sit there on Thursdays, and yell at cars.
+-- fix
+@good Four legs | He fixed it with a hockey stick. It's stronger than before. It's never in the road again.
+-- boil
+A: You know what I do with cars in my spot?
+~ He sits down on the hood. It gives, slowly, with a long and expensive sound.
+B: That's my MOM'S CAR!
+? A Get off the hood, Vinnie. > off
+-- off
+! ticket A "Criminal mischief, by sitting"
+@ok Sitting it out | Two insurance claims: one car, one chair. The chair was worth more to him.
+
+== nudefence Over the fence
+call The caller's neighbor is doing something behind a tarp, at night, with a generator and a lot of plastic sheeting.
+at yard
+when night
+topic neighbors
+roll lobster surprise
+person C m local "Dwight Pell" at -4 3 pose stand_look_inwindow_creepy caller mood 1
+person N m eccentric "Augustin Reyes" at 3 7 pose prop_generator_repair mood 1
+thing T prop_am_speaker_07a "a box that hums" at 1.4 8.4
+-- start
+C: Shh. SHH. Listen. It hums. And yesterday he carried in ICE.
+? C What do you think it is? > think
+? N Good evening. What are you building? > what
+? T [Look behind the tarp] > tarp
+-- think
+C: Bodies. Or a submarine.
+-- what
+{lobster} N: Nothing! It's private! ...Do you have a warrant? You look like you have a warrant.
+{surprise} N: Shhh! He'll HEAR you! Is he still at the fence?
+-- tarp
+{lobster} ~ Eleven bathtubs. In them: a hundred and forty spiny lobsters, all out of season.
+{lobster} ? N That's a lot of dinner. > lobsters
+{surprise} ~ A banner: "HAPPY 50TH DWIGHT". An ice bar in the shape of a submarine. Sixty folding chairs.
+{surprise} ? N Is this for him? > party
+{surprise} ? C It's nothing, sir. Go to bed. > lie
+-- lobsters
+N: I'm not selling them! I'm SAVING them! Do you know what people DO to them?
+? N You're a criminal with a good heart. > free
+? N Out of season is out of season. > arrest
+-- free
+N: We could take them back tonight. All of us. You have a big car.
+@good The great lobster escape | It took three trips. There were lobsters in the police car until February.
+-- arrest
+! arrest N "Undersized spiny lobster, 140 counts"
+@ok Out of season | A hundred and forty counts. The judge asked to see one. It got loose in the courtroom.
+-- party
+N: On Saturday. He says nobody ever remembers. He's been watching me for a MONTH.
+? C It's nothing, sir. Go to bed. > lie
+? C Sir, he's planning a party for you. > truth
+-- lie
+C: Nothing? It HUMS!
+me: It's a very big fridge.
+@good A very big fridge | On Saturday sixty people jumped out from behind a tarp. Dwight cried, and then apologized to every one of them.
+-- truth
+C: For... me?
+N: Oh, thank you, officer. THANK you. A month!
+@bad You ruined the surprise | There was a party. Everybody was very nice about it. Nobody looked at you.
+
+== drone Eyes in the sky
+call A drone is hovering outside the caller's window. They'd like to know if they can shoot it.
+at yard lawn
+when day
+topic neighbors
+person C f trailer "Darlene Fitch" at -2 3 pose stand_armscrossed caller mood 2 armed
+person P m young "Milo Sutter" at 9 11 pose stand_cellphone hidden mood 1
+-- start
+C: It was RIGHT there. Looking at my begonias. Can I shoot it?
+? C No, ma'am. You can't shoot it. > no
+? C What kind of a gun do you have? > gun
+? me [Look for whoever is flying it] > find
+? C What did it want with begonias? > begonias
+-- no
+C: What if I shoot, and it happens to be there?
+-- gun
+C: My late husband's. It hasn't been fired since the thing with the mailbox.
+-- begonias
+C: They took first prize. You don't think it's THEM?
+? C Who's "them"? > them
+-- them
+C: The Garden Club of Kelly County. They've been after my soil for years.
+! set club
+-- find
+! find P > found
+-- found
+P: I'm not doing anything! It's a hobby!
+? P What were you filming? > film
+? P Give me the controller. > give
+-- film
+{club} P: ...They pay me fifty bucks a garden. I'm not supposed to say who.
+{club} ? P Who, Milo? > who
+{!club} P: Flowers. I know how that sounds. It's for my grandma. She can't get out any more.
+{!club} ? P Did you think of asking? > asking
+-- who
+P: The Garden Club. There's a whole MAP. They have CODE NAMES.
+C: I KNEW it! I knew it! Begonia SPIES!
+@good The begonia papers | Three members of the Garden Club have resigned. Darlene's soil is now kept in a safe.
+-- asking
+C: Your grandma likes begonias?
+P: She used to grow them.
+C: Well, why didn't you SAY so? Bring her here. I'll put a chair out.
+@good Room with a view | She comes on Wednesdays. They argue about fertilizer. The drone brings the lemonade.
+-- give
+! ticket P "Flying a drone over private property"
+P: That's my college fund!
+@ok Grounded | The drone is in the evidence room. Now and then somebody takes it for a spin round the parking lot.
+
+== wifi Password
+call The caller's neighbor has been stealing. When asked what, the caller said "my internet".
+at porch lawn
+topic neighbors
+person C m phony "Bradley Stokes" at -1.6 3 pose stand_armscrossed caller mood 2
+person N f retiree "Ida Fenwick" at 3 4 pose stand_generic_gangvibe
+-- start
+C: Four hundred gigabytes. Last MONTH. I pay for that!
+N: I look at my grandson's pictures, dear.
+? C What makes you think it's her? > sure
+? N What do you use it for, ma'am? > use
+? C What's the password? > password
+-- sure
+C: Because the name of the device is "IDA'S BEAST".
+-- password
+C: ..."password".
+N: With a small P.
+-- use
+N: The pictures. The weather. And I stream a little.
+? N What do you stream? > stream
+-- stream
+N: I'm in the top hundred. They call me Granny Reaper.
+C: ...YOU'RE Granny Reaper? You killed me ELEVEN TIMES on Saturday!
+N: You always hide behind the same crate, dear.
+? C Would you play on the same team? > team
+? N You owe the man some internet money. > money
+? C Change your password, sir. > change
+-- team
+C: Would you... would you teach me the thing with the ladder?
+N: Bring your own snacks.
+@good Granny Reaper and the Kid | They're ranked forty-first in the state. She does the shooting. He does the snacks.
+-- money
+N: How much? I made two thousand last week.
+@good Paid in full | She bought him his own line. It's faster. He still loses.
+-- change
+C: To what?
+N: Not your birthday. That was the last one.
+@ok Password2 | It took her four minutes.
+
+== firework It isn't even July
+call Fireworks, or shots. The caller can't tell, and the dog's under the bed.|Explosions in a back yard. It's nobody's birthday.
+at yard trailer
+when night
+code 3
+topic neighbors
+person A m partyredneck "Cletus Boone" at -2 5 pose stand_cheer_drink bac 0.13
+person B m partyredneck "Wade Boone" at 2 5.6 pose stand_drink_drunk bac 0.15
+thing T prop_am_toilet_portable_01a "the launch pad" at 0 11
+-- start
+B: OFFICER! You're just in time! Stand back!
+~ A portable toilet, with about forty fireworks taped to it.
+? A What is that? > what
+? A Is there anybody in it? > in
+? B Nobody lights anything. > stop
+? T [Look inside] > inside
+-- what
+A: That's Apollo Eighteen.
+-- in
+A: ...Wade, where's Uncle Pete?
+B: He went to the... oh.
+! set pete
+-- inside
+~ A man of about seventy, asleep, with a magazine. There's a fuse going under the door.
+! set pete
+! set seen
+? T [Pull out the fuse] > fuse
+-- stop
+{seen} B: Too late! It's lit!
+{!seen} B: It's not lit! ...Is it lit? Cletus, did you light it?
+{!seen} A: I thought you SAID light it!
+? T [Pull out the fuse] > fuse
+? me Everybody down! > down
+! wait 14 > down
+-- fuse
+! steady "Pinch the fuse" > safe > down
+-- safe
+~ It goes out between your fingers, an inch from the door.
+{pete} ~ From inside: "OCCUPIED!"
+{pete} A: Uncle Pete. You nearly went to the MOON.
+@good Houston, we have an uncle | Apollo Eighteen never left the pad. Uncle Pete finished his magazine.
+-- down
+! sound T horn
+~ It lifts. It actually lifts, about four feet, turning slowly, in all the colors there are. Then it comes down again.
+~ The door opens. An old man steps out, smoking a little. "Again," he says.
+{pete} @ok One small step for Pete | No charges from Pete, who has asked for a window seat next time. You wrote it up as "a plumbing issue".
+{!pete} @bad Nobody checked | Nobody was badly hurt. You'll be hearing "Did you look inside?" at the station for the rest of your life.
+
+== psychicwar I see trouble
+call Two fortune tellers are threatening each other. Both of them say they knew you'd come.
+at store lawn bar
+topic neighbors
+person A f psychic "Madame Zora" at -2.4 3.6 pose stand_armscrossed mood 2
+person B f newager "Celestine Dusk" at 2.4 3.6 pose stand_armscrossed mood 2
+-- start
+A: You're late. I saw you here at a quarter past.
+B: She saw NOTHING. She saw you on the scanner.
+? A What is the problem? > problem
+? B What do you say happened? > other
+? A Then tell me how this ends. > ends
+? B What am I thinking right now? > think
+-- problem
+A: She opened up FORTY FEET from me. FORTY! I've cursed for less.
+? A Did you curse her? > curse
+-- curse
+A: A small one. She'll lose an earring.
+B: I lost an EARRING this MORNING!
+-- other
+B: She tells my customers I'm a fraud.
+A: She told a man he'd meet a tall stranger. He's a BASKETBALL PLAYER.
+-- think
+B: You're thinking of a sandwich.
+~ You were thinking of a sandwich.
+-- ends
+A: You'll say something about sharing. She'll cry. I'll pretend I'm not.
+? A You could share a shop? > share
+? me [Say something completely different] > surprise
+-- share
+B: ...I can't pay the rent. I've known since March. It was in the cards.
+A: Mine too. I didn't want to say it. It's bad for business.
+@good It was in the cards | "Zora and Dusk: second opinion free." There's a line every Friday.
+-- surprise
+me: Did you know the plural of octopus is octopuses?
+A: ...I did not see that coming.
+B: Neither did I.
+@good Unforeseen | They were so shaken that they went for a coffee together. They're still talking about you.
+
+== yardsale Everything must go
+call Somebody is holding a yard sale. The caller says the yard, and everything in it, belongs to him.
+at lawn yard
+when day
+topic neighbors
+person S m scammer "Dex Mallory" at 1.6 4 pose stand_generic_gangvibe crime "Grand theft"
+person O m tourist "Reginald Crane" at -3 3 pose stand_stressed caller mood 1
+person B f hippie "Juniper Lane" at 4.6 6 pose stand_eat_handheldfood
+thing L prop_am_lawnmower_01a "a lawn mower" at 3 5
+thing G prop_am_guitar_acoustic_01a "a guitar" at 0 5.6
+thing D prop_am_statue_lion_01a "a stone lion" at -1 7
+-- start
+O: I went to buy MILK. I come back, and there are PRICE TAGS on my LIFE.
+S: Morning, officer! Everything's half off after noon.
+? S Is this your house? > house
+? O Can you prove it's yours? > prove
+? B What are you buying? > buyer
+? G [Look at the guitar] > guitar
+-- house
+S: I'm the... estate manager.
+O: I'm not DEAD!
+? S Then what's behind that blue door? > door
+-- door
+S: A... kitchen?
+O: It's a closet. It's where the KITCHEN money was!
+> caught
+-- prove
+O: The mail! My picture is in the hall! He SOLD my picture from the hall!
+? B Is that a picture of him? > picture
+-- picture
+B: Oh wow. It IS you. I bought it because you looked sad.
+> caught
+-- buyer
+B: This lamp. And the cat was free.
+O: THE CAT?
+-- guitar
+~ On the back, scratched into the wood: "R. Crane, 1974". There's a tag on it: four dollars.
+> caught
+-- caught
+S: Okay. So. Hypothetically.
+? S Everything goes back. Every dollar, too. > back
+? S You're under arrest. > arrest
+-- back
+S: Everything? I sold a COUCH.
+S: ...Fine. I know where they live. I offered delivery.
+@good Returns accepted | Everything came home, including the cat. Dex carried the couch up the steps by himself. Twice, it was the wrong couch.
+-- arrest
+! chase S "Grand theft" > got > lost
+-- got
+@good All sales final | Dex had nine other addresses in his book, all with "on vacation" next to them.
+-- lost
+O: He took the lawn mower! He's getting away on my LAWN MOWER!
+@bad Four miles an hour | He really did get away. On a lawn mower. There's a photo of you behind it.
+
+== treehouse Independence day
+call A man has declared his back yard an independent country. The caller wants to know if that's allowed.
+at yard trailer
+topic neighbors
+person P m eccentric "Bartley Quince" at 0 6 pose stand_binoculars mood 1
+person W f day "Maureen Quince" at -4 3 pose stand_armscrossed caller
+thing S prop_am_speaker_portable_01a "the national anthem" at 2 7
+thing B prop_am_roadcone_02a "the border" at 0 3
+-- start
+P: HALT! You're standing at the border of Quincelandia!
+W: He got the property tax bill. This is how he's dealing with it.
+? P I'd like to enter your country. > enter
+? P On what grounds, sir? > grounds
+? W How long has this been going on? > long
+? B [Step over the border] > step
+? S [Play the national anthem] > anthem
+-- grounds
+P: Taxation without... without a POOL! They taxed me for a pool! That's a POND! It has a FROG!
+! set pond
+-- long
+W: Since Monday. He's issued stamps. I'm on the two-dollar one.
+-- anthem
+! sound S drums
+~ It's mostly drums. Everybody stands up straight. So do you, to your own surprise.
+! set sung
+-- step
+P: That's an INVASION! Maureen! Sound the alarm!
+W: Sound it yourself, Bartley.
+-- enter
+P: Purpose of your visit?
+? P Tourism. > tourism
+? P Diplomacy. > diplomacy
+{pond} ? P I'm here about the frog. > frog
+? P To arrest the president. > coup
+-- tourism
+P: Finally! You're the first! Here's your visa. There's a gift shop.
+@good Tourist of the year | You have a stamp in your notebook, a mug, and a two-dollar Maureen. The tax bill was a mistake, by the way. He got a refund.
+-- diplomacy
+{sung} P: You stood for the anthem. I saw it. You're a friend of the people.
+P: What do you offer?
+me: I call the tax office about the pond. You rejoin the United States.
+P: ...Can I keep the stamps?
+@good The Treaty of the Back Yard | Signed on a pizza box, by both parties. Quincelandia lasted nine days. The frog has a plaque.
+-- frog
+P: ...You want to see him?
+~ He's a small green frog, with a small brown house. It says "Minister of Finance".
+me: That's a pond, sir. I'll put it in writing.
+@good A letter from the police | "The body of water contains one (1) frog and is, in my opinion, a pond." The bill was withdrawn.
+-- coup
+P: Never! The people will rise!
+W: The people are making a casserole, Bartley.
+! arrest P "Obstructing an officer"
+@ok A bloodless coup | Quincelandia fell at a quarter past four. The first lady took down the cones, and set two more plates.
+
+== chalk Property line
+call The caller's roommate has painted a line down the middle of everything. Including the caller's car.
+at porch lawn
+topic neighbors
+person A m young "Jamal Reed" at -2 3 pose stand_armscrossed caller mood 1
+person B m day "Quentin Frye" at 2 3 pose stand_clipboard_inventory mood 2
+-- start
+A: Look at the porch. Look at the DOOR. Half of the DOORBELL is mine.
+B: It's called a system.
+? B What's the system? > system
+? A Did something happen? > happen
+? B Where does the line end? > line
+-- system
+B: Left is mine. Right is his. The bathroom is on the left.
+A: The BATHROOM is on the LEFT, officer.
+-- happen
+A: I ate a yogurt.
+B: It had my NAME on it!
+A: His name is "Peach"?
+! set yogurt
+-- line
+B: In theory? It goes round the world.
+? B Then you're standing on Jamal's side. > side
+{yogurt} ? A Buy the man a yogurt. > yogurt
+? B You painted his car. That's a crime. > crime
+-- side
+~ Quentin looks down. He's on the right of the line. He was on the right of it the whole time.
+B: ...Oh no.
+A: That'll be one yogurt.
+@good The other side | The line was gone by the evening. It's still on the doorbell, and nobody dares to touch it.
+-- yogurt
+A: One?
+B: Six. It was the last of the SIX.
+@good Six peach yogurts | They were in the fridge that night, on the left. Quentin put one of them on the right.
+-- crime
+! ticket B "Criminal mischief, one car, half"
+A: Only half a ticket?
+@ok Half a crime | A fine for half a car. Quentin paid half of it.

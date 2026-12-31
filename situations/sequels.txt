@@ -1,0 +1,129 @@
+# Calls that only come once you've met somebody.
+
+== gerald The one you pulled by the tail
+call There's an alligator at the door. The caller says it's asking for somebody. "You know how they look at you."
+at porch trailer tub
+after gatorhand
+topic animals
+person C f local "Rhonda Pickens" at -3 4 pose stand_stressed caller mood 1
+person J f zookeeper "Junie Bell" at 4 5 pose stand_wait hidden
+animal A crr_alligator_american_m_01 "Gerald" at 0.6 1.6
+-- start
+~ You know that look. You know that tail.
+A: (Gerald opens one eye. Then the other one. He's thinking back.)
+C: Do you two KNOW each other?
+? C We've met. > met
+? A [Apologize] > sorry
+? A [Go for the tail again] > tail
+? C Call the trapper. > trapper
+-- met
+C: He's been here since the morning. Every time a car stops, he looks up.
+-- sorry
+me: I shouldn't have pulled your tail. It was undignified. For both of us.
+~ A long pause. He breathes out through his nose. It's hard to say with an alligator.
+! set sorry
+-- trapper
+! show J
+! go J 2.4 3.6
+J: Oh, it's YOU. He's been in a mood since. Eats with one eye open.
+{sorry} ? J I've said sorry to him. > forgiven
+? J Is he angry with me? > angry
+? A [Go for the tail again] > tail
+-- angry
+J: He's an alligator. He's got two moods, and you've met the good one.
+? A [Apologize] > sorry2
+-- sorry2
+~ You say it. He looks at you for a whole minute. Then he puts his chin down on your boot. It weighs about as much as a car.
+> forgiven
+-- forgiven
+J: Well, I'll be. He LIKES you. Get the back end, will you? By the BELLY this time.
+! steady "By the belly. Gently." > good > snap
+-- good
+@good Old friends | He's in a pond of his own now, behind Junie's. He looks up when a car stops. It's you on Sundays, with a chicken.
+-- snap
+~ SNAP. It was only the hat.
+@ok He kept the hat | They say he wears it. Junie sent a photograph.
+-- tail
+~ He was waiting for exactly that.
+! to A me run
+! wait 7 > bitten
+-- bitten
+! stay A
+! show J
+J: You did it AGAIN? Who does it AGAIN?
+@bad Twice bitten | Your trousers are in a pond in Ambrosia. At the station they've hung an alligator over your desk. It's plastic. Mostly.
+
+== parrotjury The witness is a bird
+call Somebody's threatening a witness. The witness is in a cage, and has just told them where to go.
+at porch
+after parrotwitness
+topic animals
+person O f retiree "Mabel Ott" at 0.6 1.4 pose stand_stressed caller mood 1
+person R m poor "Ray's cousin Earl" at -2 3 pose stand_generic_gangvibe mood 2 crime "Tampering with a witness"
+animal P crb_parrot_macawscarlet_m_00 "the witness" at 1.8 1.6
+-- start
+R: I only want to TALK to the bird!
+P: "I want my LAWYER!"
+O: He came with a bag of CRACKERS, officer. He's trying to BRIBE him!
+? R What are you doing here? > doing
+? P Did he threaten you? > threaten
+? O How's he holding up? > up
+? R Tampering with a witness is five years. > five
+-- doing
+R: Ray says the bird's a LIAR. Ray says it was the TV.
+-- threaten
+P: "You can't PROVE it!"
+O: Season two.
+-- up
+O: He doesn't sleep. He says "all rise" at four in the morning.
+-- five
+R: It's a BIRD!
+P: "Put it under the boat, Ray. Earl's got the KEY."
+~ It becomes very quiet on the porch.
+? R You've got the key, Earl? > key
+-- key
+R: I'm gonna make SOUP out of that...
+! chase R "Tampering with a witness" > got > lost
+-- got
+P: "CASE CLOSED!"
+@good All rise | The storage unit had forty more motors in it. The parrot testified for eleven minutes. The jury was out for four.
+-- lost
+P: "He went THAT way!"
+@ok He went that way | He did go that way. The parrot has a guard now. It's learned the guard's ringtone.
+
+== apewitness He's back for the ham
+call The ham festival has been raided. The caller says you'd know who it was.
+at trailer camp farm
+when night
+after ape
+topic strange
+person C m swamp "Jeb Colter" at -2 3 pose stand_wait caller
+person T f vendor "Miss Ham, 1987" at 2.6 4 pose stand_stressed mood 1
+thing H prop_am_haybale_01a "where the ham stood" at 0.6 6.4
+-- start
+T: The PRIZE ham! Forty POUNDS! There's nothing left but the RIBBON!
+C: I told them you'd come. I told them, "they SAW him, and said nothing."
+? H [Look at the ground] > ground
+? T Did you see anybody? > saw
+? C What did you tell them, Jeb? > told
+-- ground
+~ The footprint. You know the footprint. Next to it somebody has carefully put down a small heap of blackberries.
+! set berries
+-- saw
+T: It was seven feet tall, and it said "HM".
+-- told
+C: Only that you're a person who can keep their mouth shut. That's rare.
+{berries} ? T He paid for it, ma'am. In berries. > paid
+? T It was a raccoon. > raccoon
+? me [Leave another ham at the edge of the trees] > ham
+-- paid
+T: Who's "HE"?
+~ You and Jeb look at each other.
+@good Paid in full | They were very good berries. There's a stall at the festival now that nobody works at. In the morning the ham's gone, and there's fruit.
+-- raccoon
+T: Forty POUNDS?
+me: It was a big one.
+@ok A big one | That's the second report with the word "raccoon" in it. The county's sent somebody to count the raccoons.
+-- ham
+~ You put it on a stump, and turn your back. You count to a hundred. At sixty, somebody pats you on the head. Very carefully.
+@good Sixty | You've never told anyone. There's a blackberry on your windowsill now and then. You live on the fourth floor.

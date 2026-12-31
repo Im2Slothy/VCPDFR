@@ -124,6 +124,14 @@ take calls and send for units.
 witnesses, look over the scene and find out what really happened. Between calls, things happen in front of you that nobody
 phoned in.
 
+Then there are **106 [odd calls](docs/wiki/Odd-Calls.md)** in real yards, trailer parks, docks and graveyards: a goat on a roof, two
+husbands and one leaf blower, a neighbor who heard a fight. You choose what to say and what to do, and each one can end in
+several ways. Write your own in a text file.
+
+### More than patrol
+Work a [case as a detective](docs/wiki/Jobs.md), fly the camera in **Air One**, or walk into a bank robbery on patrol. The next morning
+it's in the newspaper.
+
 ### Chase, and get help
 Tackle runners, lay spike strips, ask for a PIT or call a roadblock. Backup, SWAT, EMS, a K9 and a tow truck come when you
 ask, and Air One keeps its light on whoever you lost.

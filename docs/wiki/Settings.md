@@ -48,6 +48,9 @@ Edit the file while the game is closed (or use `vcpdfr reload`). `1` is on, `0` 
 | `copy_my_car` | `1` | *Copy my car*: a stopped driver does what your patrol car does. `0`: not in the menus. |
 | `flagdowns` | `1` | People flag you down. |
 | `flagdown_minutes` | `6` | About how often. |
+| `odd_calls` | `1` | The [odd calls](Odd-Calls.md) come up between the usual ones. `0`: only when you pick one yourself. |
+| `robberies` | `1` | Bank and armored truck robberies with a crew, and hold-ups with people inside. |
+| `newspaper` | `1` | The Leonida Ledger: a front page about what you did, at the start of the next shift. |
 | `accidents` | `1` | Real collisions near you, with 911 calls. |
 | `accident_minutes` | `12` | About how often one is tried. |
 | `neighbourhood_memory` | `1` | People remember you. |
