@@ -3,6 +3,7 @@
 // their record, their car, what they did, their mood, and whether they have something to hide (then they
 // lie, badly when nervous, flatly when hostile). The facts of a person's story stay the same; how they say
 // it changes each time (deliver), and a nervous liar asked twice may tell a different story.
+#include "crews.h"
 #include "police.h"
 #include "silentrules.h"
 
@@ -331,6 +332,8 @@ std::vector<Question> forPed(const Ped& p, bool stopped, bool custody, const Veh
                                         23)
                                   : "No.")
                        : one({"I didn't do anything wrong.", "This is a huge mistake.", "Just that I'm sorry."}, 23));
+    if (crews::worthAsking(p))
+      add(crews::kAsk, crews::answer(p));
     add("Are you hurt? Do you need a doctor?",
         c.fought ? one({"My wrist hurts from the cuffs.", "My head... you hit me pretty hard.", "My shoulder's messed up."}, 24)
                  : one({"No, I'm fine.", "The cuffs are tight, that's all.", "No. Just let me sit down."}, 24));

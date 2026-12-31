@@ -14,6 +14,8 @@ void clear();          // off duty: markers and bags go
 // What leaves something behind.
 void shot(const Ped& by);                                                                 // each frame somebody fires
 void dropped(const Ped& by);                                                              // their gun, giving up
+int practice(Vector3 at); // a shell casing for a lesson (training.cpp): its number
+bool lies(int id);        // it hasn't been picked up
 void seized(const Ped& from, const std::vector<std::string>& things, const char* where); // found in a search
 
 // The markers, for the third eye. 0: none there.

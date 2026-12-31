@@ -26,6 +26,9 @@ enum class Kind
   Air,
   Convicted,
   Odd, // an odd call: how it ended
+  StormComing, // a hurricane is on its way
+  Storm,       // ... and has passed
+  Boss,        // the head of a street crew is in
   Count
 };
 struct Event
@@ -105,6 +108,9 @@ inline int news(Kind k) // how big it is
   case Kind::Convicted: return 35;
   case Kind::Air: return 30;
   case Kind::Odd: return 42;
+  case Kind::StormComing: return 95;
+  case Kind::Storm: return 98;
+  case Kind::Boss: return 97;
   default: return 0;
   }
 }
@@ -188,6 +194,24 @@ inline Article article(const Event& e, uint64_t seed)
     a.text = what + (seed % 3 == 0 ? " It happened in " + where + ", where people are still talking about it." : seed % 3 == 1 ? std::string(" The officer declined to comment, and was seen smiling.") : " This was in " + where + ". Of course it was.");
     a.picture = "tape";
     break;
+  case Kind::StormComing:
+    a.head = who;
+    for (char& c : a.head)
+      c = c >= 'a' && c <= 'z' ? char(c - 32) : c;
+    a.head += one({": ON ITS WAY", ": IT'S COMING HERE"});
+    a.text = who + " is out at sea and heading for Vice City. People by the water are asked to pack their papers, and to stop buying all the bread.";
+    a.picture = "storm";
+    break;
+  case Kind::Storm:
+    a.head = one({"THE MORNING AFTER", "STILL STANDING", "IT CAME, IT WENT"});
+    a.text = who + " passed over Vice City in the night. " + what;
+    a.picture = "storm";
+    break;
+  case Kind::Boss:
+    a.head = one({"THE ONE AT THE TOP", "CREW LOSES ITS HEAD", "DOOR OPENS, GAME OVER"});
+    a.text = who + ", said to have run " + what + ", was arrested at " + where + ". The police had been putting it together for weeks.";
+    a.picture = "court";
+    break;
   default: break;
   }
   if (!a.text.empty() && a.text[0] >= 'a' && a.text[0] <= 'z')
@@ -218,6 +242,12 @@ inline std::string further(Kind k, uint64_t seed)
     return one({" Two mailboxes and a hot dog stand did not survive.", " Traffic was backed up to the bridge. So, nothing unusual."});
   case Kind::Found:
     return one({" The family has asked for privacy, and then invited everybody to a barbecue."});
+  case Kind::StormComing:
+    return one({" The shelter at the high school opens tomorrow. Bring a blanket. Leave the alligator.", " One bar on the beach is staying open. It stayed open the last time, too. It's a new building."});
+  case Kind::Storm:
+    return one({" The power is back in most places. A boat was found in a tree, and a tree in a boat.", " The mayor thanked everybody who was out there, and promised new palms."});
+  case Kind::Boss:
+    return one({" Asked what broke it open, one officer says: \"Somebody always talks. You only have to be polite.\"", " Two lawyers were seen running up the steps of the courthouse. A third was walking."});
   default:
     return one({" People on the ground waved at the helicopter. The helicopter did not wave back.", " Residents complain about the noise. Fewer of them than last week."});
   }

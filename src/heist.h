@@ -23,5 +23,5 @@ void tick(double now); // puts the calls on dispatch's list
 void clear();
 extern bool enabled; // vcpdfr.ini robberies
 void saveSettings();
-void openCrews(); // who they are and who is still out there
+void crewRows(ui::Items& items); // who they are and who is still out there (crews.cpp has the page)
 } // namespace heist

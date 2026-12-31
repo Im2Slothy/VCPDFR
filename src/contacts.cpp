@@ -1,6 +1,8 @@
 // People you deal with: stops on foot, traffic stops, questioning, searches, citations, arrests and booking.
 #include "evidence.h"
 #include "breath.h"
+#include "ticket.h"
+#include "mdt.h"
 #include "breathrules.h"
 #include "api.h"
 #include "arrestscene.h"
@@ -21,6 +23,8 @@
 #include "runrules.h"
 #include "seatrules.h"
 #include "sobriety.h"
+#include "crews.h"
+#include "shiftcard.h"
 #include "detective.h"
 
 namespace transport
@@ -858,7 +862,7 @@ void rightsRead(const Ped& p)
 {
   bool& done = persona::conduct(p).rightsRead;
   if (!done)
-    core::log("rights: read to %s (%s)%s", game::ref(p).c_str(), persona::realName(p).c_str(), questions::staysSilent(p) ? ": they won't talk" : "");
+    core::log("rights: read to %s (%s)%s", game::ref(p).c_str(), persona::realName(p).c_str(), questions::staysSilent(p) ? ": they won't talk" : ""), shiftcard::rights();
   done = true;
 }
 
@@ -895,6 +899,8 @@ void ask(const Ped& p, const questions::Question& q)
     // A name they only say isn't one you know: said here, or you'd wonder why they stay unknown.
     if (q.text.find("your name?") != std::string::npos && !persona::identified(p))
       notes.push_back("(Only what they say. Ask for ID to put a name on file.)");
+    if (q.text == crews::kAsk && !q.refuses)
+      crews::asked(p);
     if (q.text == questions::kRights)
     {
       rightsRead(p);
@@ -1078,9 +1084,55 @@ bool wantsToRun(const Ped& p)
   return core::randInt(0, 99) < std::min(pct, 45);
 }
 
+// What you have on them for a ticket: what you found out, read off their papers, or were called for.
+std::vector<std::string> forTicket(const Ped& p)
+{
+  std::vector<std::string> out;
+  std::string why;
+  if (cases::grounds(p, &why) > 0 && !cases::charge(p).empty())
+    out.push_back(cases::charge(p));
+  const Contact* c = find(p);
+  const persona::Conduct& cd = persona::conduct(p);
+  if (cd.licenseIssue)
+    out.push_back("Driving without a license");
+  if (c && c->vehicleChecked && game::exists(c->vehicle))
+  {
+    const persona::VehicleRecord v = persona::vehicle(c->vehicle, p);
+    if (v.registration != "Valid")
+      out.push_back("Expired registration");
+    if (v.insurance != "Insured" && v.insurance != "Valid")
+      out.push_back("No insurance");
+  }
+  if (c && radar::clocked(c->vehicle))
+    out.push_back("Speeding");
+  for (const ticketrules::Violation& v : ticketrules::kViolations) // (what the call was about, when it's a matter for a ticket)
+    if (cd.call == v.what)
+      out.push_back(cd.call);
+  return out;
+}
+
 void openCitation(const Ped& p)
 {
   const bool driving = game::inVehicle(p) || (find(p) && game::exists(find(p)->vehicle));
+  if (ticket::byHand && !mdt::up())
+  {
+    writeNotes(120.0);
+    const Contact* c = find(p);
+    ticket::open(p, driving, forTicket(p), driving && c && game::exists(c->vehicle) ? contacts::plateOf(c->vehicle) : std::string(),
+                 [p](const ticketrules::Line& l, ticketrules::How, bool) {
+                   g_notebookUntil = core::now();
+                   g_citedFor = l.what;
+                   shiftcard::ticket(l.backed);
+                   const std::string who = persona::name(p), what = l.what;
+                   if (ticketrules::thrownOut(l.backed, core::mix64(p.a + p.b)))
+                     radio::later(240.0, [who, what] {
+                       career::ticketThrownOut();
+                       core::notify("A judge threw out %s's ticket for %s: nothing backed it up.", who.c_str(), what.c_str());
+                     });
+                   release(p, true);
+                 });
+    return;
+  }
   g_citeReason = 0;
   ui::push({"Write a citation", [p, driving](ui::Items& items) {
               std::vector<std::string> reasons;
@@ -1098,6 +1150,7 @@ void openCitation(const Ped& p)
                                          [p, reasons] {
                                            const std::string why = reasons[size_t(g_citeReason)];
                                            writeNotes(5.0);
+                                           shiftcard::ticket(true); // (this page doesn't say what backs it up)
                                            g_citedFor = why; // (told as they're let go: one message)
                                            release(p, true);
                                            ui::pop();
@@ -3359,6 +3412,18 @@ bool aboutToRun(const Ped& p)
 {
   const Contact* c = find(p);
   return c && c->plan != runrules::Do::Comply && c->planSeen && core::now() - c->planMade > 0.7;
+}
+
+bool idSeen(const Ped& p)
+{
+  const Contact* c = find(p);
+  return c && c->idChecked;
+}
+
+bool searchedThem(const Ped& p)
+{
+  const Contact* c = find(p);
+  return c && c->searched;
 }
 
 bool plateRun(const Ped& p)

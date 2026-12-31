@@ -81,7 +81,7 @@ the likeliest first. See [Controls](Controls.md#the-command-panel).
 
 Short on purpose. Under the title are your department, your callsign and whether you're on duty. On duty the first page has what's
 happening right now (a call, a pursuit, your dog, who you arrested), then a callout, repairs, refills and evidence, one press each.
-**My shift** has your report, your career, the police computer and undercover cars. The radio (**T**) and the MDT (**I**) have keys of
+**My shift** has what's going on (your case, the crews, who's wanted, the weather), your career, your report, the police computer and undercover cars. The radio (**T**) and the MDT (**I**) have keys of
 their own, so they're only in the menu when you take the key away.
 
 Rows show their value on the right (change it with ← →), and a description of the selected row shows underneath.

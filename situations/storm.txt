@@ -1,0 +1,794 @@
+# Hurricane: these only come while one is on its way (storm watch), overhead (storm night) or just gone (storm after).
+
+== stayput I've sat out worse
+call Everybody on the block is leaving. One neighbor is sitting on his porch with a sandwich.
+at porch trailer
+storm watch
+topic storm
+weight 9
+person W m retiree "Earl Dockery" at -1.4 3 pose stand_armscrossed caller mood 1
+thing K prop_am_crate_plastic_01a "a crate of canned beans" at 1.8 3
+-- start
+W: Before you start: no.
+? W The water's going to be over your porch. > water
+? W Who else is in the house? > who
+? W What are the beans for? > beans
+? W I can't make you leave. Sign here, then. > sign
+-- water
+W: I've been here for nine of these. I've still got the porch.
+-- beans
+W: Four days of beans. It's not the storm that'll get me.
+-- who
+W: Nobody. My wife was the one who'd make me go. She'd have the car running by now.
+? W What would she say, if she saw you now? > wife
+? W Then come for her. > wife
+? W I can't make you leave. Sign here, then. > sign
+-- wife
+~ He looks at the empty chair next to his. He looks at it for quite a while.
+W: She'd say "Earl, get in the damn car".
+? W You heard her. > go
+? me [Carry the beans to the car] > carry
+-- go
+W: ...Yeah. Yeah, I heard her.
+@good Get in the damn car | Earl spent the night in a school gym with two hundred others. He handed out beans.
+-- carry
+! carry K
+W: Hey! Those are my... all right. All RIGHT. I go where the beans go.
+@good Where the beans go | He's at the shelter. He won at cards, and he let everybody know.
+-- sign
+~ You hold out the form for next of kin. He reads the first line. He signs it anyway.
+! remember stormstayed
+W: If it goes bad, you know where I am.
+@bad He stayed | You wrote his address on your hand. The wind's picking up.
+
+== surfparty Hurricane party
+call There's a party on the beach. The banner says "WELCOME HURRICANE".
+at beach
+storm watch
+topic storm
+person A m beachbum "Skeeter Lund" at -1.4 3.2 pose stand_drink caller bac 0.09
+person B f young "Mandy Cole" at 2.4 5 pose stand_cheer_drink bac 0.07
+person C m young "Troy Voss" at 5 7 pose stand_binoculars
+thing S prop_am_speaker_portable_01a "the speaker" at 0.8 5.4
+thing K prop_am_surfboard_01a "a surfboard" at 4 3.4
+-- start
+! sound S bass
+A: Officer! You're early! It doesn't get here till ten!
+? A The beach is closed, Skeeter. > closed
+? C What are you looking at? > look
+? S [Turn the music off] > off
+? me [Ask who can't swim] > swim
+-- closed
+A: The OCEAN's never closed, man. That's, like, its whole thing.
+-- look
+C: That wave. The big one. ...It hasn't gone down for a minute. Is that normal?
+~ You both look at it. It isn't normal.
+! set scared
+-- off
+! sound S off
+~ Without the music you can hear it. It's a low sound, and it doesn't stop.
+B: ...Has it been doing that the whole time?
+! set scared
+{scared} ? B It's going to get louder. Go home. > leave
+? A Party's over. Everybody up to the road. > order
+-- swim
+~ Four hands go up. Then a fifth. Skeeter's is one of them.
+B: Skeeter, you teach SURFING.
+A: I teach the part on the SAND.
+{scared} ? A Then don't be on the sand tonight. > leave
+? A Party's over. Everybody up to the road. > order
+-- leave
+B: Okay. Okay, we're going. Somebody take the cake.
+! leave B
+! leave C
+@good Party's over | By nine there was no beach. They sent you a picture of a cake in a bathtub.
+-- order
+A: You can't close NATURE, bro!
+! chance 50 > dash
+A: ...But you can close the bar, I guess. Fine.
+@ok Last call | They moved the party to a parking garage. That's fine. That's what it's for.
+-- dash
+A: One last wave!
+! run A
+! near A 5 > got
+-- got
+A: Okay! Okay! It's COLD! It's really COLD!
+@ok One last wave | It threw him back. Even the ocean didn't want him tonight.
+
+== watersale Forty dollars a crate
+call A man is selling water at forty dollars a crate. There's a line, and it's getting loud.
+at gas store
+storm watch
+topic storm
+person S m scammer "Dale Prentiss" at -1.6 3 pose stand_clipboard_inventory mood 1 crime "Price gouging"
+person C f day "Yolanda Briggs" at 2.2 3.4 pose stand_stressed caller mood 1
+thing K prop_am_crate_plastic_01a "the crates of water" at -0.4 4.6
+-- start
+C: FORTY dollars! It says $4.99 on the BOTTOM!
+S: It's supply and demand, sweetheart. I supply. You demand.
+? S There's a state of emergency. This is a crime now. > crime
+? S Where did you get it? > where
+? C How many of you are waiting? > line
+-- line
+C: Eleven. Two of them have babies. I've got sixty bucks and a dog.
+! set line
+-- where
+S: A friend. A friend with a truck.
+~ The crates say PROPERTY OF THE COUNTY SHELTER.
+! set stolen
+{stolen} ? S [Read him what it says on the crate] > read
+-- crime
+S: What is? BUSINESS?
+? S Selling it for four ninety-nine isn't. > fair
+? S You're under arrest. > jail
+-- fair
+S: That's what I PAID! ...That's more than I paid.
+{line} ~ Behind you eleven people have gone very quiet. He counts them. Then he counts them again.
+S: Four ninety-nine. Who's first?
+@good Four ninety-nine | He sold out in six minutes. A woman gave him a dollar extra. He says it's the worst day of his life.
+-- read
+S: "Property of the"... oh. OH. That's a different county.
+? S You're under arrest. > jail
+? S Then we'll hand it out together. For nothing. > free
+-- free
+~ He hands out forty-one crates in the rain. Somebody films it. He smiles in the last few.
+@good Man of the hour | The news called him a hero. The judge had seen the news, and the crates.
+-- jail
+! arrest S "Price gouging"
+C: Can I still have the water?
+@ok Supply and demand | You left the crates with Yolanda. There was nothing left after ten minutes, and nobody paid.
+
+== arkcar Two by two
+call A car won't leave. The driver says there's one more to go in. There's been one more for an hour.
+at yard lawn trailer
+storm watch
+topic storm
+person W f retiree "Bernice Tull" at -1.6 3.4 pose stand_stressed caller mood 1
+animal D crm_dog_dachshund_m_00 "Admiral" at 1.6 3
+animal C crm_cat_domestic_m_00 "Judge Judy" at 4.6 9
+car V "minivan" "the minivan" at 5 3
+-- start
+W: Two dogs, a parrot, eleven fish, and I can't find the CAT!
+? W I'll get the cat. > cat
+? W We have to go. Now. > now
+? W Eleven fish? > fish
+-- fish
+W: In the cooler. With an air pump. I'm not a MONSTER.
+-- now
+W: I've never left anybody behind in my life, and I'm not going to start with JUDY.
+? W Then I'll get her. > cat
+? W She's a cat. She'll be all right. > leave
+-- cat
+~ She's behind the house, and she has seen you first.
+! catch C > got
+! wait 60 > slow
+-- slow
+W: Shake the BAG! The bag! She'll come for the bag!
+? me [Shake the bag of treats] > got
+? W We're out of time, Bernice. > leave
+-- got
+! carry C
+~ She allows it. You've been judged, and found acceptable.
+W: That's everyone. That's EVERYONE. Oh, bless you.
+@good All aboard | The motel said no pets. Bernice said "define pets". They have two rooms.
+-- leave
+W: Then you'll have to look for her. You promise me. You PROMISE.
+~ You promise. You don't know why you do it.
+! remember stormcat
+@bad One short | The minivan left with everybody but Judy. There were eyes under the porch as you drove off.
+
+== plywood Hold this
+call A neighbor's been hitting his own hand with a hammer for an hour. Somebody should help him.
+at porch yard
+storm watch
+topic storm
+person W m husband "Neil Pasco" at -1 3 pose stand_exhausted caller
+person N f day "Greta Pasco" at 3 5 pose stand_armscrossed
+-- start
+W: I've got one window done. There are nine windows.
+N: He's got HALF a window done.
+? W Give me the hammer. You hold it. > hold
+? W Did you measure them first? > measure
+? N Can I talk to you for a second? > wife
+-- measure
+W: Of course I measured them. ...In my head.
+-- wife
+N: He wants to stay and "defend the house". From WIND.
+? N Do you want to stay? > no
+? N We'll finish it together, then you both go. > hold
+-- no
+N: I've had my bag in the car since Tuesday.
+! set bag
+{bag} ? W Your wife has her bag in the car. > bag
+? W Give me the hammer. You hold it. > hold
+-- bag
+W: ...Since Tuesday? Greta? Since TUESDAY?
+N: I was going to give you till noon.
+@good Since Tuesday | They left the other eight windows. One of them broke. They bought a nicer one.
+-- hold
+! steady "Hold the board in the wind" > done > flew
+-- done
+W: Look at that! That's a WINDOW!
+~ It takes an hour and a half. It isn't pretty. It isn't going anywhere, either.
+@good Nine windows | All nine held. The roof didn't, but Neil only talks about the windows.
+-- flew
+~ The board goes up like a kite. It clears the fence. It clears the neighbor's fence.
+N: Well. That's somebody else's window now.
+@ok Somebody else's window | They left for her mother's. The board turned up two streets away, nailed to nothing, standing in a hedge.
+
+== gasline Last pump
+call Two drivers at the last working pump. One has a gas can. The other one has a golf club.
+at gas
+storm watch
+topic storm
+code 3
+person A m redneck "Boyd Tanner" at -2 3.4 pose stand_generic_gangvibe caller mood 2
+person B f rich "Celia Marchetti" at 2.4 3.4 pose stand_armscrossed mood 2
+-- start
+! temper 55 > boil
+A: I was HERE! I went in to PAY!
+B: Then your CAR should have been here!
+? A Put it down, and tell me where you're going. > boyd
+? B Put it down, and tell me where you're going. > celia
+? me How much gas is left? > left
+-- boyd
+! temper -15
+A: To get my mom. She's on the coast, and she won't pick up.
+! set mom
+-- celia
+! temper -15
+B: Away. Just... away. I've never had to do this by myself.
+! set alone
+-- left
+! temper +5
+~ The needle says eleven gallons. Each of them wants fifteen.
+! set eleven
+{eleven} ? me Six for one, five for the other. > split
+{mom,alone} ? B His mother's on the coast. You're going the same way. > ride
+-- split
+! temper off
+A: ...Five's enough to get to her.
+B: Then take six.
+@good Eleven gallons | It took them four minutes, once nobody was shouting. The pump gave twelve.
+-- ride
+! temper off
+B: What's her name?
+A: ...Darlene.
+B: I've got a big car. Get in. Bring the can.
+@good Room for Darlene | One car, one golf club, one very surprised Darlene. They still have dinner on Sundays.
+-- boil
+! temper off
+! fight A "Assault" > held > away
+-- held
+B: He SWUNG at me! ...I swung first, a little.
+@bad Out of gas | One in a cell, one in an ambulance. Somebody else took the eleven gallons.
+-- away
+@bad Not a drop | He ran. She left without paying. The clerk locked the pump, and then the door.
+
+== stayrescue He knows where he is
+call It's Earl Dockery. He says to tell the officer from this afternoon: "all right, you were right".
+at porch trailer
+storm night
+topic storm
+code 3
+weight 30
+after stormstayed
+person W m retiree "Earl Dockery" at -1 2.6 pose stand_exhausted caller mood 1
+thing K prop_am_crate_plastic_01a "a crate of canned beans" at 1.8 2.6
+-- start
+~ Half of the roof is in the yard. He's still got the sandwich.
+W: Took you long enough.
+? W Can you walk? > walk
+? W Is anything broken? > broken
+? W I told you so. > told
+-- told
+W: You did. You want to stand here and enjoy it?
+-- broken
+W: The TV. The roof. My record. Nine for nine, I was.
+-- walk
+W: I can walk. I can't SEE. It took my glasses.
+? W Take my arm. Slowly. > arm
+? W Wait here, I'll get help. > help
+-- arm
+! lead W car > car
+! wait 90 > car
+-- car
+W: Nine hurricanes. You know what the trick was? She drove.
+! forget stormstayed
+@good She drove | He slept in the back of your car till it was over. He snores like the storm.
+-- help
+! backup
+! ems
+W: You're leaving?
+~ You're not. You stand in what's left of his doorway, and you hold the door.
+! forget stormstayed
+@ok Holding the door | They carried him out at the worst of it. He asked for the beans. They went back for the beans.
+
+== looter It wasn't the wind
+call An alarm at a store. The window's gone, and it wasn't the wind.
+at store
+storm night
+topic storm
+code 3
+weight 8
+roll greedy hungry
+person L m poor "Marcus Bell" at 1.6 3.6 pose stand_stressed mood 1 crime "Burglary"
+person G m clerk "Sanjay Pradhan" at -3 4.4 pose stand_wait hidden
+thing K prop_am_box_cardboard_01a "the box they were carrying" at 0.4 4.6
+-- start
+{greedy} ~ There are nine watches on one arm. He's got the other arm behind his back.
+{hungry} ~ He's holding a box of diapers and a flashlight. He doesn't run.
+L: I didn't break the window. It was like that.
+? L What's in the box? > box
+? L Hands where I can see them. > hands
+? L Who are the diapers for? > who
+-- box
+{greedy} L: Lost property. I'm looking after it. For the storm.
+{hungry} L: Diapers. Formula. A flashlight. That's all. You can look.
+-- hands
+{greedy} L: Sure. Sure thing. Hey, what's THAT?
+{greedy} ! chase L "Burglary" > got > gone
+{hungry} L: Okay. Okay. Just... don't put me in a cell tonight. Please.
+{hungry} > plea
+-- who
+{greedy} L: ...What diapers?
+{hungry} L: My girl's four months old. The lights went out at home. Every store's shut, man.
+{hungry} > plea
+-- plea
+? L You're under arrest. > jail
+? L Leave a note, and what money you have. > note
+? me [Call the owner] > owner
+-- owner
+! show G
+! to G L
+G: I live upstairs. I heard the glass. ...Is that size two?
+L: Four months.
+G: That's size ONE, my friend. Come.
+@good Size one | He swept up the glass before he left. In the morning the window was boarded up, and nobody knew by whom.
+-- note
+~ He writes it on the back of a receipt. It takes him a while. He puts eleven dollars on top.
+@good An honest burglar | He came back in the week with the rest. The owner has the note in a frame, next to the first dollar.
+-- jail
+! arrest L "Burglary"
+~ He asks if somebody could bring the box to an address. You bring the box to the address.
+@ok The box went home | A judge let him go in the morning. She'd read your report twice.
+-- got
+~ Eleven watches. They all show a different time.
+@good Time's up | He'd emptied four stores before you. The wind had done the windows, he'd only done the rest.
+-- gone
+@bad Gone with the wind | You lost him in the rain. One watch turned up in a storm drain. It was still running.
+
+== liveline Don't touch that
+call A power line is down across a yard. People are standing around it. One of them has a broom.
+at yard lawn
+storm night
+topic storm
+code 3
+person A m husband "Vic Lasko" at -4.6 5 pose stand_armscrossed caller mood 1
+person B f partyretiree "Dot Wheeler" at 4 4 pose stand_wait
+thing K prop_am_battery_cable_01a "the line" at 0.4 7
+-- start
+! temper 40 > zap
+~ The grass around it is smoking. In the rain.
+A: It's not even sparking any more. I'll just move it over.
+? A Stop! Don't take another step! > stop
+? B Ma'am, get back to the house. > back
+? A With a BROOM? > broom
+-- broom
+A: It's WOOD. Wood doesn't conduct.
+~ It's a wet broom. It's got a metal handle.
+-- back
+! leave B
+B: I TOLD him. I've been telling him since 1988.
+-- stop
+! temper off
+A: What? I'm ten feet away!
+? A Feet together. Shuffle back. Don't lift them. > shuffle
+? me [Walk over and pull him back] > pull
+-- shuffle
+~ He does it. He looks like a penguin. It's the most sensible thing he's done all night.
+! radio "Copy, the power company's on the way. Keep them away from it."
+? me [Stay until they've cut the power] > guard
+? A Now go inside, and stay there. > inside
+-- guard
+~ It takes them fifty minutes. The rain goes sideways. Nobody touches it.
+@good Fifty minutes | They found the line had been live the whole time. The broom's in the hall now, on two hooks.
+-- inside
+@ok Penguin | He went inside. Eleven minutes later he came out with a rake. Dot had locked the door by then, from the inside.
+-- pull
+~ You feel it in your boots. It's like walking on a bee.
+A: ...Your hair's standing up.
+@ok Close | You both got away with it. A man from the power company shouted at you for ten minutes, and he was right.
+-- zap
+! temper off
+~ There's a very bright light. Then there isn't any light anywhere.
+! ems
+@bad Lights out | He lived. He'll never hold a broom with that hand again, he says, and he doesn't sound sorry about that part.
+
+== stalled Push
+call A car's stuck in the water. There's a family in it, and it's coming up.
+at street
+storm night
+topic storm
+code 3
+weight 9
+person D m husband "Omar Reyes" at -1.6 3 pose stand_stressed caller mood 1
+person M f day "Lucia Reyes" at 2.2 5.4 pose stand_wait
+car V "minivan" "their car" at 0.6 7 face 0
+-- start
+D: It just stopped! It just STOPPED! My mother's in the back!
+? D Everybody out. Now. > out
+? D Put it in neutral. We'll push. > push
+? M How deep was it back there? > deep
+-- deep
+M: Up to the doors. And that was ten minutes ago.
+! set deep
+{deep} ? M Then it's going to be here in five. Leave it. > out
+-- push
+! steady "Push. And again. And again." > rolls > slips
+-- rolls
+D: It's rolling! It's ROLLING! Don't stop! DON'T STOP!
+@good Up the hill | It started again at the top. Grandma had filmed all of it, and she'd been giving directions.
+-- slips
+~ Your boots go. The car rolls back to where it was, and a little further.
+? D Leave it! Everybody out! > out
+? D Once more! > push2
+-- push2
+! steady "Everything you've got" > rolls > lost
+-- lost
+~ The lights go out under the water, one after the other.
+! radio "A rescue truck's coming to you. Get them up high."
+@ok Up on the roof | You all sat on the roof of a bakery truck for an hour. Grandma had sandwiches.
+-- out
+M: The bags! The papers are in the bags!
+? M I'll get the papers. > papers
+? M Leave them. > leave
+-- papers
+~ You hold your breath, and you reach in. It's the blue bag. Of course it's under everything.
+@good The blue bag | Passports, a birth certificate, and forty years of photographs. She kissed your badge.
+-- leave
+@ok Everybody out | They all got out. The car was found on Thursday, in a swimming pool. It was parked rather well.
+
+== reporter Live from the beach
+call A reporter's on the beach, live on television. She's holding on to a sign. The sign's coming loose.
+at beach
+storm night
+topic storm
+person R f elegant "Paige Hollander" at -1 4 pose stand_stressed caller mood 1
+person C m young "Dov, the cameraman" at 1.6 1.4 pose stand_camera_takephoto
+-- start
+R: AS YOU CAN SEE, KEN, THE WIND IS... KEN? CAN YOU HEAR ME, KEN?
+? R You have to leave the beach! > leave
+? C How long has she been out here? > long
+? me [Walk through the picture] > walk
+-- long
+C: Four hours. I'm on a triple rate, and I STILL want to go home.
+! set tired
+{tired} ? C Then turn it off. > cut
+-- leave
+R: ONE MORE MINUTE! IT'S THE BEST ONE YET!
+~ A trash can goes by, at about head height.
+? R [Take her by the arm] > arm
+? R You can say I made you. On air. > onair
+-- walk
+~ You've been on television before. Not at this angle.
+R: KEN, WE HAVE AN OFFICER HERE! OFFICER, WHAT WOULD YOU SAY TO PEOPLE AT HOME?
+? R Stay at home! > home
+? R Get this woman off the beach! > onair
+-- home
+R: YOU HEARD IT, KEN! "STAY AT HOME!" ...We should probably go, shouldn't we?
+@good You heard it, Ken | They ran it every hour until the morning. Your mother recorded it.
+-- cut
+C: Oops.
+~ The little red light goes out. She looks at it. The wind goes on, but it's all gone out of her.
+R: ...Is it always this LOUD?
+@good Off the air | She was asleep in the van before he'd closed the door.
+-- onair
+R: KEN, I'M BEING REMOVED! THIS IS HAPPENING LIVE!
+@good Happening live | Two million people saw it. She won a prize for it. You got a mug.
+-- arm
+! chance 45 > sign
+@ok One more minute | The sign let go nine seconds after she did. It's in the opening titles now.
+-- sign
+~ There goes the sign. It takes the microphone, and most of the van's roof.
+@ok Technical difficulties | "We seem to have lost Paige," said Ken. He sounded fine about it.
+
+== babystorm Of all nights
+call A woman's having a baby. The ambulance is behind a fallen tree.
+at busstop porch store
+storm night
+topic storm
+code 3
+person W f young "Tasha Greene" at -1.2 3 pose sit_ground_exhausted caller mood 1
+person H m husband "Dre Greene" at 1.6 3.6 pose stand_stressed mood 1
+-- start
+! ems
+W: It's not supposed to be till FRIDAY!
+? W Breathe with me. In... and out. > breathe
+? H Give me your jacket. > jacket
+? H How far apart are they? > apart
+-- apart
+H: The what? The WHAT? I don't... two minutes? ONE minute?
+-- jacket
+H: Here. Take it. Take the shirt. Do you want the SHIRT?
+! set warm
+W: Put your SHIRT on, Dre!
+-- breathe
+! steady "In... and out... and in" > close > panic
+-- panic
+H: I can't, I'm going to...
+~ He goes down like a tree. You've got two of them now.
+? W Look at me. Only at me. > close
+-- close
+W: It's coming. It's COMING!
+? W Then push. I've got you. > push
+? me [Wait for the medics] > medics
+-- medics
+~ They come around the corner on foot, with the bag over their heads. They're forty seconds early.
+@ok Forty seconds | A boy, on a stretcher, in a hurricane. They were told it was a story he'd get tired of.
+-- push
+~ And then there's a sound that's louder than the wind.
+{warm} ~ You wrap her in Dre's jacket. It says MIKE'S MUFFLERS.
+W: Hi. Hi, you. ...What's the storm called?
+~ You tell her. They look at each other.
+@good Named after it | They really did. It's on the birth certificate. You're on it too, as a witness.
+
+== gatorgarage Any port in a storm
+call Something large has swum into a garage. They'd like to know if it can stay there.
+at yard lawn
+storm night
+topic storm
+person W m elegant "Preston Ames" at -2.6 2.4 pose stand_wait caller mood 1
+animal A crr_alligator_american_m_00 "the visitor" at 2 6
+-- start
+W: It came in with the water. It's behind my CONVERTIBLE.
+? W Leave it. It only wants to be dry. > leave
+? A [Shine your light in its eyes] > light
+? W Close the door, and leave it open a hand wide. > door
+? W What have you got in the freezer? > freezer
+-- light
+~ Two red dots. Then, much further back than you'd like, a tail.
+-- freezer
+W: Salmon. Scallops. WHY?
+? me [Throw it a scallop] > scallop
+? W Never mind. Keep it. > leave
+-- scallop
+~ It eats the scallop. It thinks about it. It lies down on the driveway, like a dog.
+@ok Room service | It left in the morning, by the front gate. It looked at the menu on the way out, he swears.
+-- leave
+W: In my GARAGE?
+~ You both watch it for a while. It closes one eye.
+@good Any port in a storm | It was gone at sunrise, with the water. There wasn't a scratch on the car. There was a smell.
+-- door
+! chance 40 > inside
+W: Like this? ...Oh. OH. It's quite comfortable, isn't it?
+@good A hand wide | The trapper came at noon. Preston had put a towel down.
+-- inside
+~ It decides against the garage. It decides in favor of you.
+! to A me run
+! wait 7 > shoo
+-- shoo
+~ A palm leaf the size of a canoe comes down between you. It leaves. You'd like to thank the palm.
+@bad In favor of you | It bit your flashlight. It's somewhere in the canal now, and it's still on.
+
+== judy A promise
+call An alarm at the Tull place. Nobody's home. Nobody should be home.
+at yard lawn trailer
+storm night
+topic storm
+weight 30
+after stormcat
+animal C crm_cat_domestic_m_00 "Judge Judy" at 5 9
+person N m retiree "Mr. Abbott, next door" at -2 2.6 pose stand_wait caller
+-- start
+N: It's not a burglar. It's that CAT. She's setting off the alarm by the window. On PURPOSE.
+? N Where is she now? > where
+? me [Look for her with your light] > look
+-- where
+N: Up something. She's looked at me like it's my fault.
+? me [Look for her with your light] > look
+? N She'll have to wait until the morning. > wait
+-- look
+! catch C > got
+! wait 80 > wait
+-- got
+! carry C
+! forget stormcat
+~ She's soaked. She's furious. She puts her head under your chin and stays there.
+@good A promise is a promise | She rode the whole night on your dashboard. Bernice cried on the phone, and so did somebody else.
+-- wait
+! forget stormcat
+~ You put a box on the porch, with your jacket in it. It's what you can do.
+@ok Court is in session | In the morning she was in the box. So were two raccoons. She'd made room.
+
+== lawnboat Whose boat is this?
+call There's a boat on a lawn. It isn't theirs. The owner's found it, and now they can't agree on the parking.
+at lawn yard
+storm after
+topic storm
+weight 8
+person W m rich "Clifford Bane" at -2 3 pose stand_armscrossed caller mood 1
+person O f local "Marlene Duke" at 2.6 3 pose stand_wait
+thing B prop_am_boat_row_01a "the boat" at 0.4 7 face 40 fixed
+-- start
+W: It's crushed my HYDRANGEAS. It's on MY land. It's MY boat.
+O: That's the Second Marlene. She's got my name on her.
+? O How far away do you live? > far
+? W The storm put it there. It's hers. > hers
+? me [Look at the name on the boat] > name
+-- name
+~ SECOND MARLENE. Below it, smaller: IF FOUND, RETURN TO THE FIRST.
+! set name
+{name} ? W It says who it goes back to. > hers
+-- far
+O: Four miles. She's flown four MILES. I'm not even angry. I'm PROUD.
+-- hers
+W: And my flowers?
+? O Would you pay for the flowers? > pay
+? W Keep the boat, and look after it like flowers. > keep
+-- pay
+O: I'll do better. I'll plant them. I've a greenhouse. ...I HAD a greenhouse.
+@good Hydrangeas | She came with a truck, a shovel and thirty plants. They're going fishing on Saturday.
+-- keep
+~ He looks at the boat. She looks at him. It's a very long look, for a very small boat.
+W: ...Every hydrangea?
+@ok Joint custody | They share it. There's a schedule. There's a lawyer, too, but only for the schedule.
+
+== fakeroof Roof by Friday
+call A man's going door to door. He fixes roofs, for cash, today, and he's gone by tomorrow.
+at porch yard
+storm after
+topic storm
+weight 8
+person R m phony "Randy Quick" at -1.4 3 pose stand_clipboard_inventory mood 1 crime "Fraud"
+person W f retiree "Opal Jennings" at 1.8 3.4 pose stand_wait caller
+-- start
+R: Two thousand now, two thousand Friday, and she's good as new!
+? R Can I see your license? > license
+? W Have you paid him anything? > paid
+? R What's wrong with the roof? > roof
+-- roof
+R: It's got a... it's the flashing. It's the joists. It's all of it.
+~ You look up. It's a perfectly good roof.
+! set good
+{good} ? R Show me which joist. > joist
+-- paid
+W: Not yet. My neighbor has. And her sister. He's such a nice young man.
+! set others
+{others} ? R Give it back. All of it. Now. > back
+-- license
+R: It's in the truck.
+~ There isn't a truck.
+? R You're under arrest. > jail
+? R Where's the truck, Randy? > truck
+-- truck
+R: ...It's in the shop.
+! chase R "Fraud" > got > gone
+-- joist
+R: The... the MAIN one.
+~ Opal looks at him over her glasses.
+W: I was a carpenter for thirty-one years, son.
+@good Thirty-one years | She kept him there for an hour. He can name every part of a roof now, and he's been charged with nine of them.
+-- back
+~ He empties one pocket, then the other, then a sock. It's six thousand dollars. It's quite a sock.
+@good Quite a sock | Three neighbors have their money back. Opal has a new padlock, and your number.
+-- jail
+! arrest R "Fraud"
+@good By Friday | He'll be out by Friday. That part was true.
+-- got
+~ He ran past four houses. At every one of them somebody shouted his name.
+@good Good as new | He'd done eleven roofs in two days without going up a ladder.
+-- gone
+@bad In the shop | He got away with six thousand dollars in one sock. Opal has drawn him for you. It's a very good drawing.
+
+== freezer Everything has to be eaten
+call Loud music, and smoke. A whole street's cooking. The caller says it's "suspicious how good it smells".
+at yard lawn
+storm after
+topic storm
+person A m local "Big Lou Farrow" at -1.6 3.4 pose stand_eat_handheldfood
+person B f day "Nadine Farrow" at 2 4 pose stand_armscrossed
+person C f retiree "Mrs. Peake" at 5 2.4 pose stand_cellphone caller mood 1
+thing G prop_am_bbq_02a "the grill" at 0.2 6.4
+-- start
+A: No power for three days, officer! It's all got to be eaten! Sit DOWN!
+? A Is that... lobster? > lobster
+? C You called about this? > caller
+? A You can't block the street with a grill. > street
+-- lobster
+A: It was for our anniversary. It's for Tuesday now. It's for EVERYBODY.
+? A One. Just one. > eat
+? A I'm on duty. > duty
+-- caller
+C: I did. Nobody ASKED me.
+! set lonely
+{lonely} ? A She'd like to be asked. > ask
+-- street
+B: Nothing's coming down it. There's a tree at one end, and a boat at the other.
+~ You look. There is.
+-- ask
+A: MRS. PEAKE! What are you doing over there? I've got a chair with your NAME on it!
+! to C A
+C: ...I have a key lime pie. It's getting warm.
+@good A chair with her name on it | They'd lived four houses apart for nineteen years. They got the power back on Thursday. Nobody went in.
+-- eat
+~ It's the best thing you've eaten this year. You eat it standing up, with your hat on, so it doesn't count.
+@good So it doesn't count | You had four. Dispatch asked twice where you were, and then where that was exactly.
+-- duty
+A: So's the lobster.
+@ok So's the lobster | You found it on the seat of your car, in foil. There was a fork.
+
+== missingafter Nobody's seen her
+call She stayed through the storm. Her grandson's been calling since yesterday.
+at trailer yard porch
+storm after
+topic storm
+code 3
+weight 9
+person G m young "Tyrell Banks" at -1.6 3 pose stand_stressed caller mood 1
+person M f retiree "Ruth Banks" at 8 12 pose stand_till_soil hidden
+-- start
+G: The door's open. Her phone's on the table. Her SHOES are here.
+? G When did you talk to her last? > last
+? G Which way would she go? > way
+? me [Search around the house] > search
+-- last
+G: The night of it. She said "it's getting loud, baby, I'll call you back".
+-- way
+G: She doesn't GO anywhere. She's got her tomatoes. She's got her stories at four.
+! set tomatoes
+{tomatoes} ? G Where are the tomatoes? > search
+-- search
+! follow G
+! find M > found
+-- found
+M: Mind your feet! You're standing on the only one that's LEFT.
+G: GRANDMA! Why didn't you pick UP?
+? M He's been worried sick, ma'am. > worried
+? M Are you hurt? > hurt
+-- hurt
+M: I'm eighty-one, I've been hurt since 1994. The storm's got nothing to do with it.
+-- worried
+M: The phone's for calls. This is a TOMATO.
+~ Then she looks at him properly, and she puts down the trowel.
+? me [Leave them to it] > leave
+? me [Help with the tomatoes] > help
+-- leave
+@good The only one that's left | They were still standing there when you drove off. He's got her a phone for the garden.
+-- help
+~ You're on your knees in the mud for half an hour. You're told you're doing it wrong, all of the time.
+@good Doing it wrong | There's a bag on your desk every August now. Nobody else is allowed to touch it.
+
+== flockstorm The great flamingo count
+call Forty-one flamingos have blown into one yard. The neighbors have all come for theirs.
+at yard lawn
+storm after
+topic storm
+person A f partyretiree "Wilma Stokes" at -1.8 3 pose stand_armscrossed caller mood 1
+person B m partyretiree "Hal Brody" at 2 3 pose stand_wait mood 1
+thing F prop_am_garden_ornament_flamingo_01a "a flamingo" at -0.6 5.4
+thing H prop_am_garden_ornament_flamingo_02a "another flamingo" at 1 6
+thing I prop_am_garden_ornament_flamingo_01a "a flamingo, upside down" at 2.6 7.4
+-- start
+A: That one's mine. That's Fernando.
+B: That's not Fernando. That's DEBBIE.
+? A How do you tell them apart? > tell
+? B How many are missing? > many
+? F [Look under the flamingo] > under
+-- tell
+A: By the EYES.
+~ You look at the eyes. They're dots.
+-- many
+B: I had nine. She had nine. There are eighteen of us on this street.
+-- under
+~ There's a name on the foot. It says MADE IN CHINA.
+! set china
+{china} ? me They're all called the same. One each, in turn. > turn
+? A Whoever knows the name gets the bird. > names
+-- turn
+~ It goes on for an hour. There's one left over. Nobody says anything.
+@good One left over | It's on the roof of your patrol car. You didn't put it there. It's called Officer.
+-- names
+A: Fernando! Lola! Big Steve!
+B: Debbie! Debbie Two! ...Debbie Three!
+@ok Debbie Three | It was settled by singing, in the end. You weren't sure about the rules. You think you won.

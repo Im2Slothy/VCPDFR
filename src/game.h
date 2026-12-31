@@ -138,6 +138,7 @@ Vector3 camPos();
 Vector3 camForward();
 float rain(); // 0 dry to 1 pouring
 bool dark();  // night, and not inside a building
+std::string clockText(); // "9:41 PM"
 // TRUE when nothing solid is between the two (the game's line-of-sight test).
 bool clearLos(const Entity& from, const Entity& to);
 // Something solid on a straight line (WHAT: 1 the map, 2 vehicles, 16 objects), other than EXCEPT.

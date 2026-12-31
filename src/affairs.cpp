@@ -11,6 +11,7 @@
 
 #include "mdt.h"
 #include "radio.h"
+#include "shiftcard.h"
 #include "townrules.h"
 
 #include <ctime>
@@ -752,6 +753,7 @@ void file(const Allegation& a, double delay)
   core::log("affairs: %s, %s by %s: with Internal Affairs in %.0f s", kLogKind[int(a.kind)], kLogEvidence[int(a.evidence)],
             a.by.empty() ? "nobody" : a.by.c_str(), delay);
   g.coming.push_back({wall() + (long long)delay, a});
+  shiftcard::complaint();
   career::store();
 }
 

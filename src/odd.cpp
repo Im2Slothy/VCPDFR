@@ -5,6 +5,7 @@
 #include "dressing.h"
 #include "fleet.h"
 #include "history.h"
+#include "storm.h"
 #include "hud.h"
 #include "input.h"
 #include "jobs.h"
@@ -518,6 +519,8 @@ void finishUp(const Line& end)
   ui::toast(end.who, lines, 11.0);
   if (g.near_)
     jobs::reward(jobrules::Job::Patrol, worth(end.args[0]), s.title);
+  if (s.storm != 0)
+    storm::played(s.id, end.args[0]);
   if (fresh && end.args[0] != "ok")
     history::add(historyrules::Kind::Odd, end.who, end.text, radio::district(g.at));
   g.stage = Stage::Closing, g.stageAt = core::now();
@@ -1033,13 +1036,19 @@ const Scene* sceneOf(int script)
 }
 } // namespace
 
+bool stormy(int script)
+{
+  const Scene* s = sceneOf(script);
+  return s && s->storm != 0;
+}
+
 bool can(int script)
 {
   const Scene* s = sceneOf(script);
   const bool wanted = core::now() - g_askedAt < 4.0;
   if (!s || airone::up() || g.stage != Stage::None || (!enabled && !wanted))
     return false;
-  if (!wanted && (!hour(s->when, CLOCK::GET_CLOCK_HOURS()) || !remembers(*s, g_seen) || lately(*s, g_seen, g_scenes.size())))
+  if (!wanted && (!hour(s->when, CLOCK::GET_CLOCK_HOURS()) || !remembers(*s, g_seen) || !weather(*s, storm::now()) || (s->storm ? storm::had(s->id) : lately(*s, g_seen, g_scenes.size()))))
     return false;
   g_pickedFor = -1;
   const Vector3 here = game::pos(game::me());

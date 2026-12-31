@@ -344,6 +344,8 @@ bool highRisk(const Ped& p);
 bool aboutToRun(const Ped& p);
 // TRUE once the plate of the car this person was stopped in has been run.
 bool plateRun(const Ped& p);
+bool idSeen(const Ped& p);       // you asked for their license
+bool searchedThem(const Ped& p); // you searched them
 // The person you stopped in this car (none: an empty handle).
 Ped ownerOf(const Vehicle& v);
 // People you stopped (on foot or in a car) and haven't released, close by; *traffic: one of them is a traffic stop.
@@ -691,6 +693,8 @@ bool on();
 Vehicle locked();
 // It has a marker over a car now, or had one over this car a moment ago.
 bool marking(const Vehicle& v);
+// You clocked it over the limit in the last ten minutes.
+bool clocked(const Vehicle& v);
 // Another size was chosen in the menu (wraith::size): kept, and both panels show for a moment.
 void sizeChanged();
 void clear();
@@ -997,6 +1001,8 @@ void saveSettings();
 bool present();
 Ped ped();
 void bring();
+void bringAs(const std::string& first, const std::string& last); // somebody you know (your training officer)
+std::string named(); // their last name, when it was one of those
 void sendHome();
 void tick(double now);
 void clear();
@@ -1162,6 +1168,10 @@ void booked(const std::vector<std::string>& charges, const std::vector<chargelis
 void counted(int duty::Stats::*what);
 // A conviction in a case of the career's: the OWED points of the arrest, and what your EVIDENCE earned. What it gave.
 int convicted(int owed, int evidence);
+void award(int points);                    // for something apart (your field training)
+std::vector<careerrules::Kit> giftable(); // gear you could be given before its time
+void gift(careerrules::Kit k);
+void ticketThrownOut(); // a ticket with nothing behind it: its points go
 // A judge found charges with nothing behind them: `serious` ones are always reported, others now and then.
 void bogusCharges(const std::string& what, bool serious);
 bool has(careerrules::Cert c);

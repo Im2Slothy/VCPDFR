@@ -41,6 +41,7 @@ struct Reading
   float limit = -1.f;   // the speed limit where the target is
   bool speeding() const { return speed >= 0.f && limit > 0.f && speed > limit + g_tolerance; }
 };
+std::vector<std::pair<Vehicle, double>> g_clocked; // over the limit, and when
 float g_myLimit = -1.f; // the limit of the road you're on
 Reading g_front, g_rear;
 float g_patrol = 0.f;
@@ -237,6 +238,16 @@ void scan(const Vehicle& mine)
 void alertCheck(double now, const Reading& r, int side)
 {
   const bool over = r.speeding() || (g_alert > 0.f && r.speed >= g_alert);
+  if (r.speeding() && r.target.valid())
+  {
+    const auto had = std::find_if(g_clocked.begin(), g_clocked.end(), [&](const std::pair<Vehicle, double>& c) { return c.first == r.target; });
+    if (had != g_clocked.end())
+      had->second = core::now();
+    else
+      g_clocked.push_back({r.target, core::now()});
+    if (g_clocked.size() > 40)
+      g_clocked.erase(g_clocked.begin());
+  }
   if (!over || !game::exists(r.target))
     return;
   if (std::find(g_alerted.begin(), g_alerted.end(), r.target) != g_alerted.end() || now < g_nextAlert)
@@ -585,6 +596,11 @@ void tick(double now)
     return; // its screen is where the panel would be: the radar goes on measuring, and beeps for a speeder
   draw();
   markTargets();
+}
+
+bool clocked(const Vehicle& v)
+{
+  return std::any_of(g_clocked.begin(), g_clocked.end(), [&](const std::pair<Vehicle, double>& c) { return c.first == v && core::now() - c.second < 600.0; });
 }
 
 bool marking(const Vehicle& v)

@@ -438,6 +438,7 @@ Ped ped()
 namespace
 {
 // replacement: sent after the last one fell or after you were down (dispatch says so, not the start-of-shift hello).
+std::string g_first, g_named; // somebody you know
 void bringOne(bool replacement)
 {
   if (!duty::on())
@@ -464,6 +465,12 @@ void bringOne(bool replacement)
   game::blipScale(g_blip, 0.7f);
   g_doing = Doing::Follow;
   g_toldDown = false;
+  if (!g_named.empty())
+  {
+    persona::Override o;
+    o.first = g_first, o.last = g_named, o.attitude = 0;
+    persona::setOverride(g_p, o);
+  }
   persona::identify(g_p);
   core::log("partner: %s joins you%s", persona::realName(g_p).c_str(), replacement ? " (replacement)" : "");
   if (replacement)
@@ -473,6 +480,8 @@ void bringOne(bool replacement)
                          radio::callsignSpoken().c_str(), persona::realName(g_p).c_str()));
     return;
   }
+  if (!g_named.empty())
+    return core::notify("Sergeant %s rides with you.", g_named.c_str());
   core::notify("Your partner tonight: Officer %s.", persona::realName(g_p).c_str());
   static const char* const hello[] = {"Ready when you are.", "Let's have a quiet one for once.", "I'll ride shotgun.",
                                       "Coffee's on you this time.", "Try not to crash the car tonight."};
@@ -483,7 +492,19 @@ void bringOne(bool replacement)
 
 void bring()
 {
+  g_named.clear();
   bringOne(false);
+}
+
+void bringAs(const std::string& first, const std::string& last)
+{
+  g_first = first, g_named = last;
+  bringOne(false);
+}
+
+std::string named()
+{
+  return game::exists(g_p) ? g_named : std::string();
 }
 
 // Partners who've gone home: they walk off and are taken away once out of sight.
@@ -575,7 +596,7 @@ void tick(double now)
       else
         sendHome();
       if (enabled)
-        bringOne(true);
+        g_named.clear(), bringOne(true);
     }
   }
 
@@ -612,7 +633,7 @@ void tick(double now)
       g_p = Ped{};
       g_downAt = 0;
       if (on && enabled)
-        bringOne(true);
+        g_named.clear(), bringOne(true);
     }
     return;
   }

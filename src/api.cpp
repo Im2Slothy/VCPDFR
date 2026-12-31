@@ -2,6 +2,7 @@
 // bus, the same requests over the bus for Lua and JS mods, plugins' rows in the police menu and their own callouts.
 // docs/SDK.md is the reference.
 #include "api.h"
+#include "crews.h"
 #include "heist.h"
 #include "odd.h"
 
@@ -1497,6 +1498,8 @@ void addRows(ui::Items& items)
 // ---- Plugin callouts ----
 bool calloutCan(int i)
 {
+  if (i >= crews::kFirst)
+    return crews::can(i);
   if (i >= odd::kFirst) // (one of VCPDFR's own)
     return odd::can(i);
   if (i >= heist::kFirst)
@@ -1513,6 +1516,8 @@ bool calloutCan(int i)
 
 bool calloutPick(int i, Vector3* at, float* heading)
 {
+  if (i >= crews::kFirst)
+    return crews::pick(i, at, heading);
   if (i >= odd::kFirst)
     return odd::pick(i, at, heading);
   if (i >= heist::kFirst)
@@ -1531,6 +1536,8 @@ bool calloutPick(int i, Vector3* at, float* heading)
 
 bool calloutApproach(int i)
 {
+  if (i >= crews::kFirst)
+    return crews::approach(i);
   if (i >= odd::kFirst)
     return odd::approach(i);
   if (i >= heist::kFirst)
@@ -1548,6 +1555,8 @@ bool calloutApproach(int i)
 
 void calloutEvent(int i, CalloutStep step)
 {
+  if (i >= crews::kFirst)
+    return step == CalloutStep::OnScene ? crews::onScene(i) : void();
   if (i >= odd::kFirst)
     return step == CalloutStep::OnScene ? odd::onScene(i) : void();
   if (i >= heist::kFirst)
@@ -1564,6 +1573,8 @@ void calloutEvent(int i, CalloutStep step)
 
 void calloutTick(int i)
 {
+  if (i >= crews::kFirst)
+    return crews::run(i);
   if (i >= odd::kFirst)
     return odd::run(i);
   if (i >= heist::kFirst)
@@ -1577,6 +1588,8 @@ void calloutTick(int i)
 
 void calloutEnded(int i, const char* outcome)
 {
+  if (i >= crews::kFirst)
+    return crews::ended(i, outcome ? outcome : "Cancelled");
   if (i >= odd::kFirst)
     return odd::ended(i, outcome ? outcome : "Cancelled");
   if (i >= heist::kFirst)
@@ -1592,6 +1605,8 @@ void calloutEnded(int i, const char* outcome)
 
 bool calloutAutoEnd(int i)
 {
+  if (i >= crews::kFirst)
+    return true; // (it ends when they are all dealt with)
   if (i >= odd::kFirst)
     return false; // (its story ends it)
   if (i >= heist::kFirst)

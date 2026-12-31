@@ -35,13 +35,13 @@ inline int spotOf(const std::string& s)
   return -1;
 }
 
-const char* const kTopics[] = {"home", "neighbors", "animals", "parties", "strange", "beach", "country", "town", "crimes"};
+const char* const kTopics[] = {"home", "neighbors", "animals", "parties", "strange", "beach", "country", "town", "crimes", "storm"};
 inline const char* topicName(int t)
 {
-  static const char* const k[] = {"Trouble at home", "Neighbors", "Animals", "Parties and noise", "Strange ones", "Beach and water", "Out in the country", "Around town", "Crimes, more or less"};
-  return k[t < 0 || t > 8 ? 7 : t];
+  static const char* const k[] = {"Trouble at home", "Neighbors", "Animals", "Parties and noise", "Strange ones", "Beach and water", "Out in the country", "Around town", "Crimes, more or less", "Hurricane"};
+  return k[t < 0 || t > 9 ? 7 : t];
 }
-constexpr int kTopicCount = 9;
+constexpr int kTopicCount = 10;
 
 struct Need // {flag} or {!flag}
 {
@@ -91,6 +91,7 @@ struct Scene
   std::vector<std::string> calls;      // what dispatch says
   std::vector<int> at;
   int code = 2, weight = 6, topic = 7;
+  int storm = 0; // only in a hurricane: 1 on its way, 2 overhead, 3 just gone (stormrules.h)
   std::vector<Need> after; // what you remember from other scenes
   std::vector<Roll> rolls;
   std::vector<Role> cast;
@@ -329,6 +330,12 @@ inline std::vector<Scene> read(const std::string& text, const std::string& file,
         s.code = std::atoi(rest.c_str()) == 3 ? 3 : 2;
       else if (key == "weight")
         s.weight = std::max(0, std::atoi(rest.c_str()));
+      else if (key == "storm")
+      {
+        s.storm = rest == "watch" ? 1 : rest == "night" ? 2 : rest == "after" ? 3 : 0;
+        if (!s.storm)
+          bad(n, "storm is watch, night or after");
+      }
       else if (key == "after")
         s.after = needs(rest);
       else if (key == "roll")
@@ -785,6 +792,8 @@ inline bool remembers(const Scene& s, const Seen& v)
       return false;
   return true;
 }
+// Does it fit the weather? STORM: 0 none, else as in Scene::storm. Overhead, nobody has a barbecue.
+inline bool weather(const Scene& s, int storm) { return s.storm == 0 ? storm != 2 : s.storm == storm; }
 // Seen lately: more than half of the others have to come first.
 inline bool lately(const Scene& s, const Seen& v, size_t all)
 {

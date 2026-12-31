@@ -8,6 +8,9 @@
 #include "airone.h"
 #include "heist.h"
 #include "odd.h"
+#include "training.h"
+#include "storm.h"
+#include "crews.h"
 #include "jobs.h"
 #include "affairs.h"
 #include "police.h"
@@ -1309,7 +1312,7 @@ float focusDistance()
 void scheduleNext(double now)
 {
   const double base = double(std::max(1, duty::calloutMinutes)) * 60.0;
-  g_nextOffer = now + base * jobrules::spacing(jobs::now()) * double(core::randFloat(0.7f, 1.3f));
+  g_nextOffer = now + base * jobrules::spacing(jobs::now()) * double(storm::pace()) * double(core::randFloat(0.7f, 1.3f));
 }
 
 void emit(const char* name, const std::string& json);
@@ -2195,6 +2198,8 @@ bool offer(bool spread = false, bool* more = nullptr)
     if (d.weight <= 0 || d.gone)
       continue;
     float w = std::sqrt(float(d.weight)) * jobrules::weight(jobs::now(), d.id) * (d.script >= odd::kFirst ? share : 1.f);
+    if (d.script >= odd::kFirst && storm::now() != 0 && odd::stormy(d.script))
+      w *= 40.f; // (its own scenes come before anything else)
     float tier = 1.f; // 0: held back (tried only after every other call failed to set up)
     const auto it = std::find(g_recentCalls.rbegin(), g_recentCalls.rend(), d.id);
     if (it != g_recentCalls.rend())
@@ -3303,6 +3308,8 @@ void tick(double now)
     // Held (10-6, or someone in custody): the next call comes a minute after the hold ends at the earliest.
     if (holdReason() && g_nextOffer < now + 60.0)
       g_nextOffer = now + 60.0;
+    if (training::quiet() && g_nextOffer < now + 20.0) // (a lesson is going on)
+      g_nextOffer = now + 20.0;
     if (duty::autoCallouts && now >= g_nextOffer && !pursuit::active() && !holdReason())
     {
       // Once offered, the next one is timed when this one ends (however it ends).
@@ -4536,7 +4543,7 @@ bool in1099()
 // Free for something new: 10-8, nothing on your hands for a minute (calls and crimes on patrol both wait for this).
 bool available()
 {
-  return duty::on() && !g_busy && !g_1099 && !engaged() && !affairs::hearing() && !affairs::relieved() && core::now() - g_clearAt >= 60.0;
+  return duty::on() && !g_busy && !g_1099 && !training::quiet() && !engaged() && !affairs::hearing() && !affairs::relieved() && core::now() - g_clearAt >= 60.0;
 }
 
 // Back 10-8 after a 10-99 (yours to say: the shooting may not be over when the shooter is down).
@@ -4697,7 +4704,7 @@ void addRows(ui::Items& items, bool status)
                 // Every call that can be given (callouts.ini, packs and the built-in ones), A to Z.
                 std::vector<std::pair<std::string, int>> calls;
                 for (int i = 0; i < int(g_defs.size()); ++i)
-                  if (usable(g_defs[size_t(i)]) && g_defs[size_t(i)].source != odd::kSource)
+                  if (usable(g_defs[size_t(i)]) && g_defs[size_t(i)].source != odd::kSource && g_defs[size_t(i)].script < crews::kFirst) // (their own pages)
                   {
                     const std::string& t = g_defs[size_t(i)].title;
                     calls.push_back({trim(t.substr(0, t.find('|'))), i});

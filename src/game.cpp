@@ -1184,6 +1184,12 @@ float rain()
   return r > 0.f && r < 100.f ? std::min(1.f, r) : 0.f; // (not a number: dry)
 }
 
+std::string clockText()
+{
+  const int h = CLOCK::GET_CLOCK_HOURS(), m = CLOCK::GET_CLOCK_MINUTES();
+  return core::fmt("%d:%02d %s", h % 12 == 0 ? 12 : h % 12, m, h < 12 ? "AM" : "PM");
+}
+
 bool dark()
 {
   const int h = CLOCK::GET_CLOCK_HOURS();

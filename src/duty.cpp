@@ -8,6 +8,7 @@
 #include "shiftscreen.h"
 #include "stationspots.h"
 #include "radio.h"
+#include "shiftcard.h"
 #include "fleet.h"
 #include "witness.h"
 
@@ -802,13 +803,14 @@ void set(bool want)
       radio::call("ten seven, end of watch.");
       radio::say(core::fmt("Copy %s, ten seven. Good work today.", radio::callsignSpoken().c_str()));
     }
-    ui::toast("End of watch: " + radio::callsign(),
-              {core::fmt("Time on duty: %d:%02d", int(core::now() - g_shiftStart) / 3600,
-                         (int(core::now() - g_shiftStart) / 60) % 60),
-               core::fmt("Arrests %d   Citations %d   Warnings %d", g_shift.arrests, g_shift.citations, g_shift.warnings),
-               core::fmt("Calls %d   Pursuits %d   Stops %d", g_shift.callouts, g_shift.pursuits, g_shift.stops),
-               career::shiftLine()},
-              10.0);
+    std::vector<std::string> l = {core::fmt("Time on duty: %d:%02d", int(core::now() - g_shiftStart) / 3600,
+                                            (int(core::now() - g_shiftStart) / 60) % 60),
+                                  core::fmt("Arrests %d   Citations %d   Warnings %d", g_shift.arrests, g_shift.citations, g_shift.warnings),
+                                  core::fmt("Calls %d   Pursuits %d   Stops %d", g_shift.callouts, g_shift.pursuits, g_shift.stops)};
+    const std::vector<std::string> card = shiftcard::lines();
+    l.insert(l.end(), card.begin(), card.end());
+    l.push_back(career::shiftLine());
+    ui::toast("End of watch: " + radio::callsign(), l, card.empty() ? 10.0 : 16.0);
   }
   save();
 }

@@ -27,7 +27,15 @@ turn into a call for help or a pursuit.
 - **Pursuit:** get close and a driver near you becomes their suspect, and the chase is yours.
 
 ## Career
-**Police menu > My shift > Career** (off duty it's on the first page).
+**Police menu > My shift > Career** (off duty it's on the first page). It shows your rank and what's left to the next, today's goal,
+your training, and your last report card. Gear and cars, courses and commendations, and a transfer are one step further.
+
+**Today's goal.** Every shift has one, small enough to do while you play: finish three calls, write two tickets that hold up, book somebody
+with proof. It's worth 25 points, and 5 more for each shift in a row you make it, up to 45. Once a shift you can ask for another one.
+
+**Your report card.** After a shift of ten minutes or more the sergeant grades it, A to D: how much you did, whether there was proof behind
+your arrests and tickets, whether you read people their rights, and complaints. An A earns 30 points, a B 18, a C 8. A bad one costs
+nothing. Your last twenty are under **Report cards**.
 
 Career mode is **your choice each time you go on duty** (the *Career mode* row on the *Start of shift* screen, also
 shown in the station locker room; your last choice is remembered). With it off there are no ranks, certification

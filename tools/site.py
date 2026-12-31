@@ -21,6 +21,7 @@ DOCS = Path("docs")
 PAGES = [  # file, name in the menu
     ("Home", "Start"), ("FAQ", "Questions people ask"), ("Installing", "Installing"), ("Controls", "Controls"),
     ("Playing-a-Shift", "Playing a shift"), ("Backup-and-Units", "Backup and units"), ("Jobs", "Jobs"), ("Odd-Calls", "Odd calls"),
+    ("First-Shift", "Your first shift"), ("Street-Crews", "Street crews"), ("Hurricane", "The hurricane"),
     ("Career-and-BOLOs", "Career and BOLOs"), ("Neighbourhood", "The neighbourhood"), ("Voice-Commands", "Voice commands"),
     ("On-Screen-UI", "On-screen UI"), ("Department-Vehicles", "Department vehicles"), ("Radio-and-Voices", "Radio and voices"),
     ("Customising", "Customising"), ("Translating", "Translating"), ("Settings", "Settings"),

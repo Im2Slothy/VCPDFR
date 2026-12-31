@@ -21,6 +21,9 @@
 #include "pointer.h"
 #include "rawmouse.h"
 #include "evidence.h"
+#include "ticket.h"
+#include "training.h"
+#include "storm.h"
 #include "gemini.h"
 #include "thirdeye.h"
 #include "booking.h"
@@ -35,6 +38,8 @@
 #include "wraith.h"
 #include "airone.h"
 #include "detective.h"
+#include "crews.h"
+#include "shiftcard.h"
 #include "heist.h"
 #include "odd.h"
 #include "paper.h"
@@ -92,6 +97,10 @@ void shutdownWorld()
   airone::clear();
   heist::clear();
   odd::clear();
+  ticket::clear();
+  training::clear();
+  storm::clear();
+  crews::clear();
   paper::clear();
   drivetest::clear();
   testdrive::clear();
@@ -478,8 +487,11 @@ void openSettings()
                                          "Roughly how often somebody on the street waves you over to tell you something.",
                                          [] { street::saveSettings(); }));
               items.push_back(ui::toggle("Robberies", &heist::enabled, "Bank robberies, armored trucks and hold-ups with people inside.", [] { heist::saveSettings(); }));
+              items.push_back(ui::toggle("Street crews", &crews::enabled, "Tips about three crews who work the city, and the day you go and get them all.", [] { crews::saveSettings(); }));
               items.push_back(ui::toggle("Odd calls", &odd::enabled, "Neighbors at war, animals in the wrong place, parties, and everything else people call the police for.", [] { odd::saveSettings(); }));
+              items.push_back(ui::toggle("Hurricanes", &storm::enabled, "One comes by itself now and then. You can always start one: My shift, What's going on.", [] { storm::saveSettings(); }));
               items.push_back(ui::toggle("Newspaper", &paper::enabled, "The front page about what you did, a little into your shift.", [] { paper::saveSettings(); }));
+              items.push_back(ui::toggle("Write tickets by hand", &ticket::byHand, "The pad comes up in front of you: pick what it's for, sign it, and they sign it too. Off: a list in the menu.", [] { ticket::saveSettings(); }));
               items.push_back(ui::toggle("Search for evidence", &evidence::search, "Casings, blood and dropped guns stay hidden until you look at them. In the dark you need a flashlight. Off: a marker shows where they are.", [] { evidence::saveSettings(); }));
               items.push_back(ui::choice("Callout distance", {"Near", "Medium", "Far"}, &callouts::distance,
                                          core::fmt("How far away calls happen: near %s to %s, medium %s to %s, far %s to %s.",
@@ -870,7 +882,7 @@ void setMdtTabs()
   // Under More: what you don't need at every stop.
   std::vector<mdt::Tab> more;
   more.push_back({"BOLOs", [] { criminals::open(); }, [] { return criminals::wanted(); }});
-  more.push_back({"Crews", [] { heist::openCrews(); }, nullptr});
+  more.push_back({"Crews", [] { crews::open(); }, [] { return crews::badge(); }});
   more.push_back({"Paper", [] { paper::open(); }, nullptr});
   more.push_back({"Units",
                [] {
@@ -950,12 +962,39 @@ std::string rootLine()
   return duty::shortName(duty::jurisdiction()) + "  \xC2\xB7  " + radio::callsign() + "  \xC2\xB7  " + lang::tr(duty::on() ? "On duty" : "Off duty");
 }
 
+// The stories that run on from one shift to the next, all in one place.
+void openGoingOn()
+{
+  ui::push({"What's going on", [](ui::Items& items) {
+              shiftcard::goalRow(items);
+              ui::Item c = ui::link("Your case", "The case board: who did it, and what you have on them.", [] { detective::openBoard(); });
+              const int news = detective::badge();
+              c.value = [news] { return news > 0 ? std::string("New") : std::string(); };
+              items.push_back(ui::colored(c, news > 0 ? ui::kAmber : 0u));
+              ui::Item w = ui::link("BOLOs", "Who's wanted, and where they were last seen.", [] { criminals::open(); });
+              const int out = criminals::wanted();
+              w.value = [out] { return core::fmt("%d out", out); };
+              items.push_back(w);
+              if (crews::enabled)
+              {
+                items.push_back(ui::section("Street crews"));
+                crews::rows(items);
+              }
+              items.push_back(ui::section("Weather"));
+              storm::rows(items);
+            }});
+}
+
 // What's about you and your shift, on a page of its own.
 void openMyShift()
 {
   ui::push({"My shift", [](ui::Items& items) {
+              ui::Item on = ui::link("What's going on", "Your case, the street crews, who's wanted, and the weather.", openGoingOn);
+              const int waiting = crews::badge() + detective::badge();
+              on.value = [waiting] { return storm::line().empty() ? waiting > 0 ? std::string("New") : std::string() : storm::line(); };
+              items.push_back(on);
+              items.push_back(ui::link("Career", "Rank, today's goal, gear, courses and transfers.", [] { career::open(); }));
               items.push_back(ui::link("Shift report", "Arrests, citations, calls and pursuits.", openReport));
-              items.push_back(ui::link("Career", "Rank, certifications, commendations and transfers.", [] { career::open(); }));
               items.push_back(ui::link("Police computer", "People and vehicles you ran this shift.", [] { records::open(); }));
               items.push_back(ui::link("Undercover cars", "Drive an unmarked car: no livery, no roof bar, the lights hidden. It's parked beside you.",
                                        [] { duty::openUndercover(); }));
@@ -2093,6 +2132,7 @@ void scriptMain()
       partner::load();
       k9partner::load();
       motorpool::load();
+      ticket::load();
       callouts::load();
       ui::open({"Main", buildRoot, rootLine});
       ui::close();
@@ -2125,6 +2165,7 @@ void scriptMain()
       PERF("arrest", arrestscene::tick(now));
       PERF("sobriety", sobriety::tick(now));
       PERF("breath", breath::tick(now));
+      PERF("ticket", ticket::tick(now));
       PERF("contacts", contacts::tick(now));
       PERF("api", api::tick(now));
       PERF("callouts", callouts::tick(now));
@@ -2162,6 +2203,9 @@ void scriptMain()
         PERF("town", town::tick(now));
         PERF("street", street::tick(now));
       }
+      PERF("training", training::tick(now));
+      PERF("storm", storm::tick(now));
+      PERF("crews", crews::tick(now));
       PERF("ambient", ambient::tick(now));
       PERF("heist", heist::tick(now));
       PERF("odd", odd::tick(now));
@@ -2207,6 +2251,7 @@ void scriptMain()
     menuWasOpen = ui::isOpen();
     airone::draw(now);
     odd::draw(now);
+    crews::draw(now);
     paper::draw(now);
     if (!repair::up())
       PERF("hud", drawHud());

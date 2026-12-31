@@ -16,6 +16,9 @@ mode. New here? Start with the [README](../../README.md), then come back for the
 ## Features in depth
 - [Backup and units](Backup-and-Units.md): patrol, SWAT, air, EMS, transport and tow; how fast they come and how they fight.
 - [Jobs: detective, Air One, robberies, the newspaper](Jobs.md): what there is besides patrol.
+- [Your first shift](First-Shift.md): a training officer rides along, if you like.
+- [Street crews](Street-Crews.md): three crews, and the day you go and get them all.
+- [The hurricane](Hurricane.md): on its way, overhead, and the morning after.
 - [Odd calls](Odd-Calls.md): 106 little stories you decide the end of, and how to write your own.
 - [Criminals, BOLOs, other units and your career](Career-and-BOLOs.md): repeat offenders, incidents you can join, ranks and hearings.
 - [The neighbourhood and the street](Neighbourhood.md): memory, flag-downs, accidents, crime scenes, rolling backup.

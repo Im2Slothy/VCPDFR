@@ -50,6 +50,9 @@ Edit the file while the game is closed (or use `vcpdfr reload`). `1` is on, `0` 
 | `flagdown_minutes` | `6` | About how often. |
 | `odd_calls` | `1` | The [odd calls](Odd-Calls.md) come up between the usual ones. `0`: only when you pick one yourself. |
 | `robberies` | `1` | Bank and armored truck robberies with a crew, and hold-ups with people inside. |
+| `street_crews` | `1` | Tips about the three [street crews](Street-Crews.md), and the day you go and get them. |
+| `hurricanes` | `1` | A [hurricane](Hurricane.md) comes by itself now and then. You can always start one. |
+| `ticket_by_hand` | `1` | You write tickets on a pad. `0`: a list in the menu. |
 | `newspaper` | `1` | The Leonida Ledger: a front page about what you did, at the start of the next shift. |
 | `accidents` | `1` | Real collisions near you, with 911 calls. |
 | `accident_minutes` | `12` | About how often one is tried. |

@@ -133,6 +133,10 @@ several ways. Write your own in a text file.
 Work a [case as a detective](docs/wiki/Jobs.md), fly the camera in **Air One**, or walk into a bank robbery on patrol. The next morning
 it's in the newspaper.
 
+New to the job? [Sergeant Whitlock](docs/wiki/First-Shift.md) rides along on your first shift, if you like. Every shift has a goal and a
+report card. Get closer to three [street crews](docs/wiki/Street-Crews.md) until you can go and get them all. And some nights
+there's a [hurricane](docs/wiki/Hurricane.md).
+
 ### Chase, and get help
 Tackle runners, lay spike strips, ask for a PIT or call a roadblock. Backup, SWAT, EMS, a K9 and a tow truck come when you
 ask, and Air One keeps its light on whoever you lost.

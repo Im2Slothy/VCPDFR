@@ -6,6 +6,10 @@
 // vcpdfr.ini: career_discipline=0 turns misconduct and hearings off, career_unlocks=0 opens everything from the start.
 // What's held against you and what the board does about it is affairs.cpp's; who saw it and films it, witness.cpp's.
 #include "jobs.h"
+#include "storm.h"
+#include "crews.h"
+#include "shiftcard.h"
+#include "training.h"
 #include "affairs.h"
 #include "carranks.h"
 #include "fleet.h"
@@ -411,6 +415,7 @@ void tick(double now)
   if (affairs::on())
     watchForce(now);
   affairs::tick(now);
+  shiftcard::tick(now);
   if (now < s_slow)
     return;
   s_slow = now + 3.0;
@@ -458,6 +463,9 @@ void shiftStarted()
   g_onDuty = 0;
   g_shiftCounted = false;
   affairs::shiftStarted();
+  storm::shiftStarted();
+  crews::shiftStarted();
+  shiftcard::started();
   // (Who is hurt is looked at afresh. What's been reported stays reported.)
   g_judged.clear();
   g_clean.clear();
@@ -469,6 +477,7 @@ void shiftStarted()
 void shiftEnded()
 {
   load();
+  shiftcard::ended(g_shiftCounted && !affairs::relieved(), int(g_onDuty / 60.0));
   affairs::shiftEnded();
 }
 
@@ -485,6 +494,7 @@ void boloArrest(const std::string& name, bool pays)
   if (!g_mode || !pays)
     return core::notify("BOLO closed: %s is in custody.", name.c_str());
   ++g.bolo;
+  shiftcard::bolo();
   core::notify("BOLO closed: %s is in custody. Good work.", name.c_str());
   save();
 }
@@ -515,6 +525,42 @@ void counted(int duty::Stats::*what)
   save();
 }
 
+void award(int points)
+{
+  load();
+  if (!g_mode || points <= 0)
+    return;
+  g.bonus += points;
+  save();
+}
+
+std::vector<Kit> giftable()
+{
+  std::vector<Kit> out;
+  if (g_mode && g_unlocks)
+    for (Kit k : {Kit::PlateReader, Kit::Spikes, Kit::Scanner, Kit::K9, Kit::Pit, Kit::Swat, Kit::Air})
+      if (!unlocked(k) && affairs::withheld(k) == 0)
+        out.push_back(k);
+  return out;
+}
+
+void gift(Kit k)
+{
+  load();
+  g.kit = std::max(0, g.kit) | 1 << int(k);
+  core::log("career: %s, a present", careerrules::issue(k).name);
+  save();
+}
+
+void ticketThrownOut()
+{
+  load();
+  if (!g_mode)
+    return;
+  g.unpaid += careerrules::kPerCitation;
+  save();
+}
+
 int convicted(int owed, int evidence)
 {
   load();
@@ -534,7 +580,7 @@ void booked(const std::vector<std::string>& charges, const std::vector<chargelis
   {
     const careerpay::Arrest a = careerpay::arrest(charges, proof);
     if (a.counts)
-      ++g.own.arrests, g.unpaid += a.later;
+      ++g.own.arrests, g.unpaid += a.later, shiftcard::booked(a.later == 0);
     else
       core::notify("Nothing backs up a charge against %s: this arrest doesn't count toward your career.", who.c_str());
     core::log("career: arrest of %s: %s, %d points wait for a conviction", who.c_str(), a.counts ? "counts" : "doesn't count", a.later);
@@ -570,9 +616,9 @@ bool unlocked(Kit k)
   // The job brings its own gear: a detective drives unmarked, whoever works the helicopter has it.
   if ((careerrules::isUndercover(k) && jobs::now() == jobrules::Job::Detective) || (k == Kit::Air && jobs::now() == jobrules::Job::Air))
     return true;
-  if (careerrules::byRank(k))
-    return careerrules::reached(k, sheet(), rankNow());
-  return (g.kit >= 0 && ((g.kit >> int(k)) & 1)) || careerrules::reached(k, sheet(), 0);
+  if (g.kit >= 0 && ((g.kit >> int(k)) & 1)) // (what goes by rank is only in there when it was given to you)
+    return true;
+  return careerrules::reached(k, sheet(), careerrules::byRank(k) ? rankNow() : 0);
 }
 
 int carRank(const std::string& key, const std::string& name)
@@ -820,75 +866,81 @@ void dismissed()
   g = fresh;
 }
 
-void open()
+namespace
 {
-  load();
-  ui::push({"Career", [](ui::Items& items) {
-              if (!duty::on())
-                modeRow(items, {});
-              if (!g_mode)
+void text(ui::Items& items, const std::string& name, const std::string& value, const std::string& desc, uint32_t color = 0u)
+{
+  items.push_back(ui::colored(ui::info(name, [value] { return value; }, desc), color));
+}
+
+int openKits(int* all)
+{
+  int n = 0;
+  *all = int(Kit::Count);
+  for (int i = 0; i < *all; ++i)
+    n += unlocked(Kit(i)) ? 1 : 0;
+  return n;
+}
+
+void openGear()
+{
+  ui::push({"Gear and cars", [](ui::Items& items) {
+              // What's still to come first, what you have under it.
+              std::vector<Kit> have, locked;
+              const auto kit = [&](Kit one) { (unlocked(one) ? have : locked).push_back(one); };
+              for (int i = 0; i < int(Kit::Undercover); ++i)
               {
-                if (!duty::on())
-                  return;
-                items.push_back(ui::info("Career mode is off", [] { return std::string(); },
-                                         "You can turn it on the next time you go on duty."));
-                return;
+                kit(Kit(i));
+                if (Kit(i) == Kit::K9)
+                  kit(Kit::K9Partner);
               }
-              const careerrules::Sheet s = sheet();
-              const int points = careerrules::xp(s), r = rankNow();
-              const auto text = [&](const std::string& name, const std::string& value, const std::string& desc,
-                                    uint32_t color) {
-                items.push_back(ui::colored(ui::info(name, [value] { return value; }, desc), color));
-              };
-              std::string next = "You hold the top rank.";
-              if (r + 1 < careerrules::kRanks)
-                next = core::fmt("Next: %s at %d points and %d shifts (you have %d and %d).",
-                                 careerrules::rank(r + 1).name, careerrules::rank(r + 1).xp,
-                                 careerrules::rank(r + 1).shifts, points, s.shifts);
-              text("Rank", careerrules::rank(r).name, next, ui::kBlue);
-              text("Department", g.department.empty() ? std::string("-") : duty::shortName(g.department),
-                   "Where the go-on-duty page starts you.", 0u);
-              text("Record", core::fmt("%d points", points),
-                   core::fmt("BOLO arrests %d. Assists %d. Good evidence %d. Reprimands %d.", s.bolo, s.assists, s.evidence, affairs::reprimands()), 0u);
-              affairs::rows(items);
-              jobs::rows(items);
-              if (g_unlocks)
+              kit(Kit::Scanner), kit(Kit::Lab);
+              for (int i = 0; i < careerrules::kUndercover; ++i)
+                kit(careerrules::undercover(i));
+              if (!locked.empty())
               {
-                items.push_back(ui::section("Equipment and units"));
-                const auto kit = [&](Kit one) {
-                  const careerrules::Issue& k = careerrules::issue(one);
-                  if (unlocked(one)) // (withheld ones too: lockedRows says so)
-                    text(k.name, "Unlocked", k.gives, ui::kGreen);
+                items.push_back(ui::section("Still to come"));
+                for (Kit k : locked)
+                  lockedRows(items, {k});
+              }
+              const int r = rankNow();
+              if (const std::vector<RankedCar> cars = carsOf(duty::keyFor(g.department)); !g.department.empty() && !cars.empty())
+              {
+                items.push_back(ui::section("Department cars"));
+                for (const RankedCar& c : cars)
+                  if (r >= c.rank)
+                    text(items, c.name, "Unlocked", "Pick it when you go on duty.", ui::kGreen);
                   else
-                    lockedRows(items, {one});
-                };
-                for (int i = 0; i < int(Kit::Undercover); ++i)
-                {
-                  kit(Kit(i));
-                  if (Kit(i) == Kit::K9)
-                    kit(Kit::K9Partner);
-                }
-                kit(Kit::Scanner), kit(Kit::Lab);
-                if (const std::vector<RankedCar> cars = carsOf(duty::keyFor(g.department)); !g.department.empty() && !cars.empty())
-                {
-                  items.push_back(ui::section("Department cars"));
-                  for (const RankedCar& c : cars)
-                    if (r >= c.rank)
-                      text(c.name, "Unlocked", "Pick it when you go on duty.", ui::kGreen);
-                    else
-                      text(c.name, careerrules::rank(c.rank).name,
-                           core::fmt("Locked in career mode until you make %s.", careerrules::rank(c.rank).name), ui::kGrey);
-                }
-                items.push_back(ui::section("Undercover cars"));
-                for (int i = 0; i < careerrules::kUndercover; ++i)
-                  kit(careerrules::undercover(i));
+                    text(items, c.name, careerrules::rank(c.rank).name, core::fmt("Locked in career mode until you make %s.", careerrules::rank(c.rank).name), ui::kGrey);
               }
+              if (!have.empty())
+              {
+                items.push_back(ui::section("Yours"));
+                for (Kit k : have)
+                  text(items, careerrules::issue(k).name, "Unlocked", careerrules::issue(k).gives, ui::kGreen);
+              }
+            }});
+}
+
+int coursesOpen()
+{
+  int n = 0;
+  for (int i = 0; i < int(Cert::Count); ++i)
+    n += !((g.certs >> i) & 1) && careerrules::eligible(Cert(i), sheet(), rankNow()) ? 1 : 0;
+  return n;
+}
+
+void openCourses()
+{
+  ui::push({"Courses and commendations", [](ui::Items& items) {
+              const careerrules::Sheet s = sheet();
+              const int r = rankNow();
               items.push_back(ui::section("Certifications"));
               for (int i = 0; i < int(Cert::Count); ++i)
               {
                 const careerrules::Course& c = careerrules::course(Cert(i));
                 if ((g.certs >> i) & 1)
-                  text(c.name, has(Cert(i)) ? "Certified" : "Withheld", c.gives, has(Cert(i)) ? ui::kGreen : ui::kRed);
+                  text(items, c.name, has(Cert(i)) ? "Certified" : "Withheld", c.gives, has(Cert(i)) ? ui::kGreen : ui::kRed);
                 else if (careerrules::eligible(Cert(i), s, r))
                   items.push_back(ui::action(std::string("Take the course: ") + c.name, c.gives, [i] {
                     g.certs |= 1 << i;
@@ -897,35 +949,82 @@ void open()
                     save();
                   }));
                 else
-                  text(c.name, "Locked",
-                       core::fmt("%s Needs %s, %d arrests, %d calls, %d pursuits.", c.gives,
-                                 careerrules::rank(c.rank).name, c.arrests, c.callouts, c.pursuits),
-                       0u);
+                  text(items, c.name, "Locked",
+                       core::fmt("%s Needs %s, %d arrests, %d calls, %d pursuits.", c.gives, careerrules::rank(c.rank).name, c.arrests, c.callouts, c.pursuits));
               }
               items.push_back(ui::section("Commendations"));
               if (awardCount() == 0)
-                text("None yet", "", "They're awarded for what you do on the street.", 0u);
+                text(items, "None yet", "", "They're awarded for what you do on the street.");
               for (int i = 0; i < careerrules::kAwards; ++i)
                 if ((g.awards >> i) & 1)
-                  text(careerrules::award(i).title, "", "", ui::kGreen);
-              items.push_back(ui::section("Transfer"));
+                  text(items, careerrules::award(i).title, "", "", ui::kGreen);
+              jobs::rows(items);
+              items.push_back(ui::section("Record"));
+              text(items, "Points", std::to_string(careerrules::xp(s)),
+                   core::fmt("BOLO arrests %d. Assists %d. Good evidence %d. Reprimands %d.", s.bolo, s.assists, s.evidence, affairs::reprimands()));
+            }});
+}
+
+void openTransfer()
+{
+  ui::push({"Transfer", [](ui::Items& items) {
+              text(items, "Department", g.department.empty() ? std::string("-") : duty::shortName(g.department), "Where the go-on-duty page starts you.");
               if (g.transferAt != 0)
-                text("Request pending", duty::shortName(g.transferTo), "The answer comes while you're on duty.",
-                     ui::kAmber);
-              else
+                return text(items, "Request pending", duty::shortName(g.transferTo), "The answer comes while you're on duty.", ui::kAmber);
+              static int s_dept = 0;
+              std::vector<std::string> names, labels;
+              for (const auto& d : duty::departmentList())
+                names.push_back(d.first), labels.push_back(duty::shortName(d.first));
+              if (names.empty())
+                return;
+              s_dept = std::max(0, std::min(int(names.size()) - 1, s_dept));
+              items.push_back(ui::choice("Move to", labels, &s_dept, "Where you'd like to move."));
+              const std::string to = names[size_t(s_dept)];
+              items.push_back(ui::action("Request the transfer", "Needs the rank of Officer and a clean enough file.",
+                                         [to] { requestTransfer(to); }));
+            }});
+}
+} // namespace
+
+// Where you stand and what's next. Everything else is one step further.
+void open()
+{
+  load();
+  ui::push({"Career", [](ui::Items& items) {
+              if (!duty::on())
+                modeRow(items, {});
+              if (!g_mode)
               {
-                static int s_dept = 0;
-                std::vector<std::string> names, labels;
-                for (const auto& d : duty::departmentList())
-                  names.push_back(d.first), labels.push_back(duty::shortName(d.first));
-                if (names.empty())
-                  return;
-                s_dept = std::max(0, std::min(int(names.size()) - 1, s_dept));
-                items.push_back(ui::choice("Department", labels, &s_dept, "Where you'd like to move."));
-                const std::string to = names[size_t(s_dept)];
-                items.push_back(ui::action("Request the transfer", "Needs the rank of Officer and a clean enough file.",
-                                           [to] { requestTransfer(to); }));
+                if (duty::on())
+                  text(items, "Career mode is off", "", "You can turn it on the next time you go on duty.");
+                return;
               }
+              std::string rank, next;
+              float part = 0.f;
+              standing(&rank, &next, &part);
+              ui::Item it = ui::info(rank, [next] { return next; }, "What moves you up: arrests that hold up, calls, and a good report card.");
+              it.bar = [part] { return part; };
+              items.push_back(ui::colored(it, ui::kBlue));
+              shiftcard::goalRow(items);
+              training::rows(items);
+              affairs::rows(items);
+              shiftcard::cardsRow(items);
+              if (g_unlocks)
+              {
+                int all = 0;
+                const int n = openKits(&all);
+                ui::Item gear = ui::link("Gear and cars", "What you have, and what opens it up.", [] { openGear(); });
+                gear.value = [n, all] { return core::fmt("%d of %d", n, all); };
+                items.push_back(gear);
+              }
+              ui::Item courses = ui::link("Courses and commendations", "Certifications to take, awards, and how good you are at each job.", [] { openCourses(); });
+              const int open_ = coursesOpen();
+              courses.value = [open_] { return open_ == 0 ? std::string() : open_ == 1 ? std::string("1 to take") : core::fmt("%d to take", open_); };
+              items.push_back(ui::colored(courses, open_ > 0 ? ui::kAmber : 0u));
+              ui::Item move = ui::link("Transfer", "Ask for another department.", [] { openTransfer(); });
+              const std::string where = g.transferAt != 0 ? std::string("Pending") : g.department.empty() ? std::string() : duty::shortName(g.department);
+              move.value = [where] { return where; };
+              items.push_back(move);
             }});
 }
 } // namespace career

@@ -13,6 +13,7 @@ out, and vcpdfr.log says which line. A scene with the name of a built-in one rep
   when any                               any, day, night, early
   topic animals                          home neighbors animals parties strange beach country town crimes
   code 2     weight 6                    code 3: lights and siren. weight: how often
+  storm night                           only in a hurricane: watch (on its way), night (overhead), after (just gone)
   after gatorfriend                      only once another scene has said: ! remember gatorfriend   (!x: only until then)
   roll guilty innocent                   one of these is so, this time
 

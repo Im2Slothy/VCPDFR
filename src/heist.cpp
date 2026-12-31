@@ -1053,10 +1053,9 @@ void clear()
 
 void asked() { g_lastJob = -1e9; }
 
-void openCrews()
+void crewRows(ui::Items& items)
 {
   load();
-  ui::push({"Robbery crews", [](ui::Items& items) {
               for (const Gang& c : g_gangs)
               {
                 std::string name = kCrews[c.crew].name;
@@ -1071,6 +1070,5 @@ void openCrews()
                     items.push_back(ui::colored(ui::info(m.first + " " + m.last, [in] { return std::string(in ? "Locked up" : "Still out there"); }), in ? ui::kGrey : ui::kAmber));
                   }
               }
-            }});
 }
 } // namespace heist

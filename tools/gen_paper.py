@@ -138,6 +138,38 @@ def air():
     palm(d, 95, 640, 380, 8); palm(d, 1060, 645, 330, 8, -.1)
     return im
 
+def storm():
+    im = sky(70, 175); d = ImageDraw.Draw(im); base = 520; r = random.Random(11)
+    for i in range(26):                                   # torn clouds, blown to the left
+        x, y, w = r.randint(-100, W), r.randint(0, 230), r.randint(180, 460)
+        d.polygon([(x, y), (x + w, y - 26), (x + w * .8, y + r.randint(20, 60)), (x + w * .2, y + 34)], fill=r.randint(38, 92))
+    im = im.filter(ImageFilter.GaussianBlur(12)); d = ImageDraw.Draw(im)
+    skyline(d, base, 62, 60, 190, None, 9)
+    d.rectangle([0, base, W, H], fill=128)
+    for i in range(46):                                   # the water in the street
+        x, y = r.randint(-60, W), r.randint(base + 8, H); L = r.randint(60, 240)
+        d.line([x, y, x + L, y - 4], fill=r.choice((60, 90, 205, 225)), width=r.randint(3, 7))
+    def bent(x, y, h, c):                                 # a palm in the wind
+        pts = [(x - h * .62 * (t / 20) ** 2, y - h * .92 * (t / 20) ** .9) for t in range(21)]
+        for i in range(20): d.line([pts[i], pts[i + 1]], fill=c, width=max(4, int(h * .042 * (1.3 - i / 26))))
+        tx, ty = pts[-1]
+        for k in range(9):
+            a = math.radians(150 + k * 11); L = h * r.uniform(.34, .5)
+            for i in range(15):
+                t = i / 14; px, py = tx + math.cos(a) * L * t, ty - math.sin(a) * L * t * .6 + L * .32 * t * t
+                d.line([px, py, px - h * .05, py + h * .07 * math.sin(math.pi * min(1, t + .1))], fill=c, width=max(3, int(h * .016)))
+    bent(1000, 610, 470, 14); bent(520, 560, 300, 26)
+    d.line([(150, 575), (236, 250)], fill=18, width=12)   # a leaning stop sign
+    cx, cy, R = 246, 214, 58
+    d.polygon([(cx + R * math.cos(math.radians(22.5 + 15 + 45 * k)), cy + R * math.sin(math.radians(22.5 + 15 + 45 * k))) for k in range(8)], fill=28, outline=235)
+    d.line([cx - 32, cy - 9, cx + 30, cy + 8], fill=240, width=13)
+    d.polygon([(560, 600), (900, 588), (858, 648), (610, 650)], fill=242); d.polygon([(600, 598), (880, 588), (872, 604), (606, 612)], fill=70)  # a boat where the road was
+    d.polygon([(690, 594), (700, 540), (790, 536), (806, 590)], fill=214); d.polygon([(712, 584), (718, 552), (776, 549), (784, 582)], fill=60)
+    for i in range(210):                                  # rain, nearly sideways
+        x, y = r.randint(-40, W + 100), r.randint(-20, H); L = r.randint(26, 74)
+        d.line([x, y, x - L, y + L * .42], fill=r.choice((205, 230, 245)), width=2)
+    return im
+
 def halftone(im, name, lift):
     im = im.filter(ImageFilter.GaussianBlur(1.2)).point(lambda v: int(255 * (v / 255) ** lift))
     S = 2; big = Image.new('L', (W * S, H * S), 0); d = ImageDraw.Draw(big); px = im.load()
@@ -151,4 +183,4 @@ def halftone(im, name, lift):
                 if r > .5: d.ellipse([(x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S], fill=238)
     a_ = big.resize((W // 2, H // 2), Image.LANCZOS)
     out = Image.new('RGBA', a_.size, (26, 24, 22, 255)); out.putalpha(a_); out.save(f'assets/cards/paper_{name}.png', optimize=True)
-for n, f, lift in (('court', court, 1.0), ('tape', tape, .5), ('bank', bank, .85), ('chase', chase, .55), ('air', air, .55)): halftone(f(), n, lift)
+for n, f, lift in (('court', court, 1.0), ('tape', tape, .5), ('bank', bank, .85), ('chase', chase, .55), ('air', air, .55), ('storm', storm, .7)): halftone(f(), n, lift)

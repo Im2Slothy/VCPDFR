@@ -4,7 +4,7 @@
 door), and none of them are about a stolen bag. Well, one is.
 
 They happen at real places on the map: porches, back yards, trailer parks, hot tubs, docks, farms, graveyards, bus stops,
-building sites and more.
+building sites and more. Another 19 only come with [a hurricane](Hurricane.md).
 
 ## How they play
 - **Talk.** Walk up to somebody and press the key on the screen. Pick what you say.

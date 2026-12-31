@@ -134,6 +134,20 @@ Walk up and talk to them (**Y** / **LT + D-pad ↑**, or hold LT for the command
   hotel keycards to fake IDs, card skimmers and ghost guns; trunks hold surfboards or pill presses);
 - then write a ticket with the actual violations, give a warning, arrest them or let them go.
 
+**Writing the ticket.** The pad comes up at the side of the screen. What you have on them stands first, with a green line under it.
+Without anything behind it, a judge may throw the ticket out later, and its points with it.
+
+| | Change | Next, and hold to sign | Back |
+| --- | --- | --- | --- |
+| Keyboard | Left / Right | Enter | Backspace |
+| Mouse | wheel | left button | right button |
+| Controller | D-pad or left stick | A | B |
+
+Something they can put right, like a tail light, can be a fix within 30 days instead of a fine. Then it's their turn to sign. Not everybody
+wants to: tell them it isn't admitting anything, or write REFUSED on it. It counts either way.
+
+Prefer the list in the menu? Settings, **Write tickets by hand**, off. On the laptop it's always the list.
+
 **Drunk drivers.** You can smell it, they slur, and out of the car they can't stand still. Pick **Field sobriety test** (the
 **LT** panel, the full menu, or just say "follow the pen with your eyes"). They get out if they're still in the car, walk to a
 clear spot off the road, and once you walk up to them you go through all three:

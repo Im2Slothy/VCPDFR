@@ -15,6 +15,7 @@ namespace odd
 constexpr int kFirst = 10000; // the numbers of these calls among the scripted ones (api.cpp)
 extern const char* const kSource;
 bool can(int script);
+bool stormy(int script); // one of the hurricane's
 bool pick(int script, Vector3* at, float* heading);
 bool approach(int script);
 void onScene(int script);

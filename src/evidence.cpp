@@ -24,6 +24,7 @@
 #include "mdtcard.h"
 #include "phone.h"
 #include "radio.h"
+#include "shiftcard.h"
 #include "ui.h"
 
 #include <cmath>
@@ -278,6 +279,7 @@ int bag(Kind kind, const std::string& what, const std::string& where, const std:
   if (kind == Kind::Seized || kind == Kind::Residue || kind == Kind::Breath)
     b.stage = Stage::Back, b.matched = true;
   g_bags.push_back(b);
+  shiftcard::bagged();
   if (g_bags.size() > evidencerules::kBags)
     g_bags.erase(g_bags.begin());
   if (whose.valid())
@@ -900,6 +902,18 @@ std::string name(int id)
 {
   const Mark* m = find(id);
   return m ? lang::tr(evidencerules::named(m->kind)) : std::string();
+}
+
+int practice(Vector3 at)
+{
+  Mark& m = add(Kind::Casings, at, Ped{});
+  m.shots = 1;
+  return m.id;
+}
+
+bool lies(int id)
+{
+  return find(id) != nullptr;
 }
 
 void collect(int id)
