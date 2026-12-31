@@ -1018,6 +1018,14 @@ void ended(int, const char* outcome)
 
 void tick(double now)
 {
+  static bool s_read = false;
+  if (!s_read)
+  {
+    s_read = true;
+    core::Ini ini;
+    ini.load(core::iniPath());
+    enabled = ini.getf("robberies", 1.f) != 0.f;
+  }
   if (!duty::on())
   {
     g_leadAt = now + 420.0 + core::randInt(0, 240);
@@ -1029,11 +1037,6 @@ void tick(double now)
     return leadTick(now);
   g_listed = true;
   load();
-  {
-    core::Ini ini;
-    ini.load(core::iniPath());
-    enabled = ini.getf("robberies", 1.f) != 0.f;
-  }
   callouts::addScripted("bankrobbery", "Bank robbery|Silent alarm at a bank", "A teller hit the silent alarm. Several people with their faces covered.|Silent alarm. The camera shows people with bags at the counter.",
                         "", 3, 9, kFirst + int(Kind::Bank), "built-in");
   callouts::addScripted("armoredtruck", "Armored truck robbery", "An armored truck is stopped in the road. The crew is standing outside with their hands up.", "", 3, 5, kFirst + int(Kind::Truck), "built-in");

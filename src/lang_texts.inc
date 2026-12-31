@@ -2,7 +2,7 @@
 // A translation file is written from these (lang.cpp).
 struct Section { const char* title; int count; bool counted; };
 const Section kSections[] = {
-    {"Menus and settings", 825, true},
+    {"Menus and settings", 827, true},
     {"On the screen: status bar, cards, radar, plate reader", 165, true},
     {"The laptop (MDT)", 83, true},
     {"Charges and court", 86, true},
@@ -94,6 +94,8 @@ const char* const kTexts[] = {
     "Roughly how often something happens near you on patrol.",
     "Time between people coming up to you",
     "Roughly how often somebody on the street waves you over to tell you something.",
+    "Robberies",
+    "Bank robberies, armored trucks and hold-ups with people inside.",
     "Newspaper",
     "The front page about what you did, a little into your shift.",
     "Callout distance",

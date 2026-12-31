@@ -867,8 +867,7 @@ void setMdtTabs()
   std::vector<mdt::Tab> more;
   more.push_back({"BOLOs", [] { criminals::open(); }, [] { return criminals::wanted(); }});
   more.push_back({"Crews", [] { heist::openCrews(); }, nullptr});
-  if (paper::news())
-    more.push_back({"Paper", [] { paper::open(); }, nullptr});
+  more.push_back({"Paper", [] { paper::open(); }, nullptr});
   more.push_back({"Units",
                [] {
                  ui::push({"Units", [](ui::Items& items) {
