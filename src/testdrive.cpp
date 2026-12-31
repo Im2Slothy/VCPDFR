@@ -496,20 +496,35 @@ int dressFromNotes(const Ped& p, int gen)
   static const auto shape = hook<BOOL (*)(Ped, uint32_t, float)>("pedBodySet");
   const std::vector<Piece> want = notes();
   const double t0 = core::now();
-  int put = 0, refused = 0, off = 0, stuck = 0, shaped = 0;
-  for (const WornKey& k : g_notes)
+  int put = 0, refused = 0, off = 0, stuck = 0, shaped = 0, row = 0;
+  // What's in a piece's place comes off first. (On 2026-12-30 pieces were put on beside the old ones: after 23 the game took
+  // nothing more for that person, not even the whole kept outfit.)
+  for (int round = 0; round < 2; ++round)
   {
-    if (gen != g_gen || !game::exists(p) || core::now() - t0 > 40.0)
+    row = 0;
+    for (const WornKey& k : g_notes)
+    {
+      if (gen != g_gen || !game::exists(p) || core::now() - t0 > 30.0 || row >= 4)
+        break;
+      const std::vector<Piece> now = worn(p);
+      if (!k.hasKey || !equip || testrules::wears(now, k.item))
+        continue;
+      for (const Piece& w : now)
+        if (w.slot == k.category && takeOff && !testrules::wears(want, w.item))
+          takeOff(p, w.item) ? ++off : ++stuck;
+      if (equip(p, k.key))
+        ++put, row = 0;
+      else if (++refused, ++row == 1)
+        core::log("test drive: %08X/%08X refused, with %d put on and %d worn", k.item, k.category, put, int(worn(p).size()));
+    }
+    if (gen != g_gen || !game::exists(p))
       break;
-    if (!k.hasKey || !equip || testrules::wears(worn(p), k.item))
-      continue;
-    equip(p, k.key) ? ++put : ++refused;
-  }
-  for (uint32_t item : testrules::extra(want, worn(p)))
-  {
-    if (gen != g_gen || !game::exists(p) || !takeOff || core::now() - t0 > 50.0)
+    for (uint32_t item : testrules::extra(want, worn(p)))
+      if (takeOff)
+        takeOff(p, item) ? ++off : ++stuck;
+    if (testrules::same(want, worn(p)) == int(want.size()))
       break;
-    takeOff(p, item) ? ++off : ++stuck;
+    WAIT(1500); // (the second round: once what's on has loaded)
   }
   if (gen == g_gen && game::exists(p) && shape)
     for (const BodyControl& b : g_body)
@@ -539,6 +554,9 @@ void beginLineUp(double now)
     turn[i] = towards(spots[i], game::pos(me));
   }
   g_true = core::randInt(0, 2);
+  Vector3 behind = game::offset(me, 0.f, -4.f, 0.f);
+  float under = 0.f;
+  behind.z = fleet::groundBelow(behind, &under) ? under : behind.z - 1.f;
   const int gen = g_gen;
   g_making = true;
   fleet::inBackground([=] {
@@ -559,15 +577,31 @@ void beginLineUp(double now)
       if (i != g_true && !want.empty() && by == int(want.size()))
         g_lookAlike = true;
     }
+    // The kept outfit on the one in the row, the notes on somebody else you don't see: each way on a person nothing was tried on.
     if (gen == g_gen && game::exists(made[g_true]))
     {
-      g_likeNotes = dressFromNotes(made[g_true], gen);
-      if (gen == g_gen && g_likeNotes < int(want.size()) && g_outfit)
+      pedlook::wearOutfit(made[g_true], g_outfit);
+      WAIT(500);
+      g_likeOutfit = testrules::same(want, worn(made[g_true]));
+      core::log("test drive: with the outfit the game kept: %d of %d pieces the same, %d too many", g_likeOutfit, int(want.size()),
+                int(testrules::extra(want, worn(made[g_true])).size()));
+    }
+    if (gen == g_gen)
+    {
+      Ped spare = makePerson(model, behind, 0.f);
+      if (game::exists(spare))
+        game::unseen(spare, true);
+      waitDressed(spare, gen);
+      g_likeNotes = gen == g_gen && game::exists(spare) ? dressFromNotes(spare, gen) : 0;
+      if (gen == g_gen && game::exists(spare) && game::exists(made[g_true]) && g_likeNotes > g_likeOutfit)
       {
-        pedlook::wearOutfit(made[g_true], g_outfit);
-        g_likeOutfit = testrules::same(want, worn(made[g_true]));
-        core::log("test drive: with the outfit the game kept: %d of %d pieces the same", g_likeOutfit, int(want.size()));
+        // The notes did better: that's who you get to see.
+        core::log("test drive: the one from the notes stands in the row");
+        game::teleport(spare, spots[g_true]);
+        game::setHeading(spare, turn[g_true]);
+        std::swap(spare, made[g_true]);
       }
+      drop(spare);
     }
     if (gen != g_gen)
     {
@@ -596,6 +630,7 @@ int nearestInRow()
 void picked()
 {
   g_picked = nearestInRow();
+  shot("2-picked"); // (you're looking at them now)
   const bool right = g_picked == g_true;
   core::log("test drive: ANSWER same person: you picked %d, it was %d: %s; %d of %d pieces from the notes%s%s", g_picked + 1, g_true + 1,
             right ? "right" : "wrong", g_likeNotes, int(g_notes.size()),
@@ -951,8 +986,8 @@ std::vector<std::string> results()
                                                                           : g_seen[i].stayed == 0 ? "yes, but they were gone" : "yes");
   out.push_back("1. Inside: " + in);
   out.push_back(g_picked == -2 ? std::string("2. Same person: not tried")
-                               : core::fmt("2. Same person: %s, %d of %d pieces from notes", g_picked == g_true ? "you knew them" : "not known again",
-                                           g_likeNotes, int(g_notes.size())));
+                               : core::fmt("2. Same person: %s, %d of %d pieces kept, %d from notes", g_picked == g_true ? "you knew them" : "not known again",
+                                           std::max(0, g_likeOutfit), int(g_notes.size()), g_likeNotes));
   out.push_back(!g_rode ? std::string("3. Helicopter: no ride")
                         : core::fmt("3. Helicopter: %.0f s aboard, %s up, %s from the car, out of your seat %d time(s)", g_rodeFor,
                                     core::distance(float(g_height.value())).c_str(), core::distance(float(g_apart.value())).c_str(), g_fell));
@@ -1217,7 +1252,7 @@ void tick(double now)
     break;
   case Phase::Away:
     if (!g_making)
-      go(Phase::Pick, now), shot("2-three"), core::log("test drive: three to choose from, the one you met is number %d", g_true + 1);
+      go(Phase::Pick, now), core::log("test drive: three to choose from, the one you met is number %d", g_true + 1);
     break;
   case Phase::Pick:
   {
