@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Makes the release: build/VCPDFR-<version>.zip, and beside it VCLS-<version>-source.zip (the GPL's: VCLS.dll is in the zip).
-#   install.bat, install.ps1     the installer (tools/installer)
+#   INSTALL.txt                  how to install by hand
+#   install.bat, install.ps1     does the same, for who wants it (tools/installer)
 #   mods/                        everything that goes in the game's mods folder, as it goes there:
 #     VCPDFR.asi, vcpdfr/cards/ (licence and plates), vcpdfr/lang/, vcpdfr/plugins/VCLS.dll
 #   sdk/, README.md, LICENSE, licenses/
@@ -14,7 +15,7 @@ cp "$ASI" "$OUT/mods/VCPDFR.asi"
 cp -r assets/cards "$OUT/mods/vcpdfr/cards"
 cp "$VCLS/build/VCLS.dll" "$OUT/mods/vcpdfr/plugins/"
 for tr in lang/*.tsv; do case "$tr" in */template.tsv) ;; *) cp "$tr" "$OUT/mods/vcpdfr/lang/" ;; esac; done
-cp tools/installer/install.ps1 tools/installer/install.bat README.md LICENSE "$OUT/"
+cp tools/installer/INSTALL.txt tools/installer/install.ps1 tools/installer/install.bat README.md LICENSE "$OUT/"
 cp licenses/* "$OUT/licenses/"
 cp -r sdk/lpdfr/. docs/SDK.md "$OUT/sdk/lpdfr/"; rm -rf "$OUT"/sdk/lpdfr/examples/*/build
 cp -r sdk/vicehook/inc sdk/vicehook/ViceHook.def sdk/vicehook/LICENSE sdk/vicehook/NOTICE.md "$OUT/sdk/vicehook/"

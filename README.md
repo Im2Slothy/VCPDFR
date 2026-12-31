@@ -30,7 +30,7 @@ ones who don't. It's in the spirit of LSPDFR, for keyboard and mouse or a contro
 > **This is an early test build.** Most of what's new here hasn't been tested much in the game yet. Expect rough edges, and
 > please [tell us what breaks](https://github.com/Im2Slothy/VCPDFR/issues).
 >
-> It needs GTA VI **Xbox Series build 1.0.2.1** running on a PC (VODKA or larp), and **[ViceHook](https://github.com/0x000NULL/vicehook/releases/latest) 0.36.0 or newer**.
+> It needs GTA VI **Xbox Series build 1.0.2.1** running on a PC, and **[ViceHook](https://github.com/0x000NULL/vicehook/releases/latest) 0.36.0 or newer**.
 
 ## Why I forked LPDFR
 
@@ -156,12 +156,15 @@ Discord status that shows what you're doing.
 
 ## Install
 
+There's nothing to run. You copy files into your game's `mods` folder. It works with every launcher that loads ViceHook: Suspect,
+Vodka Continued, Tequila, larp, Darner and more. [Where's my mods folder?](docs/wiki/Installing.md#your-mods-folder)
+
 1. Close the game.
 2. Get the newest [ViceHook](https://github.com/0x000NULL/vicehook/releases/latest) and copy `bin\ViceHook.dll` from its zip into
-   your game's `mods` folder, over the old one if there is one.
-3. Download `VCPDFR-<version>.zip` from the [releases page](https://github.com/Im2Slothy/VCPDFR/releases) and unpack it.
-4. Run `install.bat`. Or copy everything inside its `mods` folder into your game's `mods` folder yourself.
-5. Start the game and load story mode. VCPDFR starts by itself. Press **M**.
+   your `mods` folder, over the old one if there is one.
+3. Download `VCPDFR-<version>.zip` from the [releases page](https://github.com/Im2Slothy/VCPDFR/releases) and copy everything inside
+   its `mods` folder into yours. (Or unpack it and run `install.bat`, which does the same.)
+4. Start the game and load story mode. VCPDFR starts by itself. Press **M**.
 
 **Coming from LPDFR?** Take `LPDFR.asi` out of the mods folder: VCPDFR stays off while both are there. Your career and settings
 come along the first time it runs.

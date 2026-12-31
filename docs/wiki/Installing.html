@@ -33,25 +33,125 @@
 </blockquote>
 <h2 id="what-you-need">What you need</h2>
 <ul>
-<li>GTA VI <strong>Xbox Series build 1.0.2.1</strong>, running on PC through a port such as <strong>VODKA</strong> or <strong>larp</strong>.</li>
+<li>GTA VI <strong>Xbox Series build 1.0.2.1</strong>, running on a PC. Any launcher that loads <strong>ViceHook</strong> works: Suspect, Vodka Continued,
+Tequila, larp and the others <a href="#your-mods-folder">below</a>.</li>
 <li><strong><a href="https://github.com/0x000NULL/vicehook/releases">ViceHook</a></strong>, the newest one: <strong>0.36.0 or newer</strong>. With an older
 one the menu and hints blink while a unit's car is being made (before 0.34), and the plate reader can't read the plates that
 are on the cars (before 0.21). It isn't in VCPDFR's zip.</li>
 <li>Windows 10 or 11. Voice commands use Windows' own English (US) speech recognition, which Windows includes.</li>
 </ul>
 <h2 id="install">Install</h2>
+<p>There's nothing to run: you copy files into your <strong>mods folder</strong>. <a href="#your-mods-folder">Where is it?</a></p>
 <ol>
-<li>Close the game. Download <code>ViceHook-&lt;version&gt;-windows-x64.zip</code> from the
-<a href="https://github.com/0x000NULL/vicehook/releases/latest">newest ViceHook release</a>, and copy <code>bin\ViceHook.dll</code> from it into the
-port's mods folder, over the old one if there is one. The first line of <code>mods\ViceHook.log</code> says which version you have.</li>
-<li>Download <code>VCPDFR-&lt;version&gt;.zip</code> from the <a href="https://github.com/Im2Slothy/VCPDFR/releases">releases page</a>
-and unpack it anywhere.</li>
-<li>Run <code>install.bat</code> from the unpacked folder. (By hand: copy everything inside the zip's <code>mods</code> folder into the port's mods
-folder.)</li>
-<li>If you have another police mod, like <strong>LPDFR</strong>, remove its <code>.asi</code> (the installer puts <code>LPDFR.asi</code> aside for you): two police mods fight over the same world. Your
-LPDFR settings and career stats are carried over the first time VCPDFR runs.</li>
-<li>Start the game and load story mode. VCPDFR starts by itself and shows how to open its menu.</li>
+<li>Close the game.</li>
+<li>Download <code>ViceHook-&lt;version&gt;-windows-x64.zip</code> from the
+<a href="https://github.com/0x000NULL/vicehook/releases/latest">newest ViceHook release</a>, and copy <code>bin\ViceHook.dll</code> from it into your
+mods folder, over the old one if there is one. (Have it already? The first line of <code>mods\ViceHook.log</code> says which version.)</li>
+<li>Download <code>VCPDFR-&lt;version&gt;.zip</code> from the <a href="https://github.com/Im2Slothy/VCPDFR/releases">releases page</a> and open it. Copy
+<strong>everything inside its <code>mods</code> folder</strong> into your mods folder.</li>
+<li>Start the game and load story mode. VCPDFR starts by itself. Press <strong>M</strong>.</li>
 </ol>
+<p>Your mods folder should now have these in it:</p>
+<pre><code>mods\
+  ViceHook.dll
+  VCPDFR.asi
+  vcpdfr\
+</code></pre>
+<p>Use one police mod at a time: take the <code>.asi</code> of any other one out of the folder.</p>
+<p><strong>Rather not copy by hand?</strong> Unpack the whole zip and run <code>install.bat</code> instead of step 3. It looks for your mods folder, asks which one if
+you have several, and copies the same files. It downloads nothing, and it's plain text, so you can read what it does.</p>
+<h2 id="your-mods-folder">Your mods folder</h2>
+<p>In most launchers it's a folder named <strong><code>mods</code> next to the program that runs the game</strong>. If there isn't one, make it. Paste a path
+that starts with <code>%LOCALAPPDATA%</code> into File Explorer's address bar to open it.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Launcher</th>
+<th>Mods folder</th>
+<th>Turn something on?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Suspect</strong></td>
+<td><code>%LOCALAPPDATA%\Suspect\mods</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Vodka Continued</strong></td>
+<td><code>mods</code> next to <code>vodka-continued.exe</code></td>
+<td><strong>Mods</strong> page: <strong>Native mods</strong> on</td>
+</tr>
+<tr>
+<td><strong>Tequila</strong></td>
+<td><code>mods</code> next to <code>tequila.exe</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>larp (LarpCity)</strong>, <strong>larp-more-better</strong></td>
+<td><code>mods</code> next to <code>larp.exe</code>, or <code>%LOCALAPPDATA%\larp\mods</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Darner</strong></td>
+<td><code>%LOCALAPPDATA%\darner\mods</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Mandy</strong></td>
+<td><code>mods</code> next to <code>leonida.exe</code>, or <code>%LOCALAPPDATA%\leonida\mods</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>clancy-larp</strong></td>
+<td><code>mods</code> next to <code>clancy.exe</code>, or <code>%LOCALAPPDATA%\clancy\mods</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>VIctory</strong> and foxhound</td>
+<td><code>%LOCALAPPDATA%\victory\mods</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Bogdy's VIctory</strong></td>
+<td><code>mods</code> next to <code>victory-amd.exe</code>, <code>victory-nvidia.exe</code> or <code>victory-intel.exe</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>VODKA</strong> (the first one)</td>
+<td><code>mods</code> next to <code>vodka.exe</code>, or <code>%LOCALAPPDATA%\VODKA\mods</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Vodka RDNA</strong></td>
+<td><code>%APPDATA%\app.vglalala.vodka-rdna\mods</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Nerr</strong></td>
+<td><code>mods</code> next to <code>larp.exe</code></td>
+<td><strong>Load local DLL and ASI mods</strong> on</td>
+</tr>
+<tr>
+<td><strong>Coroq</strong></td>
+<td>Any folder you like</td>
+<td><strong>Mods</strong> tab, <strong>Add a mod…</strong>, pick that folder's <code>ViceHook.dll</code></td>
+</tr>
+<tr>
+<td><strong>Kelvaroq</strong></td>
+<td>Any folder you like</td>
+<td>It needs ViceHook's loader: <a href="https://github.com/0x000NULL/vicehook/blob/main/docs/wiki/launchers.md#kelvaroq">the steps</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>With two folders to choose from,</strong> use the one that already has <code>ViceHook.dll</code> in it, and only that one.</p>
+<p><strong>Yours isn't here?</strong> If it runs ViceHook, it runs VCPDFR: put VCPDFR's files where <code>ViceHook.dll</code> is.
+<a href="https://github.com/0x000NULL/vicehook/blob/main/docs/wiki/launchers.md">ViceHook's own list</a> has more launchers.</p>
+<p><strong>It won't work on</strong> PengVIn (it only loads Linux mods), or on Vesper, Keystone and Leonida, which don't load <code>.asi</code> mods.</p>
+<p><strong>Did it load?</strong> After you've played, there's a <code>ViceHook.log</code> in the mods folder and a <code>vcpdfr.log</code> in <code>mods\vcpdfr</code>. No logs? It's the
+wrong folder, or mods are off in the launcher.</p>
+<p>We don't have every launcher here. The folders come from the launchers' own guides and code, and from ViceHook's list. If
+one is wrong, <a href="https://github.com/Im2Slothy/VCPDFR/issues">tell us</a>.</p>
 <h2 id="where-vcpdfr-keeps-its-files">Where VCPDFR keeps its files</h2>
 <p>Everything is in <code>mods\vcpdfr\</code>:</p>
 <div class="scroll"><table>
@@ -93,7 +193,7 @@ LPDFR settings and career stats are carried over the first time VCPDFR runs.</li
 </tbody>
 </table></div>
 <h2 id="updating">Updating</h2>
-<p>Update ViceHook first (step 1 above), then run the new zip's <code>install.bat</code>. Your <code>vcpdfr.ini</code> is kept. ViceHook can reload plugins while the game
+<p>Update ViceHook first (step 2 above), then copy the new zip's files over the old ones. Your <code>vcpdfr.ini</code> is kept. ViceHook can reload plugins while the game
 runs, and VCPDFR picks up where it was.</p>
 <h2 id="removing">Removing</h2>
 <p>Delete <code>VCPDFR.asi</code>. Delete <code>mods\vcpdfr\</code> too if you don't want to keep your settings and stats.</p>
