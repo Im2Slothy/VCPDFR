@@ -27,825 +27,417 @@
 <nav class="side" aria-label="Wiki pages"><details open><summary>Wiki pages</summary><ul><li><a href="Home.html">Start</a></li><li><a href="FAQ.html">Questions people ask</a></li><li><a href="Installing.html">Installing</a></li><li><a href="Controls.html">Controls</a></li><li><a href="Playing-a-Shift.html">Playing a shift</a></li><li><a href="Backup-and-Units.html">Backup and units</a></li><li><a href="Jobs.html">Jobs</a></li><li><a href="Odd-Calls.html">Odd calls</a></li><li><a href="First-Shift.html">Your first shift</a></li><li><a href="Street-Crews.html">Street crews</a></li><li><a href="Hurricane.html">The hurricane</a></li><li><a href="Career-and-BOLOs.html">Career and BOLOs</a></li><li><a href="Neighbourhood.html">The neighbourhood</a></li><li><a href="Voice-Commands.html">Voice commands</a></li><li><a href="On-Screen-UI.html">On-screen UI</a></li><li><a href="Department-Vehicles.html">Department vehicles</a></li><li><a href="Radio-and-Voices.html">Radio and voices</a></li><li><a href="Customising.html">Customising</a></li><li><a href="Translating.html">Translating</a></li><li><a href="Settings.html">Settings</a></li><li><a href="Troubleshooting.html">Troubleshooting</a></li><li><a href="Building.html">Building</a></li><li><a href="CALLOUTS.html">Callout packs</a></li><li><a href="SDK.html" aria-current="page">SDK</a></li><li><a href="Credits.html">Credits</a></li></ul></details></nav>
 <main class="page" id="main">
 <h1>The VCPDFR SDK</h1>
-<p>Plugins can add their own callouts and police menu rows. They can read what the player is doing, act on people and
-vehicles, start pursuits and call backup. They hear about every stop, arrest, booking, pursuit and court verdict.</p>
-<p>There are two ways in. Both work at once, and a plugin can use both:</p>
+<p>VCPDFR is a police station, and your mod can walk in. It has eleven desks: ask at the one you need, and it's done. The one
+at the back is the wire, where everything that happens is called out as it happens.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
-<th></th>
-<th>For</th>
-<th>How</th>
+<th>You write</th>
+<th>Use</th>
+<th>Your mod goes in</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>The C API</strong></td>
-<td>C and C++ plugins: DLLs in <code>mods\vcpdfr\plugins\</code> (or ViceHook <code>.asi</code> plugins)</td>
-<td><code>sdk/lpdfr/lpdfr.h</code> (C) and <code>sdk/lpdfr/lpdfr.hpp</code> (C++). VCPDFR hands each plugin a table of functions. Nothing to link.</td>
+<td><strong>C++</strong></td>
+<td><code>sdk/vcpdfr/vcpdfr.hpp</code></td>
+<td><code>mods\vcpdfr\plugins\</code> (a DLL)</td>
 </tr>
 <tr>
-<td><strong>The event bus</strong></td>
-<td>Lua and JS mods, and plugins too</td>
-<td>ViceHook's event bus. VCPDFR sends <code>lpdfr.*</code> events, and takes requests the same way.</td>
+<td><strong>C</strong>, or anything that can load a C header</td>
+<td><code>sdk/vcpdfr/vcpdfr.h</code></td>
+<td>the same</td>
+</tr>
+<tr>
+<td><strong>Lua or JavaScript</strong></td>
+<td><a href="#the-wire">the wire</a> and <a href="#asking-over-the-wire">asking</a></td>
+<td>your script mod's folder</td>
+</tr>
+<tr>
+<td><strong>No code at all</strong></td>
+<td><a href="CALLOUTS.html">a callout pack</a></td>
+<td><code>mods\vcpdfr\callouts\</code></td>
 </tr>
 </tbody>
 </table></div>
-<p>Callouts written as text (the <code>callouts.ini</code> format) are described in <a href="CALLOUTS.html">CALLOUTS.md</a>. Both ways can
-register those as well.</p>
-<p>Examples, ready to build or copy:</p>
+<p>Want to see one first? They're all short:</p>
 <ul>
-<li><a href="https://github.com/Im2Slothy/VCPDFR/blob/main/sdk/lpdfr/examples/bodycam">sdk/lpdfr/examples/bodycam</a>: <strong>Bodycam</strong>, a complete plugin. It puts an
-Axon-style body camera stamp on screen: REC, date and time, serial and unit. It records on calls, stops, pursuits
-and custody, and buffers on patrol. It has switches in the police menu, settings saved in the plugins folder, and a
-script of its own that draws every frame.</li>
-<li><a href="https://github.com/Im2Slothy/VCPDFR/blob/main/sdk/lpdfr/examples/cpp-plugin">sdk/lpdfr/examples/cpp-plugin</a>: a C++ plugin for <code>mods\vcpdfr\plugins\</code>,
-with its own callout, a menu row and an event handler. Run <code>build.sh</code> with MinGW.</li>
-<li><a href="https://github.com/Im2Slothy/VCPDFR/blob/main/sdk/lpdfr/examples/lua-plugin">sdk/lpdfr/examples/lua-plugin</a>: a Lua mod that uses only events.</li>
+<li><a href="https://github.com/Im2Slothy/VCPDFR/blob/main/sdk/vcpdfr/examples/boat-seller/boat-seller.cpp">Boat for sale</a>: a call from start to finish. Dale is selling a boat that
+isn't Dale's.</li>
+<li><a href="https://github.com/Im2Slothy/VCPDFR/blob/main/sdk/vcpdfr/examples/notebook/notebook.cpp">Notebook</a>: a page at the side of the screen that writes down your shift.</li>
+<li><a href="https://github.com/Im2Slothy/VCPDFR/blob/main/sdk/vcpdfr/examples/lua-storm-desk/main.lua">The storm desk</a> (Lua): somebody at the county who stays up for hurricanes.</li>
+<li><a href="https://github.com/Im2Slothy/VCPDFR/blob/main/docs/examples/lua/vcpdfr-lookouts/main.lua">Lookouts</a> (Lua): makes up a new call every few minutes.</li>
 </ul>
-<h2 id="getting-started-c">Getting started (C++)</h2>
-<p>An VCPDFR plugin is a DLL in <strong><code>mods\vcpdfr\plugins\</code></strong>. VCPDFR loads every one once it's ready. <strong>Settings &gt;
-Plugins</strong> lists them, shows whether each one loaded, and turns each one <strong>on or off</strong> at once, with no reload. The
-choice is kept in <code>vcpdfr.ini</code>. A plugin that's turned off is taken away with everything it added and made, the same
-as on a reload.</p>
+<h2 id="your-first-plugin">Your first plugin</h2>
+<p>You need the free Visual Studio Build Tools, with <em>Desktop development with C++</em>.</p>
 <ol>
-<li>Start from the example, <a href="https://github.com/Im2Slothy/VCPDFR/blob/main/sdk/lpdfr/examples/cpp-plugin">sdk/lpdfr/examples/cpp-plugin</a>, which builds with
-MinGW (<code>build.sh</code>). For Visual Studio, make a DLL project with ViceHook's SDK (<code>sdk/vicehook/inc</code>, link
-<code>ViceHook.lib</code>).</li>
-<li><code>#include &quot;lpdfr.hpp&quot;</code> (it includes <code>lpdfr.h</code>).</li>
-<li>Export <code>LpdfrPluginLoad</code> and register what you add there:</li>
-</ol>
-<pre><code class="language-cpp">VCPDFR_PLUGIN_EXPORT int LpdfrPluginLoad(const LpdfrApi* api, HMODULE self)
-{
-  lpdfr::registerCallout&lt;MyCallout&gt;(self, &quot;mymod_robbery&quot;, &quot;Store robbery&quot;, &quot;Alarm at a store in {district}.&quot;);
-  lpdfr::addMenuItem(self, &quot;My plugin: hello&quot;, &quot;Says hello.&quot;, [] { lpdfr::notify(&quot;Hello!&quot;); });
-  lpdfr::subscribe(self, &quot;lpdfr.ped.arrested&quot;, [](const std::string&amp; json) {
-    lpdfr::notify(lpdfr::field(json, &quot;name&quot;) + &quot; is under arrest.&quot;);
-  });
-  return 1; // 0: you can't run (the Plugins page says it turned itself off)
-}
+<li>
+<p>Make a folder, <code>my-plugin</code>, with one file in it, <code>my-plugin.cpp</code>:</p>
+<pre><code class="language-cpp">#include &quot;vcpdfr.hpp&quot;
+using namespace vcpdfr;
 
-VCPDFR_PLUGIN_EXPORT void LpdfrPluginAbout(LpdfrPluginInfo* out) // optional: what the Plugins page shows
+VCPDFR_PLUGIN(&quot;My plugin&quot;, &quot;1.0&quot;, &quot;Your name&quot;, &quot;Says good morning.&quot;)
 {
-  out-&gt;name = &quot;My plugin&quot;;
-  out-&gt;version = &quot;1.0&quot;;
-  out-&gt;author = &quot;Me&quot;;
-  out-&gt;description = &quot;Store robberies.&quot;;
+  Row(&quot;Good morning&quot;, &quot;Dispatch says it back.&quot;).press([] { radio::say(&quot;Good morning, &quot; + shift::callsign() + &quot;.&quot;); });
+  return true;
 }
-
-VCPDFR_PLUGIN_EXPORT void LpdfrPluginUnload() {} // optional: undo what VCPDFR can't (see Reloads)
 </code></pre>
-<ol start="4">
-<li>Put your <code>.dll</code> in <code>mods\vcpdfr\plugins\</code>, and reload (Insert) or restart the game.</li>
+</li>
+<li>
+<p>Run <code>sdk\vcpdfr\build.bat</code> with the folder behind it:</p>
+<pre><code>sdk\vcpdfr\build.bat C:\code\my-plugin
+</code></pre>
+</li>
+<li>
+<p>Put <code>sdk\vcpdfr\build\myplugin.dll</code> in <code>mods\vcpdfr\plugins\</code>.</p>
+</li>
+<li>
+<p>Start the game, or press <strong>Insert</strong> if it's running. <strong>Settings &gt; Plugins</strong> shows your plugin and turns it on and off.
+Your row is in the police menu (<strong>M</strong>).</p>
+</li>
 </ol>
-<p>To run code of your own every frame, call ViceHook's <code>scriptRegister(self, main)</code> in <code>LpdfrPluginLoad</code>. ViceHook
-runs that script. If it faults, ViceHook stops the script, not the game. Callouts, menu rows and events need no
-script of your own.</p>
-<p><strong>ViceHook plugins can use the SDK too.</strong> An <code>.asi</code> in the mods folder loads before or after VCPDFR, in any order. It
-gets the table with <code>lpdfrApi()</code> when VCPDFR emits <code>lpdfr.ready</code>, and registers again on every one, since a reload
-loads a new VCPDFR. Use this for a mod that also works without VCPDFR. Use the plugins folder for a plugin made only
-for VCPDFR.</p>
-<p>Look the table up again after a reload; don't keep the pointer. <code>lpdfrApi()</code> (and every <code>lpdfr::</code> helper) does so each
-time. The old VCPDFR can stay in memory for some seconds after a reload: it then answers with the new one's table, or
-<code>NULL</code> until that is there.</p>
-<h2 id="rules">Rules</h2>
-<ul>
-<li>
-<p><strong>Threads.</strong> Call VCPDFR from:</p>
-<ul>
-<li>your <code>LpdfrPluginLoad</code>;</li>
-<li>your script;</li>
-<li>a keyboard handler;</li>
-<li>an event handler;</li>
-<li>one of VCPDFR's callbacks.</li>
-</ul>
-<p>ViceHook runs all of these on the game's script thread. Never call VCPDFR from a thread of your own.</p>
-</li>
-<li>
-<p><strong>Nothing waits</strong>, except <code>spawnPed</code> and <code>spawnVehicle</code> (a few frames). Calls that change the world are queued and run on VCPDFR's script the same frame: stop, arrest,
-pursuit, backup, offer a callout, notify, radio. Called from <code>LpdfrPluginLoad</code> or one of VCPDFR's callbacks, they
-run at once. The events tell you how it went.</p>
-</li>
-<li>
-<p><strong>VCPDFR's callbacks may wait.</strong> They run on VCPDFR's script, so you may make peds and vehicles there with ViceHook's
-<code>spawnPed</code> / <code>spawnVehicle</code>, which wait a few frames. Keep it short: VCPDFR does nothing else meanwhile. These
-callbacks aren't guarded the way ViceHook guards scripts, so a crash in one takes the game down. Test them.</p>
-</li>
-<li>
-<p><strong>Reloads and turning off.</strong> Insert reloads VCPDFR and its plugins, and the player can turn a plugin off in
-Settings &gt; Plugins. Either way VCPDFR cleans up after you:</p>
-<ul>
-<li>your callout in progress ends, and your <code>onEnded</code> runs;</li>
-<li>VCPDFR calls your <code>LpdfrPluginUnload</code>;</li>
-<li>your scripts end;</li>
-<li>your <code>subscribe</code>d events, menu rows and callouts go, those from <code>registerCalloutsIni</code> too;</li>
-<li><strong>the people and vehicles you made with <code>spawnPed</code> / <code>spawnVehicle</code>, or <code>track</code>ed, are removed.</strong></li>
-</ul>
-<p>The new VCPDFR then loads your DLL again from a fresh copy: plugins are loaded from copies in
-<code>%TEMP%\VCPDFR\plugins</code>, so you can replace the file while the game runs. Undo anything else you set up in
-<code>LpdfrPluginUnload</code>, such as keyboard handlers, threads of your own, or events you subscribed to with ViceHook's
-<code>eventSubscribe</code> directly.</p>
-</li>
-<li>
-<p><strong>Versions.</strong> <code>VCPDFR_API_VERSION</code> is 1. New functions are only ever added to the end of the table. In
-<code>LpdfrPluginLoad</code>, check <code>api-&gt;version</code> against what you use. Structs you pass in start with <code>size</code>: set it to
-<code>sizeof(the struct)</code>.</p>
-</li>
-</ul>
-<h2 id="the-c-api">The C API</h2>
-<p><code>lpdfrApi()</code> returns the table, or <code>NULL</code> while VCPDFR isn't loaded. In C++, every <code>lpdfr::</code> helper does nothing, or
-returns 0 or <code>&quot;&quot;</code>, in that case.</p>
-<p>Entities are <code>LpdfrEntity</code>: 16 bytes, the same layout as ViceHook's <code>Entity</code> / <code>Ped</code> / <code>Vehicle</code>. In C++, the
-helpers take ViceHook's types directly.</p>
-<p>Functions that return text write it into <code>buf</code> and always end it with a NUL. They return the full length; in C++,
-they return a <code>std::string</code>.</p>
-<h3 id="vcpdfr-and-the-player">VCPDFR and the player</h3>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Function</th>
-<th>C++</th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>modVersion()</code></td>
-<td><code>lpdfr::modVersion()</code></td>
-<td><code>&quot;0.9.11&quot;</code></td>
-</tr>
-<tr>
-<td><code>isOnDuty()</code></td>
-<td><code>lpdfr::onDuty()</code></td>
-<td></td>
-</tr>
-<tr>
-<td><code>getStatus()</code></td>
-<td><code>lpdfr::status()</code></td>
-<td>an <code>LpdfrStatus</code>, below</td>
-</tr>
-<tr>
-<td><code>isAvailable()</code></td>
-<td><code>lpdfr::available()</code></td>
-<td>10-8 with nothing to deal with for a minute: what dispatch waits for before a call or a crime on patrol</td>
-</tr>
-<tr>
-<td><code>getCallsign(buf, cap)</code></td>
-<td><code>lpdfr::callsign()</code></td>
-<td><code>&quot;1-Robert-27&quot;</code></td>
-</tr>
-<tr>
-<td><code>getDepartment(buf, cap)</code></td>
-<td><code>lpdfr::department()</code></td>
-<td><code>&quot;Lummox County Sheriff's Office&quot;</code></td>
-</tr>
-<tr>
-<td><code>getDepartmentKey(buf, cap)</code></td>
-<td><code>lpdfr::departmentKey()</code></td>
-<td><code>&quot;Lummox_Co__Sheriff&quot;</code>, stable, for code</td>
-</tr>
-<tr>
-<td><code>getDistrict(at, buf, cap)</code></td>
-<td><code>lpdfr::district(x, y, z)</code></td>
-<td><code>&quot;Little Havana&quot;</code></td>
-</tr>
-<tr>
-<td><code>getPatrolCar()</code></td>
-<td><code>lpdfr::patrolCar&lt;Vehicle&gt;()</code></td>
-<td><code>{0,0}</code> when there's none</td>
-</tr>
-<tr>
-<td><code>getPartner()</code></td>
-<td><code>lpdfr::partner&lt;Ped&gt;()</code></td>
-<td><code>{0,0}</code> when there's none</td>
-</tr>
-</tbody>
-</table></div>
-<p><code>LpdfrStatus</code> matches the status bar:</p>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Value</th>
-<th>Name</th>
-<th>Status bar</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0</td>
-<td><code>OFF_DUTY</code></td>
-<td></td>
-</tr>
-<tr>
-<td>1</td>
-<td><code>PATROL</code></td>
-<td>10-8, available</td>
-</tr>
-<tr>
-<td>2</td>
-<td><code>BUSY</code></td>
-<td>10-6</td>
-</tr>
-<tr>
-<td>3</td>
-<td><code>DISPATCHED</code></td>
-<td>a call is being offered</td>
-</tr>
-<tr>
-<td>4</td>
-<td><code>EN_ROUTE</code></td>
-<td></td>
-</tr>
-<tr>
-<td>5</td>
-<td><code>ON_SCENE</code></td>
-<td></td>
-</tr>
-<tr>
-<td>6</td>
-<td><code>TRAFFIC_STOP</code></td>
-<td>10-11</td>
-</tr>
-<tr>
-<td>7</td>
-<td><code>FELONY_STOP</code></td>
-<td>10-11, high risk</td>
-</tr>
-<tr>
-<td>8</td>
-<td><code>DETAINED</code></td>
-<td>someone detained on foot</td>
-</tr>
-<tr>
-<td>9</td>
-<td><code>CUSTODY</code></td>
-<td>10-15</td>
-</tr>
-<tr>
-<td>10</td>
-<td><code>PURSUIT</code></td>
-<td></td>
-</tr>
-<tr>
-<td>11</td>
-<td><code>EMERGENCY</code></td>
-<td>10-99, until the player goes 10-8</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="on-screen-and-on-the-radio">On screen and on the radio</h3>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Function</th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>notify(text)</code></td>
-<td>a notice on the right</td>
-</tr>
-<tr>
-<td><code>showReport(tag, title, body, accent)</code></td>
-<td>a report card, like a K9 alert or a court result. <code>body</code> has lines separated by <code>\n</code>; <code>accent</code> is <code>0xRRGGBBAA</code>, or 0 to pick one. C++: <code>lpdfr::report(tag, title, {lines}, accent)</code></td>
-</tr>
-<tr>
-<td><code>radio(text)</code></td>
-<td>dispatch says it: spoken if voices are on, and captioned</td>
-</tr>
-<tr>
-<td><code>log(plugin, text)</code></td>
-<td>a line in <code>vcpdfr.log</code> with your plugin's file name</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="people-and-vehicles">People and vehicles</h3>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Function</th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>isStopped(ped)</code>, <code>isInCustody(ped)</code>, <code>isSuspect(ped)</code></td>
-<td></td>
-</tr>
-<tr>
-<td><code>stopPed(ped)</code></td>
-<td>detain someone on foot, or pull a driver over</td>
-</tr>
-<tr>
-<td><code>arrestPed(ped)</code></td>
-<td>cuffed, in the player's custody</td>
-</tr>
-<tr>
-<td><code>releasePed(ped, cited)</code></td>
-<td>let someone stopped or in custody go, with or without a citation</td>
-</tr>
-<tr>
-<td><code>markSuspect(ped, 1/0)</code></td>
-<td>backup and the partner treat them as a threat, or no longer</td>
-</tr>
-<tr>
-<td><code>setPersonRecord(ped, &amp;record)</code></td>
-<td>what running their ID shows: name, warrant, blood alcohol, armed, attitude, licence. Fields left unset keep VCPDFR's own</td>
-</tr>
-<tr>
-<td><code>addCharge(ped, &quot;Resisting arrest&quot;)</code></td>
-<td>added to what they're booked for</td>
-</tr>
-<tr>
-<td><code>getPersonName(ped, buf, cap)</code></td>
-<td>their full name, known to the player or not</td>
-</tr>
-<tr>
-<td><code>setVehicleRecord(vehicle, stolen, contraband)</code></td>
-<td>what running the plate and searching the car find</td>
-</tr>
-</tbody>
-</table></div>
-<p><code>LpdfrPersonRecord</code> fields, with the value that means &quot;unset&quot;:</p>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Unset</th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>firstName</code>, <code>lastName</code></td>
-<td><code>NULL</code></td>
-<td></td>
-</tr>
-<tr>
-<td><code>warrant</code></td>
-<td><code>NULL</code></td>
-<td><code>&quot;&quot;</code> clears it; any other text is the warrant</td>
-</tr>
-<tr>
-<td><code>bloodAlcohol</code></td>
-<td><code>&lt; 0</code></td>
-<td>0.08 and over is over the limit</td>
-</tr>
-<tr>
-<td><code>armed</code></td>
-<td><code>-1</code></td>
-<td>1 means they carry a gun, which a pat-down finds</td>
-</tr>
-<tr>
-<td><code>attitude</code></td>
-<td><code>-1</code></td>
-<td>0 calm, 1 nervous, 2 hostile</td>
-</tr>
-<tr>
-<td><code>licence</code></td>
-<td><code>-1</code></td>
-<td>0 valid, 1 suspended, 2 expired, 3 none</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="pursuits-and-backup">Pursuits and backup</h3>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Function</th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>startPursuit(ped, reason)</code></td>
-<td>a pursuit of that person; call it again to add another</td>
-</tr>
-<tr>
-<td><code>isPursuitActive()</code>, <code>isInPursuit(ped)</code></td>
-<td></td>
-</tr>
-<tr>
-<td><code>endPursuit(outcome)</code></td>
-<td></td>
-</tr>
-<tr>
-<td><code>requestBackup(type)</code></td>
-<td><code>VCPDFR_BACKUP_PATROL_CODE2</code>, <code>_CODE3</code>, <code>_SWAT</code>, <code>_AIR</code>, <code>_EMS</code>, <code>_TRANSPORT</code>, <code>_K9</code>, <code>_TOW</code> (tows the vehicle the player is looking at)</td>
-</tr>
-<tr>
-<td><code>getBackupCount()</code></td>
-<td>police units with the player; EMS isn't counted</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="callouts">Callouts</h3>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Function</th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>registerCalloutsIni(ini, source)</code></td>
-<td>calls written in the <a href="CALLOUTS.html">callouts.ini format</a>; returns how many were added. They go with your plugin when it's unloaded or turned off</td>
-</tr>
-<tr>
-<td><code>registerCallout(plugin, &amp;callout)</code></td>
-<td>a callout your code runs (below); 1 when added. The same id again replaces it</td>
-</tr>
-<tr>
-<td><code>removeCallout(id)</code></td>
-<td></td>
-</tr>
-<tr>
-<td><code>offerCallout(id, why, cap)</code></td>
-<td>dispatch offers it now. From your own script it's queued: it returns 1, and the <code>lpdfr.callout.offered</code> or <code>lpdfr.callout.refused</code> event says how it went. From one of VCPDFR's callbacks it runs at once: 0 and a reason when it can't (off duty, busy with a call, the player is busy, unknown id)</td>
-</tr>
-<tr>
-<td><code>endCallout(outcome)</code></td>
-<td>ends the call in progress, whichever it is. From one of VCPDFR's callbacks it ends at once: your <code>onEnded</code> runs before <code>endCallout</code> returns. In C++ the callout object stays valid until the method that called it returns</td>
-</tr>
-<tr>
-<td><code>getCallout(&amp;info)</code></td>
-<td>the call in progress; 0 when there's none</td>
-</tr>
-<tr>
-<td><code>addCalloutSuspect(ped)</code></td>
-<td>that person is one of the call's suspects: blipped, and the call knows when they're arrested, escape or die. Works for VCPDFR's own calls too</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="a-callout-of-your-own">A callout of your own</h3>
-<p>VCPDFR deals with:</p>
-<ul>
-<li>dispatch: your call is offered with the others, by weight;</li>
-<li>the radio, the status bar, the waypoint and the blip;</li>
-<li>telling you when the player is close and when they've arrived;</li>
-<li>closing the call.</li>
-</ul>
-<p>You make the scene and decide what happens.</p>
-<pre><code class="language-cpp">class StoreRobbery : public lpdfr::Callout
+<p>You can replace the DLL while the game runs: VCPDFR loads a copy. Press <strong>Insert</strong> and the new one is in.</p>
+<p>The game's own functions (natives) come from ViceHook's SDK in <code>sdk/vicehook</code>: include <code>natives.h</code> before <code>vcpdfr.hpp</code>. A
+<code>Person</code> turns into a <code>Ped</code> and a <code>Car</code> into a <code>Vehicle</code> by themselves.</p>
+<h2 id="a-call-of-your-own">A call of your own</h2>
+<p>You make the scene. Dispatch, the way there, the blip, the menu and closing the call are VCPDFR's work.</p>
+<pre><code class="language-cpp">class BoatForSale : public Call
 {
-  Ped robber{};
+  Person dale;
 
-public:
-  bool onApproach(const LpdfrCalloutInfo&amp; call) override // ~170 m away, the area is loaded
+  bool setup() override                     // you're 170 m away: make the scene
   {
-    Vector3 at{call.scene.x, call.scene.y, call.scene.z};
-    if (!spawnPed(lpdfr::localPedModel(), at, 0.f, &amp;robber))
-      return false; // the call ends as &quot;Nothing found&quot;
-    lpdfr::addCalloutSuspect(robber);
-    return true;
+    dale = suspect(2, 0);                   // somebody local, 2 m to the right of the spot
+    dale.papers().name(&quot;Dale&quot;, &quot;Pruitt&quot;).warrant(&quot;Theft of a vessel&quot;).nervous().file();
+    return bool(dale);                      // false: there's nothing there, the call ends
   }
-  void onScene(const LpdfrCalloutInfo&amp;) override { lpdfr::startPursuit(robber, &quot;Armed robbery&quot;); }
-  void onEnded(const LpdfrCalloutInfo&amp;, const std::string&amp; outcome) override { /* delete what you made */ }
+  void arrived() override
+  {
+    radio::say(&quot;The caller says it's their boat in the pictures.&quot;);
+    after(12, [this] { if (!dale.stopped() &amp;&amp; chance(45)) dale.chase(&quot;Ran from a boat sale&quot;); });
+  }
 };
 
-lpdfr::CalloutOptions o;
-o.code = 3;
-o.weight = 6;   // VCPDFR's own calls are 2 to 12; 0 means only when you offer it
-o.autoEnd = true; // ends by itself once every suspect is dealt with
-lpdfr::registerCallout&lt;StoreRobbery&gt;(g_module, &quot;mymod_robbery&quot;, &quot;Store robbery|Robbery in progress&quot;,
-                                     &quot;An alarm went off at a store in {district}.&quot;, o);
+VCPDFR_PLUGIN(&quot;Boat for sale&quot;, &quot;1.0&quot;, &quot;You&quot;, &quot;Somebody is selling a boat that isn't theirs.&quot;)
+{
+  add&lt;BoatForSale&gt;(CallCard(&quot;boats_seller&quot;, &quot;Boat for sale&quot;, &quot;The caller found their own boat for sale in {district}.&quot;).often(5));
+  return true;
+}
 </code></pre>
-<p>The callbacks run in this order. All are optional, and in C they are fields of <code>LpdfrCallout</code>:</p>
+<p>One object is made for each call that's offered, and it's gone when the call is over, so your members start fresh every time.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
-<th>Callback</th>
-<th>When</th>
-<th></th>
+<th>Write</th>
+<th>When it runs</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>canOffer</code></td>
-<td>before it's offered</td>
-<td>0: not now, and dispatch tries another call</td>
+<td><code>place(at, heading)</code></td>
+<td>Before it's offered. Fill both in and return <code>true</code>, or leave it out: VCPDFR finds a street.</td>
 </tr>
 <tr>
-<td><code>pickScene(&amp;at, &amp;heading)</code></td>
-<td>before it's offered</td>
-<td>return 1 with a spot to choose it yourself; 0 lets VCPDFR pick a street the player's callout distance away</td>
+<td><code>offered()</code>, <code>accepted()</code></td>
+<td>Dispatch has it for you; you took it.</td>
 </tr>
 <tr>
-<td><code>onOffered</code></td>
-<td>dispatch offers it</td>
-<td></td>
+<td><code>setup()</code></td>
+<td>You're 170 m away. The only one you have to write.</td>
 </tr>
 <tr>
-<td><code>onAccepted</code></td>
-<td>the player responds</td>
-<td></td>
+<td><code>arrived()</code></td>
+<td>You're there.</td>
 </tr>
 <tr>
-<td><code>onApproach</code></td>
-<td>the player is about 170 m away and the area is loaded</td>
-<td>make the scene and add the suspects. Return 0 if you couldn't</td>
+<td><code>frame()</code></td>
+<td>Every frame, from <code>setup()</code> to the end.</td>
 </tr>
 <tr>
-<td><code>onScene</code></td>
-<td>the player arrived</td>
-<td>within 35 m of the first suspect, or of the scene if there's none</td>
-</tr>
-<tr>
-<td><code>onTick</code></td>
-<td>every frame from <code>onApproach</code> to the end</td>
-<td></td>
-</tr>
-<tr>
-<td><code>onEnded(outcome)</code></td>
-<td>the call is over</td>
-<td>also when it's declined, times out or the player goes off duty. Delete or release what you made; VCPDFR lets go of the suspects you added</td>
+<td><code>over(how)</code></td>
+<td>Always the last one. Declined calls get it too.</td>
 </tr>
 </tbody>
 </table></div>
-<p>With <code>autoEnd</code>, the call ends once every suspect you added is arrested, escaped, dead or released. Without it, or with
-no suspects, call <code>endCallout(outcome)</code> yourself. Title and details can hold variants (<code>A|B|C</code>) and placeholders:
-<code>{district}</code>, <code>{place}</code>, <code>{direction}</code>, <code>{distance}</code>, <code>{callsign}</code>.</p>
-<h3 id="the-police-menu">The police menu</h3>
-<pre><code class="language-cpp">lpdfr::MenuOptions m;
-m.visible = [] { return lpdfr::onDuty(); };         // optional
-m.value = [] { return std::string(&quot;ON&quot;); };         // optional: shown on the right
-int id = lpdfr::addMenuItem(g_module, &quot;My plugin: do it&quot;, &quot;What it does.&quot;, [] { /* ... */ }, m);
-lpdfr::removeMenuItem(id);
+<p>Inside a call: <code>suspect(right, ahead)</code>, <code>person(right, ahead)</code> and <code>car(right, ahead)</code> make somebody or something, in metres from
+the spot. <code>after(seconds, ...)</code> does a thing later, if the call is still going. <code>end(&quot;Code 4&quot;)</code> ends it. When it's over, everybody
+who wasn't a suspect goes back to being a person in the city.</p>
+<p>On the card: <code>.arrival(&quot;...&quot;)</code> is what comes up when you get there, <code>.code3()</code> means lights and siren, <code>.often(6)</code> is how often
+it comes up (ours are 2 to 12), <code>.onlyWhenOffered()</code> keeps it off dispatch's list until you call <code>offer(&quot;boats_seller&quot;)</code>,
+<code>.youEndIt()</code> keeps it open when the suspects are dealt with, <code>.when(...)</code> decides if it's possible now.</p>
+<p>No scene to build? <code>addText()</code> takes calls in the <a href="CALLOUTS.html">callouts.ini format</a>.</p>
+<h2 id="the-desks">The desks</h2>
+<p>In C++ they are namespaces (<code>radio::say(&quot;...&quot;)</code>) and things people can do (<code>man.arrest()</code>). In C you ask the station
+(<code>station-&gt;radio-&gt;say(&quot;...&quot;)</code>). The names are the same, and <code>vcpdfr.h</code> has a line about each.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Desk</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>shift</strong></td>
+<td>On duty or not, what you're doing (<code>VC_PATROL</code>, <code>VC_EN_ROUTE</code>, <code>VC_CHASE</code>...), patrol, detective or air, your callsign, department, district, car and partner.</td>
+</tr>
+<tr>
+<td><strong>radio</strong></td>
+<td>Dispatch says something, a notice, a card with lines, more units.</td>
+</tr>
+<tr>
+<td><strong>people</strong></td>
+<td>Stop, arrest, let go, charge. Whether somebody is stopped, in cuffs or a suspect. What their papers say.</td>
+</tr>
+<tr>
+<td><strong>cars</strong></td>
+<td>What the plate and a search turn up. The light bar on your car, and taking over the siren's sound. In C++: <code>Car</code> and <code>siren::</code>.</td>
+</tr>
+<tr>
+<td><strong>chase</strong></td>
+<td>Start one, end one, is there one.</td>
+</tr>
+<tr>
+<td><strong>calls</strong></td>
+<td>Calls of your own, the one you're on, one more suspect for it.</td>
+</tr>
+<tr>
+<td><strong>evidence</strong></td>
+<td>Put something in a bag, how many bags stand against somebody, is there news from the lab.</td>
+</tr>
+<tr>
+<td><strong>career</strong></td>
+<td>Your rank, how far the next one is, today's goal. To read only: points are earned on the street.</td>
+</tr>
+<tr>
+<td><strong>city</strong></td>
+<td>Make people and cars, give them back. The hurricane: <code>VC_STORM_NONE</code>, <code>_COMING</code>, <code>_OVERHEAD</code>, <code>_GONE</code>.</td>
+</tr>
+<tr>
+<td><strong>menu</strong></td>
+<td>A row in the police menu, closing it, keys you share with VCPDFR.</td>
+</tr>
+<tr>
+<td><strong>wire</strong></td>
+<td>Hear what happens.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>A row</strong> can have a value on the right and hide itself:</p>
+<pre><code class="language-cpp">Row(&quot;Notebook&quot;, &quot;What you did today.&quot;).value([] { return open_ ? &quot;OPEN&quot; : &quot;CLOSED&quot;; }).shown([] { return shift::on(); }).press([] { open_ = !open_; });
 </code></pre>
-<p>Plugin rows appear under <strong>Plugins</strong> in the police menu, both on duty and off. In C, use <code>LpdfrMenuItem</code>. The
-callbacks run on VCPDFR's script.</p>
-<h3 id="the-light-bar-and-the-siren">The light bar and the siren</h3>
-<p>For plugins that work the siren. These were added after 0.9.6: check <code>VCPDFR_HAS(api, getLightBar)</code> first. The C++
-helpers do nothing, or say there is none, in an older VCPDFR.</p>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Function</th>
-<th>C++</th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>getLightBar(&amp;car)</code></td>
-<td><code>lpdfr::lightBar(&amp;car)</code></td>
-<td>the stage of the emergency vehicle the player drives: <code>0</code> off, <code>1</code> lights only, <code>2</code> lights and siren. <code>-1</code> when they drive none, or with <code>lightbar=0</code></td>
-</tr>
-<tr>
-<td><code>setLightBar(stage)</code></td>
-<td><code>lpdfr::setLightBar(stage)</code></td>
-<td>puts it on a stage at once. The siren button goes on from there. Lights a plugin switched off stay off when the player gets out</td>
-</tr>
-<tr>
-<td><code>takeSiren(plugin, 1)</code></td>
-<td><code>lpdfr::takeSiren(self)</code></td>
-<td>your plugin sounds the siren: the game's own stays silent at every stage. <code>0</code> gives it back, as does unloading your plugin</td>
-</tr>
-<tr>
-<td><code>getPromptKey()</code></td>
-<td><code>lpdfr::promptKey()</code></td>
-<td>the key that answers the Action prompt on screen (<code>E</code>), <code>0</code> with none</td>
-</tr>
-<tr>
-<td><code>shareKey(plugin, vk)</code></td>
-<td><code>lpdfr::shareKey(self, vk)</code></td>
-<td>a key the player holds for your plugin (a horn). An VCPDFR action on the same key is then done by a tap shorter than <code>VCPDFR_SHARED_TAP</code> (0.25 s), as the key is let go. <code>0</code> ends it</td>
-</tr>
-<tr>
-<td><code>isMenuOpen()</code>, <code>closeMenu()</code></td>
-<td><code>lpdfr::menuOpen()</code>, <code>lpdfr::closeMenu()</code></td>
-<td>the police menu: close it from your row before you open a menu of your own</td>
-</tr>
-<tr>
-<td><code>isTyping()</code></td>
-<td><code>lpdfr::typing()</code></td>
-<td>a name or a plate is being typed on the MDT: ignore your own keys until it's <code>0</code> (since 0.9.8)</td>
-</tr>
-</tbody>
-</table></div>
-<p>Go by <code>getLightBar</code> every frame: the siren button and the off key change the stage too. A second tap counts once it
-can't be a quick double tap any more (<code>lightbar_quick_off</code>).</p>
-<h3 id="helpers">Helpers</h3>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Function</th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>modelKey(&quot;a_m_y_beach_01&quot;)</code></td>
-<td>a model's 64-bit key, for ViceHook's <code>spawnPed</code> / <code>spawnVehicle</code></td>
-</tr>
-<tr>
-<td><code>localPedModel()</code></td>
-<td>the model of someone around the player (0 when nobody's near), so the people you make look local</td>
-</tr>
-<tr>
-<td><code>spawnPed(plugin, model, at, heading)</code>, <code>spawnVehicle(...)</code></td>
-<td>makes a person or vehicle that VCPDFR removes when your plugin is reloaded or turned off. These wait a few frames, so call them from your script or VCPDFR's callbacks. C++: <code>lpdfr::spawnPed&lt;Ped&gt;(self, model, x, y, z, heading)</code></td>
-</tr>
-<tr>
-<td><code>track(plugin, entity)</code>, <code>untrack(entity)</code></td>
-<td>something you made another way is cleaned up with the rest, or no longer is</td>
-</tr>
-<tr>
-<td><code>localVehicleModel()</code></td>
-<td>a car model from the traffic around the player</td>
-</tr>
-<tr>
-<td><code>subscribe(plugin, event, handler, ctx)</code></td>
-<td>VCPDFR's events (below), at the start of the next frame. A <code>*</code> at the end takes every event that begins that way: <code>&quot;lpdfr.ped.*&quot;</code>, or <code>&quot;lpdfr.*&quot;</code> for all of them (requests from other mods included). VCPDFR drops them when it unloads your plugin. C++: <code>lpdfr::subscribe(self, event, [](const std::string&amp; json) {...})</code>, and <code>lpdfr::field(json, &quot;name&quot;)</code> reads a field</td>
-</tr>
-<tr>
-<td><code>unsubscribe(id)</code></td>
-<td></td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="events">Events</h2>
-<p>VCPDFR sends these on ViceHook's event bus.</p>
+<p><strong>Something every frame</strong>, like drawing: <code>everyFrame([] { ... });</code>. <strong>Settings</strong> go in <code>folder()</code>, which is
+<code>mods\vcpdfr\plugins\</code>. Don't look beside your own DLL: it's running from a copy somewhere else.</p>
+<h2 id="house-rules">House rules</h2>
 <ul>
-<li>Plugins: <code>subscribe</code> (above).</li>
-<li>Lua: <code>vh.on(&quot;lpdfr.ped.arrested&quot;, function(name, v) ... end)</code>.</li>
+<li><strong>Stay on the game's thread.</strong> Your script, a key handler, or whatever VCPDFR calls. Never a thread of your own.</li>
+<li><strong><code>city::person</code> and <code>city::car</code> wait a few frames</strong>, while the game loads the model. Use them in a call or in your own script, not
+while you're listening to the wire.</li>
+<li><strong>You don't have to clean up.</strong> When your plugin is turned off, VCPDFR takes away your rows, calls, scripts and everything you
+listen to, and removes the people and cars you made. Only undo what it can't know about, with <code>whenStopped([] { ... })</code>: key
+handlers, threads, files you keep open.</li>
+<li><strong>If your plugin crashes</strong> while VCPDFR is calling it, it's turned off with a note on screen, and the shift goes on. <code>vcpdfr.log</code>
+says where it was. (A crash in your own <code>everyFrame</code> is ViceHook's to catch.)</li>
+<li><strong>Leave the light bar's car to VCPDFR.</strong> Ask for <code>siren::set(...)</code>, and take the siren with <code>siren::take()</code> if you make the sound.</li>
+<li><strong>Newer and older versions.</strong> Desks only grow at the end. In C, <code>VC_HAS(station-&gt;city, storm)</code> tells you if the running VCPDFR
+has something. A plugin made for a newer SDK than the one that's running is told no at the door.</li>
 </ul>
-<p>Entities are text, <code>&quot;AAAAAAAAAAAAAAAA:BBBBBBBBBBBBB&quot;</code>: send them back as they are. <code>lpdfrEntityParse</code> (C) turns one
-into an <code>LpdfrEntity</code>.</p>
+<h2 id="the-wire">The wire</h2>
+<p>Everything VCPDFR does goes out on ViceHook's event bus, as an event with a name and JSON text. Any mod can listen.</p>
+<pre><code class="language-cpp">listen(&quot;person.booked&quot;, [](const Event&amp; e) { log(e.text(&quot;name&quot;) + &quot;, &quot; + std::to_string(e.list(&quot;charges&quot;).size()) + &quot; charge(s)&quot;); });
+</code></pre>
+<pre><code class="language-lua">vh.on(&quot;vcpdfr.person.booked&quot;, function(_, v) vh.log(v.name .. &quot;, &quot; .. #v.charges .. &quot; charge(s)&quot;) end)
+</code></pre>
+<p><code>person.*</code> hears everything about people. A <code>person</code> in an event is a text like <code>&quot;1A2B:3C4D&quot;</code>: <code>e.person()</code> reads it in C++, and in
+Lua you hand it back as it is. You hear it at the start of the next frame.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
 <th>Event</th>
-<th>JSON</th>
+<th>With</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>lpdfr.ready</code></td>
-<td><code>{&quot;version&quot;, &quot;api&quot;}</code>: VCPDFR has loaded, so register now</td>
+<td><code>vcpdfr.ready</code></td>
+<td><code>version</code>, <code>sdk</code>. VCPDFR is open, and again after every reload: add your calls when you hear it</td>
 </tr>
 <tr>
-<td><code>lpdfr.duty.on</code></td>
-<td><code>{&quot;department&quot;, &quot;department_key&quot;, &quot;callsign&quot;}</code></td>
+<td><code>vcpdfr.shift.start</code></td>
+<td><code>department</code>, <code>department_key</code>, <code>callsign</code>, <code>job</code> (patrol, detective, air)</td>
 </tr>
 <tr>
-<td><code>lpdfr.duty.off</code></td>
-<td><code>{}</code></td>
+<td><code>vcpdfr.shift.end</code></td>
+<td></td>
 </tr>
 <tr>
-<td><code>lpdfr.status</code></td>
-<td><code>{&quot;status&quot;, &quot;name&quot;, &quot;on_duty&quot;, &quot;available&quot;, &quot;callsign&quot;, &quot;department&quot;, &quot;department_key&quot;, &quot;district&quot;, &quot;backup&quot;, &quot;custody&quot;}</code>, whenever the status changes, and in answer to <code>lpdfr.status.get</code></td>
+<td><code>vcpdfr.status</code></td>
+<td><code>code</code> (<code>VcStatus</code>), <code>status</code>, <code>on_duty</code>, <code>free</code>, <code>job</code>, <code>callsign</code>, <code>department</code>, <code>department_key</code>, <code>district</code>, <code>units</code>, <code>prisoners</code></td>
 </tr>
 <tr>
-<td><code>lpdfr.ped.stopped</code></td>
-<td><code>{&quot;ped&quot;, &quot;name&quot;, &quot;traffic&quot;}</code></td>
+<td><code>vcpdfr.person.stopped</code></td>
+<td><code>person</code>, <code>name</code>, <code>driving</code></td>
 </tr>
 <tr>
-<td><code>lpdfr.ped.released</code></td>
-<td><code>{&quot;ped&quot;, &quot;name&quot;, &quot;cited&quot;}</code></td>
+<td><code>vcpdfr.person.released</code></td>
+<td><code>person</code>, <code>name</code>, <code>cited</code></td>
 </tr>
 <tr>
-<td><code>lpdfr.ped.arrested</code></td>
-<td><code>{&quot;ped&quot;, &quot;name&quot;, &quot;by_officer&quot;}</code></td>
+<td><code>vcpdfr.person.arrested</code></td>
+<td><code>person</code>, <code>name</code>, <code>by_officer</code> (another one than you)</td>
 </tr>
 <tr>
-<td><code>lpdfr.ped.booked</code></td>
-<td><code>{&quot;name&quot;, &quot;charges&quot;: [...], &quot;how&quot;}</code>, where <code>how</code> is <code>&quot;station&quot;</code> or <code>&quot;transport&quot;</code></td>
+<td><code>vcpdfr.person.booked</code></td>
+<td><code>name</code>, <code>charges</code> (a list), <code>how</code></td>
 </tr>
 <tr>
-<td><code>lpdfr.pursuit.started</code></td>
-<td><code>{&quot;ped&quot;, &quot;reason&quot;, &quot;in_vehicle&quot;}</code></td>
+<td><code>vcpdfr.person.ticket</code></td>
+<td><code>person</code>, <code>name</code>, <code>for</code>, <code>fine</code>, <code>court</code>, <code>signed</code></td>
 </tr>
 <tr>
-<td><code>lpdfr.pursuit.ended</code></td>
-<td><code>{&quot;outcome&quot;}</code></td>
+<td><code>vcpdfr.evidence.bagged</code></td>
+<td><code>bag</code> (its number), <code>what</code>, <code>district</code>, <code>from</code></td>
 </tr>
 <tr>
-<td><code>lpdfr.backup.requested</code></td>
-<td><code>{&quot;type&quot;}</code>: <code>code2</code>, <code>code3</code>, <code>swat</code>, <code>air</code> or <code>ems</code></td>
+<td><code>vcpdfr.chase.start</code></td>
+<td><code>person</code>, <code>reason</code>, <code>driving</code></td>
 </tr>
 <tr>
-<td><code>lpdfr.shots_fired</code></td>
-<td><code>{&quot;district&quot;}</code>: the player is 10-99</td>
+<td><code>vcpdfr.chase.end</code></td>
+<td><code>outcome</code></td>
 </tr>
 <tr>
-<td><code>lpdfr.patrol_crime</code></td>
-<td><code>{&quot;kind&quot;, &quot;suspect&quot;}</code>: a crime on patrol started (speeder, drunk driver, fight, bag snatch, carjacking)</td>
+<td><code>vcpdfr.units.sent</code></td>
+<td><code>unit</code></td>
 </tr>
 <tr>
-<td><code>lpdfr.court.verdict</code></td>
-<td><code>{&quot;name&quot;, &quot;outcome&quot;, &quot;detail&quot;}</code></td>
+<td><code>vcpdfr.shots_fired</code></td>
+<td><code>district</code></td>
 </tr>
 <tr>
-<td><code>lpdfr.callout.offered</code></td>
-<td><code>{&quot;id&quot;, &quot;title&quot;, &quot;district&quot;, &quot;distance&quot;, &quot;code&quot;}</code></td>
+<td><code>vcpdfr.street.crime</code></td>
+<td><code>kind</code>, <code>suspect</code>: something you saw happen</td>
 </tr>
 <tr>
-<td><code>lpdfr.callout.refused</code></td>
-<td><code>{&quot;id&quot;, &quot;why&quot;}</code></td>
+<td><code>vcpdfr.court.verdict</code></td>
+<td><code>name</code>, <code>outcome</code>, <code>detail</code></td>
 </tr>
 <tr>
-<td><code>lpdfr.callout.accepted</code></td>
-<td><code>{&quot;id&quot;, &quot;title&quot;}</code></td>
+<td><code>vcpdfr.career.goal</code></td>
+<td><code>goal</code>, <code>points</code>: today's goal is done</td>
 </tr>
 <tr>
-<td><code>lpdfr.callout.on_scene</code></td>
-<td><code>{&quot;id&quot;, &quot;title&quot;, &quot;x&quot;, &quot;y&quot;, &quot;z&quot;, &quot;suspects&quot;}</code></td>
+<td><code>vcpdfr.career.rank</code></td>
+<td><code>rank</code>, <code>before</code>, <code>next</code></td>
 </tr>
 <tr>
-<td><code>lpdfr.callout.twist</code></td>
-<td><code>{&quot;id&quot;, &quot;event&quot;}</code></td>
+<td><code>vcpdfr.storm</code></td>
+<td><code>stage</code> (none, coming, overhead, gone), <code>line</code></td>
 </tr>
 <tr>
-<td><code>lpdfr.callout.suspect</code></td>
-<td><code>{&quot;id&quot;, &quot;outcome&quot;}</code></td>
-</tr>
-<tr>
-<td><code>lpdfr.callout.ended</code></td>
-<td><code>{&quot;id&quot;, &quot;title&quot;, &quot;outcome&quot;}</code></td>
-</tr>
-<tr>
-<td><code>lpdfr.callouts.registered</code></td>
-<td><code>{&quot;source&quot;, &quot;count&quot;}</code></td>
-</tr>
-<tr>
-<td><code>lpdfr.callouts</code></td>
-<td><code>{&quot;ids&quot;: [...]}</code>, in answer to <code>lpdfr.callouts.list</code></td>
+<td><code>vcpdfr.call.*</code>, <code>vcpdfr.calls.*</code></td>
+<td><a href="CALLOUTS.html#what-you-hear">Calls</a></td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="requests-over-the-bus">Requests over the bus</h2>
-<p>These are for Lua and JS mods, since they can't call the C API. Plugins can send them too. Each request does what the
-C function of the same name does.</p>
+<h2 id="asking-over-the-wire">Asking over the wire</h2>
+<p>A Lua or JavaScript mod can't walk in, so it asks. In Lua: <code>vh.emit(&quot;vcpdfr.ask.say&quot;, {text = &quot;Good morning.&quot;})</code>. (Lua mods need
+ViceMenu.)</p>
 <div class="scroll"><table>
 <thead>
 <tr>
-<th>Event</th>
-<th>JSON</th>
+<th>Ask</th>
+<th>With</th>
+<th></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>lpdfr.status.get</code></td>
-<td><code>{}</code>: VCPDFR answers with <code>lpdfr.status</code></td>
+<td><code>vcpdfr.ask.status</code></td>
+<td></td>
+<td>You get a <code>vcpdfr.status</code></td>
 </tr>
 <tr>
-<td><code>lpdfr.notify</code></td>
-<td><code>{&quot;text&quot;}</code></td>
+<td><code>vcpdfr.ask.say</code></td>
+<td><code>text</code></td>
+<td>Dispatch says it</td>
 </tr>
 <tr>
-<td><code>lpdfr.radio</code></td>
-<td><code>{&quot;text&quot;}</code></td>
+<td><code>vcpdfr.ask.notice</code></td>
+<td><code>text</code></td>
+<td>A line on the right</td>
 </tr>
 <tr>
-<td><code>lpdfr.report</code></td>
-<td><code>{&quot;tag&quot;, &quot;title&quot;, &quot;body&quot;, &quot;accent&quot;}</code></td>
+<td><code>vcpdfr.ask.card</code></td>
+<td><code>title</code>, <code>lines</code> (one text, parted by <code>\n</code>), <code>colour</code> (<code>0xRRGGBBAA</code>, or leave it out)</td>
+<td></td>
 </tr>
 <tr>
-<td><code>lpdfr.backup.request</code></td>
-<td><code>{&quot;type&quot;}</code>: <code>code2</code>, <code>code3</code>, <code>swat</code>, <code>air</code>, <code>ems</code>, <code>transport</code>, <code>k9</code> or <code>tow</code></td>
+<td><code>vcpdfr.ask.units</code></td>
+<td><code>unit</code>: <code>code2</code>, <code>code3</code>, <code>swat</code>, <code>air</code>, <code>ems</code>, <code>transport</code>, <code>k9</code>, <code>tow</code></td>
+<td></td>
 </tr>
 <tr>
-<td><code>lpdfr.ped.stop</code> / <code>lpdfr.ped.arrest</code></td>
-<td><code>{&quot;ped&quot;}</code></td>
+<td><code>vcpdfr.ask.stop</code>, <code>vcpdfr.ask.arrest</code></td>
+<td><code>person</code></td>
+<td></td>
 </tr>
 <tr>
-<td><code>lpdfr.ped.release</code></td>
-<td><code>{&quot;ped&quot;, &quot;cited&quot;}</code></td>
+<td><code>vcpdfr.ask.let_go</code></td>
+<td><code>person</code>, <code>ticket</code> (true or false)</td>
+<td></td>
 </tr>
 <tr>
-<td><code>lpdfr.ped.suspect</code></td>
-<td><code>{&quot;ped&quot;, &quot;suspect&quot;}</code></td>
+<td><code>vcpdfr.ask.suspect</code></td>
+<td><code>person</code>, <code>yes</code></td>
+<td>How other officers treat them</td>
 </tr>
 <tr>
-<td><code>lpdfr.ped.charge</code></td>
-<td><code>{&quot;ped&quot;, &quot;charge&quot;}</code></td>
+<td><code>vcpdfr.ask.charge</code></td>
+<td><code>person</code>, <code>with</code></td>
+<td></td>
 </tr>
 <tr>
-<td><code>lpdfr.pursuit.start</code></td>
-<td><code>{&quot;ped&quot;, &quot;reason&quot;}</code></td>
+<td><code>vcpdfr.ask.evidence</code></td>
+<td><code>person</code>, <code>what</code>, <code>where</code></td>
+<td>A bag with their name on it</td>
 </tr>
 <tr>
-<td><code>lpdfr.pursuit.end</code></td>
-<td><code>{&quot;outcome&quot;}</code></td>
+<td><code>vcpdfr.ask.chase</code></td>
+<td><code>person</code>, <code>why</code></td>
+<td></td>
 </tr>
 <tr>
-<td><code>lpdfr.callout.add_suspect</code></td>
-<td><code>{&quot;ped&quot;}</code></td>
+<td><code>vcpdfr.ask.chase.end</code></td>
+<td><code>how</code></td>
+<td></td>
 </tr>
 <tr>
-<td><code>lpdfr.callouts.register</code> / <code>.remove</code> / <code>.offer</code> / <code>.end</code> / <code>.list</code></td>
-<td>see <a href="CALLOUTS.html">CALLOUTS.md</a></td>
+<td><code>vcpdfr.ask.calls.suspect</code></td>
+<td><code>person</code></td>
+<td>One more suspect for the call you're on</td>
+</tr>
+<tr>
+<td><code>vcpdfr.ask.calls.*</code></td>
+<td></td>
+<td><a href="CALLOUTS.html#what-you-ask">Calls</a></td>
 </tr>
 </tbody>
 </table></div>
-<p>Callouts run by code (<code>registerCallout</code>) are for C and C++ plugins only. Lua mods can register calls in the
-callouts.ini format, offer them, and add suspects to the call in progress.</p>
+<p>Desks that only answer questions (your rank, bags against somebody) are for plugins. Lua hears about them on the wire.</p>
+<h2 id="from-an-asi-of-your-own">From an .asi of your own</h2>
+<p>A mod that also works without VCPDFR can sit in the <code>mods</code> folder and look for the station itself, in C with <code>vcStation()</code>, in C++
+with <code>station()</code>. It's empty while VCPDFR isn't there. Ask every time you need it and don't keep the answer: a reload builds a new
+station. <code>vcpdfr.ready</code> says when it opens.</p>
+<p>Nobody cleans up after an <code>.asi</code> that is taken out while the game runs, so take away your own rows and calls then.</p>
+<h2 id="building-it-another-way">Building it another way</h2>
+<p><code>build.bat</code> is a few lines around Microsoft's compiler: a DLL, C++17, with <code>sdk/vicehook/inc</code> in the include path and a
+<code>ViceHook.lib</code> made from <code>ViceHook.def</code>. Other compilers for 64-bit Windows should do as well, but we haven't tried them.</p>
+<p>A plugin in plain C exports what <code>VCPDFR_PLUGIN</code> does for you: <code>VcpdfrPluginStart</code>, and if you like <code>VcpdfrPluginBadge</code> and
+<code>VcpdfrPluginStop</code>. The top of <a href="https://github.com/Im2Slothy/VCPDFR/blob/main/sdk/vcpdfr/vcpdfr.h">vcpdfr.h</a> shows one.</p>
+<p>Plugins made for other police mods don't load here. VCPDFR says so in <strong>Settings &gt; Plugins</strong> and leaves them alone.</p>
 <h2 id="licence">Licence</h2>
-<p>VCPDFR is GPL-3.0. The interface headers <code>lpdfr.h</code> and <code>lpdfr.hpp</code> may also be used under the MIT licence, so a plugin
-of any licence can include them.</p>
+<p>VCPDFR is GPL-3.0. <code>vcpdfr.h</code> and <code>vcpdfr.hpp</code> may also be used under the MIT licence, so your plugin can have any licence you like.</p>
 </main>
 </div>
 <footer>

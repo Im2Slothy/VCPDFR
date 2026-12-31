@@ -30,8 +30,7 @@
 <p>There are two ways to add calls, and you can use both:</p>
 <ul>
 <li><strong><a href="#callout-packs">A callout pack</a>:</strong> an <code>.ini</code> file dropped into <code>mods\vcpdfr\callouts\</code>. No code.</li>
-<li><strong><a href="#the-callout-api">The callout API</a>:</strong> a Lua mod or a plugin talks to VCPDFR over ViceHook's event bus
-(ViceHook 0.12.0 or newer). It can make calls up while you play, offer them and hear how they end.</li>
+<li><strong><a href="#calls-from-a-mod">A mod</a>:</strong> Lua, JavaScript or a plugin. It can make calls up while you play, offer them and hear how they end.</li>
 </ul>
 <p>Both use the same call format.</p>
 <h2 id="where-calls-come-from">Where calls come from</h2>
@@ -40,10 +39,10 @@
 <li>VCPDFR's built-in calls (35 of them; their ids are listed at the end of this page).</li>
 <li><code>mods\vcpdfr\callouts.ini</code>, your own edits.</li>
 <li>Every <code>.ini</code> in <code>mods\vcpdfr\callouts\</code>, in alphabetical order (name a pack <code>zz-...</code> to load it last).</li>
-<li>Calls registered through the API.</li>
+<li>Calls that mods add.</li>
 </ol>
 <p>To turn off a built-in call, add its section with <code>enabled=0</code>. After editing the files, choose
-<strong>Settings → Reload callouts.ini</strong> (or <code>lpdfr reload</code> in the ViceHook console). Anything wrong (a key or
+<strong>Settings → Reload callouts.ini</strong> (or <code>vcpdfr reload</code> in the ViceHook console). Anything wrong (a key or
 kind that doesn't exist, a twist that isn't understood, a call left out) is reported in <code>vcpdfr.log</code> and
 <code>ViceHook.log</code> with the file and the line. Save the files as UTF-8.</p>
 <h2 id="the-call-format">The call format</h2>
@@ -109,7 +108,7 @@ event=arrive -&gt; radio:{callsign}, caller says the suspects are still inside.
 </tr>
 <tr>
 <td><code>weight</code></td>
-<td>How often the call comes up compared with the others. <code>0</code>: only when a mod offers it through the API.</td>
+<td>How often the call comes up compared with the others. <code>0</code>: only when a mod offers it.</td>
 </tr>
 <tr>
 <td><code>code</code></td>
@@ -262,121 +261,119 @@ of its own. <code>event=none</code> removes them.</p>
 <p>A pack is an ini file of calls in <code>mods\vcpdfr\callouts\</code>, for example <code>mods\vcpdfr\callouts\my-pack.ini</code>.
 See <a href="https://github.com/Im2Slothy/VCPDFR/blob/main/docs/examples/callouts/example-pack.ini">examples/callouts/example-pack.ini</a>. To share a pack, share
 the file.</p>
-<h2 id="the-callout-api">The callout API</h2>
-<p>Plugins can also run callouts in code, add menu rows and react to everything VCPDFR does: see the
-<a href="SDK.html">SDK</a>. This section covers the text format over the event bus.</p>
-<p>VCPDFR listens on ViceHook's event bus. Every event carries JSON text. Lua mods use <code>vh.emit</code> and
-<code>vh.on</code>; plugins use <code>eventEmit</code> and <code>eventSubscribe</code> from ViceHook's SDK. Lua mods need ViceMenu.</p>
-<h3 id="events-you-send">Events you send</h3>
+<h2 id="calls-from-a-mod">Calls from a mod</h2>
+<p>A plugin can run a call in code, with a scene of its own: see the <a href="SDK.html#a-call-of-your-own">SDK</a>. A Lua or JavaScript mod can
+write calls in the format above while you play, and hear how they go. It talks to VCPDFR over ViceHook's event bus, with
+<code>vh.emit</code> and <code>vh.on</code> in Lua (Lua mods need ViceMenu).</p>
+<h3 id="what-you-ask">What you ask</h3>
 <div class="scroll"><table>
 <thead>
 <tr>
-<th>Event</th>
-<th>JSON</th>
+<th>Ask</th>
+<th>With</th>
 <th>Does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>lpdfr.callouts.register</code></td>
+<td><code>vcpdfr.ask.calls.add</code></td>
 <td><code>{&quot;ini&quot;: &quot;&lt;sections&gt;&quot;, &quot;source&quot;: &quot;My mod&quot;}</code></td>
-<td>Adds or replaces calls written in the format above. They stay until the game closes and survive a reload of the files.</td>
+<td>Puts calls on dispatch's board, or replaces them. They stay until the game closes, through a reload of the files too.</td>
 </tr>
 <tr>
-<td><code>lpdfr.callouts.remove</code></td>
+<td><code>vcpdfr.ask.calls.remove</code></td>
 <td><code>{&quot;id&quot;: &quot;my_call&quot;}</code></td>
-<td>Takes a registered call away.</td>
+<td>Takes one off again.</td>
 </tr>
 <tr>
-<td><code>lpdfr.callouts.offer</code></td>
+<td><code>vcpdfr.ask.calls.offer</code></td>
 <td><code>{&quot;id&quot;: &quot;my_call&quot;}</code></td>
-<td>Dispatch offers that call now (on duty, with no call active).</td>
+<td>Dispatch offers it now, if you're on duty with no call.</td>
 </tr>
 <tr>
-<td><code>lpdfr.callouts.end</code></td>
-<td><code>{&quot;outcome&quot;: &quot;Handled by the mod&quot;}</code></td>
-<td>Ends the current call.</td>
+<td><code>vcpdfr.ask.calls.end</code></td>
+<td><code>{&quot;outcome&quot;: &quot;Handled&quot;}</code></td>
+<td>Ends the call you're on.</td>
 </tr>
 <tr>
-<td><code>lpdfr.callouts.list</code></td>
+<td><code>vcpdfr.ask.calls.list</code></td>
 <td><code>{}</code></td>
-<td>VCPDFR answers with <code>lpdfr.callouts</code>.</td>
+<td>You get a <code>vcpdfr.calls</code>.</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="events-vcpdfr-sends">Events VCPDFR sends</h3>
+<h3 id="what-you-hear">What you hear</h3>
 <div class="scroll"><table>
 <thead>
 <tr>
 <th>Event</th>
-<th>JSON</th>
+<th>With</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>lpdfr.ready</code></td>
-<td><code>{&quot;version&quot;, &quot;api&quot;}</code> (when VCPDFR loads: register your calls when you hear it)</td>
+<td><code>vcpdfr.ready</code></td>
+<td><code>version</code>, <code>sdk</code>. VCPDFR is open: add your calls now</td>
 </tr>
 <tr>
-<td><code>lpdfr.callouts.registered</code></td>
-<td><code>{&quot;source&quot;, &quot;count&quot;}</code></td>
+<td><code>vcpdfr.calls.added</code></td>
+<td><code>source</code>, <code>count</code></td>
 </tr>
 <tr>
-<td><code>lpdfr.callouts</code></td>
-<td><code>{&quot;ids&quot;: [...]}</code></td>
+<td><code>vcpdfr.calls</code></td>
+<td><code>ids</code></td>
 </tr>
 <tr>
-<td><code>lpdfr.callout.offered</code></td>
-<td><code>{&quot;id&quot;, &quot;title&quot;, &quot;district&quot;, &quot;distance&quot;, &quot;code&quot;}</code></td>
+<td><code>vcpdfr.call.offered</code></td>
+<td><code>id</code>, <code>title</code>, <code>district</code>, <code>distance</code>, <code>code</code></td>
 </tr>
 <tr>
-<td><code>lpdfr.callout.refused</code></td>
-<td><code>{&quot;id&quot;, &quot;why&quot;}</code> (off duty, busy, unknown id, no place for it here)</td>
+<td><code>vcpdfr.call.refused</code></td>
+<td><code>id</code>, <code>why</code> (off duty, busy, unknown id, no place for it here)</td>
 </tr>
 <tr>
-<td><code>lpdfr.callout.accepted</code></td>
-<td><code>{&quot;id&quot;, &quot;title&quot;}</code></td>
+<td><code>vcpdfr.call.accepted</code></td>
+<td><code>id</code>, <code>title</code></td>
 </tr>
 <tr>
-<td><code>lpdfr.callout.on_scene</code></td>
-<td><code>{&quot;id&quot;, &quot;title&quot;, &quot;x&quot;, &quot;y&quot;, &quot;z&quot;, &quot;suspects&quot;}</code></td>
+<td><code>vcpdfr.call.arrived</code></td>
+<td><code>id</code>, <code>title</code>, <code>x</code>, <code>y</code>, <code>z</code>, <code>suspects</code></td>
 </tr>
 <tr>
-<td><code>lpdfr.callout.twist</code></td>
-<td><code>{&quot;id&quot;, &quot;event&quot;}</code> (the index of the <code>event=</code> line that fired)</td>
+<td><code>vcpdfr.call.twist</code></td>
+<td><code>id</code>, <code>event</code> (which <code>event=</code> line it was, the first is 0)</td>
 </tr>
 <tr>
-<td><code>lpdfr.callout.suspect</code></td>
-<td><code>{&quot;id&quot;, &quot;outcome&quot;}</code> (arrested, escaped, neutralized, ...)</td>
+<td><code>vcpdfr.call.suspect</code></td>
+<td><code>id</code>, <code>outcome</code> (arrested, escaped, neutralized...)</td>
 </tr>
 <tr>
-<td><code>lpdfr.callout.ended</code></td>
-<td><code>{&quot;id&quot;, &quot;title&quot;, &quot;outcome&quot;}</code>. Every offered call ends with one; the outcome is <code>Cancelled</code> when it was declined, timed out, or dropped because you died or went off duty</td>
+<td><code>vcpdfr.call.over</code></td>
+<td><code>id</code>, <code>title</code>, <code>outcome</code>. Every offered call ends with one. <code>Cancelled</code>: declined, too late, or you died or went off duty</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="a-lua-example">A Lua example</h3>
-<p><a href="https://github.com/Im2Slothy/VCPDFR/blob/main/docs/examples/lua/lpdfr-dynamic-calls/main.lua">examples/lua/lpdfr-dynamic-calls/main.lua</a> makes up a
-&quot;be on the lookout&quot; call every few minutes. Each one has a fresh vehicle, colour, crime and suspect
-behaviour. It registers the call and asks dispatch to offer it.</p>
-<p>The core of it:</p>
-<pre><code class="language-lua">vh.on(&quot;lpdfr.ready&quot;, function()
-  vh.emit(&quot;lpdfr.callouts.register&quot;, {source = &quot;My mod&quot;, ini = [[
-[my_call]
-title=Suspicious package
-details=A bag was left outside a bank in {district}.
+<h3 id="one-in-lua">One in Lua</h3>
+<pre><code class="language-lua">vh.on(&quot;vcpdfr.ready&quot;, function()
+  vh.emit(&quot;vcpdfr.ask.calls.add&quot;, {source = &quot;My mod&quot;, ini = [[
+[my_iguana]
+title=Iguana on a power line
+details=Half of {district} is dark, and the caller says it's looking at them.
+on_scene=Talk to the caller.
 kind=single
-comply=70
-flee=30
+comply=95
+flee=5
 fight=0
-event=arrive -&gt; radio:Bomb squad is notified. Hold the perimeter.
+event=arrive -&gt; radio:The power company says do not touch the iguana.
 ]]})
 end)
 
-vh.on(&quot;lpdfr.callout.ended&quot;, function(_, v)
-  vh.log(&quot;VCPDFR call &quot; .. v.id .. &quot; ended: &quot; .. v.outcome)
+vh.on(&quot;vcpdfr.call.over&quot;, function(_, v)
+  vh.log(v.title .. &quot;: &quot; .. v.outcome)
 end)
 </code></pre>
+<p><a href="https://github.com/Im2Slothy/VCPDFR/blob/main/docs/examples/lua/vcpdfr-lookouts/main.lua">Lookouts</a> goes further: it makes a new call up every few minutes, offers it, and takes it
+off the board again.</p>
 <h2 id="built-in-call-ids">Built-in call ids</h2>
 <p>suspicious, assault, armed, stolen, warrant, shots, drunk, shoplifter, reckless, dui, hitrun, fight,
 domestic, trespass, racing, officer, burglary, robbery, carjacking, vandalism, noise, panhandler,

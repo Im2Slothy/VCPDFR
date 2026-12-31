@@ -33,6 +33,8 @@ builds on:</p>
 <li><strong><a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a></strong> (GPL-3.0): by LPDFRMOD. VCPDFR is forked from its version 0.9.11.</li>
 <li><strong><a href="https://github.com/TheLinuxChoiceee/VCPDFR">The earlier VCPDFR</a></strong> (GPL-3.0): the mod LPDFR itself grew out of. It has
 the same name as ours, but it's another project.</li>
+<li><strong>The plugin SDK</strong> (<code>sdk/vcpdfr</code>) is VCPDFR's own since 0.1.0. The idea of handing a plugin a table of functions came from
+LPDFR's.</li>
 <li><strong><a href="https://github.com/LPDFRMOD/6LS">6LS</a></strong> (GPL-3.0): what VCLS, our Vice City Lights &amp; Sirens, is based on.</li>
 <li><strong><a href="https://github.com/TrevorBarns/luxart-vehicle-control">Luxart Vehicle Control</a></strong> (GPL-3.0): VCLS's siren panel and button
 sounds. Coded by Lt. Caine, ELS clicks by Faction, additional modification by TrevorBarns.</li>
@@ -84,17 +86,17 @@ GPL-3.0): the idea of drawing emergency lights into the world each frame.</li>
 <li><strong>Lightbar</strong> by keiranross (<a href="https://github.com/keiranross/lightbar">keiranross/lightbar</a>, GPL-3.0): the
 light bar stages, ported from Luau to C++ (<code>src/lightbar.cpp</code>).</li>
 <li><strong>CopHolster</strong> by DutchxArms (<a href="https://github.com/dutchxarms/GTA6-Copholster">dutchxarms/GTA6-Copholster</a>):
-the idea for the duty holster and which animations it uses. LPDFR's version is its own code.</li>
+the idea for the duty holster and which animations it uses. The code here is our own.</li>
 <li><strong>GTA VI Rich Presence</strong> by michaelpopi1
 (<a href="https://github.com/michaelpopi1/GTA-VI-Rich-Presence">michaelpopi1/GTA-VI-Rich-Presence</a>, GPL-3.0): the
-idea of a Discord status for GTA VI and how it talks to Discord. LPDFR's version (<code>src/discord.cpp</code>) is its
-own code, built into the plugin and about your shift.</li>
+idea of a Discord status for GTA VI and how it talks to Discord. The code here (<code>src/discord.cpp</code>) is our
+own, built into the mod and about your shift.</li>
 <li><strong>Save Garage</strong> by NotHGM (<a href="https://github.com/NotHGM/save-garage">NotHGM/save-garage</a>, GPL-3.0 with additional
 terms, <code>licenses/SaveGarage-NOTICE.txt</code>): every agency's police cars. Its police tables, read from the game's own
 vehicle data (each department's livery and light set per police model, named from the text on the livery
 stickers, and the game's police configurations with their full part lists), are what <code>src/agencies.inc</code> is
-generated from (<code>tools/gen_agencies.py</code>, converted for LPDFR). Based on Save Garage by NotHGM
-(https://github.com/NotHGM/save-garage). LPDFR is not Save Garage, and NotHGM doesn't make, check or support it.</li>
+generated from (<code>tools/gen_agencies.py</code>, converted for this mod). Based on Save Garage by NotHGM
+(https://github.com/NotHGM/save-garage). VCPDFR is not Save Garage, and NotHGM doesn't make, check or support it.</li>
 <li><strong>Leonida Patrol</strong> by Zockernext (<a href="https://github.com/Zockernext/leonida-patrol">Zockernext/leonida-patrol</a>,
 GPL-3.0): the police modules every patrol car carries (siren speaker, scanner, radio, light set), as found in
 game, used with the roof light bar to build a police car of a model the game has no police build for (Watson
@@ -106,8 +108,8 @@ the analysis on the laptop follow it (<code>src/evidence.cpp</code>). The code a
 <code>licenses/MaterialSymbols-LICENSE.txt</code>): the fingerprint on the scanner's screen.</li>
 <li><strong>Wraith ARS 2X</strong> by WolfKnight (<a href="https://github.com/WolfKnight98/wk_wars2x">WolfKnight98/wk_wars2x</a>, MIT,
 <code>licenses/WraithARS2X-LICENSE.txt</code>): the second look of the radar and the plate reader. Its layout, colours, panel
-pictures and sounds are the original's, drawn by LPDFR's own code (<code>src/wraithart.h</code>). The letters come from <strong>Heebo</strong>,
-<strong>Segment7</strong> and <strong>Barlow Condensed</strong> (SIL Open Font License 1.1, <code>licenses/Fonts-OFL.txt</code>). The plates are LPDFR's own
+pictures and sounds are the original's, drawn by this mod's own code (<code>src/wraithart.h</code>). The letters come from <strong>Heebo</strong>,
+<strong>Segment7</strong> and <strong>Barlow Condensed</strong> (SIL Open Font License 1.1, <code>licenses/Fonts-OFL.txt</code>). The plates are this mod's own
 drawing of a Leonida plate.</li>
 <li>Kerosene's wardrobe research and Viper's NPC list: the Highway Patrol's state troopers, two models the game has
 no name for (CA1803977EEBCB17, B647837703BBC0BB).</li>

@@ -44,9 +44,9 @@ weight=6             ; how often it comes up
 event=near:10 20% -&gt; flee
 event=stopped -&gt; say:I had the light!|Cars should stop for me!
 </code></pre>
-<p>Then <strong>Settings → Reload callouts.ini</strong>, or <code>lpdfr reload</code> in the ViceHook console. Other mods can register,
+<p>Then <strong>Settings → Reload callouts.ini</strong>, or <code>vcpdfr reload</code> in the ViceHook console. Other mods can register,
 offer and follow calls through ViceHook's event bus. The full format, every twist and the API:
-<strong><a href="CALLOUTS.html">Callouts format and API</a></strong>, with an example pack and a Lua mod in <code>docs/examples</code>.</p>
+<strong><a href="CALLOUTS.html">Making callouts</a></strong>, with an example pack and a Lua mod in <code>docs/examples</code>.</p>
 <h2 id="duty-loadout-duty_loadout">Duty loadout (<code>duty_loadout</code>)</h2>
 <p>A list of slots separated by commas. Each slot is a list of weapon hashes separated by <code>/</code>: the first one the
 game accepts is given. The default gives the Klose K17 (falling back to the K17 MCD, Service Pistol or
