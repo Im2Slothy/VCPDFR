@@ -747,6 +747,20 @@ void aimTick(double now)
   }
 }
 
+int lit(bool* aiming)
+{
+  const Ped p = game::me();
+  *aiming = (game::has(kFreeAiming) && (vh::invoke<uint64_t>(kFreeAiming, game::playerId()) & 0xFF)) || (game::has(kAimCam) && (vh::invoke<uint64_t>(kAimCam) & 0xFF));
+  uint64_t cur = 0;
+  vh::invoke<uint64_t>(0x465FE2ABC5781BB4ull, p, reinterpret_cast<Any>(&cur), int32_t(0), FALSE);
+  if (uint32_t(cur) == 0xEBA4BBDEu)
+    return 2;
+  if (!*aiming || !game::has(kWeaponObject) || !game::has(kLightIsOn))
+    return 0;
+  const Entity gun = vh::invoke<Entity>(kWeaponObject, p, int32_t(0));
+  return gun.valid() && (ENTITY::DOES_ENTITY_EXIST(gun) & 0xFF) && (vh::invoke<uint64_t>(kLightIsOn, gun) & 0xFF) ? 1 : 0;
+}
+
 void clear()
 {
   lightOff();

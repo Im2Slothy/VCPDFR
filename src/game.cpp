@@ -162,6 +162,11 @@ int health(const Entity& e)
   return ENTITY::GET_ENTITY_HEALTH(e);
 }
 
+int fullHealth(const Entity& e)
+{
+  return ENTITY::GET_ENTITY_MAX_HEALTH(e, FALSE);
+}
+
 Vector3 vec(float x, float y, float z)
 {
   Vector3 v;
@@ -1169,6 +1174,22 @@ void blipRemove(int& blip)
   alignas(16) uint64_t cell[2] = {uint64_t(uint32_t(blip)), 0};
   HUD::REMOVE_BLIP(Any(reinterpret_cast<uintptr_t>(cell)));
   blip = 0;
+}
+
+float rain()
+{
+  if (!has(0x3ECFDDB46CE4A0B3ull)) // GET_RAIN_LEVEL
+    return 0.f;
+  const float r = MISC::GET_RAIN_LEVEL();
+  return r > 0.f && r < 100.f ? std::min(1.f, r) : 0.f; // (not a number: dry)
+}
+
+bool dark()
+{
+  const int h = CLOCK::GET_CLOCK_HOURS();
+  if (h >= 6 && h < 20)
+    return false;
+  return !has(0xA89B909E4BE89767ull) || INTERIOR::GET_INTERIOR_FROM_ENTITY(me()) == 0; // (rooms have their own light)
 }
 
 bool gameFocused()

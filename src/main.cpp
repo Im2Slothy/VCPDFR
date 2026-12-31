@@ -480,6 +480,7 @@ void openSettings()
               items.push_back(ui::toggle("Robberies", &heist::enabled, "Bank robberies, armored trucks and hold-ups with people inside.", [] { heist::saveSettings(); }));
               items.push_back(ui::toggle("Odd calls", &odd::enabled, "Neighbors at war, animals in the wrong place, parties, and everything else people call the police for.", [] { odd::saveSettings(); }));
               items.push_back(ui::toggle("Newspaper", &paper::enabled, "The front page about what you did, a little into your shift.", [] { paper::saveSettings(); }));
+              items.push_back(ui::toggle("Search for evidence", &evidence::search, "Casings, blood and dropped guns stay hidden until you look at them. In the dark you need a flashlight. Off: a marker shows where they are.", [] { evidence::saveSettings(); }));
               items.push_back(ui::choice("Callout distance", {"Near", "Medium", "Far"}, &callouts::distance,
                                          core::fmt("How far away calls happen: near %s to %s, medium %s to %s, far %s to %s.",
                                                    core::distance(300.f).c_str(), core::distance(550.f).c_str(),

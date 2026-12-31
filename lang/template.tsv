@@ -88,6 +88,8 @@ Odd calls
 Neighbors at war, animals in the wrong place, parties, and everything else people call the police for.	
 Newspaper	
 The front page about what you did, a little into your shift.	
+Search for evidence	
+Casings, blood and dropped guns stay hidden until you look at them. In the dark you need a flashlight. Off: a marker shows where they are.	
 Callout distance	
 Near	
 Medium	
@@ -3827,6 +3829,13 @@ AM
 PM	
 +%d career points	
 Evidence match: %s	
+The rain has washed blood away that you hadn't bagged.	
+It's raining: blood that lies outside won't last. Bag it first.	
+Something may be lying around here. It's dark: use your flashlight.	
+Something may be lying around here. Have a look at the ground.	
+The blood stops here. They got into a car.	
+Drops of blood, leading %s.	
+Drops of blood.	
 %s is at the impound lot.	
 The vehicle	
 Fingerprints	
@@ -3838,6 +3847,7 @@ WANTED: %s
 No warrants. Arrested before: %d	
 No warrants	
 A handgun, unloaded	
+Blood from somebody who was hurt	
 A blood sample	
 The scanner lost their finger. Stay close to them.	
 Breath test: BAC %.3f	
@@ -3918,6 +3928,12 @@ A print on a casing
 Prints	
 Nothing on it that can be used.	
 %s, but nobody on file. If you scan the fingerprints of whoever it belongs to, it will match.	
+Shell casings, still warm.	
+Shell casings, cold by now.	
+A gun, lying on the ground.	
+A pool of blood.	
+Blood. Somebody was hurt here and got away.	
+Something doesn't belong here. Bag it.	
 Stolen: held for its owner	
 Held as evidence	
 Driver arrested	

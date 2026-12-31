@@ -903,6 +903,7 @@ bool dutyLight(const Ped& p);
 // Turns the light on the K17 in your hands on while you aim and off when you stop (only if it put it on).
 // vcpdfr.ini aim_light = 0 turns it off.
 void aimTick(double now);
+int lit(bool* aiming); // the light you're holding: 0 none, 1 on the gun (and on), 2 a flashlight in your hand
 void clear();
 }
 

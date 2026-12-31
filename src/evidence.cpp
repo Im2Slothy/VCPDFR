@@ -10,7 +10,9 @@
 // with the rank of Officer and the lab on your laptop with Senior Officer: until then the county lab does it, slower.
 // Impounding: the tow truck (tow.cpp), with a reason and a list of what was in the car.
 // Your bags are kept in mods\vcpdfr\evidence.txt: they're there again on your next shift.
-// vcpdfr.ini: evidence = 0 turns the markers off.
+// You find it yourself: by day by looking, in the dark with your light on it. Whoever is hurt and runs leaves drops of blood
+// you can follow; rain washes blood away, and leaves the rest.
+// vcpdfr.ini: evidence = 0 turns the markers off, evidence_search = 0 shows them at once.
 #include "evidence.h"
 
 #include "cards.h"
@@ -29,6 +31,15 @@
 
 namespace evidence
 {
+bool search = true;
+void saveSettings()
+{
+  core::Ini ini;
+  ini.load(core::iniPath());
+  ini.seti("evidence_search", search ? 1 : 0);
+  ini.save(core::iniPath());
+}
+
 namespace
 {
 using handset::rounded;
@@ -55,8 +66,36 @@ struct Mark
   int shots = 0;
   double made = 0, lastShot = 0;
   bool seen = false; // nothing solid between it and you
+  bool found = false;
+  double foundAt = 0, nearFor = 0; // when, and how long you've been around it
+  bool covered = false;            // a roof over it
+  double wet = 0;                  // s of heavy rain on it
 };
 std::vector<Mark> g_marks;
+
+// ---- Blood trails ----
+struct Drop
+{
+  Vector3 at{};
+  int trail = 0;
+  double made = 0, wet = 0, litUntil = 0;
+  bool covered = false, seen = false, last = false; // LAST: here they got into a car
+};
+std::vector<Drop> g_drops; // in the order they fell
+struct Hurt
+{
+  Ped p;
+  int most = 0; // their health when they were last whole
+  int trail = 0;
+  double since = -1e9;
+  Vector3 last{};
+};
+std::vector<Hurt> g_hurt;
+std::set<int> g_told; // trails you know which way they go
+int g_nextTrail = 1;
+constexpr size_t kMostDrops = 90;
+bool g_washWarned = false, g_washTold = false;
+double g_dryFrom = 0, g_hintAt = -1e9;
 std::vector<Bag> g_bags;
 std::vector<std::pair<int, Ped>> g_whose; // bag number, who it leads to
 std::set<std::string> g_taken;            // names whose prints were taken this session
@@ -138,6 +177,11 @@ Vector3 ground(Vector3 at)
   return at;
 }
 
+bool roofed(Vector3 at)
+{
+  return game::solidBetween(game::vec(at.x, at.y, at.z + 0.6f), game::vec(at.x, at.y, at.z + 14.f), 1, Entity{});
+}
+
 Mark* find(int id)
 {
   for (Mark& m : g_marks)
@@ -149,7 +193,7 @@ Mark* find(int id)
 Mark& add(Kind kind, Vector3 at, const Ped& by)
 {
   if (g_marks.size() >= kMostMarks)
-    g_marks.erase(g_marks.begin());
+    g_marks.erase(g_marks.begin() + (g_marks.front().id == g_bagging ? 1 : 0));
   Mark m;
   m.id = g_nextId++;
   m.kind = kind;
@@ -158,6 +202,9 @@ Mark& add(Kind kind, Vector3 at, const Ped& by)
   if (by.valid() && game::exists(by))
     m.owner = persona::realName(by);
   m.made = core::now();
+  m.found = !search;
+  if (evidencerules::isBlood(kind))
+    m.covered = roofed(m.at);
   g_marks.push_back(m);
   core::log("evidence: %s left by %s, %.0f m from you", evidencerules::named(kind), by.valid() ? game::ref(by).c_str() : "nobody",
             game::dist(m.at, game::pos(game::me())));
@@ -346,7 +393,196 @@ void bloodTick()
     if (g_bled.size() > 40)
       g_bled.erase(g_bled.begin());
     const Vector3 at = game::pos(p);
+    // Hurt here and died here: one pool, not two.
+    const auto same = std::find_if(g_marks.begin(), g_marks.end(), [&](const Mark& m) { return m.kind == Kind::Wound && m.by == p && game::dist2d(m.at, at) < 4.f; });
+    if (same != g_marks.end())
+    {
+      same->kind = Kind::Blood;
+      continue;
+    }
     add(Kind::Blood, game::vec(at.x + 0.7f, at.y + 0.5f, at.z + 0.6f), p);
+  }
+}
+
+// Who is hurt, and what they leave behind while they run.
+void woundTick(double now)
+{
+  for (const Ped& p : game::nearbyPeds(70.f, 24))
+  {
+    if (!game::exists(p) || game::dead(p) || !game::isHuman(p) || game::isCop(p))
+      continue;
+    const int health = game::health(p);
+    auto h = std::find_if(g_hurt.begin(), g_hurt.end(), [&](const Hurt& x) { return x.p == p; });
+    if (h == g_hurt.end())
+    {
+      Hurt n;
+      n.p = p, n.most = health;
+      g_hurt.push_back(n);
+      continue;
+    }
+    if (health > h->most)
+      h->most = health; // (treated)
+    if (!evidencerules::wounded(h->most, health, game::fullHealth(p)))
+      continue;
+    h->most = health;
+    const bool fresh = now - h->since > evidencerules::kBleeds;
+    h->since = now;
+    if (game::inVehicle(p))
+      continue;
+    const Vector3 at = game::pos(p);
+    if (fresh)
+      h->trail = g_nextTrail++, h->last = at;
+    if (std::none_of(g_marks.begin(), g_marks.end(), [&](const Mark& m) { return evidencerules::isBlood(m.kind) && m.by == p && game::dist2d(m.at, at) < 8.f; }))
+      add(Kind::Wound, at, p);
+  }
+  for (Hurt& h : g_hurt)
+  {
+    if (!h.trail || !game::exists(h.p) || game::dead(h.p) || now - h.since > evidencerules::kBleeds)
+      continue;
+    if (game::inVehicle(h.p))
+    {
+      for (Drop& d : g_drops)
+        d.last = d.last && d.trail != h.trail;
+      for (auto d = g_drops.rbegin(); d != g_drops.rend(); ++d)
+        if (d->trail == h.trail)
+        {
+          d->last = true;
+          break;
+        }
+      h.trail = 0; // (hurt again, it's a new one)
+      h.since = -1e9;
+      continue;
+    }
+    const Vector3 at = game::pos(h.p);
+    float d = game::dist(at, h.last);
+    if (d > 16.f) // moved by the game, or a gap: from here again
+    {
+      h.last = at;
+      continue;
+    }
+    const float step = evidencerules::spacing(now - h.since);
+    for (; d >= step; d = game::dist(at, h.last))
+    {
+      const float t = step / d;
+      h.last = game::vec(h.last.x + (at.x - h.last.x) * t, h.last.y + (at.y - h.last.y) * t, h.last.z + (at.z - h.last.z) * t);
+      Drop n;
+      n.at = ground(h.last), n.trail = h.trail, n.made = now, n.covered = roofed(n.at);
+      if (g_drops.size() >= kMostDrops)
+        g_drops.erase(g_drops.begin());
+      g_drops.push_back(n);
+    }
+  }
+  g_hurt.erase(std::remove_if(g_hurt.begin(), g_hurt.end(), [now](const Hurt& h) { return !game::exists(h.p) || (now - h.since > evidencerules::kBleeds && game::distTo(h.p) > 90.f); }), g_hurt.end());
+}
+
+// Rain takes the blood that lies outside. Casings and the rest stay.
+void rainTick(double now, double passed)
+{
+  const float rain = game::rain();
+  if (rain < 0.05f)
+  {
+    if (g_dryFrom == 0)
+      g_dryFrom = now;
+    if (now - g_dryFrom > 60.0)
+      g_washWarned = g_washTold = false;
+    return;
+  }
+  g_dryFrom = 0;
+  bool out = false, lost = false; // some of what you've found
+  for (size_t i = 0; i < g_marks.size();)
+  {
+    Mark& m = g_marks[i];
+    if (!evidencerules::isBlood(m.kind) || m.covered || m.id == g_bagging)
+    {
+      ++i;
+      continue;
+    }
+    m.wet += double(rain) * passed;
+    if (evidencerules::washed(m.wet, false) < 1.f)
+    {
+      out |= m.found, ++i;
+      continue;
+    }
+    core::log("evidence: the rain washed blood away");
+    lost |= m.found;
+    g_marks.erase(g_marks.begin() + std::ptrdiff_t(i));
+  }
+  for (Drop& d : g_drops)
+    if (!d.covered)
+      d.wet += double(rain) * passed;
+  g_drops.erase(std::remove_if(g_drops.begin(), g_drops.end(), [](const Drop& d) { return evidencerules::washed(d.wet, true) >= 1.f; }), g_drops.end());
+  if (lost && !g_washTold)
+    g_washTold = true, core::notify("The rain has washed blood away that you hadn't bagged.");
+  else if (out && !g_washWarned)
+    g_washWarned = true, core::notify("It's raining: blood that lies outside won't last. Bag it first.");
+}
+
+// What you find by looking.
+void searchTick(double now, double passed)
+{
+  const Ped me = game::me();
+  if (game::inVehicle(me) || game::dead(me) || !callouts::hostiles().empty())
+    return;
+  const Vector3 mine = game::pos(me), cam = game::camPos(), dir = game::camForward(), front = game::offset(me, 0.f, 1.f, 0.f);
+  evidencerules::Look l;
+  l.me[0] = mine.x, l.me[1] = mine.y, l.me[2] = mine.z - 0.95f;
+  l.cam[0] = cam.x, l.cam[1] = cam.y, l.cam[2] = cam.z;
+  l.dir[0] = dir.x, l.dir[1] = dir.y, l.dir[2] = dir.z;
+  l.face[0] = front.x - mine.x, l.face[1] = front.y - mine.y;
+  l.light = evidencerules::Light(weaponparts::lit(&l.aiming));
+  l.dark = game::dark();
+  auto sees = [&](Vector3 p) {
+    const float at[3] = {p.x, p.y, p.z};
+    if (!evidencerules::spots(l, at))
+      return false;
+    return !game::solidBetween(cam, game::vec(p.x, p.y, p.z + 0.2f), 1 | 2, Entity{});
+  };
+  for (Mark& m : g_marks)
+  {
+    if (m.found || game::dist(m.at, mine) > 25.f)
+      continue;
+    m.nearFor += passed;
+    if (!sees(m.at) && m.nearFor < evidencerules::kShowsItself)
+    {
+      if (m.nearFor > 4.0 && now - g_hintAt > 600.0)
+      {
+        g_hintAt = now;
+        core::notify(l.dark && l.light == evidencerules::Light::None ? "Something may be lying around here. It's dark: use your flashlight." : "Something may be lying around here. Have a look at the ground.");
+      }
+      continue;
+    }
+    m.found = m.seen = true, m.foundAt = now, g_hintAt = now;
+    radio::sfx(radio::Sfx::Select);
+    core::notify("%s", lang::tr(evidencerules::sight(m.kind, now - std::max(m.made, m.lastShot))).c_str());
+    core::log("evidence: you find %s (%s)", evidencerules::named(m.kind), m.nearFor >= evidencerules::kShowsItself ? "by itself" : l.dark ? "in the dark" : "by day");
+    return; // one at a time
+  }
+  for (size_t i = 0; i < g_drops.size(); ++i)
+  {
+    Drop& d = g_drops[i];
+    if (game::dist(d.at, mine) > 20.f || (search && !sees(d.at)))
+      continue;
+    const bool fresh = d.litUntil == 0;
+    d.litUntil = now + 20.0;
+    if (!fresh)
+      continue;
+    d.seen = true;
+    if (d.last)
+      core::notify("The blood stops here. They got into a car.");
+    else if (g_told.insert(d.trail).second)
+    {
+      const Drop* on = nullptr; // a few drops further on
+      int n = 0;
+      for (size_t j = i + 1; j < g_drops.size() && n < 4; ++j)
+        if (g_drops[j].trail == d.trail)
+          on = &g_drops[j], ++n;
+      radio::sfx(radio::Sfx::Select);
+      if (on)
+        core::notify("Drops of blood, leading %s.", lang::tr(evidencerules::toward(on->at.x - d.at.x, on->at.y - d.at.y)).c_str());
+      else
+        core::notify("Drops of blood.");
+      core::log("evidence: you find a blood trail (%s)", on ? "with a direction" : "its end");
+    }
   }
 }
 
@@ -418,6 +654,7 @@ void tick(double now)
     core::Ini ini;
     ini.load(core::iniPath());
     g_on = ini.geti("evidence", 1) != 0;
+    search = ini.geti("evidence_search", 1) != 0;
   }
   if (!duty::on())
   {
@@ -440,7 +677,7 @@ void tick(double now)
         bag(was.kind, cases::takeTrace(), place, "at the scene", was.owner, was.by); // (your notes show what it is)
       else
       {
-        const std::string what = was.kind == Kind::Casings ? evidencerules::casings(was.shots) : was.kind == Kind::Weapon ? "A handgun, unloaded" : "A blood sample";
+        const std::string what = was.kind == Kind::Casings ? evidencerules::casings(was.shots) : was.kind == Kind::Weapon ? "A handgun, unloaded" : was.kind == Kind::Wound ? "Blood from somebody who was hurt" : "A blood sample";
         const int n = bag(was.kind, what, place, "on the ground", was.owner, was.by);
         ui::toast(core::fmt(lang::tr("Evidence bag %d").c_str(), n), {what, "Analyze it on the laptop, under Evidence."}, 6.0);
       }
@@ -476,6 +713,8 @@ void tick(double now)
     float best = 1.7f;
     for (const Mark& m : g_marks)
     {
+      if (!m.found)
+        continue;
       Vector3 me = game::pos(game::me());
       me.z = m.at.z;
       const float d = game::dist(me, m.at);
@@ -486,13 +725,19 @@ void tick(double now)
       prompt::offer("Bag the evidence", [id = closest->id] { collect(id); });
   }
 
-  static double s_next = 0;
+  static double s_next = 0, s_look = 0, s_looked = 0, s_was = 0;
+  if (g_on && now >= s_look)
+  {
+    searchTick(now, std::min(1.0, now - s_looked));
+    s_look = now + 0.2, s_looked = now;
+  }
   if (now < s_next)
     return;
   s_next = now + 0.5;
   loadBags();
   if (g_on)
-    traceTick(), bloodTick();
+    traceTick(), woundTick(now), bloodTick(), rainTick(now, std::min(2.0, now - s_was));
+  s_was = now;
   analysisTick(now);
   if (g_changed)
     saveBags();
@@ -501,13 +746,18 @@ void tick(double now)
   for (Mark& m : g_marks)
   {
     const Vector3 top = game::vec(m.at.x, m.at.y, m.at.z + 0.25f);
-    m.seen = game::dist(cam, top) < 30.f && !game::solidBetween(cam, top, 1 | 2, Entity{});
+    m.found |= !search;
+    m.seen = m.found && game::dist(cam, top) < 30.f && !game::solidBetween(cam, top, 1 | 2, Entity{});
   }
   g_marks.erase(std::remove_if(g_marks.begin(), g_marks.end(),
                                [&](const Mark& m) {
                                  return m.id != g_bagging && (now - m.made > kKeep || game::dist(m.at, cam) > 300.f);
                                }),
                 g_marks.end());
+  for (Drop& d : g_drops)
+    if (now < d.litUntil)
+      d.seen = game::dist(cam, d.at) < 22.f && !game::solidBetween(cam, game::vec(d.at.x, d.at.y, d.at.z + 0.2f), 1 | 2, Entity{});
+  g_drops.erase(std::remove_if(g_drops.begin(), g_drops.end(), [&](const Drop& d) { return now - d.made > kKeep || game::dist(d.at, cam) > 400.f; }), g_drops.end());
 }
 
 void clear()
@@ -520,6 +770,8 @@ void clear()
     phone::drop(game::me());
   g_dusting = Vehicle{};
   g_dusted.clear(), g_fired.clear();
+  g_drops.clear(), g_hurt.clear(), g_told.clear();
+  g_washWarned = g_washTold = false, g_dryFrom = 0, g_hintAt = -1e9;
   g_marks.clear(), g_bags.clear(), g_whose.clear(), g_bled.clear(), g_lot.clear();
   g_scan = Scan{};
   g_bagging = g_news = 0;
@@ -653,7 +905,7 @@ std::string name(int id)
 void collect(int id)
 {
   const Mark* m = find(id);
-  if (!m || g_bagging || g_dusting.valid())
+  if (!m || !m->found || g_bagging || g_dusting.valid())
     return;
   if (game::inVehicle(game::me()))
     return core::notify("Get out of your car first.");
@@ -808,7 +1060,7 @@ std::shared_ptr<const mdt::Card> cardOf(const Bag& b, const std::string& state)
   else if (b.stage == Stage::Working)
   {
     c->progress = float((core::now() - b.began) / std::max(0.1, b.due - b.began));
-    c->result = b.county ? "At the county lab" : b.kind == Kind::Blood ? "Matching DNA..." : "Matching fingerprints...";
+    c->result = b.county ? "At the county lab" : evidencerules::isBlood(b.kind) ? "Matching DNA..." : "Matching fingerprints...";
   }
   else
   {
@@ -860,7 +1112,7 @@ void openSheet(int number)
               else if (b->stage == Stage::Working)
               {
                 const float done = float((core::now() - b->began) / (b->due - b->began));
-                ui::Item bar = ui::info(b->county ? "At the county lab" : b->kind == Kind::Blood ? "Matching DNA..." : "Matching fingerprints...",
+                ui::Item bar = ui::info(b->county ? "At the county lab" : evidencerules::isBlood(b->kind) ? "Matching DNA..." : "Matching fingerprints...",
                                         [done] { return core::fmt("%d%%", int(std::max(0.f, std::min(1.f, done)) * 100.f)); });
                 bar.bar = [done] { return done; };
                 items.push_back(bar);
@@ -937,6 +1189,37 @@ void marker(const Mark& m, int number)
   quad(x - w * 0.3f, x + w * 0.3f, top, x - w * 0.33f, x + w * 0.33f, top + h * 0.12f, 0xD99E00FF);
   const float size = h * 0.72f;
   drawText(std::to_string(number).c_str(), x, y - h * 0.44f - size * 0.729f, size, 0x15120AFF, 1);
+  if (const double t = core::now() - m.foundAt; m.foundAt > 0 && t < 0.9) // a glint, the moment you find it
+  {
+    const float s = h * 1.5f * float(std::sin(t / 0.9 * 3.14159)), sx = s * shape(), gx = x + w * 0.3f, thin = s * 0.07f;
+    const float across[] = {gx - sx, top, gx, top - thin, gx + sx, top, gx, top + thin}, up[] = {gx, top - s, gx + thin * shape(), top, gx, top + s, gx - thin * shape(), top};
+    drawPoly(across, 4, 0xFFFFFFE0), drawPoly(up, 4, 0xFFFFFFE0);
+  }
+}
+
+// A drop of blood, flat on the ground, with a smaller one beside it. The rain thins it.
+void drop(const Drop& d, double now)
+{
+  float x, y, ux, uy;
+  if (!d.seen || now >= d.litUntil || !game::screenPos(d.at, &x, &y) || !game::screenPos(game::vec(d.at.x, d.at.y, d.at.z + 0.2f), &ux, &uy))
+    return;
+  const Vector3 cam = game::camPos();
+  const float away = std::max(0.5f, game::dist(cam, d.at)), high = std::max(0.f, std::min(1.f, (cam.z - d.at.z) / away));
+  const float metre = std::fabs(y - uy) / 0.2f / std::max(0.2f, std::sqrt(1.f - high * high)); // on the screen, that far off
+  const float left = (1.f - evidencerules::washed(d.wet, true)) * float(std::min(1.0, (d.litUntil - now) / 2.0));
+  const uint32_t c = 0x6E0D0D00u | uint32_t(std::max(0.f, std::min(1.f, left)) * 215.f);
+  const unsigned odd = unsigned(std::fabs(d.at.x * 31.f + d.at.y * 17.f));
+  for (int k = 0; k < 2; ++k)
+  {
+    const float r = metre * (k ? 0.035f : 0.075f), cx = x + (k ? metre * 0.13f * (odd % 2 ? 1.f : -1.f) * shape() : 0.f), cy = y + (k ? metre * 0.09f * high : 0.f);
+    float xy[16];
+    for (int i = 0; i < 8; ++i)
+    {
+      const float a = float(i) * 0.785398f, wob = 1.f + 0.18f * float((odd >> i) % 3) - 0.18f;
+      xy[i * 2] = cx + std::cos(a) * r * wob * shape(), xy[i * 2 + 1] = cy + std::sin(a) * r * wob * std::max(0.16f, high);
+    }
+    drawPoly(xy, 8, c);
+  }
 }
 
 // The scanner: a black handset, upright, with a green screen: the print and a bar going over it, then who it is.
@@ -1004,9 +1287,14 @@ void draw(double now)
 {
   if (!duty::on() || ui::isOpen())
     return;
-  for (size_t i = 0; i < g_marks.size(); ++i)
-    if (g_marks[i].id != g_bagging)
-      marker(g_marks[i], int(i) + 1);
+  int shown = 0;
+  for (auto d = g_drops.rbegin(); d != g_drops.rend() && shown < 24; ++d)
+    if (d->seen && now < d->litUntil)
+      ++shown, drop(*d, now);
+  int number = 0;
+  for (const Mark& m : g_marks)
+    if (m.found && ++number && m.id != g_bagging)
+      marker(m, number);
   if (g_scan.until != 0)
     scanner(now);
 }

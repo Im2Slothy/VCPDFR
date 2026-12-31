@@ -181,6 +181,7 @@ Edit the file while the game is closed (or use `vcpdfr reload`). `1` is on, `0` 
 | `gemini` | `1` | `0` switches it off and keeps the key. |
 | `gemini_model` | | Another Gemini model to try first. |
 | `evidence` | `1` | Evidence markers at scenes. `0`: none. |
+| `evidence_search` | `1` | Evidence is hidden until you find it. `0`: a marker shows where it is at once. |
 | `voice_cache_mb` | `300` | Disk space for saved ElevenLabs lines, in MB. Past it, those not heard for longest are deleted at start. `0`: no limit. |
 | `voice_takes` | `3` | How many recordings ElevenLabs makes of a line you hear often, so it isn't the same every time (1 to 5). `1` costs the fewest credits. |
 

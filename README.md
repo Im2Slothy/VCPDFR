@@ -87,7 +87,8 @@ remember what was said, lie when they have something to hide, and do what you te
 *New, and still being tested.*
 
 ### Evidence and prints
-After a shooting or a fight, **numbered markers** show what was left behind: casings, a dropped gun, blood. Bag it, take it to
+After a shooting or a fight, look for what was left behind: casings, a dropped gun, blood. In the dark you need your **flashlight**.
+Somebody hurt leaves a **trail of blood**, until the rain takes it. Bag what you find, take it to
 your laptop and run the analysis. Scan a stranger's **fingerprint** when they won't say who they are, test hands for gunshot
 residue, dust a car's door, and have the car impounded. *New, and still being tested.*
 

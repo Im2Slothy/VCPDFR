@@ -73,7 +73,7 @@ your career. Criminals, BOLOs and other units work either way.
 
   | What | Points |
   | --- | --- |
-  | Shell casings, a dropped weapon, something left at the scene | 5 |
+  | Shell casings, a dropped weapon, blood of somebody who got away, something left at the scene | 5 |
   | Fingerprints off a car, gunshot residue | 3 |
   | Something illegal you seized | 2 |
   | A conviction your evidence stood behind | 10 |

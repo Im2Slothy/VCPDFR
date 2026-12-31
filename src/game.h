@@ -22,6 +22,7 @@ float speed(const Entity& e);
 Vector3 offset(const Entity& e, float right, float forward, float up);
 uint64_t model(const Entity& e);
 int health(const Entity& e);
+int fullHealth(const Entity& e);
 Vector3 vec(float x, float y, float z);
 float dist(Vector3 a, Vector3 b);
 float dist2d(Vector3 a, Vector3 b);
@@ -135,6 +136,8 @@ Entity aimedAt();
 // The gameplay camera: where it is and the unit vector it looks along.
 Vector3 camPos();
 Vector3 camForward();
+float rain(); // 0 dry to 1 pouring
+bool dark();  // night, and not inside a building
 // TRUE when nothing solid is between the two (the game's line-of-sight test).
 bool clearLos(const Entity& from, const Entity& to);
 // Something solid on a straight line (WHAT: 1 the map, 2 vehicles, 16 objects), other than EXCEPT.

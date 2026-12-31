@@ -5,6 +5,7 @@
 #include "rapsheet.h"
 
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include <vector>
 
@@ -19,7 +20,8 @@ enum class Kind
   Prints,  // dusted off a car
   Residue, // gunshot residue, off somebody's hands: whose it is needs no lab
   Seized,  // taken off somebody or out of their car: whose it is needs no lab
-  Breath   // a breath test over the limit
+  Breath,  // a breath test over the limit
+  Wound    // where somebody was hurt and got away on their feet
 };
 enum class Stage
 {
@@ -68,6 +70,7 @@ inline const char* named(Kind k)
   case Kind::Prints: return "Fingerprints";
   case Kind::Residue: return "Gunshot residue";
   case Kind::Breath: return "Breath test";
+  case Kind::Wound: return "Blood";
   default: return "Seized property";
   }
 }
@@ -87,6 +90,8 @@ inline std::string caseNumber(const std::string& where)
   return "26-" + std::to_string(10000 + h % 90000);
 }
 
+inline bool isBlood(Kind k) { return k == Kind::Blood || k == Kind::Wound; }
+
 // How long residue stays on somebody's hands.
 inline bool residue(double lastShot, double now)
 {
@@ -102,12 +107,12 @@ inline std::string report(const Bag& b)
     return b.owner + " fired a gun not long ago.";
   if (b.kind == Kind::Breath)
     return b.owner + " blew this. The legal limit is 0.08.";
-  const std::string found = b.kind == Kind::Blood ? "DNA" : b.kind == Kind::Casings ? "A print on a casing" : "Prints";
+  const std::string found = isBlood(b.kind) ? "DNA" : b.kind == Kind::Casings ? "A print on a casing" : "Prints";
   if (b.owner.empty())
     return "Nothing on it that can be used.";
   if (!b.matched)
     return found + ", but nobody on file. If you scan the fingerprints of whoever it belongs to, it will match.";
-  return found + (b.kind == Kind::Blood ? " from " : " of ") + b.owner + ".";
+  return found + (isBlood(b.kind) ? " from " : " of ") + b.owner + ".";
 }
 
 // The analysis is done. onFile: the state already has the owner's prints.
@@ -135,6 +140,72 @@ inline int backing(const std::vector<Bag>& bags, const std::string& name)
   }));
 }
 
+// ---- Looking for it ----
+enum class Light
+{
+  None,
+  Gun,  // on the gun you're aiming
+  Torch // in your hand
+};
+struct Look
+{
+  float me[3] = {}, cam[3] = {}, dir[3] = {}; // you (on the ground), the camera and the way it looks
+  float face[2] = {};                         // the way your body faces
+  Light light = Light::None;
+  bool aiming = false, dark = false;
+};
+// Would you see something lying AT? Up close always; by day what you look at; in the dark only what your light is on.
+inline bool spots(const Look& l, const float at[3])
+{
+  const float mx = at[0] - l.me[0], my = at[1] - l.me[1], flat = std::hypot(mx, my);
+  if (std::fabs(at[2] - l.me[2]) > 5.f)
+    return false;
+  if (flat < (l.dark ? 1.8f : 2.4f))
+    return true;
+  const float c[3] = {at[0] - l.cam[0], at[1] - l.cam[1], at[2] - l.cam[2]};
+  const float away = std::max(0.01f, std::sqrt(c[0] * c[0] + c[1] * c[1] + c[2] * c[2]));
+  const float ahead = (c[0] * l.dir[0] + c[1] * l.dir[1] + c[2] * l.dir[2]) / away; // cosine
+  if (!l.dark && flat < 9.f && ahead > 0.85f)
+    return true;
+  if (l.light == Light::None)
+    return false;
+  if (l.aiming || l.light == Light::Gun)
+    return flat < 16.f && ahead > 0.955f; // 17 degrees
+  return flat < 10.f && (mx * l.face[0] + my * l.face[1]) / flat > 0.87f; // held loosely: it lights what's before you
+}
+constexpr double kShowsItself = 150.0; // s you've looked around near it
+
+// What you see at first sight.
+inline const char* sight(Kind k, double age)
+{
+  switch (k)
+  {
+  case Kind::Casings: return age < 180.0 ? "Shell casings, still warm." : "Shell casings, cold by now.";
+  case Kind::Weapon: return "A gun, lying on the ground.";
+  case Kind::Blood: return "A pool of blood.";
+  case Kind::Wound: return "Blood. Somebody was hurt here and got away.";
+  default: return "Something doesn't belong here. Bag it.";
+  }
+}
+
+// ---- Blood ----
+constexpr double kBleeds = 100.0; // s, less and less
+// Hurt enough to bleed: an eighth of all they have, since they were last whole.
+inline bool wounded(int most, int now, int full) { return full > 0 && now > 0 && (most - now) * 8 >= full; }
+// Metres to the next drop, SINCE seconds after the wound.
+inline float spacing(double since) { return 1.6f + 3.4f * float(std::max(0.0, std::min(1.0, since / kBleeds))); }
+// How far the rain has washed it away (1: gone), after WET seconds of the heaviest rain.
+inline float washed(double wet, bool drop) { return float(std::max(0.0, std::min(1.0, wet / (drop ? 75.0 : 210.0)))); }
+// Which way something lies.
+inline const char* toward(float x, float y)
+{
+  static const char* const k[] = {"north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"};
+  float a = std::atan2(x, y) * 57.29578f + 22.5f;
+  if (a < 0)
+    a += 360.f;
+  return k[int(a / 45.f) % 8];
+}
+
 // ---- What it does for your career ----
 constexpr int kPerPerson = 3; // bags that earn points, for each person they lead to
 constexpr int kVerdict = 10;  // a conviction your evidence stood behind
@@ -145,6 +216,7 @@ inline int worth(Kind k)
   {
   case Kind::Casings:
   case Kind::Weapon:
+  case Kind::Wound:
   case Kind::Trace: return 5;
   case Kind::Prints:
   case Kind::Residue:
@@ -200,7 +272,7 @@ inline std::vector<Bag> read(const std::string& text, std::vector<std::string>* 
     const auto num = [&f](size_t i) { return std::atoi(f[i].c_str()); };
     if (f[0] == "T" && f.size() == 2 && !f[1].empty())
       prints->push_back(f[1]);
-    if (f[0] != "B" || f.size() != 16 || f[1] != "1" || num(2) < 1 || num(3) < 0 || num(3) > int(Kind::Breath) || num(4) < 0 ||
+    if (f[0] != "B" || f.size() != 16 || f[1] != "1" || num(2) < 1 || num(3) < 0 || num(3) > int(Kind::Wound) || num(4) < 0 ||
         num(4) > int(Stage::Back))
       continue;
     Bag b;

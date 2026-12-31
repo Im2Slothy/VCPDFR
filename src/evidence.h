@@ -5,6 +5,8 @@
 
 namespace evidence
 {
+extern bool search; // it's hidden until you find it (vcpdfr.ini evidence_search)
+void saveSettings();
 void tick(double now);
 void draw(double now); // the numbered markers, and the scanner in your hand
 void clear();          // off duty: markers and bags go
