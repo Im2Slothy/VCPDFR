@@ -33,6 +33,7 @@
 #include "outside.h"
 #include "witness.h"
 #include "wraith.h"
+#include "airone.h"
 #include "detective.h"
 #include "jobs.h"
 
@@ -85,6 +86,7 @@ void shutdownWorld()
   town::clear();
   street::clear();
   detective::clear();
+  airone::clear();
   drivetest::clear();
   testdrive::clear();
   tactics::clear();
@@ -1007,6 +1009,7 @@ void buildRoot(ui::Items& items)
     items.push_back(ui::section(""));
 
   detective::addRows(items);
+  airone::addRows(items);
 
   // Then what you use during a shift, one press each. The radio and the MDT have a key and a button of their own: they're
   // only here for whoever took it off them.
@@ -1045,6 +1048,8 @@ bool canPullOver(const Ped& p)
 // Hotkeys: interact, traffic stop and radio work with the menu open or closed.
 void handleKeys()
 {
+  if (airone::up()) // (the camera's keys are its own)
+    return;
   if (!duty::on())
   {
     if (input::pressed(input::Action::Interact) || input::pressed(input::Action::Traffic) ||
@@ -1201,7 +1206,7 @@ void handleContext()
   static panelrules::Guard s_guard;
   const Ped self = game::me();
   const double now = core::now();
-  if (thirdeye::up()) // one list at a time
+  if (thirdeye::up() || airone::up()) // one list at a time
   {
     g_offered = prompt::take();
     input::setContextMode(false);
@@ -1329,7 +1334,7 @@ std::vector<Tagged> g_plates;
 void findPlates()
 {
   g_plates.clear();
-  if (!duty::on() || ui::isOpen())
+  if (!duty::on() || ui::isOpen() || airone::camera())
     return;
   const bool driving = game::inVehicle(game::me());
   const Ped t = driving ? Ped{} : contacts::interactionTarget();
@@ -1503,6 +1508,8 @@ void hint(input::Action a, const std::string& text)
 
 void findHints()
 {
+  if (airone::up())
+    return;
   // Only what isn't on screen already: the status bar shows the respond key for a waiting call and where to book
   // prisoners, so neither is repeated here, and the menu key isn't shown all the time (only when it has something
   // for you here). One hint per key.
@@ -1597,6 +1604,8 @@ void findStatus()
   std::string chaseTitle, chaseDetail;
   if (affairs::statusLine(&s.title, &s.where))
     s.state = hud::State::Busy;
+  else if (airone::statusLine(&s.title, &s.where))
+    s.state = hud::State::OnScene;
   else if (!chase.empty() && pursuit::status(&chaseTitle, &chaseDetail))
   {
     s.state = hud::State::Pursuit;
@@ -2133,23 +2142,32 @@ void scriptMain()
       PERF("dispatch", dispatch::tick(now));
       PERF("career", career::tick(now));
       PERF("witness", witness::tick(now));
-      PERF("town", town::tick(now));
-      PERF("street", street::tick(now));
+      const bool flying = airone::up(); // (who is with you on the ground waits there, and nobody comes up to you)
+      if (!flying)
+      {
+        PERF("town", town::tick(now));
+        PERF("street", street::tick(now));
+      }
       PERF("ambient", ambient::tick(now));
       PERF("detective", detective::tick(now));
+      PERF("air one", airone::tick(now));
       drivetest::tick(now);
       testdrive::tick(now);
       PERF("tactics", tactics::tick(now));
       PERF("k9", k9::tick(now));
-      PERF("partner", partner::tick(now));
-      PERF("k9 partner", k9partner::tick(now));
+      if (!flying)
+      {
+        PERF("partner", partner::tick(now));
+        PERF("k9 partner", k9partner::tick(now));
+      }
       PERF("code four", codefour::tick(now));
       // (With dispatch_incidents on, what you hear about other units is real: no made-up chatter on top.)
       PERF("chatter", radio::chatterTick(now, duty::on() && !dispatch::enabled(),
                                          callouts::active() || pursuit::active() || callouts::pending() ||
                                              contacts::stoppedCount() > 0 || contacts::custodyCount() > 0 ||
                                              voice::transmitting()));
-      PERF("thirdeye", thirdeye::tick(now));
+      if (!flying)
+        PERF("thirdeye", thirdeye::tick(now));
       PERF("context", handleContext());
       if (!repair::up()) // (the window is dark)
         PERF("keys", handleKeys());
@@ -2170,6 +2188,7 @@ void scriptMain()
     if (menuWasOpen && !ui::isOpen())
       fleet::clearPreview();
     menuWasOpen = ui::isOpen();
+    airone::draw(now);
     if (!repair::up())
       PERF("hud", drawHud());
     if (!shiftscreen::up() && !repair::up() && !mdt::up())

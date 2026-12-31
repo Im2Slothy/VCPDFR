@@ -5,6 +5,7 @@
 // they're stopped). Definitions come from, in order (a later one with the same [id] replaces an earlier one):
 // VCPDFR's built-in calls, mods\vcpdfr\callouts.ini, every .ini in mods\vcpdfr\callouts\ (callout packs), and
 // other mods through ViceHook's event bus (docs/CALLOUTS.md).
+#include "airone.h"
 #include "jobs.h"
 #include "affairs.h"
 #include "police.h"
@@ -870,6 +871,8 @@ const char* holdReason()
     return "you're 10-6";
   if (g_1099)
     return "you're 10-99";
+  if (airone::up())
+    return "you're in the air";
   // (Whoever a transport has, or is coming for, is off your hands.)
   if (contacts::custodyCount() > 0 && !transport::allTaken())
     return "you have someone in custody";
