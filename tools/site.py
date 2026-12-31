@@ -210,10 +210,10 @@ def index():
     plates = "\n".join('<img src="shots/wall/%s" alt="" width="320" height="160" loading="lazy">' % path.name
                        for path in sorted((DOCS / "shots" / "wall").glob("*.webp")))
     text = (DOCS / "site" / "index.template.html").read_text(encoding="utf-8")
-    link = '<a%s href="' + REPO + '/releases">%s</a>'
-    text = text.replace("{{DOWNLOAD}}", link % (' class="button"', "Download") if RELEASED else
-                        '<span class="button soon">Download coming soon</span>')
-    text = text.replace("{{VCPDFR}}", link % ("", "VCPDFR") if RELEASED else "VCPDFR (coming soon)")
+    # Until there's a public release these lead to the project; count.js turns them into the download as soon as there is one.
+    link = '<a%s href="' + REPO + ("/releases" if RELEASED else "") + '" data-get>%s</a>'
+    text = text.replace("{{DOWNLOAD}}", link % (' class="button"', "<span>Download</span>" if RELEASED else "<span>Get it on GitHub</span>"))
+    text = text.replace("{{VCPDFR}}", link % ("", "VCPDFR"))
     for name, value in {"DATA": data(), "QUESTIONS": "<dl>\n%s\n</dl>" % "\n".join(
                             "<dt>%s</dt><dd>%s</dd>" % (html.escape(ask, False), html.escape(answer, False)) for ask, answer in QUESTIONS),
                         "SITE": SITE, "REPO": REPO, "DISCORD_URL": DISCORD, "LIVE": live, "PLATES": plates,

@@ -15,7 +15,16 @@ async function show() {
   line.hidden = !parts.length;
 }
 get(line.dataset.releases)
-  .then(all => { for (const one of all) for (const file of one.assets) downloads += file.download_count; })
+  .then(all => {
+    for (const one of all) for (const file of one.assets) downloads += file.download_count;
+    const files = all.length ? all[0].assets : [];
+    const zip = files.find(file => /^VCPDFR-.*\.zip$/i.test(file.name) && !/source/i.test(file.name));
+    if (!zip) return;
+    for (const link of document.querySelectorAll("[data-get]")) {
+      link.href = zip.browser_download_url;
+      if (link.firstElementChild) link.firstElementChild.textContent = "Download";
+    }
+  })
   .catch(() => {})
   .then(show);
 setInterval(() => document.hidden || show(), 60000);
