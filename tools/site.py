@@ -192,17 +192,17 @@ def photo(match):
 
 # The showcase on YouTube. Fill in all three once it's public, and it shows up under the top of the home page:
 # the id is the part of the address after "watch?v=", the day is like 2026-12-31, the length like PT4M5S (4 min 5 s).
-VIDEO, VIDEO_DAY, VIDEO_LENGTH = "", "", ""
-VIDEO_TITLE = "VCPDFR: a free police mod for GTA 6"
+VIDEO, VIDEO_DAY, VIDEO_LENGTH = "wInDiTHsQ64", "2026-12-31T13:05:14-08:00", "PT3M"
+VIDEO_TITLE = "GTA 6 Police Mod: One Night as a Cop in Story Mode (VCPDFR)"
 
 
 def video():
     if not VIDEO:
         return ""
     return """<section class="video" id="video">
-<h2>See it in action.</h2>
+<h2>One night on duty.</h2>
 <iframe src="https://www.youtube-nocookie.com/embed/%s?rel=0" title="%s" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-<p class="next"><a href="https://www.youtube.com/watch?v=%s">Watch it on YouTube</a></p>
+<p class="next">The detective, flying Air One, bank robberies, street crews, odd calls, the hearing and the newspaper come with the next update. <a href="https://www.youtube.com/watch?v=%s">Watch it on YouTube</a>.</p>
 </section>
 """ % (VIDEO, VIDEO_TITLE, VIDEO)
 

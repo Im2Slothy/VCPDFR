@@ -25,6 +25,9 @@
 
 <p align="center"><b>Like it? Press the star at the top of this page.</b> It helps other players find the mod.</p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=wInDiTHsQ64"><img src="https://i.ytimg.com/vi/wInDiTHsQ64/maxresdefault.jpg" alt="Watch the video: one night as a cop in GTA 6 with VCPDFR (3 minutes, YouTube)" width="90%"></a></p>
+<p align="center"><b><a href="https://www.youtube.com/watch?v=wInDiTHsQ64">One night on duty (3 minutes, YouTube)</a></b><br><sub>The detective, flying Air One, bank robberies, street crews, odd calls, the hearing and the newspaper come with the next update.</sub></p>
+
 Clock in at any department in Leonida, take calls, pull people over, talk to them, chase the ones who run and book the
 ones who don't. It's in the spirit of LSPDFR, for keyboard and mouse or a controller.
 
