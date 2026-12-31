@@ -46,6 +46,9 @@ section .photo{margin:clamp(2rem,4vw,3.5rem) 0 0}
 .rest .photo{margin:0 0 2.5rem}
 .pair{display:grid;grid-template-columns:860fr 1136fr;gap:12px;margin-top:2.5rem}.pair .photo{margin:0}.pair img{height:100%;object-fit:cover}
 
+.video h2{margin-bottom:2rem}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:var(--rise)}
+
 .eye h2{max-width:15ch;margin-bottom:2rem}
 .eye .text{margin-left:auto;margin-right:8vw}
 

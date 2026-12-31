@@ -190,6 +190,23 @@ def photo(match):
     return '<picture class="photo">%s</picture>\n' % image
 
 
+# The showcase on YouTube. Fill in all three once it's public, and it shows up under the top of the home page:
+# the id is the part of the address after "watch?v=", the day is like 2026-12-31, the length like PT4M5S (4 min 5 s).
+VIDEO, VIDEO_DAY, VIDEO_LENGTH = "", "", ""
+VIDEO_TITLE = "VCPDFR: a free police mod for GTA 6"
+
+
+def video():
+    if not VIDEO:
+        return ""
+    return """<section class="video" id="video">
+<h2>See it in action.</h2>
+<iframe src="https://www.youtube-nocookie.com/embed/%s?rel=0" title="%s" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+<p class="next"><a href="https://www.youtube.com/watch?v=%s">Watch it on YouTube</a></p>
+</section>
+""" % (VIDEO, VIDEO_TITLE, VIDEO)
+
+
 def data():
     """What the site is, in the form search engines read (schema.org)."""
     things = [
@@ -202,6 +219,11 @@ def data():
         {"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": ask, "acceptedAnswer": {"@type": "Answer", "text": answer}} for ask, answer in QUESTIONS]},
     ]
+    if VIDEO:
+        things.append({"@type": "VideoObject", "name": VIDEO_TITLE, "uploadDate": VIDEO_DAY, "duration": VIDEO_LENGTH,
+                       "description": "Playing GTA 6 story mode as a cop with VCPDFR, a free, open source police mod for PC.",
+                       "thumbnailUrl": "https://i.ytimg.com/vi/%s/maxresdefault.jpg" % VIDEO,
+                       "embedUrl": "https://www.youtube.com/embed/" + VIDEO})
     return '<script type="application/ld+json">%s</script>' % json.dumps(
         {"@context": "https://schema.org", "@graph": things}, ensure_ascii=False).replace("</", "<\\/")
 
@@ -221,6 +243,7 @@ def index():
                         "FOOTER": FOOTER % "wiki/",
                         "SCRIPT": '<script src="site/count.js" defer></script>'}.items():
         text = text.replace("{{%s}}" % name, value)
+    text = text.replace("{{VIDEO}}\n", video())
     text = re.sub(r"\{\{PHOTO ([\w-]+)\}\}\n", photo, text)
     (DOCS / "index.html").write_text(text, encoding="utf-8", newline="\n")
 
