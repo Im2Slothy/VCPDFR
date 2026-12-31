@@ -3,9 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Radio and voices · VCPDFR</title>
-<meta name="description" content="Dispatch talks to you over the radio, by your callsign:">
+<title>Police radio and voices in VCPDFR</title>
+<meta name="description" content="Dispatch, callsigns and voices in VCPDFR, the GTA 6 police mod, and how to change who you hear.">
 <link rel="canonical" href="https://im2slothy.github.io/VCPDFR/wiki/Radio-and-Voices.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="VCPDFR">
+<meta property="og:title" content="Police radio and voices in VCPDFR">
+<meta property="og:description" content="Dispatch, callsigns and voices in VCPDFR, the GTA 6 police mod, and how to change who you hear.">
+<meta property="og:url" content="https://im2slothy.github.io/VCPDFR/wiki/Radio-and-Voices.html">
+<meta property="og:image" content="https://im2slothy.github.io/VCPDFR/shots/social.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#6d28d9">
 <link rel="icon" href="../shots/icon.png">
 <link rel="stylesheet" href="../site/style.css">
@@ -17,7 +24,7 @@
 <nav aria-label="Main"><a href="../#install">Install</a><a href="../#keys">Keys</a><a href="Home.html" aria-current="true">Wiki</a><a href="https://discord.gg/hUNj5nTa9g">Discord</a><a href="https://github.com/Im2Slothy/VCPDFR">GitHub</a></nav>
 </header>
 <div class="wiki">
-<nav class="side" aria-label="Wiki pages"><details open><summary>Wiki pages</summary><ul><li><a href="Home.html">Start</a></li><li><a href="FAQ.html">Questions people ask</a></li><li><a href="Installing.html">Installing</a></li><li><a href="Controls.html">Controls</a></li><li><a href="Playing-a-Shift.html">Playing a shift</a></li><li><a href="Backup-and-Units.html">Backup and units</a></li><li><a href="Career-and-BOLOs.html">Career and BOLOs</a></li><li><a href="Neighbourhood.html">The neighbourhood</a></li><li><a href="Voice-Commands.html">Voice commands</a></li><li><a href="On-Screen-UI.html">On-screen UI</a></li><li><a href="Department-Vehicles.html">Department vehicles</a></li><li><a href="Radio-and-Voices.html" aria-current="page">Radio and voices</a></li><li><a href="Customising.html">Customising</a></li><li><a href="Translating.html">Translating</a></li><li><a href="Settings.html">Settings</a></li><li><a href="Troubleshooting.html">Troubleshooting</a></li><li><a href="Building.html">Building</a></li><li><a href="CALLOUTS.html">Callout packs</a></li><li><a href="SDK.html">SDK</a></li><li><a href="Credits.html">Credits</a></li></ul></details></nav>
+<nav class="side" aria-label="Wiki pages"><details open><summary>Wiki pages</summary><ul><li><a href="Home.html">Start</a></li><li><a href="FAQ.html">Questions people ask</a></li><li><a href="Installing.html">Installing</a></li><li><a href="Controls.html">Controls</a></li><li><a href="Playing-a-Shift.html">Playing a shift</a></li><li><a href="Backup-and-Units.html">Backup and units</a></li><li><a href="Jobs.html">Jobs</a></li><li><a href="Odd-Calls.html">Odd calls</a></li><li><a href="Career-and-BOLOs.html">Career and BOLOs</a></li><li><a href="Neighbourhood.html">The neighbourhood</a></li><li><a href="Voice-Commands.html">Voice commands</a></li><li><a href="On-Screen-UI.html">On-screen UI</a></li><li><a href="Department-Vehicles.html">Department vehicles</a></li><li><a href="Radio-and-Voices.html" aria-current="page">Radio and voices</a></li><li><a href="Customising.html">Customising</a></li><li><a href="Translating.html">Translating</a></li><li><a href="Settings.html">Settings</a></li><li><a href="Troubleshooting.html">Troubleshooting</a></li><li><a href="Building.html">Building</a></li><li><a href="CALLOUTS.html">Callout packs</a></li><li><a href="SDK.html">SDK</a></li><li><a href="Credits.html">Credits</a></li></ul></details></nav>
 <main class="page" id="main">
 <h1>Radio and voices</h1>
 <h2 id="the-dispatcher">The dispatcher</h2>
@@ -45,6 +52,18 @@ first, and so does the handlebar. <code>radio_animation</code> in <code>vcpdfr.i
 or caught. Each person has their own voice and mood (calm, nervous or hostile) and their own way of talking:
 polite, chatty, curt, sarcastic or jittery. Drunk people slur. Ask twice and they say &quot;like I said...&quot;.</p>
 <p><strong>Settings → Radio &amp; sound</strong>: dispatcher voice, radio chatter, people talk, sounds, radio volume, radio check.</p>
+<h2 id="natural-voices-free-on-your-pc">Natural voices (free, on your PC)</h2>
+<p>With the voice pack in <code>vcpdfr\piper</code>, everybody talks with a natural American voice instead of the Windows ones: 114 for
+the people you meet, and one each for the dispatcher and you.</p>
+<ul>
+<li><strong>Free</strong>, with no account and no internet. Nothing you or they say leaves your PC.</li>
+<li><strong>It never touches your graphics card.</strong> It's a small program of its own that uses one processor thread for about half a
+second a line, and 110 MB of memory. It ends with the game.</li>
+<li>Lines are saved in <code>vcpdfr\voices</code>, so a repeat costs nothing.</li>
+<li><code>natural_voices = 0</code> in <code>vcpdfr.ini</code> turns it off, and so does deleting the <code>piper</code> folder: the Windows voices are back.</li>
+<li>Made by <a href="https://github.com/rhasspy/piper">Piper</a> with the voices of
+<a href="https://www.openslr.org/141/">LibriTTS-R</a> (CC BY 4.0).</li>
+</ul>
 <h2 id="elevenlabs-voices-optional">ElevenLabs voices (optional)</h2>
 <blockquote>
 <p><strong>Work in progress.</strong> Who speaks and how they sound on the street is still being worked on, and will change.</p>

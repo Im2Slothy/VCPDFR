@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The strange 911 calls of Leonida in VCPDFR</title>
+<meta name="description" content="106 little stories that come up between the usual calls. Some are silly, a few are serious (a neighbor hears a fight next door), and none of them are…">
+<link rel="canonical" href="https://im2slothy.github.io/VCPDFR/wiki/Odd-Calls.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="VCPDFR">
+<meta property="og:title" content="The strange 911 calls of Leonida in VCPDFR">
+<meta property="og:description" content="106 little stories that come up between the usual calls. Some are silly, a few are serious (a neighbor hears a fight next door), and none of them are…">
+<meta property="og:url" content="https://im2slothy.github.io/VCPDFR/wiki/Odd-Calls.html">
+<meta property="og:image" content="https://im2slothy.github.io/VCPDFR/shots/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" href="../shots/icon.png">
+<link rel="stylesheet" href="../site/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<a class="brand" href="../"><img src="../shots/logo.webp" alt="VCPDFR" width="600" height="110"></a>
+<nav aria-label="Main"><a href="../#install">Install</a><a href="../#keys">Keys</a><a href="Home.html" aria-current="true">Wiki</a><a href="https://discord.gg/hUNj5nTa9g">Discord</a><a href="https://github.com/Im2Slothy/VCPDFR">GitHub</a></nav>
+</header>
+<div class="wiki">
+<nav class="side" aria-label="Wiki pages"><details open><summary>Wiki pages</summary><ul><li><a href="Home.html">Start</a></li><li><a href="FAQ.html">Questions people ask</a></li><li><a href="Installing.html">Installing</a></li><li><a href="Controls.html">Controls</a></li><li><a href="Playing-a-Shift.html">Playing a shift</a></li><li><a href="Backup-and-Units.html">Backup and units</a></li><li><a href="Jobs.html">Jobs</a></li><li><a href="Odd-Calls.html" aria-current="page">Odd calls</a></li><li><a href="Career-and-BOLOs.html">Career and BOLOs</a></li><li><a href="Neighbourhood.html">The neighbourhood</a></li><li><a href="Voice-Commands.html">Voice commands</a></li><li><a href="On-Screen-UI.html">On-screen UI</a></li><li><a href="Department-Vehicles.html">Department vehicles</a></li><li><a href="Radio-and-Voices.html">Radio and voices</a></li><li><a href="Customising.html">Customising</a></li><li><a href="Translating.html">Translating</a></li><li><a href="Settings.html">Settings</a></li><li><a href="Troubleshooting.html">Troubleshooting</a></li><li><a href="Building.html">Building</a></li><li><a href="CALLOUTS.html">Callout packs</a></li><li><a href="SDK.html">SDK</a></li><li><a href="Credits.html">Credits</a></li></ul></details></nav>
+<main class="page" id="main">
+<h1>Odd calls</h1>
+<p>106 little stories that come up between the usual calls. Some are silly, a few are serious (a neighbor hears a fight next
+door), and none of them are about a stolen bag. Well, one is.</p>
+<p>They happen at real places on the map: porches, back yards, trailer parks, hot tubs, docks, farms, graveyards, bus stops,
+building sites and more.</p>
+<h2 id="how-they-play">How they play</h2>
+<ul>
+<li><strong>Talk.</strong> Walk up to somebody and press the key on the screen. Pick what you say.</li>
+<li><strong>Use your hands.</strong> Things you can do something with have a small mark: look under it, unplug it, carry it.</li>
+<li><strong>Watch the bar.</strong> When tempers rise, a bar shows how close it is to boiling over.</li>
+<li><strong>Hold it steady.</strong> Press the key while the needle is in the green.</li>
+<li><strong>Sneak, search, lead.</strong> Some things run when you run, some people hide, and some only talk when you take them aside.</li>
+</ul>
+<p>Every story has at least two endings, and what's behind it isn't always the same. Some people remember you and call again.</p>
+<p>To pick one yourself: menu, <strong>Choose a callout</strong>, <strong>Odd calls</strong>. The list shows how many of its endings you've had.</p>
+<p>To turn them off: <code>odd_calls=0</code> in <code>vcpdfr.ini</code>. You can still pick them yourself.</p>
+<h2 id="write-your-own">Write your own</h2>
+<p>A story is a text file. Put yours in <code>mods\vcpdfr\situations\</code> and go on duty. This is a whole one:</p>
+<pre><code>== lostcat Up a tree
+call A cat has been in a tree since noon. The caller has too, for ten minutes.
+at yard lawn
+topic animals
+person C m husband &quot;Neil Archer&quot; at 1 4 pose stand_stressed caller
+
+-- start
+C: Don't laugh. She jumped down when I got up.
+? C Do you need a hand? &gt; hand
+? C Shall I call the fire department? &gt; fire
+
+-- hand
+! steady &quot;Hold the ladder&quot; &gt; down &gt; fall
+
+-- down
+@good Both feet on the ground | The cat watched from the kitchen window.
+
+-- fall
+@ok Soft landing | He landed in the hydrangeas. He's fine. They aren't.
+
+-- fire
+@ok Ladder 9 | It took six people. They all took a picture.
+</code></pre>
+<p><a href="https://github.com/Im2Slothy/VCPDFR/blob/main/situations/HOWTO.txt">How a scene is written</a> has every word you can use, and the
+<a href="https://github.com/Im2Slothy/VCPDFR/tree/main/situations">built-in ones</a> are there to copy from. If there's a mistake in yours, it's left out
+and <code>vcpdfr.log</code> says in which line.</p>
+</main>
+</div>
+<footer>
+<p>Free and open source, GPL-3.0. <a href="Credits.html">Credits</a></p>
+<p>Not made, endorsed or supported by Rockstar Games or Take-Two Interactive.</p>
+</footer>
+<script>if (innerWidth < 832) document.querySelector(".side details").open = false</script>
+</body>
+</html>

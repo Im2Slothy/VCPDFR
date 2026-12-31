@@ -3,9 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Settings (vcpdfr.ini) · VCPDFR</title>
-<meta name="description" content="mods\vcpdfr\vcpdfr.ini holds VCPDFR&#x27;s settings. Most are in the in-game Settings menu; the rest are here. Edit the file while the game is closed (or use…">
+<title>VCPDFR settings (vcpdfr.ini)</title>
+<meta name="description" content="Every setting of VCPDFR, the GTA 6 police mod, with what it does and what it starts at.">
 <link rel="canonical" href="https://im2slothy.github.io/VCPDFR/wiki/Settings.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="VCPDFR">
+<meta property="og:title" content="VCPDFR settings (vcpdfr.ini)">
+<meta property="og:description" content="Every setting of VCPDFR, the GTA 6 police mod, with what it does and what it starts at.">
+<meta property="og:url" content="https://im2slothy.github.io/VCPDFR/wiki/Settings.html">
+<meta property="og:image" content="https://im2slothy.github.io/VCPDFR/shots/social.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#6d28d9">
 <link rel="icon" href="../shots/icon.png">
 <link rel="stylesheet" href="../site/style.css">
@@ -17,7 +24,7 @@
 <nav aria-label="Main"><a href="../#install">Install</a><a href="../#keys">Keys</a><a href="Home.html" aria-current="true">Wiki</a><a href="https://discord.gg/hUNj5nTa9g">Discord</a><a href="https://github.com/Im2Slothy/VCPDFR">GitHub</a></nav>
 </header>
 <div class="wiki">
-<nav class="side" aria-label="Wiki pages"><details open><summary>Wiki pages</summary><ul><li><a href="Home.html">Start</a></li><li><a href="FAQ.html">Questions people ask</a></li><li><a href="Installing.html">Installing</a></li><li><a href="Controls.html">Controls</a></li><li><a href="Playing-a-Shift.html">Playing a shift</a></li><li><a href="Backup-and-Units.html">Backup and units</a></li><li><a href="Career-and-BOLOs.html">Career and BOLOs</a></li><li><a href="Neighbourhood.html">The neighbourhood</a></li><li><a href="Voice-Commands.html">Voice commands</a></li><li><a href="On-Screen-UI.html">On-screen UI</a></li><li><a href="Department-Vehicles.html">Department vehicles</a></li><li><a href="Radio-and-Voices.html">Radio and voices</a></li><li><a href="Customising.html">Customising</a></li><li><a href="Translating.html">Translating</a></li><li><a href="Settings.html" aria-current="page">Settings</a></li><li><a href="Troubleshooting.html">Troubleshooting</a></li><li><a href="Building.html">Building</a></li><li><a href="CALLOUTS.html">Callout packs</a></li><li><a href="SDK.html">SDK</a></li><li><a href="Credits.html">Credits</a></li></ul></details></nav>
+<nav class="side" aria-label="Wiki pages"><details open><summary>Wiki pages</summary><ul><li><a href="Home.html">Start</a></li><li><a href="FAQ.html">Questions people ask</a></li><li><a href="Installing.html">Installing</a></li><li><a href="Controls.html">Controls</a></li><li><a href="Playing-a-Shift.html">Playing a shift</a></li><li><a href="Backup-and-Units.html">Backup and units</a></li><li><a href="Jobs.html">Jobs</a></li><li><a href="Odd-Calls.html">Odd calls</a></li><li><a href="Career-and-BOLOs.html">Career and BOLOs</a></li><li><a href="Neighbourhood.html">The neighbourhood</a></li><li><a href="Voice-Commands.html">Voice commands</a></li><li><a href="On-Screen-UI.html">On-screen UI</a></li><li><a href="Department-Vehicles.html">Department vehicles</a></li><li><a href="Radio-and-Voices.html">Radio and voices</a></li><li><a href="Customising.html">Customising</a></li><li><a href="Translating.html">Translating</a></li><li><a href="Settings.html" aria-current="page">Settings</a></li><li><a href="Troubleshooting.html">Troubleshooting</a></li><li><a href="Building.html">Building</a></li><li><a href="CALLOUTS.html">Callout packs</a></li><li><a href="SDK.html">SDK</a></li><li><a href="Credits.html">Credits</a></li></ul></details></nav>
 <main class="page" id="main">
 <h1>Settings (<code>vcpdfr.ini</code>)</h1>
 <p><code>mods\vcpdfr\vcpdfr.ini</code> holds VCPDFR's settings. Most are in the in-game <strong>Settings</strong> menu; the rest are here.
@@ -187,6 +194,11 @@ Edit the file while the game is closed (or use <code>vcpdfr reload</code>). <cod
 <td>Pulled-over drivers avoid other cars; traffic slows at your stops.</td>
 </tr>
 <tr>
+<td><code>traffic_yields</code></td>
+<td><code>1</code></td>
+<td>Traffic makes way for your lights and siren.</td>
+</tr>
+<tr>
 <td><code>police_presence</code></td>
 <td><code>1</code></td>
 <td>Speeders slow for your car; corner deals break up. Not for an undercover car with its lights off.</td>
@@ -220,6 +232,21 @@ Edit the file while the game is closed (or use <code>vcpdfr reload</code>). <cod
 <td><code>flagdown_minutes</code></td>
 <td><code>6</code></td>
 <td>About how often.</td>
+</tr>
+<tr>
+<td><code>odd_calls</code></td>
+<td><code>1</code></td>
+<td>The <a href="Odd-Calls.html">odd calls</a> come up between the usual ones. <code>0</code>: only when you pick one yourself.</td>
+</tr>
+<tr>
+<td><code>robberies</code></td>
+<td><code>1</code></td>
+<td>Bank and armored truck robberies with a crew, and hold-ups with people inside.</td>
+</tr>
+<tr>
+<td><code>newspaper</code></td>
+<td><code>1</code></td>
+<td>The Leonida Ledger: a front page about what you did, at the start of the next shift.</td>
 </tr>
 <tr>
 <td><code>accidents</code></td>
@@ -816,6 +843,11 @@ Edit the file while the game is closed (or use <code>vcpdfr reload</code>). <cod
 <td>Evidence markers at scenes. <code>0</code>: none.</td>
 </tr>
 <tr>
+<td><code>evidence_search</code></td>
+<td><code>1</code></td>
+<td>Evidence is hidden until you find it. <code>0</code>: a marker shows where it is at once.</td>
+</tr>
+<tr>
 <td><code>voice_cache_mb</code></td>
 <td><code>300</code></td>
 <td>Disk space for saved ElevenLabs lines, in MB. Past it, those not heard for longest are deleted at start. <code>0</code>: no limit.</td>
@@ -871,6 +903,11 @@ Edit the file while the game is closed (or use <code>vcpdfr reload</code>). <cod
 <td><code>radio_volume</code></td>
 <td><code>80</code></td>
 <td>Volume of the dispatcher and VCPDFR's sounds (%).</td>
+</tr>
+<tr>
+<td><code>natural_voices</code></td>
+<td><code>1</code></td>
+<td>The free voices made on your PC, when the voice pack is there. <code>0</code>: the Windows voices.</td>
 </tr>
 <tr>
 <td><code>elevenlabs_key</code> and others</td>

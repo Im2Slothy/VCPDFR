@@ -5,6 +5,7 @@ docs/site/index.template.html, from the repository's folder:
     python tools/site.py
 """
 import html
+import json
 import re
 from pathlib import Path
 
@@ -29,6 +30,39 @@ PAGES = [  # file, name in the menu
     ("Credits", "Credits"),
 ]
 NAMES = dict(PAGES)
+# What a search result says for a page: its title and description. People type "GTA 6", so that's in here.
+# Pages that aren't listed use their own heading and first paragraph.
+SEARCH = {
+    "Home": ("VCPDFR wiki: guide to the GTA 6 police mod", "How to play as a cop in GTA 6 with VCPDFR: installing, controls, traffic stops, callouts, pursuits, evidence, K9 and career mode."),
+    "FAQ": ("VCPDFR questions: the GTA 6 police mod explained", "Is VCPDFR free? Does it work on PS5 or Xbox? How do you pull someone over or arrest them? Short answers about the GTA 6 police mod."),
+    "Installing": ("How to install VCPDFR, the GTA 6 police mod", "What you need and how to install VCPDFR on PC, step by step: the game build, ViceHook, the mods folder, updating and removing it."),
+    "Controls": ("VCPDFR controls: keyboard and controller", "Every key and button in VCPDFR, the GTA 6 police mod, for keyboard and mouse or a controller, and how to change them."),
+    "Playing-a-Shift": ("How to play as a cop in GTA 6: a VCPDFR shift", "A full police shift in GTA 6: go on duty, make traffic stops, answer 911 calls, investigate, arrest, chase and go to court."),
+    "Backup-and-Units": ("Backup, SWAT, K9 and air support in VCPDFR", "Call patrol units, SWAT, a K9, a helicopter, EMS or a tow truck in VCPDFR, the GTA 6 police mod, and ride with a partner."),
+    "Career-and-BOLOs": ("Police career mode in GTA 6: ranks and BOLOs in VCPDFR", "Rise from probationary officer to captain in VCPDFR, the GTA 6 police mod: points, ranks, repeat offenders, BOLOs and hearings."),
+    "Neighbourhood": ("Life on the street in VCPDFR", "What happens around you on duty in VCPDFR, the GTA 6 police mod: people who come up to you, tips and trouble on the street."),
+    "Jobs": ("Detective, air unit and other police jobs in VCPDFR", None),
+    "Odd-Calls": ("The strange 911 calls of Leonida in VCPDFR", None),
+    "Voice-Commands": ("Voice commands in VCPDFR: talk to GTA 6 suspects", "Talk to suspects and dispatch with your own voice in VCPDFR, the GTA 6 police mod. All the phrases, and what to do if it can't hear you."),
+    "On-Screen-UI": ("VCPDFR's screen, police laptop and MDT", "What's on your screen in VCPDFR, the GTA 6 police mod: the status bar, the police laptop (MDT), driver licenses, plates and the police menu."),
+    "Department-Vehicles": ("GTA 6 police cars and departments in VCPDFR", "The police cars of every department in VCPDFR, the GTA 6 police mod: how they're made, undercover cars and customizing yours."),
+    "Radio-and-Voices": ("Police radio and voices in VCPDFR", "Dispatch, callsigns and voices in VCPDFR, the GTA 6 police mod, and how to change who you hear."),
+    "Customising": ("Customize VCPDFR: callouts, loadout and uniforms", "Change which callouts you get, what you carry and what you wear in VCPDFR, the GTA 6 police mod."),
+    "Translating": ("Translate VCPDFR into your language", "Put VCPDFR, the GTA 6 police mod, in your own language with one plain text file. No programming needed."),
+    "Settings": ("VCPDFR settings (vcpdfr.ini)", "Every setting of VCPDFR, the GTA 6 police mod, with what it does and what it starts at."),
+    "Troubleshooting": ("VCPDFR not working? Fixes for the GTA 6 police mod", "Fixes for the common problems with VCPDFR, the GTA 6 police mod, where to find the log, and how to report a bug."),
+    "Building": ("Build VCPDFR from source", "How to build VCPDFR, the open source GTA 6 police mod, and what each source file does."),
+    "CALLOUTS": ("Make your own GTA 6 police callouts for VCPDFR", "Write callout packs for VCPDFR, the GTA 6 police mod, as plain text files or with the SDK."),
+    "SDK": ("VCPDFR SDK: write plugins for the GTA 6 police mod", "Add callouts, menu rows and more to VCPDFR with a plugin: read what the player does, act on people and cars, start pursuits."),
+}
+# On the front page, and given to search engines as questions with answers. Keep every answer true.
+QUESTIONS = [
+    ("Can you be a cop in GTA 6?", "Not in the game by itself. With VCPDFR you can: go on duty in story mode, take 911 calls, pull people over and arrest them."),
+    ("Is there an LSPDFR for GTA 6?", "LSPDFR is for GTA 5. VCPDFR is the same kind of police mod for GTA 6, made by other people."),
+    ("Is it online police roleplay?", "No, it's single player. The people you stop talk, lie, ask for a lawyer and end up in court, so you can roleplay a whole shift on your own."),
+    ("Does it work on PS5 or Xbox?", "No. It needs the game running on a PC. A PlayStation or Xbox controller works fine."),
+    ("Is it free?", "Yes, all of it, and the code is open. It's an early test build, so expect rough edges."),
+]
 FOOTER = """<footer>
 <p>Free and open source, GPL-3.0. <a href="%sCredits.html">Credits</a></p>
 <p>Not made, endorsed or supported by Rockstar Games or Take-Two Interactive.</p>
@@ -84,6 +118,8 @@ def render(source):
 def page(name):
     source = DOCS / (name + ".md") if name in ("CALLOUTS", "SDK") else DOCS / "wiki" / (name + ".md")
     title, about, body = render(source)
+    better = SEARCH.get(name, (None, None))
+    title, about = better[0] or title, better[1] or about
     if len(about) > 155:
         about = about[:155].rsplit(" ", 1)[0] + "…"
     menu = "".join('<li><a href="%s.html"%s>%s</a></li>' % (file, ' aria-current="page"' if file == name else "", label)
@@ -96,6 +132,13 @@ def page(name):
 <title>%(title)s</title>
 <meta name="description" content="%(about)s">
 <link rel="canonical" href="%(site)swiki/%(name)s.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="VCPDFR">
+<meta property="og:title" content="%(title)s">
+<meta property="og:description" content="%(about)s">
+<meta property="og:url" content="%(site)swiki/%(name)s.html">
+<meta property="og:image" content="%(site)sshots/social.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#6d28d9">
 <link rel="icon" href="../shots/icon.png">
 <link rel="stylesheet" href="../site/style.css">
@@ -146,6 +189,22 @@ def photo(match):
     return '<picture class="photo">%s</picture>\n' % image
 
 
+def data():
+    """What the site is, in the form search engines read (schema.org)."""
+    things = [
+        {"@type": "WebSite", "name": "VCPDFR", "alternateName": "Vice City Police Department First Response", "url": SITE},
+        {"@type": "SoftwareApplication", "name": "VCPDFR", "alternateName": "Vice City Police Department First Response",
+         "description": "A free, open source police mod for GTA 6 (Grand Theft Auto VI) story mode on PC.", "url": SITE,
+         "image": SITE + "shots/social.png", "applicationCategory": "GameApplication", "operatingSystem": "Windows 10, Windows 11",
+         "license": "https://www.gnu.org/licenses/gpl-3.0.html", "sameAs": [REPO],
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}},
+        {"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": ask, "acceptedAnswer": {"@type": "Answer", "text": answer}} for ask, answer in QUESTIONS]},
+    ]
+    return '<script type="application/ld+json">%s</script>' % json.dumps(
+        {"@context": "https://schema.org", "@graph": things}, ensure_ascii=False).replace("</", "<\\/")
+
+
 def index():
     live = '<p class="live" id="live" data-url="%s" data-releases="%s" hidden></p>' % (COUNT, RELEASES)
     plates = "\n".join('<img src="shots/wall/%s" alt="" width="320" height="160" loading="lazy">' % path.name
@@ -155,7 +214,9 @@ def index():
     text = text.replace("{{DOWNLOAD}}", link % (' class="button"', "Download") if RELEASED else
                         '<span class="button soon">Download coming soon</span>')
     text = text.replace("{{VCPDFR}}", link % ("", "VCPDFR") if RELEASED else "VCPDFR (coming soon)")
-    for name, value in {"SITE": SITE, "REPO": REPO, "DISCORD_URL": DISCORD, "LIVE": live, "PLATES": plates,
+    for name, value in {"DATA": data(), "QUESTIONS": "<dl>\n%s\n</dl>" % "\n".join(
+                            "<dt>%s</dt><dd>%s</dd>" % (html.escape(ask, False), html.escape(answer, False)) for ask, answer in QUESTIONS),
+                        "SITE": SITE, "REPO": REPO, "DISCORD_URL": DISCORD, "LIVE": live, "PLATES": plates,
                         "FOOTER": FOOTER % "wiki/",
                         "SCRIPT": '<script src="site/count.js" defer></script>'}.items():
         text = text.replace("{{%s}}" % name, value)

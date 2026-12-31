@@ -1,6 +1,6 @@
 # VCPDFR Wiki
 
-Everything about **VCPDFR** (Vice City Police Department First Response), the police mod for GTA VI story
+Everything about **VCPDFR** (Vice City Police Department First Response), the police mod for GTA 6 (GTA VI) story
 mode. New here? Start with the [README](../../README.md), then come back for the details.
 
 > [!IMPORTANT]

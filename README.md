@@ -2,7 +2,9 @@
   <img src="assets/brand/banner.gif" alt="VCPDFR: Vice City Police Department First Response" width="100%">
 </p>
 
-<p align="center"><b>A free police mod for GTA VI story mode</b><br><sub>Forked from <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> by LPDFRMOD</sub></p>
+<h1 align="center">VCPDFR: a free police mod for GTA 6</h1>
+
+<p align="center"><b>Play GTA VI story mode as a cop</b><br><sub>Forked from <a href="https://github.com/LPDFRMOD/LPDFR">LPDFR</a> by LPDFRMOD</sub></p>
 
 <p align="center">
   <a href="https://im2slothy.github.io/VCPDFR/"><b>Website</b></a> ·
