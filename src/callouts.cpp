@@ -6,6 +6,7 @@
 // VCPDFR's built-in calls, mods\vcpdfr\callouts.ini, every .ini in mods\vcpdfr\callouts\ (callout packs), and
 // other mods through ViceHook's event bus (docs/CALLOUTS.md).
 #include "airone.h"
+#include "heist.h"
 #include "jobs.h"
 #include "affairs.h"
 #include "police.h"
@@ -4715,6 +4716,7 @@ void addRows(ui::Items& items, bool status)
 
 void requestCall(const std::string& id)
 {
+  heist::asked();
   if (!duty::on())
     return core::notify("Go on duty first.");
   if (g.state != State::None)

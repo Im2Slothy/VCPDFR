@@ -18,6 +18,7 @@ void onScene(int script);
 void run(int script);
 void ended(int script, const char* outcome);
 
+void asked(); // you picked one yourself: no pause since the last
 void tick(double now); // puts the calls on dispatch's list
 void clear();
 extern bool enabled; // vcpdfr.ini robberies

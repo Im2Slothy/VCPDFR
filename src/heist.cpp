@@ -1051,6 +1051,8 @@ void clear()
   dropLead();
 }
 
+void asked() { g_lastJob = -1e9; }
+
 void openCrews()
 {
   load();
