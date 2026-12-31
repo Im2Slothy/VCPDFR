@@ -2,6 +2,7 @@
 // bus, the same requests over the bus for Lua and JS mods, plugins' rows in the police menu and their own callouts.
 // docs/SDK.md is the reference.
 #include "api.h"
+#include "heist.h"
 
 #include "core.h"
 #include "hud.h"
@@ -1495,6 +1496,8 @@ void addRows(ui::Items& items)
 // ---- Plugin callouts ----
 bool calloutCan(int i)
 {
+  if (i >= heist::kFirst) // (one of VCPDFR's own)
+    return heist::can(i);
   const Script* s = script(i);
   if (!s)
     return false;
@@ -1507,6 +1510,8 @@ bool calloutCan(int i)
 
 bool calloutPick(int i, Vector3* at, float* heading)
 {
+  if (i >= heist::kFirst)
+    return heist::pick(i, at, heading);
   const Script* s = script(i);
   if (!s || !alive(s->plugin, reinterpret_cast<const void*>(s->cb.pickScene)))
     return false;
@@ -1521,6 +1526,8 @@ bool calloutPick(int i, Vector3* at, float* heading)
 
 bool calloutApproach(int i)
 {
+  if (i >= heist::kFirst)
+    return heist::approach(i);
   const Script* s = script(i);
   if (!s)
     return false;
@@ -1534,6 +1541,8 @@ bool calloutApproach(int i)
 
 void calloutEvent(int i, CalloutStep step)
 {
+  if (i >= heist::kFirst)
+    return step == CalloutStep::OnScene ? heist::onScene(i) : void();
   const Script* s = script(i);
   if (!s)
     return;
@@ -1546,6 +1555,8 @@ void calloutEvent(int i, CalloutStep step)
 
 void calloutTick(int i)
 {
+  if (i >= heist::kFirst)
+    return heist::run(i);
   const Script* s = script(i);
   if (!s || !alive(s->plugin, reinterpret_cast<const void*>(s->cb.onTick)))
     return;
@@ -1555,6 +1566,8 @@ void calloutTick(int i)
 
 void calloutEnded(int i, const char* outcome)
 {
+  if (i >= heist::kFirst)
+    return heist::ended(i, outcome ? outcome : "Cancelled");
   if (i < 0 || i >= int(g_scripts.size()))
     return;
   const Script& s = g_scripts[size_t(i)]; // even if removed meanwhile: it still has to clean up
@@ -1566,6 +1579,8 @@ void calloutEnded(int i, const char* outcome)
 
 bool calloutAutoEnd(int i)
 {
+  if (i >= heist::kFirst)
+    return true;
   const Script* s = script(i);
   return !s || s->cb.autoEnd != 0;
 }

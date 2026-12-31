@@ -35,6 +35,7 @@
 #include "wraith.h"
 #include "airone.h"
 #include "detective.h"
+#include "heist.h"
 #include "jobs.h"
 
 HMODULE g_module = nullptr;
@@ -87,6 +88,7 @@ void shutdownWorld()
   street::clear();
   detective::clear();
   airone::clear();
+  heist::clear();
   drivetest::clear();
   testdrive::clear();
   tactics::clear();
@@ -860,6 +862,7 @@ void setMdtTabs()
   // Under More: what you don't need at every stop.
   std::vector<mdt::Tab> more;
   more.push_back({"BOLOs", [] { criminals::open(); }, [] { return criminals::wanted(); }});
+  more.push_back({"Crews", [] { heist::openCrews(); }, nullptr});
   more.push_back({"Units",
                [] {
                  ui::push({"Units", [](ui::Items& items) {
@@ -2149,6 +2152,7 @@ void scriptMain()
         PERF("street", street::tick(now));
       }
       PERF("ambient", ambient::tick(now));
+      heist::tick(now);
       PERF("detective", detective::tick(now));
       PERF("air one", airone::tick(now));
       drivetest::tick(now);

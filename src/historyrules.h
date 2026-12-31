@@ -176,7 +176,7 @@ inline Article article(const Event& e, uint64_t seed)
     break;
   case Kind::Convicted:
     a.head = one({"GUILTY", "THE COURT HAS SPOKEN"});
-    a.text = who + ": " + what + ".";
+    a.text = who + " heard the verdict without a word: " + what + ".";
     a.picture = "court";
     break;
   default: break;
