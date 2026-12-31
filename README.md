@@ -23,6 +23,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-120A1F" alt="Licence: GPL-3.0"></a>
 </p>
 
+<p align="center"><b>Like it? Press the star at the top of this page.</b> It helps other players find the mod.</p>
+
 Clock in at any department in Leonida, take calls, pull people over, talk to them, chase the ones who run and book the
 ones who don't. It's in the spirit of LSPDFR, for keyboard and mouse or a controller.
 
