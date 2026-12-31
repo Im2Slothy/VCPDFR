@@ -50,7 +50,7 @@ There's nothing to run. You copy files into your game's `mods` folder.
 
 **Want it easier?** Unpack the zip and run `install.bat`. It finds the folder and copies the same files.
 
-**Updating?** Copy the new files over the old ones. Your settings and career stay.
+**Updating?** Copy the new files over the old ones, or run `install.bat` again. Your settings and career stay.
 
 **Stuck?** Ask on [Discord](https://discord.gg/Bcpfe7cdfY).
 
@@ -61,5 +61,5 @@ There's nothing to run. You copy files into your game's `mods` folder.
 What's newest and may have bugs. Leave this part out if there's nothing.
 
 ---
-For GTA VI Xbox Series build 1.0.2.1 on a PC, story mode only. `VCLS-<version>-source.zip` is only the siren controller's source code: you don't need it to play. Who made what: [Credits](https://im2slothy.github.io/VCPDFR/wiki/Credits.html).
+For GTA VI Xbox Series build 1.0.2.1 on a PC, story mode only. `VCLS-<version>-source.zip` is only the siren controller's source code: you don't need it to play. `OneClick-VCPDFR-<version>.zip` is for launchers that install mods by themselves. Who made what: [Credits](https://im2slothy.github.io/VCPDFR/wiki/Credits.html).
 ```
