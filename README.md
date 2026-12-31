@@ -12,7 +12,7 @@
   <a href="#controls">Controls</a> ·
   <a href="docs/wiki/Home.md">Wiki</a> ·
   <a href="docs/wiki/FAQ.md">Questions</a> ·
-  <a href="https://discord.gg/hUNj5nTa9g"><b>Discord</b></a> ·
+  <a href="https://discord.gg/Bcpfe7cdfY"><b>Discord</b></a> ·
   <a href="https://github.com/Im2Slothy/VCPDFR/issues">Report a bug</a>
 </p>
 
@@ -28,7 +28,7 @@ ones who don't. It's in the spirit of LSPDFR, for keyboard and mouse or a contro
 > **This is an early test build.** Most of what's new here hasn't been tested much in the game yet. Expect rough edges, and
 > please [tell us what breaks](https://github.com/Im2Slothy/VCPDFR/issues).
 >
-> It needs GTA VI **Xbox Series build 1.0.2.1** running on a PC (VODKA or larp), and **[ViceHook](https://github.com/0x000NULL/vicehook/releases/latest) 0.36.0 or newer**.
+> It needs GTA VI **Xbox Series build 1.0.2.1** running on a PC, and **[ViceHook](https://github.com/0x000NULL/vicehook/releases/latest) 0.36.0 or newer**.
 
 ## Why I forked LPDFR
 
@@ -141,15 +141,15 @@ Discord status that shows what you're doing.
 
 ## Install
 
+There's nothing to run. You copy files into your game's `mods` folder. It works with every launcher that loads ViceHook: Suspect,
+Vodka Continued, Tequila, larp, Darner and more. [Where's my mods folder?](docs/wiki/Installing.md#your-mods-folder)
+
 1. Close the game.
 2. Get the newest [ViceHook](https://github.com/0x000NULL/vicehook/releases/latest) and copy `bin\ViceHook.dll` from its zip into
-   your game's `mods` folder, over the old one if there is one.
-3. Download `VCPDFR-<version>.zip` from the [releases page](https://github.com/Im2Slothy/VCPDFR/releases) and unpack it.
-4. Run `install.bat`. Or copy everything inside its `mods` folder into your game's `mods` folder yourself.
-5. Start the game and load story mode. VCPDFR starts by itself. Press **M**.
-
-**Coming from LPDFR?** Take `LPDFR.asi` out of the mods folder: VCPDFR stays off while both are there. Your career and settings
-come along the first time it runs.
+   your `mods` folder, over the old one if there is one.
+3. Download `VCPDFR-<version>.zip` from the [releases page](https://github.com/Im2Slothy/VCPDFR/releases) and copy everything inside
+   its `mods` folder into yours. (Or unpack it and run `install.bat`, which does the same.)
+4. Start the game and load story mode. VCPDFR starts by itself. Press **M**.
 
 More in [Installing](docs/wiki/Installing.md) and [Troubleshooting](docs/wiki/Troubleshooting.md).
 
@@ -187,7 +187,7 @@ I'm the main developer of this version, but there's no team to join and you don'
 - **Make your own.** [Fork it](https://github.com/Im2Slothy/VCPDFR/fork), change anything, give it your own name.
 - **Make this one better.** Fixed or added something? [Send a pull request](https://github.com/Im2Slothy/VCPDFR/pulls).
   Small ones count. [How to build it](docs/wiki/Building.md).
-- **Just want to talk?** Say hello on [our Discord](https://discord.gg/hUNj5nTa9g).
+- **Just want to talk?** Say hello on [our Discord](https://discord.gg/Bcpfe7cdfY).
 
 The one rule comes from the [GPL-3.0-or-later license](LICENSE): if you share your version, share its code under the same
 license and keep the credits.

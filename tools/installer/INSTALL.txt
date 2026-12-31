@@ -1,0 +1,29 @@
+VCPDFR: how to install it by hand
+=================================
+
+There is nothing to run. You copy files into your game's "mods" folder.
+
+1. Close the game.
+2. Get the newest ViceHook: https://github.com/0x000NULL/vicehook/releases/latest
+   (the file ViceHook-<version>-windows-x64.zip). Copy ViceHook.dll from its "bin" folder into your mods folder.
+   Skip this if you have ViceHook 0.36.0 or newer already.
+3. Open the "mods" folder in this zip. Copy everything in it into your mods folder.
+4. Start the game, load story mode and press M.
+
+It should look like this:
+
+    mods\
+      ViceHook.dll
+      VCPDFR.asi
+      vcpdfr\        (cards, lang, plugins)
+
+Where is my mods folder?
+  Most launchers: a folder named "mods" next to the program that runs the game. No folder there? Make one.
+  Suspect: %LOCALAPPDATA%\Suspect\mods      Darner: %LOCALAPPDATA%\darner\mods
+  Every launcher: https://im2slothy.github.io/VCPDFR/wiki/Installing.html#your-mods-folder
+
+Updating: copy the new files over the old ones. Your settings and career are kept.
+Removing: delete VCPDFR.asi and the vcpdfr folder.
+
+install.bat does steps 1 to 3 without ViceHook, if you'd rather not copy by hand. It downloads nothing, and you can read
+what it does: it's plain text (install.ps1).

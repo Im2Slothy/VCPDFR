@@ -23,7 +23,7 @@ namespace
 const char* kDefaultAppId = "1587690983619829812";
 const char* kArt = "https://raw.githubusercontent.com/Im2Slothy/VCPDFR/main/docs/discord/";
 constexpr int kArtVersion = 2; // Discord keeps what it once loaded from an address: raise it when a picture changes
-const char* kInvite = "https://discord.gg/hUNj5nTa9g";
+const char* kInvite = "https://discord.gg/Bcpfe7cdfY";
 
 struct Activity
 {
