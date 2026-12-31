@@ -127,7 +127,7 @@ take calls and send for units.
 witnesses, look over the scene and find out what really happened. Between calls, things happen in front of you that nobody
 phoned in.
 
-Write your own in a text file.
+Write your own calls in a [text file](docs/CALLOUTS.md).
 
 ### New to the job?
 [Sergeant Whitlock](docs/wiki/First-Shift.md) rides along on your first shift, if you like: five short lessons, each one done for real.

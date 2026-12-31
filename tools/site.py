@@ -21,13 +21,14 @@ RELEASED = False  # True once there's a public release: the Download button then
 DOCS = Path("docs")
 PAGES = [  # file, name in the menu
     ("Home", "Start"), ("FAQ", "Questions people ask"), ("Installing", "Installing"), ("Controls", "Controls"),
-    ("Playing-a-Shift", "Playing a shift"), ("Backup-and-Units", "Backup and units"), ("Jobs", "Jobs"), ("Odd-Calls", "Odd calls"),
-    ("First-Shift", "Your first shift"), ("Street-Crews", "Street crews"), ("Hurricane", "The hurricane"),
+    ("Playing-a-Shift", "Playing a shift"), ("Backup-and-Units", "Backup and units"),
+    ("First-Shift", "Your first shift"),
     ("Career-and-BOLOs", "Career and BOLOs"), ("Neighbourhood", "The neighbourhood"), ("Voice-Commands", "Voice commands"),
     ("On-Screen-UI", "On-screen UI"), ("Department-Vehicles", "Department vehicles"), ("Radio-and-Voices", "Radio and voices"),
     ("Customising", "Customising"), ("Translating", "Translating"), ("Settings", "Settings"),
     ("Troubleshooting", "Troubleshooting"), ("Building", "Building"), ("CALLOUTS", "Callout packs"), ("SDK", "SDK"),
     ("Credits", "Credits"),
+    ("Jobs", "Later: jobs"), ("Odd-Calls", "Later: odd calls"), ("Street-Crews", "Later: street crews"), ("Hurricane", "Later: the hurricane"),
 ]
 NAMES = dict(PAGES)
 # What a search result says for a page: its title and description. People type "GTA 6", so that's in here.
@@ -39,10 +40,10 @@ SEARCH = {
     "Controls": ("VCPDFR controls: keyboard and controller", "Every key and button in VCPDFR, the GTA 6 police mod, for keyboard and mouse or a controller, and how to change them."),
     "Playing-a-Shift": ("How to play as a cop in GTA 6: a VCPDFR shift", "A full police shift in GTA 6: go on duty, make traffic stops, answer 911 calls, investigate, arrest, chase and go to court."),
     "Backup-and-Units": ("Backup, SWAT, K9 and air support in VCPDFR", "Call patrol units, SWAT, a K9, a helicopter, EMS or a tow truck in VCPDFR, the GTA 6 police mod, and ride with a partner."),
-    "Career-and-BOLOs": ("Police career mode in GTA 6: ranks and BOLOs in VCPDFR", "Rise from probationary officer to captain in VCPDFR, the GTA 6 police mod: points, ranks, repeat offenders, BOLOs and hearings."),
+    "Career-and-BOLOs": ("Police career mode in GTA 6: ranks and BOLOs in VCPDFR", "Rise from probationary officer to captain in VCPDFR, the GTA 6 police mod: points, ranks, repeat offenders and BOLOs."),
     "Neighbourhood": ("Life on the street in VCPDFR", "What happens around you on duty in VCPDFR, the GTA 6 police mod: people who come up to you, tips and trouble on the street."),
-    "Jobs": ("Detective, air unit and other police jobs in VCPDFR", None),
-    "Odd-Calls": ("The strange 911 calls of Leonida in VCPDFR", None),
+    "Jobs": ("Coming later: detective and other police jobs in VCPDFR", "Not in VCPDFR 0.1.0: working as a detective, flying the air unit and bank robberies come in a later version."),
+    "Odd-Calls": ("Coming later: the strange 911 calls of Leonida in VCPDFR", "Not in VCPDFR 0.1.0: the odd calls of Leonida come in a later version."),
     "Voice-Commands": ("Voice commands in VCPDFR: talk to GTA 6 suspects", "Talk to suspects and dispatch with your own voice in VCPDFR, the GTA 6 police mod. All the phrases, and what to do if it can't hear you."),
     "On-Screen-UI": ("VCPDFR's screen, police laptop and MDT", "What's on your screen in VCPDFR, the GTA 6 police mod: the status bar, the police laptop (MDT), driver licenses, plates and the police menu."),
     "Department-Vehicles": ("GTA 6 police cars and departments in VCPDFR", "The police cars of every department in VCPDFR, the GTA 6 police mod: how they're made, undercover cars and customizing yours."),
