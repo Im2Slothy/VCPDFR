@@ -16,6 +16,7 @@
 #include "repair.h"
 #include "shiftscreen.h"
 #include "stationspots.h"
+#include "testdrive.h"
 #include "sobriety.h"
 #include "pointer.h"
 #include "rawmouse.h"
@@ -82,6 +83,7 @@ void shutdownWorld()
   town::clear();
   street::clear();
   drivetest::clear();
+  testdrive::clear();
   tactics::clear();
   k9::clear();
   k9partner::clear();
@@ -647,6 +649,7 @@ void openSettings()
                                            ui::close();
                                            drivetest::toggle();
                                          }));
+              testdrive::addRows(items);
               items.push_back(ui::info("Version", [] {
                 return std::string(MOD_VERSION);
               }));
@@ -2121,6 +2124,7 @@ void scriptMain()
       PERF("street", street::tick(now));
       PERF("ambient", ambient::tick(now));
       drivetest::tick(now);
+      testdrive::tick(now);
       PERF("tactics", tactics::tick(now));
       PERF("k9", k9::tick(now));
       PERF("partner", partner::tick(now));

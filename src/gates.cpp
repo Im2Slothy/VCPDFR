@@ -9,10 +9,10 @@
 // own scripts do it. A door that is locked for good stays shut. It isn't locked again afterwards: that call hasn't been
 // tried in the game by anyone yet.
 // vcpdfr.ini: station_gates = 0 turns it off.
+#include "gaterules.h" // (first: its "far" is a word Windows takes)
 #include "gates.h"
 
 #include "doorlist.h"
-#include "gaterules.h"
 #include "parking.h"
 #include "police.h"
 
@@ -280,5 +280,10 @@ void saveSettings()
   ini.seti("station_gates", enabled ? 1 : 0);
   ini.save(core::iniPath());
   g_loaded = true;
+}
+
+std::vector<doorlist::Door> doorsAround(Vector3 at, float within)
+{
+  return image() ? doorsNear(at, within) : std::vector<doorlist::Door>();
 }
 } // namespace gates

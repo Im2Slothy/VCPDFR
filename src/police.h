@@ -227,6 +227,7 @@ std::string stationCode(int i); // its agency's officer code ("vb", "pg"...)
 std::string stationAt(int i, Vector3* at); // 0 to stationCount() - 1: its full name, and where it is (z 0: not known)
 int nearestStation();
 bool goToStationAt(int i);                 // you, standing there (waits). FALSE: you're where you were
+bool goToPlace(const std::string& name, Vector3 at); // the same for any place that's known by its spot
 // On duty where you stand, in what you wear, at the wheel of CAR: it comes along when it's far away. None, or no room for it
 // there: one like it (MODEL) is parked near you.
 void startShift(const std::string& dept, const Vehicle& car, uint64_t model);

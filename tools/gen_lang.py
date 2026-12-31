@@ -44,7 +44,7 @@ SKIP_FILES = {"lang_texts.inc", "places.inc", "agency_recipes.inc", "eleven.cpp"
               "discord.cpp", "counter.cpp", "elights.cpp", "vparts.cpp", "weaponparts.cpp", "wash.cpp", "anim.cpp", "game.cpp",
               "offroad.cpp", "offroad.h", "approach.cpp", "approach.h", "pathdrive.h", "slot_locks.inc", "slots.inc",
               "paint_candidates.inc", "paints.inc", "radiofx.h", "wayin.h", "safespot.h", "gurney.h", "lightbar.cpp",
-              "airlight.cpp", "wraith_art.inc", "wraithart.h", "wraithstate.h"}
+              "airlight.cpp", "wraith_art.inc", "wraithart.h", "wraithstate.h", "testdrive.cpp"}
 # Of this file, only what's given to these is shown: the rest is what the microphone listens for.
 ONLY = {"voice.cpp": {"notify", "say", "pick"}}
 # Lowercase words on their own are nearly always ids ("dui", "roadrage"): only these are on the screen.

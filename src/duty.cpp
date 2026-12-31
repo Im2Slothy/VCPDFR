@@ -1630,6 +1630,14 @@ bool goToStationAt(int i)
   return i >= 0 && i < int(g_stations.size()) && goToStation(g_stations[size_t(i)]);
 }
 
+bool goToPlace(const std::string& name, Vector3 at)
+{
+  Station s;
+  s.name = name;
+  s.x = at.x, s.y = at.y, s.z = at.z;
+  return goToStation(s);
+}
+
 void startShift(const std::string& dept, const Vehicle& car, uint64_t model)
 {
   if (g_on)
