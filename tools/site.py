@@ -197,6 +197,7 @@ def data():
          "description": "A free, open source police mod for GTA 6 (Grand Theft Auto VI) story mode on PC.", "url": SITE,
          "image": SITE + "shots/social.png", "applicationCategory": "GameApplication", "operatingSystem": "Windows 10, Windows 11",
          "license": "https://www.gnu.org/licenses/gpl-3.0.html", "sameAs": [REPO],
+         "author": {"@type": "Person", "name": "Im2Slothy", "url": "https://github.com/Im2Slothy"},
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}},
         {"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": ask, "acceptedAnswer": {"@type": "Answer", "text": answer}} for ask, answer in QUESTIONS]},
