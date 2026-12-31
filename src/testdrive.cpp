@@ -537,22 +537,48 @@ int dressFromNotes(const Ped& p, int gen)
   return like;
 }
 
+// Room for three in a row, 3.2 m from you: ahead when there is, else to a side or behind. (Beside the station's door they once
+// stood behind the wall.) FALSE: nowhere. TURN: how far round, in degrees.
+bool roomForThree(Vector3* spots)
+{
+  const Ped me = game::me();
+  const Vector3 eye = game::offset(me, 0.f, 0.f, 0.3f);
+  for (int turn : {0, 90, 270, 180, 45, 315, 135, 225})
+  {
+    const float a = float(turn) * 0.01745329f;
+    bool free = true;
+    for (int i = 0; i < 3 && free; ++i)
+    {
+      const float side = float(i - 1) * 1.5f;
+      const float x = side * std::cos(a) + 3.2f * std::sin(a), y = 3.2f * std::cos(a) - side * std::sin(a);
+      spots[i] = game::offset(me, x, y, 0.f);
+      free = !game::solidBetween(eye, game::offset(me, x * 1.15f, y * 1.15f, 0.3f), 1 | 2 | 16, me);
+      float z = 0.f;
+      free = free && fleet::groundBelow(spots[i], &z) && std::fabs(z - (game::pos(me).z - 1.f)) < 0.8f;
+      spots[i].z = z;
+    }
+    if (free)
+    {
+      core::log("test drive: room for three, %d degrees round from where you face", turn);
+      return true;
+    }
+  }
+  return false;
+}
+
 void beginLineUp(double now)
 {
+  Vector3 spots[3];
+  if (!roomForThree(spots))
+    return core::notify("There's no room for three people here. Go somewhere open, then press %s again.", input::keyName(theKey()).c_str());
   shot("2-first");
   go(Phase::Away, now);
   const Ped me = game::me();
   const uint64_t model = game::exists(g_met) ? game::model(g_met) : someModel();
   drop(g_met);
-  Vector3 spots[3];
   float turn[3];
   for (int i = 0; i < 3; ++i)
-  {
-    spots[i] = game::offset(me, float(i - 1) * 1.5f, 3.2f, 0.f);
-    float z = 0.f;
-    spots[i].z = fleet::groundBelow(spots[i], &z) ? z : spots[i].z - 1.f;
     turn[i] = towards(spots[i], game::pos(me));
-  }
   g_true = core::randInt(0, 2);
   Vector3 behind = game::offset(me, 0.f, -4.f, 0.f);
   float under = 0.f;
@@ -1154,7 +1180,7 @@ void draw()
     l.push_back({"TEST 2 OF 4: THE SAME PERSON", ui::kBlue});
     if (g_picked == -2)
     {
-      l.push_back({"Which one did you meet? Walk right up to them.", kWhite});
+      l.push_back({"They're close by, look around. Which one did you meet? Walk right up to them.", kWhite});
       does = nearestInRow() < 0 ? "none of them" : "this one";
     }
     else
