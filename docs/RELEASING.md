@@ -1,0 +1,57 @@
+# Releasing VCPDFR
+
+How every release is made and written, so they all look the same. For whoever does it next, person or AI.
+
+## The rules
+- **Copying files comes first.** People install by copying the zip's `mods` folder into theirs. Never make a program or script the only
+  way. `install.bat` is the extra for who wants it easier.
+- **It works on every launcher that loads ViceHook.** Always link the
+  [mods folder list](https://im2slothy.github.io/VCPDFR/wiki/Installing.html#your-mods-folder). A new popular launcher goes in
+  [Installing](wiki/Installing.md) *and* in `tools/installer/install.ps1`.
+- **Questions go to the Discord.** The link is in every release.
+- **The notes are about VCPDFR.** No comparing with other mods. Who made what is on the Credits page, linked at the bottom.
+- **Only what's in the zip.** Check that each thing in the notes is in the commit it was built from.
+- Plain words, short lines, no hype. The Install part stays the same every time, only the version changes.
+- Publishing waits for Im2Slothy's OK: the Discord bot announces it to everyone within 5 minutes.
+
+## Steps
+1. Set `MOD_VERSION` in `src/core.h`, build, and play it on a real PC.
+2. Commit, then run `tools/package.sh`. Two files come out: `VCPDFR-<version>.zip` and `VCLS-<version>-source.zip`.
+3. Look in the zip: `INSTALL.txt`, `install.bat`, `install.ps1` and a `mods` folder with `VCPDFR.asi` and `vcpdfr`. Scan it for viruses.
+4. Tag the commit it was built from: `git tag v<version> <commit>`, then `git push origin v<version>`.
+5. Draft the release on that tag. Title: `VCPDFR <version>`. Notes: the format below. Attach both files.
+   Tick *pre-release* for a release candidate.
+6. Get the OK, publish, then download the zip once from the public page and compare its SHA-256.
+
+The website needs nothing: its Download button finds the newest release by itself, as long as the zip is named `VCPDFR-<version>.zip`.
+
+## The format
+
+```markdown
+One or two sentences: what this is, or what this update is about.
+
+## Install
+There's nothing to run. You copy files into your game's `mods` folder.
+
+1. Close the game.
+2. Get the newest **[ViceHook](https://github.com/0x000NULL/vicehook/releases/latest)** (0.36.0 or newer) and copy `bin\ViceHook.dll` from its zip into your `mods` folder.
+3. Download **`VCPDFR-<version>.zip`** below, open it, and copy everything inside its `mods` folder into yours.
+4. Start story mode and press **M**.
+
+**Where's my mods folder?** Usually a folder named `mods` next to the program that runs the game. [Here it is for every launcher](https://im2slothy.github.io/VCPDFR/wiki/Installing.html#your-mods-folder): Suspect, Vodka Continued, Tequila, larp, Darner and more.
+
+**Want it easier?** Unpack the zip and run `install.bat`. It finds the folder and copies the same files.
+
+**Updating?** Copy the new files over the old ones. Your settings and career stay.
+
+**Stuck?** Ask on [Discord](https://discord.gg/Bcpfe7cdfY).
+
+## What's new
+- **The thing**: what you can do now, in one line.
+
+## Still being tested
+What's newest and may have bugs. Leave this part out if there's nothing.
+
+---
+For GTA VI Xbox Series build 1.0.2.1 on a PC, story mode only. `VCLS-<version>-source.zip` is only the siren controller's source code: you don't need it to play. Who made what: [Credits](https://im2slothy.github.io/VCPDFR/wiki/Credits.html).
+```

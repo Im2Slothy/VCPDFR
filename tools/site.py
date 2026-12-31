@@ -13,7 +13,7 @@ from markdown_it import MarkdownIt
 
 SITE = "https://im2slothy.github.io/VCPDFR/"
 REPO = "https://github.com/Im2Slothy/VCPDFR"
-DISCORD = "https://discord.gg/hUNj5nTa9g"
+DISCORD = "https://discord.gg/Bcpfe7cdfY"
 COUNT = "https://count.im2slothy.com/count"  # players on duty now
 RELEASES = "https://api.github.com/repos/Im2Slothy/VCPDFR/releases?per_page=100"  # GitHub counts the downloads
 RELEASED = False  # True once there's a public release: the Download button then leads to it

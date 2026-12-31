@@ -40,8 +40,9 @@ git clone https://github.com/WolfKnight98/wk_wars2x
 python tools/gen_wraith.py wk_wars2x BarlowCondensed-SemiBold.ttf > src/wraith_art.inc
 ```
 
-`tools/package.sh` makes the release zip, `build/VCPDFR-<version>.zip`. It holds the installer, `VCPDFR.asi`, the
-pinned official ViceHook (downloaded once and checked against the release's SHA-256), the SDK and the licences.
+`tools/package.sh` makes the release zip, `build/VCPDFR-<version>.zip`. It holds `INSTALL.txt`, the `mods` folder people copy, the
+optional installer, the SDK and the licences. ViceHook isn't in it. How a release is made and written:
+[RELEASING.md](https://github.com/Im2Slothy/VCPDFR/blob/main/docs/RELEASING.md).
 
 ## Source layout
 | File | What it does |

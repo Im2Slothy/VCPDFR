@@ -14,7 +14,7 @@
   <a href="#controls">Controls</a> ·
   <a href="docs/wiki/Home.md">Wiki</a> ·
   <a href="docs/wiki/FAQ.md">Questions</a> ·
-  <a href="https://discord.gg/hUNj5nTa9g"><b>Discord</b></a> ·
+  <a href="https://discord.gg/Bcpfe7cdfY"><b>Discord</b></a> ·
   <a href="https://github.com/Im2Slothy/VCPDFR/issues">Report a bug</a>
 </p>
 
@@ -205,7 +205,7 @@ I'm the main developer of this version, but there's no team to join and you don'
 - **Make your own.** [Fork it](https://github.com/Im2Slothy/VCPDFR/fork), change anything, give it your own name.
 - **Make this one better.** Fixed or added something? [Send a pull request](https://github.com/Im2Slothy/VCPDFR/pulls).
   Small ones count. [How to build it](docs/wiki/Building.md).
-- **Just want to talk?** Say hello on [our Discord](https://discord.gg/hUNj5nTa9g).
+- **Just want to talk?** Say hello on [our Discord](https://discord.gg/Bcpfe7cdfY).
 
 The one rule comes from the [GPL-3.0-or-later license](LICENSE): if you share your version, share its code under the same
 license and keep the credits.
