@@ -21,6 +21,7 @@
 // them at night, 0: none), car_parts_<agency>_<model> = your picks.
 
 #include "shiftscreen.h"
+#include "unfinished.h"
 
 #include "carsetup.h"
 #include "fleet.h"
@@ -1312,7 +1313,8 @@ void build(ui::Items& items)
     ui::Item row = choice("Job", jobrules::name(j), jobrules::about(j), [](int by) { jobs::next(by); });
     if (j != jobrules::Job::Patrol)
       row.hint = jobs::title();
-    add(std::move(row), kOfficer);
+    if (unfinished::on)
+      add(std::move(row), kOfficer);
   }
   {
     Place p;

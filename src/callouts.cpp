@@ -13,6 +13,7 @@
 #include "crews.h"
 #include "jobs.h"
 #include "affairs.h"
+#include "calltitle.h"
 #include "police.h"
 #include "input.h"
 #include "radio.h"
@@ -2122,13 +2123,8 @@ bool offerIndex(int index)
   radio::sfx(radio::Sfx::Alert);
   const std::string atText = g.place.empty() ? "in " + where : "at " + g.place + ", " + where;
   // "report of an armed robbery", not "a Armed robbery".
-  std::string what = g.title;
-  if (!what.empty() && !(what.size() > 1 && std::isupper(static_cast<unsigned char>(what[1]))))
-    what[0] = char(std::tolower(static_cast<unsigned char>(what[0])));
-  const bool vowel = !what.empty() && std::strchr("aeiouAEIOU", what[0]) != nullptr;
-  std::string spoken = core::fmt("%s, %s, report of %s %s %s.", radio::callsignSpoken().c_str(),
-                                 d.code == 3 ? "code three" : "code two", vowel ? "an" : "a", what.c_str(),
-                                 atText.c_str());
+  std::string spoken = core::fmt("%s, %s, report of %s %s.", radio::callsignSpoken().c_str(),
+                                 d.code == 3 ? "code three" : "code two", calltitle::spoken(g.title).c_str(), atText.c_str());
   if (!g.suspects.empty())
   {
     const Ped s0 = g.suspects[0].ped;

@@ -90,7 +90,7 @@ remember what was said, lie when they have something to hide, and do what you te
 
 ### Evidence and prints
 After a shooting or a fight, look for what was left behind: casings, a dropped gun, blood. In the dark you need your **flashlight**.
-Somebody hurt leaves a **trail of blood**, until the rain takes it. Bag what you find, take it to
+Bag what you find, take it to
 your laptop and run the analysis. Scan a stranger's **fingerprint** when they won't say who they are, test hands for gunshot
 residue, dust a car's door, and have the car impounded. *New, and still being tested.*
 
@@ -127,17 +127,10 @@ take calls and send for units.
 witnesses, look over the scene and find out what really happened. Between calls, things happen in front of you that nobody
 phoned in.
 
-Then there are **106 [odd calls](docs/wiki/Odd-Calls.md)** in real yards, trailer parks, docks and graveyards: a goat on a roof, two
-husbands and one leaf blower, a neighbor who heard a fight. You choose what to say and what to do, and each one can end in
-several ways. Write your own in a text file.
+Write your own in a text file.
 
-### More than patrol
-Work a [case as a detective](docs/wiki/Jobs.md), fly the camera in **Air One**, or walk into a bank robbery on patrol. The next morning
-it's in the newspaper.
-
-New to the job? [Sergeant Whitlock](docs/wiki/First-Shift.md) rides along on your first shift, if you like. Every shift has a goal and a
-report card. Get closer to three [street crews](docs/wiki/Street-Crews.md) until you can go and get them all. And some nights
-there's a [hurricane](docs/wiki/Hurricane.md).
+### New to the job?
+[Sergeant Whitlock](docs/wiki/First-Shift.md) rides along on your first shift, if you like: five short lessons, each one done for real.
 
 ### Chase, and get help
 Tackle runners, lay spike strips, ask for a PIT or call a roadblock. Backup, SWAT, EMS, a K9 and a tow truck come when you
@@ -148,7 +141,7 @@ ask, and Air One keeps its light on whoever you lost.
 <p align="center"><img src="docs/shots/rights.webp" alt="An officer reads a handcuffed driver their rights, and the driver answers" width="90%"></p>
 
 ### Build a career, or don't
-Turn on career mode to earn ranks, cars, units, the fingerprint scanner and your own crime lab, answer for your mistakes at a hearing, and meet the same criminals again.
+Turn on career mode to earn ranks, cars, units, the fingerprint scanner and your own crime lab, and meet the same criminals again.
 Leave it off and everything is open from the start.
 
 **Also in it:** traffic radar and plate reader, a partner or your own K9, court cases, shift reports, translations, and a

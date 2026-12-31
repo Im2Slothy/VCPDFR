@@ -1,4 +1,5 @@
 #include "heist.h"
+#include "unfinished.h"
 
 #include "airone.h"
 #include "dressing.h"
@@ -1024,8 +1025,10 @@ void tick(double now)
     s_read = true;
     core::Ini ini;
     ini.load(core::iniPath());
-    enabled = ini.getf("robberies", 1.f) != 0.f;
+    enabled = unfinished::on && ini.getf("robberies", 1.f) != 0.f;
   }
+  if (!unfinished::on)
+    return;
   if (!duty::on())
   {
     g_leadAt = now + 420.0 + core::randInt(0, 240);

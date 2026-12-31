@@ -1,5 +1,7 @@
 # Odd calls
 
+> **Not in 0.1.0.** This comes in a later version.
+
 106 little stories that come up between the usual calls. Some are silly, a few are serious (a neighbor hears a fight next
 door), and none of them are about a stolen bag. Well, one is.
 

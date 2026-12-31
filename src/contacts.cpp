@@ -1,5 +1,6 @@
 // People you deal with: stops on foot, traffic stops, questioning, searches, citations, arrests and booking.
 #include "evidence.h"
+#include "unfinished.h"
 #include "breath.h"
 #include "ticket.h"
 #include "mdt.h"
@@ -4318,7 +4319,8 @@ void tick(double now)
           game::standStill(c.ped, -1);
       }
     }
-    if (transport::carrying(c.ped) || backup::medicHas(c.ped))
+    // (Your hands are still on them, with transport already called: that is finished first, or what you found would never come up.)
+    if (backup::medicHas(c.ped) || (transport::carrying(c.ped) && c.arrestUntil == 0 && c.hands == Contact::Hands::None))
     {
       ++i;
       continue;

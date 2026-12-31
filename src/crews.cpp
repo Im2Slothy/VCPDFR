@@ -2,6 +2,7 @@
 // get closer to them by what you do anyway: people in cuffs who talk, and tips about a meeting you can watch from a distance
 // and take a picture of. With enough on them you pick how to do it, and go and get them all: the big day.
 #include "crews.h"
+#include "unfinished.h"
 
 #include "affairs.h"
 #include "airone.h"
@@ -48,7 +49,7 @@ void load()
   g_loaded = true;
   core::Ini ini;
   ini.load(core::iniPath());
-  enabled = ini.geti("street_crews", 1) != 0;
+  enabled = unfinished::on && ini.geti("street_crews", 1) != 0;
   std::string text;
   core::readText(path(), &text);
   read(text, g_crews);
@@ -595,6 +596,8 @@ void ended(int, const char* outcome)
 
 void shiftStarted()
 {
+  if (!unfinished::on)
+    return;
   load();
   for (int c = 0; c < kCrews; ++c)
     if (shift(g_crews[c], c))
@@ -604,6 +607,8 @@ void shiftStarted()
 
 void tick(double now)
 {
+  if (!unfinished::on)
+    return;
   static double s_next = 0;
   if (now < s_next)
     return;

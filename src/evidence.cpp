@@ -14,6 +14,7 @@
 // you can follow; rain washes blood away, and leaves the rest.
 // vcpdfr.ini: evidence = 0 turns the markers off, evidence_search = 0 shows them at once.
 #include "evidence.h"
+#include "unfinished.h"
 
 #include "api.h"
 #include "cards.h"
@@ -435,7 +436,7 @@ void woundTick(double now)
       continue;
     const Vector3 at = game::pos(p);
     if (fresh)
-      h->trail = g_nextTrail++, h->last = at;
+      h->trail = unfinished::on ? g_nextTrail++ : 0, h->last = at;
     if (std::none_of(g_marks.begin(), g_marks.end(), [&](const Mark& m) { return evidencerules::isBlood(m.kind) && m.by == p && game::dist2d(m.at, at) < 8.f; }))
       add(Kind::Wound, at, p);
   }
@@ -482,6 +483,8 @@ void woundTick(double now)
 // Rain takes the blood that lies outside. Casings and the rest stay.
 void rainTick(double now, double passed)
 {
+  if (!unfinished::on)
+    return;
   const float rain = game::rain();
   if (rain < 0.05f)
   {

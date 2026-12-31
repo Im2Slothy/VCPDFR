@@ -1,4 +1,5 @@
 #include "odd.h"
+#include "unfinished.h"
 
 #include "airone.h"
 #include "anim.h"
@@ -917,7 +918,7 @@ void take(const Open& o)
 void openChoices(const std::string& title, std::vector<Open> list)
 {
   const int gen = g_gen, beat = g.play.beat;
-  ui::open({title, [=](ui::Items& items) {
+  ui::show({title, [=](ui::Items& items) {
               if (gen != g_gen || g.stage != Stage::On)
                 return items.push_back(ui::info("They've stopped talking", [] { return std::string(); }));
               for (const Open& o : list)
@@ -1307,8 +1308,10 @@ void tick(double now)
     s_read = true;
     core::Ini ini;
     ini.load(core::iniPath());
-    enabled = ini.getf("odd_calls", 1.f) != 0.f;
+    enabled = unfinished::on && ini.getf("odd_calls", 1.f) != 0.f;
   }
+  if (!unfinished::on)
+    return;
   // What the last ones left, once you've turned your back.
   static double s_next = 0;
   if (now > s_next)
@@ -1357,6 +1360,8 @@ void asked() { g_askedAt = core::now(); }
 
 void rows(ui::Items& items)
 {
+  if (!unfinished::on)
+    return;
   load();
   int seen = 0;
   for (const Scene& s : g_scenes)

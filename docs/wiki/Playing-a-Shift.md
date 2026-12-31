@@ -98,8 +98,6 @@ happen on the road.
 Shootings and fights leave things behind: casings, a dropped weapon, blood. You have to **find them**: by day, look at the ground
 around the scene; in the dark, use your flashlight or the light on your gun. If you can't find one, it shows itself after a while.
 
-- **Follow the blood.** Somebody who is hurt and runs leaves drops, further and further apart. They stop where they got into a car.
-- **Rain washes blood away,** the drops first. Bag it before it's gone. Casings and guns stay, and so does blood under a roof.
 
 A yellow **numbered marker** stands where you found something. Look at one
 with the third eye and collect it, then open **Evidence** on your laptop: each bag is shown as its label, with what it is, where and when

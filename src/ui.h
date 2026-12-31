@@ -50,8 +50,8 @@ struct Page
   std::function<std::string()> line = {}; // under the title: the police menu's first page has your department and unit
 };
 
-void open(const Page& root);
-void show(const Page& page);
+void open(const Page& root); // the police menu itself: the menu key opens this page from now on
+void show(const Page& page); // a page that comes up by itself (a question, a pad): the menu key still opens the police menu after it
 void push(const Page& page);
 void pop();
 void close();

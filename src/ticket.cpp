@@ -334,7 +334,7 @@ void open(const Ped& who, bool driving, const std::vector<std::string>& seen, co
   g.when = game::clockText();
   g.opened = g.last = core::now();
   to(Stage::Fill);
-  ui::open({kTitle, [](ui::Items& items) { items.push_back(ui::info(kTitle, [] { return std::string(); })); }});
+  ui::show({kTitle, [](ui::Items& items) { items.push_back(ui::info(kTitle, [] { return std::string(); })); }});
   hostOn();
   core::log("ticket for %s: %d on the list, %d with something behind them", game::ref(who).c_str(), int(g.lines.size()), int(std::count_if(g.lines.begin(), g.lines.end(), [](const Line& l) { return l.backed; })));
 }

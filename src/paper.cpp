@@ -1,4 +1,5 @@
 #include "paper.h"
+#include "unfinished.h"
 
 #include "airone.h"
 #include "cards.h"
@@ -117,7 +118,7 @@ void loadSettings()
   g_loaded = true;
   core::Ini ini;
   ini.load(core::iniPath());
-  enabled = ini.getf("newspaper", 1.f) != 0.f;
+  enabled = unfinished::on && ini.getf("newspaper", 1.f) != 0.f;
 }
 
 void saveSettings()

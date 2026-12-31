@@ -1002,7 +1002,7 @@ void open()
               std::string rank, next;
               float part = 0.f;
               standing(&rank, &next, &part);
-              ui::Item it = ui::info(rank, [next] { return next; }, "What moves you up: arrests that hold up, calls, and a good report card.");
+              ui::Item it = ui::info(rank, [next] { return next; }, "What moves you up: arrests that hold up, and calls you finish.");
               it.bar = [part] { return part; };
               items.push_back(ui::colored(it, ui::kBlue));
               shiftcard::goalRow(items);

@@ -1,4 +1,5 @@
 #include "jobs.h"
+#include "unfinished.h"
 
 #include "hud.h"
 #include "police.h"
@@ -47,7 +48,7 @@ void save()
 Job now()
 {
   load();
-  return g_now;
+  return unfinished::on ? g_now : Job::Patrol;
 }
 
 bool is(Job j)
@@ -100,6 +101,8 @@ void reward(Job j, int points, const std::string& why)
 
 void rows(ui::Items& items)
 {
+  if (!unfinished::on)
+    return;
   load();
   items.push_back(ui::section("Jobs"));
   for (int i = 0; i < int(Job::Count); ++i)

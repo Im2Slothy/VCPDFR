@@ -1,4 +1,5 @@
 #include "detective.h"
+#include "unfinished.h"
 
 #include "casefile.h"
 #include "dressing.h"
@@ -872,6 +873,8 @@ void openBoard()
 
 void addRows(ui::Items& items)
 {
+  if (!unfinished::on)
+    return;
   load();
   if (!g.on && !jobs::is(jobrules::Job::Detective))
     return;
@@ -967,6 +970,8 @@ bool statusLine(std::string* title, std::string* where)
 
 bool booked(const std::string& name)
 {
+  if (!unfinished::on)
+    return false;
   if (!g.on || g.held >= 0)
     return false;
   for (int i = 0; i < 3; ++i)
@@ -1310,6 +1315,8 @@ void tick(double now)
 {
   static double s_next = 0;
   static double s_slow = 0;
+  if (!unfinished::on)
+    return;
   if (!working())
   {
     if (g_scene.built || g_scene.making || std::any_of(g_people, g_people + kPeople, [](const Actor& a) { return a.ped.valid() || a.making || a.blip; }))

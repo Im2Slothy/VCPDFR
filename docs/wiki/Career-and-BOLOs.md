@@ -27,19 +27,12 @@ turn into a call for help or a pursuit.
 - **Pursuit:** get close and a driver near you becomes their suspect, and the chase is yours.
 
 ## Career
-**Police menu > My shift > Career** (off duty it's on the first page). It shows your rank and what's left to the next, today's goal,
-your training, and your last report card. Gear and cars, courses and commendations, and a transfer are one step further.
-
-**Today's goal.** Every shift has one, small enough to do while you play: finish three calls, write two tickets that hold up, book somebody
-with proof. It's worth 25 points, and 5 more for each shift in a row you make it, up to 45. Once a shift you can ask for another one.
-
-**Your report card.** After a shift of ten minutes or more the sergeant grades it, A to D: how much you did, whether there was proof behind
-your arrests and tickets, whether you read people their rights, and complaints. An A earns 30 points, a B 18, a C 8. A bad one costs
-nothing. Your last twenty are under **Report cards**.
+**Police menu > My shift > Career** (off duty it's on the first page). It shows your rank and what's left to the next, and
+your training. Gear and cars, courses and commendations, and a transfer are one step further.
 
 Career mode is **your choice each time you go on duty** (the *Career mode* row on the *Start of shift* screen, also
 shown in the station locker room; your last choice is remembered). With it off there are no ranks, certification
-perks, hearings, suspensions or transfers, all equipment and units are open, and nothing you do that shift counts toward
+perks or transfers, all equipment and units are open, and nothing you do that shift counts toward
 your career. Criminals, BOLOs and other units work either way.
 
 - **What counts.** A **shift** counts after ten minutes on duty. A **pursuit** counts when somebody was caught, not when you
@@ -118,17 +111,17 @@ your career. Criminals, BOLOs and other units work either way.
   | Investigations | Your cases are half as likely to be dropped in court, and your word counts for more. |
 
 - **Commendations** for what you do on the street.
-- **Discipline:** somebody has to report you, and you can see them do it. [More below](#discipline).
 - **Charges you add yourself** need something behind them: what you found on them or in their car, what the call was
   about, whether they ran, fought or hurt someone. The menu tells you how each one stands.
   - Backed up (green): it stands.
   - Only your word (amber): fine for one small thing, less likely to stand with every further one.
-  - Nothing behind it (red): the judge throws it out. A serious one, like murder or robbery, is always reported to
-    Internal Affairs; a lesser one now and then.
+  - Nothing behind it (red): the judge throws it out.
 - **Transfers:** ask for another department (from the rank of Officer). If approved, the go-on-duty page
   starts you there.
 
 ### Discipline
+> **Not in 0.1.0.** This comes in a later version: nobody files a complaint against you yet.
+
 Hurt a bystander, or kill someone who was no threat, and the people who can see it are real witnesses:
 
 - Some take their **phone out and film you**. They keep you in the picture, walk after you and stop when you're gone or

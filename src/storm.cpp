@@ -3,6 +3,7 @@
 // then one comes by itself (the paper says so the shift before); the menu starts one too.
 // Weather, wind, sea and lightning are the game's own (VISE's storm_director has them for this build). All of it is given back.
 #include "storm.h"
+#include "unfinished.h"
 
 #include "affairs.h"
 #include "airone.h"
@@ -305,7 +306,7 @@ void load()
   g_loaded = true;
   core::Ini set;
   set.load(core::iniPath());
-  enabled = set.geti("hurricanes", 1) != 0;
+  enabled = unfinished::on && set.geti("hurricanes", 1) != 0;
   core::Ini ini;
   ini.load(path());
   g.phase = Phase(std::max(0, std::min(4, ini.geti("phase", 0))));
@@ -339,6 +340,8 @@ void saveSettings()
 
 void shiftStarted()
 {
+  if (!unfinished::on)
+    return;
   load();
   ++g.shifts;
   g_due = true, g_startAt = core::now() + 150.0;
@@ -362,6 +365,8 @@ std::string line()
 
 void tick(double now)
 {
+  if (!unfinished::on)
+    return;
   const double dt = std::max(0.0, std::min(0.5, now - g_last));
   g_last = now;
   if (!duty::on())

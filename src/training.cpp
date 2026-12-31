@@ -341,12 +341,12 @@ void giftRows(ui::Items& items)
 
 void openGift()
 {
-  ui::open({"Signed off", [](ui::Items& items) { giftRows(items); }});
+  ui::show({"Signed off", [](ui::Items& items) { giftRows(items); }});
 }
 
 void openOffer()
 {
-  ui::open({"Field training", [](ui::Items& items) {
+  ui::show({"Field training", [](ui::Items& items) {
               items.push_back(ui::info("Sergeant Whitlock can ride with you", [] { return std::string("About 15 min"); },
                                        "Five short lessons on the real thing: your car, a traffic stop, a call, a scene and an arrest. It earns points and one piece of gear early."));
               items.push_back(ui::colored(ui::action("Ride with the training officer", "You can stop at any time and go on later.", [] {

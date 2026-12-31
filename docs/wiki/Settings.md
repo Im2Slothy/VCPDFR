@@ -36,8 +36,6 @@ Edit the file while the game is closed (or use `vcpdfr reload`). `1` is on, `0` 
 | `bolo_delay_minutes` | `15` | The soonest a suspect who got away is seen again (up to three times this). |
 | `dispatch_incidents` | `1` | Other units' incidents on the radio, some of which you can join. `0`: the old radio chatter. |
 | `dispatch_minutes` | `4` | About how often a new incident starts. |
-| `career_discipline` | `1` | In career mode, people who see you hurt someone for nothing film you or report you, and it leads to hearings. `0`: nobody does. |
-| `career_dismissal` | `1` | On a final warning the board can end your career, and it starts over. `0`: you're demoted at worst. |
 | `career_unlocks` | `1` | In career mode, equipment and special units open up with your record, cars with your rank. `0`: everything from the start. |
 | `smart_traffic` | `1` | Pulled-over drivers avoid other cars; traffic slows at your stops. |
 | `traffic_yields` | `1` | Traffic makes way for your lights and siren. |
@@ -48,12 +46,7 @@ Edit the file while the game is closed (or use `vcpdfr reload`). `1` is on, `0` 
 | `copy_my_car` | `1` | *Copy my car*: a stopped driver does what your patrol car does. `0`: not in the menus. |
 | `flagdowns` | `1` | People flag you down. |
 | `flagdown_minutes` | `6` | About how often. |
-| `odd_calls` | `1` | The [odd calls](Odd-Calls.md) come up between the usual ones. `0`: only when you pick one yourself. |
-| `robberies` | `1` | Bank and armored truck robberies with a crew, and hold-ups with people inside. |
-| `street_crews` | `1` | Tips about the three [street crews](Street-Crews.md), and the day you go and get them. |
-| `hurricanes` | `1` | A [hurricane](Hurricane.md) comes by itself now and then. You can always start one. |
 | `ticket_by_hand` | `1` | You write tickets on a pad. `0`: a list in the menu. |
-| `newspaper` | `1` | The Leonida Ledger: a front page about what you did, at the start of the next shift. |
 | `accidents` | `1` | Real collisions near you, with 911 calls. |
 | `accident_minutes` | `12` | About how often one is tried. |
 | `neighbourhood_memory` | `1` | People remember you. |

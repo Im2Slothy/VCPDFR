@@ -1,6 +1,7 @@
 // Every shift with career mode on has one goal, and a report card when it's over: what you did, how well it holds up, and what
 // the sergeant thinks of it. A goal pays more the more of them in a row you've met. Nothing here can cost you anything.
 #include "shiftcard.h"
+#include "unfinished.h"
 
 #include "api.h"
 #include "crews.h"
@@ -50,7 +51,7 @@ const Did& did()
   g_did.stops = s.stops, g_did.calls = s.callouts, g_did.pursuits = s.pursuits, g_did.warnings = s.warnings;
   return g_did;
 }
-bool live() { return g_on && career::enabled(); }
+bool live() { return g_on && unfinished::on && career::enabled(); }
 } // namespace
 
 void started()
@@ -61,7 +62,7 @@ void started()
   g_lines.clear();
   g_since = core::now();
   g_goal = pick(seed(1), around(), g_book.last);
-  if (career::enabled())
+  if (live())
     core::log("shift: today's goal: %s", info(g_goal).title);
 }
 
@@ -161,6 +162,8 @@ void goalRow(ui::Items& items)
 
 void cardsRow(ui::Items& items)
 {
+  if (!unfinished::on)
+    return;
   load();
   ui::Item it = ui::link("Report cards", "How your last shifts went.", [] {
     ui::push({"Report cards", [](ui::Items& page) {

@@ -101,7 +101,7 @@ camera goes from your eyes to its screen. Its tabs:
   and whether it's stolen. Click the owner for their page; whoever you stopped in it is one press away too.
 - **Evidence**: your bags. The one you pick is shown as its label, with how far the lab is and who it leads to. One button
   does the next thing: start the analysis, or open the page of whoever it matched.
-- **More**: **BOLOs**, **Units** (backup, K9, medics, a transport), **Custody**, **Court**, **Discipline** and **My shift**.
+- **More**: **BOLOs**, **Units** (backup, K9, medics, a transport), **Custody**, **Court** and **My shift**.
 
 | | Keyboard and mouse | Controller |
 | --- | :---: | :---: |

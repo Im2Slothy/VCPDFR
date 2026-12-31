@@ -8,6 +8,7 @@
 //
 // It's all kept in career.ini. vcpdfr.ini: career_discipline = 0 turns it off, career_dismissal = 0 never costs you your job.
 #include "affairs.h"
+#include "unfinished.h"
 
 #include "mdt.h"
 #include "radio.h"
@@ -759,22 +760,22 @@ void file(const Allegation& a, double delay)
 
 int withheld(Kit k)
 {
-  return g.probation > 0 && ((g.kits >> int(k)) & 1) ? g.probation : 0;
+  return unfinished::on && g.probation > 0 && ((g.kits >> int(k)) & 1) ? g.probation : 0;
 }
 
 int withheld(Cert c)
 {
-  return g.probation > 0 && ((g.certs >> int(c)) & 1) ? g.probation : 0;
+  return unfinished::on && g.probation > 0 && ((g.certs >> int(c)) & 1) ? g.probation : 0;
 }
 
 int hold()
 {
-  return g.hold;
+  return unfinished::on ? g.hold : 0;
 }
 
 int topRank()
 {
-  return g.hold > 0 ? g.top : careerrules::kRanks - 1;
+  return hold() > 0 ? g.top : careerrules::kRanks - 1;
 }
 
 int reprimands()
@@ -784,17 +785,17 @@ int reprimands()
 
 int probation()
 {
-  return g.probation;
+  return unfinished::on ? g.probation : 0;
 }
 
 bool caseOpen()
 {
-  return g.sitsAt != 0;
+  return unfinished::on && g.sitsAt != 0;
 }
 
 int suspendedSeconds()
 {
-  return int(std::max(0ll, g.suspendedUntil - wall()));
+  return unfinished::on ? int(std::max(0ll, g.suspendedUntil - wall())) : 0;
 }
 
 bool hearing()
@@ -890,7 +891,7 @@ void open()
 
 void load(core::Ini& settings, core::Ini& c)
 {
-  g_on = settings.geti("career_discipline", 1) != 0;
+  g_on = unfinished::on && settings.geti("career_discipline", 1) != 0;
   g_dismissal = settings.geti("career_dismissal", 1) != 0;
   g = State{};
   const auto big = [&](const char* key) { return std::atoll(c.get(key, "0").c_str()); };

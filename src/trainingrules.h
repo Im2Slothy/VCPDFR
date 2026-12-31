@@ -224,7 +224,7 @@ inline const Talk& talk(Lesson l)
        "Nice work. You got there, you dealt with it, you closed it.",
        "It's closed, that's what counts. Get out and look at it yourself next time."},
       {"I dropped two shell casings around here before we came out. Go and find them. It's easier with your flashlight, or up close.",
-       "Go slow, and look at the ground. Rain washes blood away, so don't leave it for later.",
+       "Go slow, and look at the ground. It's the small things that get you a conviction.",
        "Both of them. Those go to the lab, and the lab tells you who loaded the gun.", "That's them."},
       {"See the one on your map? I know that face. There's a warrant out. This one's yours.",
        "Cuffs first. Then their rights, then a search. In that order, or a judge throws it out.",
