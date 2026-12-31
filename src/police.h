@@ -1058,6 +1058,7 @@ void clear();
 void saveSettings();
 // Someone tells you about one: it starts now, and `line` is what they say. FALSE: nothing can happen here.
 bool report(std::string* line);
+bool where(Vector3* at); // where that is now. FALSE: nothing is going on
 // A priority patrol area: the next one comes within `seconds`.
 void hurry(double seconds);
 // A crime on patrol going on now ("A fight nearby: break it up"): FALSE when none.
@@ -1198,11 +1199,15 @@ void released(const Ped& p, bool cited);     // let go after a stop
 void helped(const Ped& p);                   // you took their report
 void incident(Vector3 at, float amount);     // trouble here
 bool hot(Vector3 at);                        // a priority patrol area
+bool visitedLately(double seconds);          // somebody who remembers you came over
 } // namespace town
 
 // The street reacting to you: traffic, presence, rolling backup, flag-downs, accidents (street.cpp).
 namespace street
 {
+extern int flagMinutes; // roughly how often somebody comes up to you
+bool cameUpLately(double seconds);
+void saveSettings();
 void tick(double now);
 void clear();
 } // namespace street

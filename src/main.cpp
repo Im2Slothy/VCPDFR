@@ -463,6 +463,9 @@ void openSettings()
               items.push_back(ui::number("Time between patrol crimes", &ambient::minutes, 1, 30, 1, " min",
                                          "Roughly how often something happens near you on patrol.",
                                          [] { ambient::saveSettings(); }));
+              items.push_back(ui::number("Time between people coming up to you", &street::flagMinutes, 2, 60, 1, " min",
+                                         "Roughly how often somebody on the street waves you over to tell you something.",
+                                         [] { street::saveSettings(); }));
               items.push_back(ui::choice("Callout distance", {"Near", "Medium", "Far"}, &callouts::distance,
                                          core::fmt("How far away calls happen: near %s to %s, medium %s to %s, far %s to %s.",
                                                    core::distance(300.f).c_str(), core::distance(550.f).c_str(),

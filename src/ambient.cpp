@@ -421,6 +421,14 @@ bool report(std::string* line)
   return false;
 }
 
+bool where(Vector3* at)
+{
+  if (g_ev.kind == Kind::None || !game::exists(g_ev.suspect))
+    return false;
+  *at = game::pos(g_ev.suspect);
+  return true;
+}
+
 void hurry(double seconds)
 {
   g_next = std::min(g_next, core::now() + seconds);

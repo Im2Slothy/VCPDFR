@@ -7,7 +7,7 @@
 //  - Flag-downs: somebody waves you over, comes to your window, or flashes their headlights behind you.
 //  - Accidents that really happen, the 911 calls from people who saw it, and dispatch passing it on.
 // vcpdfr.ini: smart_traffic, traffic_yields, police_presence, flagdowns, accidents (1/0), rolling_backup_chance (30, percent),
-// flagdown_minutes (6), accident_minutes (12).
+// flagdown_minutes (11), accident_minutes (12).
 #include "police.h"
 #include "fleet.h"
 #include "pullover.h"
@@ -16,6 +16,7 @@
 
 namespace street
 {
+int flagMinutes = 11;
 namespace
 {
 constexpr uint64_t kDriveStyle = 0x827750982531E41Cull; // SET_DRIVE_TASK_DRIVING_STYLE
@@ -25,7 +26,7 @@ constexpr uint32_t kPhone = 0x924F0761u, kPhonePhoto = 0xF7356024u;
 
 bool g_loaded = false, g_traffic = true, g_yields = true, g_presence = true, g_flags = true, g_crashes = true;
 int g_backupChance = 30;
-float g_flagMinutes = 6.f, g_crashMinutes = 12.f;
+float g_crashMinutes = 12.f;
 int g_gen = 0;
 
 void load()
@@ -41,7 +42,7 @@ void load()
   g_flags = ini.geti("flagdowns", 1) != 0;
   g_crashes = ini.geti("accidents", 1) != 0;
   g_backupChance = std::max(0, std::min(100, ini.geti("rolling_backup_chance", 30)));
-  g_flagMinutes = std::max(1.f, ini.getf("flagdown_minutes", 6.f));
+  flagMinutes = std::max(2, std::min(60, int(ini.getf("flagdown_minutes", 11.f))));
   g_crashMinutes = std::max(1.f, ini.getf("accident_minutes", 12.f));
 }
 
@@ -645,7 +646,48 @@ struct Flag
   double since = 0, next = 0;
   int flashes = 0;
 } g_flag;
-double g_nextFlag = 0;
+double g_nextFlag = 0, g_lastFlag = -1000;
+// What they told you about, on your map: where it was seen, until you've been there.
+struct Tip
+{
+  int blip = 0;
+  Vector3 at{};
+  double since = 0;
+  bool gone = false; // whoever it was has left by the time you hear of it
+} g_tip;
+
+void endTip()
+{
+  game::blipRemove(g_tip.blip);
+  g_tip = Tip{};
+}
+
+void markTip(Vector3 at, bool gone)
+{
+  endTip();
+  g_tip.at = at, g_tip.gone = gone, g_tip.since = core::now();
+  g_tip.blip = game::blipAdd(at, "blip_style_objective_minor", nullptr);
+  game::blipColour(g_tip.blip, {"color_yellow", "color_orange"});
+  core::log("street: what they saw is on the map, %.0f m away", game::dist2d(at, game::pos(game::me())));
+}
+
+void tickTip(double now)
+{
+  if (!g_tip.blip)
+    return;
+  Vector3 at{};
+  const bool on = ambient::where(&at);
+  if (!g_tip.gone && !on) // (dealt with, or over)
+    return endTip();
+  if (game::dist2d(game::pos(game::me()), g_tip.at) < 18.f)
+  {
+    if (g_tip.gone)
+      core::notify("Nobody here any more. The people around saw you come and look, and that helps.");
+    return endTip();
+  }
+  if (now - g_tip.since > 240.0)
+    endTip();
+}
 
 void endFlag()
 {
@@ -715,8 +757,20 @@ void report()
 {
   std::string line;
   const Ped p = g_flag.ped;
-  if (!ambient::report(&line))
+  Vector3 at{};
+  if (ambient::report(&line))
+  {
+    if (ambient::where(&at))
+      markTip(at, false);
+  }
+  else
+  {
     line = "Somebody was trying car doors down the street. I think they've gone now. Just thought you should know.";
+    const Vector3 here = game::pos(game::me());
+    const float a = core::randFloat(0.f, 6.2831853f), d = core::randFloat(60.f, 120.f);
+    if (fleet::footSpot(game::vec(here.x + std::cos(a) * d, here.y + std::sin(a) * d, here.z), &at))
+      markTip(at, true);
+  }
   radio::pedSay(p, line, true);
   town::helped(p);
 }
@@ -731,16 +785,18 @@ void tickFlag(double now)
       g_nextFlag = now + core::randFloat(90.f, 200.f);
     if (now < g_nextFlag)
       return;
-    if (busy() || !callouts::available())
+    if (busy() || !callouts::available() || town::visitedLately(240.0))
     {
       g_nextFlag = now + 30.0;
       return;
     }
-    g_nextFlag = now + double(g_flagMinutes) * 60.0 * core::randFloat(0.6f, 1.5f) *
-                           (town::hot(game::pos(game::me())) ? 0.5f : 1.f);
+    g_nextFlag = now + double(flagMinutes) * 60.0 * core::randFloat(0.6f, 1.5f) *
+                           (town::hot(game::pos(game::me())) ? 0.7f : 1.f);
     startFlag(now);
     if (g_flag.stage == 0)
-      g_nextFlag = now + 25.0; // nobody suitable: soon again
+      g_nextFlag = now + 60.0; // nobody suitable: again in a minute
+    else
+      g_lastFlag = now;
     return;
   }
   const Ped p = g_flag.ped;
@@ -988,8 +1044,22 @@ void tick(double now)
   calmTraffic(now);
   tickCorner(now);
   tickFlag(now);
+  tickTip(now);
   if (g_crash.stage != 1)
     tickCrash(now);
+}
+
+bool cameUpLately(double seconds)
+{
+  return core::now() - g_lastFlag < seconds;
+}
+
+void saveSettings()
+{
+  core::Ini ini;
+  ini.load(core::iniPath());
+  ini.seti("flagdown_minutes", flagMinutes);
+  ini.save(core::iniPath());
 }
 
 void clear()
@@ -1013,6 +1083,7 @@ void clear()
   g_rollAt = 0;
   if (g_flag.stage != 0)
     endFlag();
+  endTip();
   if (g_crash.stage != 0)
     endCrash();
   g_nextCorner = g_nextFlag = g_nextCrash = 0;
