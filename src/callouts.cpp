@@ -5,6 +5,7 @@
 // they're stopped). Definitions come from, in order (a later one with the same [id] replaces an earlier one):
 // VCPDFR's built-in calls, mods\vcpdfr\callouts.ini, every .ini in mods\vcpdfr\callouts\ (callout packs), and
 // other mods through ViceHook's event bus (docs/CALLOUTS.md).
+#include "jobs.h"
 #include "affairs.h"
 #include "police.h"
 #include "input.h"
@@ -1303,7 +1304,7 @@ float focusDistance()
 void scheduleNext(double now)
 {
   const double base = double(std::max(1, duty::calloutMinutes)) * 60.0;
-  g_nextOffer = now + base * double(core::randFloat(0.7f, 1.3f));
+  g_nextOffer = now + base * jobrules::spacing(jobs::now()) * double(core::randFloat(0.7f, 1.3f));
 }
 
 void emit(const char* name, const std::string& json);
@@ -2185,7 +2186,7 @@ bool offer(bool spread = false, bool* more = nullptr)
     const Def& d = g_defs[size_t(i)];
     if (d.weight <= 0 || d.gone)
       continue;
-    float w = std::sqrt(float(d.weight));
+    float w = std::sqrt(float(d.weight)) * jobrules::weight(jobs::now(), d.id);
     float tier = 1.f; // 0: held back (tried only after every other call failed to set up)
     const auto it = std::find(g_recentCalls.rbegin(), g_recentCalls.rend(), d.id);
     if (it != g_recentCalls.rend())

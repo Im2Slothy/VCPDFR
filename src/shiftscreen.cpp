@@ -31,6 +31,7 @@
 #include "shiftpanel.h"
 #include "shiftstage.h"
 #include "stationspots.h"
+#include "jobs.h"
 
 namespace shiftscreen
 {
@@ -1306,6 +1307,13 @@ void build(ui::Items& items)
     }
   }
   heading("Shift");
+  {
+    const jobrules::Job j = jobs::now();
+    ui::Item row = choice("Job", jobrules::name(j), jobrules::about(j), [](int by) { jobs::next(by); });
+    if (j != jobrules::Job::Patrol)
+      row.hint = jobs::title();
+    add(std::move(row), kOfficer);
+  }
   {
     Place p;
     const bool any = duty::startPlace(g_dept, g_home, &p.station, &p.at, &p.own) && p.station != g_noWay;

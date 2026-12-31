@@ -21,6 +21,7 @@
 #include "runrules.h"
 #include "seatrules.h"
 #include "sobriety.h"
+#include "detective.h"
 
 namespace transport
 {
@@ -2336,6 +2337,8 @@ std::vector<ContextAction> contextActions(const Ped& p)
     out.push_back(a);
   if (meeting::threat(p))
     return out;
+  for (const ContextAction& a : detective::actions(p)) // (somebody of your case)
+    out.push_back(a);
   for (const Suggestion& sg : suggestions(p))
     out.push_back(sg.action);
   for (const ContextAction& a : base)

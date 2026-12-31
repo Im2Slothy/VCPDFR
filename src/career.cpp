@@ -5,6 +5,7 @@
 // careerrules.h and carranks.h have the lists. What counts, and what it earns, is in careerpay.h.
 // vcpdfr.ini: career_discipline=0 turns misconduct and hearings off, career_unlocks=0 opens everything from the start.
 // What's held against you and what the board does about it is affairs.cpp's; who saw it and films it, witness.cpp's.
+#include "jobs.h"
 #include "affairs.h"
 #include "carranks.h"
 #include "fleet.h"
@@ -566,6 +567,9 @@ bool unlocked(Kit k)
     return false;
   if (!g_mode || !g_unlocks)
     return true;
+  // The job brings its own gear: a detective drives unmarked, whoever works the helicopter has it.
+  if ((careerrules::isUndercover(k) && jobs::now() == jobrules::Job::Detective) || (k == Kit::Air && jobs::now() == jobrules::Job::Air))
+    return true;
   if (careerrules::byRank(k))
     return careerrules::reached(k, sheet(), rankNow());
   return (g.kit >= 0 && ((g.kit >> int(k)) & 1)) || careerrules::reached(k, sheet(), 0);
@@ -847,6 +851,7 @@ void open()
               text("Record", core::fmt("%d points", points),
                    core::fmt("BOLO arrests %d. Assists %d. Good evidence %d. Reprimands %d.", s.bolo, s.assists, s.evidence, affairs::reprimands()), 0u);
               affairs::rows(items);
+              jobs::rows(items);
               if (g_unlocks)
               {
                 items.push_back(ui::section("Equipment and units"));

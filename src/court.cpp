@@ -3,6 +3,7 @@
 // how serious the charges are and the person's record. The cases are on the police computer, and kept in
 // mods\vcpdfr\court.txt: one that's still to be heard is heard the next time you play. The verdict goes on the person's
 // file (criminals.cpp), and whoever isn't sent to jail for it is free again.
+#include "detective.h"
 #include "courtfile.h"
 #include "evidence.h"
 #include "evidencerules.h"
@@ -196,6 +197,8 @@ void file(const std::string& name, const std::vector<std::string>& charges, int 
   evidence::booked(name); // (their prints are taken at the station, charged or not)
   // Nothing to answer for: released at the station, no case.
   if (charges.empty() || (charges.size() == 1 && charges[0].rfind("No charges", 0) == 0))
+    return;
+  if (detective::booked(name)) // (the prosecutor has it)
     return;
   load();
   Case c;

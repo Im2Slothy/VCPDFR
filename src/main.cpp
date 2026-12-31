@@ -33,6 +33,8 @@
 #include "outside.h"
 #include "witness.h"
 #include "wraith.h"
+#include "detective.h"
+#include "jobs.h"
 
 HMODULE g_module = nullptr;
 
@@ -82,6 +84,7 @@ void shutdownWorld()
   criminals::clear();
   town::clear();
   street::clear();
+  detective::clear();
   drivetest::clear();
   testdrive::clear();
   tactics::clear();
@@ -848,6 +851,7 @@ void setMdtTabs()
                            }});
                },
                [] { return callouts::pending() ? 1 : 0; }});
+  t.push_back({"Case", [] { detective::openBoard(); }, [] { return detective::badge(); }});
   t.push_back({"People", mdt::openPeople, [] { return int(contacts::withYou().size()); }});
   t.push_back({"Plates", mdt::openPlates, nullptr});
   t.push_back({"Evidence", [] { evidence::open(); }, [] { return evidence::news(); }});
@@ -1001,6 +1005,8 @@ void buildRoot(ui::Items& items)
   }
   if (!items.empty())
     items.push_back(ui::section(""));
+
+  detective::addRows(items);
 
   // Then what you use during a shift, one press each. The radio and the MDT have a key and a button of their own: they're
   // only here for whoever took it off them.
@@ -1332,6 +1338,8 @@ void findPlates()
     people.push_back(who);
   for (const callouts::Person& who : witness::people()) // (somebody who saw what you did)
     people.push_back(who);
+  for (const callouts::Person& who : detective::people()) // (your case)
+    people.push_back(who);
 
   auto plateFor = [&](const Ped& p, const callouts::Person* cp) {
     ui::Plate pl;
@@ -1654,6 +1662,8 @@ void findStatus()
     s.title = "Busy: dispatch is holding your calls";
     s.where = radio::district(here);
   }
+  else if (detective::statusLine(&s.title, &s.where))
+    s.state = hud::State::Patrol;
   else
   {
     s.state = hud::State::Patrol;
@@ -2126,6 +2136,7 @@ void scriptMain()
       PERF("town", town::tick(now));
       PERF("street", street::tick(now));
       PERF("ambient", ambient::tick(now));
+      PERF("detective", detective::tick(now));
       drivetest::tick(now);
       testdrive::tick(now);
       PERF("tactics", tactics::tick(now));
