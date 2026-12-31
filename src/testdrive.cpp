@@ -118,6 +118,12 @@ int settingInt(const char* name, int def)
   return ini.load(core::iniPath()) ? ini.geti(name, def) : def;
 }
 
+// A height: in feet all the way up, not in tenths of a mile.
+std::string tall(float metres)
+{
+  return core::metric() ? core::fmt("%.0f m", metres) : core::fmt("%.0f ft", std::round(metres * 0.328084f) * 10.f);
+}
+
 int theKey()
 {
   static const int s_key = [] {
@@ -830,7 +836,9 @@ void count(Count& c)
     const int n = std::min(fn(kind, &at, 120.f, got, 512), 512);
     int counted = 0;
     for (int i = 0; i < n; ++i)
-      counted += got[i] != g_car && got[i] != g_heli && got[i] != g_pilot && got[i] != g_driver && got[i] != game::me() ? 1 : 0;
+      counted += got[i] != g_car && got[i] != g_heli && got[i] != g_pilot && got[i] != g_driver && got[i] != game::me() &&
+                         (kind == kVehicles || !game::inVehicle(got[i])) // (on foot: drivers go with their cars)
+                     ? 1 : 0;
     if (n >= 0)
       (kind == kVehicles ? c.cars : c.people).add(counted);
   }
@@ -873,7 +881,7 @@ void highTick(double now)
     c.height = height;
     if (now > g_framesSince)
       c.fps.add(g_frames / (now - g_framesSince));
-    core::log("test drive: ANSWER from %.0f m (asked for %.0f): %.0f cars and %.0f people within 120 m of the car, %.0f frames a second", height,
+    core::log("test drive: ANSWER from %.0f m (asked for %.0f): %.0f cars and %.0f people on foot within 120 m of the car, %.0f frames a second", height,
               want, c.cars.value(), c.people.value(), c.fps.value());
     if (g_leg + 1 < testrules::kLegs)
       beginLeg(g_leg + 1, now);
@@ -951,7 +959,7 @@ std::vector<std::string> results()
   std::string high;
   for (const Count& c : g_counts)
     if (c.done)
-      high += core::fmt("%s%s: %.0f cars, %.0f people", high.empty() ? "" : "; ", core::distance(c.height).c_str(), c.cars.value(), c.people.value());
+      high += core::fmt("%s%s: %.0f cars, %.0f on foot", high.empty() ? "" : "; ", tall(c.height).c_str(), c.cars.value(), c.people.value());
   out.push_back("4. High up: " + (high.empty() ? std::string("not tried") : high));
   return out;
 }
@@ -1133,10 +1141,10 @@ void draw()
     does = "test 4";
     break;
   case Phase::High:
-    l.push_back({core::fmt("TEST 4 OF 4: HIGH UP (%d of %d, %s)", g_leg + 1, testrules::kLegs, core::distance(testrules::kHeights[g_leg]).c_str()), ui::kBlue});
+    l.push_back({core::fmt("TEST 4 OF 4: HIGH UP (%d of %d, %s)", g_leg + 1, testrules::kLegs, tall(testrules::kHeights[g_leg]).c_str()), ui::kBlue});
     l.push_back({"The view turns down by itself. Are cars and people still there?", kWhite});
     if (g_counts[g_leg].cars.n)
-      l.push_back({core::fmt("%.0f cars, %.0f people", g_counts[g_leg].cars.value(), g_counts[g_leg].people.value()), kGrey});
+      l.push_back({core::fmt("%.0f cars, %.0f people on foot", g_counts[g_leg].cars.value(), g_counts[g_leg].people.value()), kGrey});
     does = "skip this height";
     break;
   case Phase::Down:
