@@ -16,7 +16,7 @@ REPO = "https://github.com/Im2Slothy/VCPDFR"
 DISCORD = "https://discord.gg/Bcpfe7cdfY"
 COUNT = "https://count.im2slothy.com/count"  # players on duty now
 RELEASES = "https://api.github.com/repos/Im2Slothy/VCPDFR/releases?per_page=100"  # GitHub counts the downloads
-RELEASED = False  # True once there's a public release: the Download button then leads to it
+RELEASED = True  # True once there's a public release: the Download button then leads to it
 
 DOCS = Path("docs")
 PAGES = [  # file, name in the menu
