@@ -1,4 +1,4 @@
-// Real numbers only: downloads by GitHub's count, and players on duty once there are 5. Nothing at all before that.
+// Real numbers only: how many are playing, when anybody is, then downloads by GitHub's count. Nothing at all before that.
 const line = document.getElementById("live");
 let downloads = 0;
 async function get(url) {
@@ -9,8 +9,8 @@ async function get(url) {
 async function show() {
   const { now } = await get(line.dataset.url).catch(() => ({}));
   const parts = [];
+  if (Number.isInteger(now) && now > 0) parts.push(now.toLocaleString("en-US") + " playing right now");
   if (downloads > 0) parts.push(downloads.toLocaleString("en-US") + (downloads === 1 ? " GitHub download" : " GitHub downloads"));
-  if (Number.isInteger(now) && now >= 5) parts.push(now + " on duty right now");
   line.textContent = parts.join(" · ");
   line.hidden = !parts.length;
 }
