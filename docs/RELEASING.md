@@ -22,14 +22,23 @@ How every release is made and written, so they all look the same. For whoever do
 - PortWatch and the website find the new version by themselves. Nothing to submit again.
 
 ## Steps
-1. Set `MOD_VERSION` in `src/core.h`, build, and play it on a real PC.
-2. Commit, then run `tools/package.sh`. Three files come out: `VCPDFR-<version>.zip`,
-   `OneClick-VCPDFR-<version>.zip` (the same files for launchers that install by themselves) and `VCLS-<version>-source.zip`.
-3. Look in the zip: `INSTALL.txt`, `install.bat`, `install.ps1` and a `mods` folder with `VCPDFR.asi` and `vcpdfr`. Scan it for viruses.
-4. Tag the commit it was built from: `git tag v<version> <commit>`, then `git push origin v<version>`.
-5. Draft the release on that tag. Title: `VCPDFR <version>`. Notes: the format below. Attach all three files.
-   Leave *pre-release* off, unless it's a test build.
+1. Set `MOD_VERSION` in `src/core.h`, build it on your PC as always, and play it. If the siren changed, put its source in `vcls/`.
+2. Commit and push. Tag that commit: `git tag v<version> <commit>`, then `git push origin v<version>`.
+3. GitHub builds it from the code in this repository ([Actions](https://github.com/Im2Slothy/VCPDFR/actions), a few minutes) and puts
+   `VCPDFR-<version>.zip`, `OneClick-VCPDFR-<version>.zip` and `VCLS-<version>-source.zip` in a **draft** release. Nobody sees a draft.
+4. Take the zip **from the draft** and start it once in the game: that's the file people get, not the one from your PC. Look in it:
+   `INSTALL.txt`, `install.bat`, `install.ps1` and a `mods` folder with `VCPDFR.asi` and `vcpdfr`. Scan it for viruses.
+5. Write the notes in the draft: the format below. Leave *pre-release* off, unless it's a test build.
 6. Get the OK, publish, then download the zip once from the public page and compare its SHA-256.
+
+Something wrong before it's published? Delete the draft and the tag, fix it, tag again. Once it's published, never change a file or move
+the tag: make a new version.
+
+GitHub down? `tools/package.sh build/VCPDFR.asi vcls` makes the same three files on your PC, after `build.bat` and `vcls\build.bat`. Say in the notes
+that this one was built by hand.
+
+**Is this file really built from this code?** Anybody can check, with [GitHub's own tool](https://cli.github.com/):
+`gh attestation verify VCPDFR-<version>.zip --repo Im2Slothy/VCPDFR`. It works for `VCPDFR.asi` and `VCLS.dll` too. 0.1.0 was still built by hand.
 
 The website needs nothing: its Download button finds the newest release by itself, as long as the zip is named `VCPDFR-<version>.zip`.
 

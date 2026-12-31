@@ -1,0 +1,79 @@
+# Builds the release files on GitHub from the code in this repository, so anybody can see what they were made from and how.
+#   pushing a tag v<version>    builds, and puts the files in a DRAFT release. A person plays it and publishes it.
+#   by hand (Actions, Run)      builds only: the files are at the bottom of the run's page
+# To check a file you downloaded (GitHub's own tool): gh attestation verify VCPDFR-<version>.zip --repo Im2Slothy/VCPDFR
+name: Build the release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      PYTHONUTF8: 1
+      CL: /MP  # the compiler uses every core
+    steps:
+      - name: Files as they are in the repository
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - name: The tag is the version in src/core.h
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          version=$(sed -n 's/^#define MOD_VERSION "\(.*\)"/\1/p' src/core.h)
+          [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "::error::The tag is $GITHUB_REF_NAME, src/core.h says $version"; exit 1; }
+      - name: VCPDFR.asi
+        shell: cmd
+        run: call build.bat
+      - name: VCLS.dll (lights and sirens)
+        shell: cmd
+        run: call vcls\build.bat
+      - name: VCLS's tests
+        shell: cmd
+        run: call vcls\build.bat tests
+      - name: The zips
+        shell: bash
+        run: |
+          tools/package.sh build/VCPDFR.asi vcls
+          cd build
+          sha256sum VCPDFR-*.zip OneClick-VCPDFR-*.zip VCLS-*-source.zip package/mods/VCPDFR.asi package/mods/vcpdfr/plugins/VCLS.dll |
+            tee >(sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY")
+      - name: GitHub's signature on them
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            build/VCPDFR-*.zip
+            build/OneClick-VCPDFR-*.zip
+            build/VCLS-*-source.zip
+            build/package/mods/VCPDFR.asi
+            build/package/mods/vcpdfr/plugins/VCLS.dll
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          if-no-files-found: error
+          path: |
+            build/VCPDFR-*.zip
+            build/OneClick-VCPDFR-*.zip
+            build/VCLS-*-source.zip
+  draft:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: A draft, never published from here
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "VCPDFR ${GITHUB_REF_NAME#v}" --notes "Notes go here. The format is in docs/RELEASING.md." *.zip
