@@ -1664,7 +1664,7 @@ const char* notFree(const Vehicle& v, std::vector<Officer>* crew)
     return "yours";
   if (game::claimed(d) || game::claimed(v) || contacts::known(d) || contacts::inCustody(d) || pursuit::involves(d))
     return "busy with something else here";
-  // (Whether a script keeps them says nothing: the game's own patrols are all kept by one, LPDFR142 to 144 found every
+  // (Whether a script keeps them says nothing: the game's own patrols are all kept by one, three test builds found every
   // police car on the road "not free" for it.)
   if (game::storyModel(game::model(d)))
     return "part of the story";
@@ -4976,7 +4976,7 @@ void request(Type t)
     return core::notify("Dispatch: %d units are already assigned to you. Release some first.", kMaxUnits);
   {
     static const char* const kTypes[] = {"code2", "code3", "swat", "air", "ems"};
-    api::emit("lpdfr.backup.requested", core::fmt("{\"type\":\"%s\"}", kTypes[int(t)]));
+    api::emit("vcpdfr.units.sent", core::fmt("{\"unit\":\"%s\"}", kTypes[int(t)]));
   }
   radio::chirp();
   const std::string where = radio::district(game::pos(game::me()));

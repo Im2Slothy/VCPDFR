@@ -101,13 +101,13 @@ std::string contextHint(int slot);
 std::string contextMoveHint(); // up and down as one label
 std::string holdLabel();       // "Hold LT" / "Hold right mouse" ("" with no modifier set)
 
-// For plugins (sdk/lpdfr: getPromptKey, shareKey). The Context prompts say they're up each frame they are; promptKey is
+// For plugins (sdk/vcpdfr, the menu desk: promptKey, share). The Context prompts say they're up each frame they are; promptKey is
 // the key that answers them, 0 with none up. A shared key is one a plugin has people hold: VCPDFR's action on it is then
 // done by a short tap, as the key is let go.
 void contextPromptUp();
 int promptKey();
 void shareKey(int vk);
-constexpr double kSharedTap = 0.25; // seconds, LPDFR_SHARED_TAP in lpdfr.h
+constexpr double kSharedTap = 0.25; // seconds, VC_TAP in vcpdfr.h
 
 // A box on the MDT is typed in: the keyboard is its. VCPDFR's own keys on it do nothing, and what's typed comes from
 // typed(): UTF-8, a backspace as '\b', once.

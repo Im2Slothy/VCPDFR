@@ -281,29 +281,6 @@ std::string toUtf8(const std::wstring& w)
   return out;
 }
 
-// A folder's files and folders into another. What is there already stays, and so do LPDFR's own settings and log.
-static void copyTree(const std::wstring& from, const std::wstring& to)
-{
-  WIN32_FIND_DATAW f;
-  const HANDLE h = FindFirstFileW((from + L"*").c_str(), &f);
-  if (h == INVALID_HANDLE_VALUE)
-    return;
-  do
-  {
-    const std::wstring name = f.cFileName;
-    if (name == L"." || name == L".." || name.compare(0, 6, L"lpdfr.") == 0 || (f.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT))
-      continue;
-    if (f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
-    {
-      CreateDirectoryW((to + name).c_str(), nullptr);
-      copyTree(from + name + L"\\", to + name + L"\\");
-    }
-    else
-      CopyFileW((from + name).c_str(), (to + name).c_str(), TRUE);
-  } while (FindNextFileW(h, &f));
-  FindClose(h);
-}
-
 std::wstring dataDir()
 {
   static std::wstring dir;
@@ -316,19 +293,6 @@ std::wstring dataDir()
     const std::wstring base = slash == std::wstring::npos ? std::wstring() : path.substr(0, slash + 1);
     dir = base + MOD_DIR L"\\";
     CreateDirectoryW(dir.c_str(), nullptr);
-    // First run after LPDFR, the mod this one grew out of: your career, settings, keys, voices and plugins come along. They
-    // are copied, so going back to LPDFR finds everything as it was. What only makes sense there stays behind.
-    const std::wstring old = base + L"lpdfr\\";
-    if (GetFileAttributesW((dir + L"vcpdfr.ini").c_str()) == INVALID_FILE_ATTRIBUTES &&
-        GetFileAttributesW((old + L"lpdfr.ini").c_str()) != INVALID_FILE_ATTRIBUTES)
-    {
-      copyTree(old, dir);
-      Ini ini;
-      ini.load(old + L"lpdfr.ini");
-      ini.set("discord_app_id", "");
-      ini.set("player_count_server", "");
-      ini.save(dir + L"vcpdfr.ini");
-    }
   }
   return dir;
 }

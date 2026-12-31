@@ -76,7 +76,9 @@ std::wstring wideOf(const std::string& s)
 
 std::wstring pathOf(const std::string& code)
 {
-  return dir() + wideOf(code) + L".tsv";
+  // A .txt does as well: some launchers' installers let no other kind of text file through.
+  const std::wstring file = dir() + wideOf(code), tsv = file + L".tsv", txt = file + L".txt";
+  return GetFileAttributesW(tsv.c_str()) == INVALID_FILE_ATTRIBUTES && GetFileAttributesW(txt.c_str()) != INVALID_FILE_ATTRIBUTES ? txt : tsv;
 }
 
 bool stampOf(const std::wstring& path, FILETIME* t)
@@ -225,14 +227,18 @@ void choose(const std::string& code)
 void look()
 {
   g_files = {{"en", "English"}};
+  for (const wchar_t* kind : {L"*.tsv", L"*.txt"})
+  {
   WIN32_FIND_DATAW fd;
-  const HANDLE h = FindFirstFileW((dir() + L"*.tsv").c_str(), &fd);
+  const HANDLE h = FindFirstFileW((dir() + kind).c_str(), &fd);
   if (h == INVALID_HANDLE_VALUE)
-    return;
+    continue;
   do
   {
     std::string code = core::toUtf8(fd.cFileName);
     code.resize(code.size() - 4);
+    if (std::any_of(g_files.begin(), g_files.end(), [&code](const auto& have) { return have.code == code; }))
+      continue; // (both kinds: the .tsv)
     if (code == "en" || code == "template" || (code.size() > 8 && code.compare(code.size() - 8, 8, ".missing") == 0))
       continue;
     std::string text;
@@ -242,6 +248,7 @@ void look()
     g_files.push_back({code, name.empty() ? code : name});
   } while (FindNextFileW(h, &fd));
   FindClose(h);
+  }
 }
 
 const char* const kHead =

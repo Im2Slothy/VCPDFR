@@ -1045,7 +1045,7 @@ void paperwork(const Ped& p)
     std::string charges;
     for (const std::string& ch : list)
       charges += (charges.empty() ? "" : ",") + api::json(ch);
-    api::emit("lpdfr.ped.booked", core::fmt("{\"name\":%s,\"charges\":[%s],\"how\":\"station\"}",
+    api::emit("vcpdfr.person.booked", core::fmt("{\"name\":%s,\"charges\":[%s],\"how\":\"station\"}",
                                             api::json(who).c_str(), charges.c_str()));
   }
   forget(p);
@@ -1119,10 +1119,12 @@ void openCitation(const Ped& p)
     writeNotes(120.0);
     const Contact* c = find(p);
     ticket::open(p, driving, forTicket(p), driving && c && game::exists(c->vehicle) ? contacts::plateOf(c->vehicle) : std::string(),
-                 [p](const ticketrules::Line& l, ticketrules::How, bool) {
+                 [p](const ticketrules::Line& l, ticketrules::How how, bool signedIt) {
                    g_notebookUntil = core::now();
                    g_citedFor = l.what;
                    shiftcard::ticket(l.backed);
+                   api::emit("vcpdfr.person.ticket", core::fmt("{\"person\":%s,\"name\":%s,\"for\":%s,\"fine\":%d,\"court\":%s,\"signed\":%s}", api::entity(p).c_str(), api::json(persona::realName(p)).c_str(),
+                                                              api::json(l.what).c_str(), how == ticketrules::How::Fine ? l.fine : 0, how == ticketrules::How::Court ? "true" : "false", signedIt ? "true" : "false"));
                    const std::string who = persona::name(p), what = l.what;
                    if (ticketrules::thrownOut(l.backed, core::mix64(p.a + p.b)))
                      radio::later(240.0, [who, what] {
@@ -1151,6 +1153,8 @@ void openCitation(const Ped& p)
                                            const std::string why = reasons[size_t(g_citeReason)];
                                            writeNotes(5.0);
                                            shiftcard::ticket(true); // (this page doesn't say what backs it up)
+                                           api::emit("vcpdfr.person.ticket", core::fmt("{\"person\":%s,\"name\":%s,\"for\":%s,\"fine\":0,\"court\":false,\"signed\":true}",
+                                                                                      api::entity(p).c_str(), api::json(persona::realName(p)).c_str(), api::json(why).c_str()));
                                            g_citedFor = why; // (told as they're let go: one message)
                                            release(p, true);
                                            ui::pop();
@@ -2633,7 +2637,7 @@ void stop(const Ped& p, bool mayFlee, bool parked)
   // Someone stopped or detained (on foot too): a call that was waiting for you goes to another unit.
   if (callouts::pending())
     callouts::decline();
-  api::emit("lpdfr.ped.stopped", core::fmt("{\"ped\":%s,\"name\":%s,\"traffic\":%s}", api::entity(p).c_str(),
+  api::emit("vcpdfr.person.stopped", core::fmt("{\"person\":%s,\"name\":%s,\"driving\":%s}", api::entity(p).c_str(),
                                            api::json(persona::name(p)).c_str(), game::inVehicle(p) ? "true" : "false"));
 }
 
@@ -3139,7 +3143,7 @@ void release(const Ped& p, bool cited)
   const Contact* c = find(p);
   const bool trafficStop = c && c->role == Role::Stopped && game::exists(c->vehicle);
   cases::dealt(p, cited ? cases::Deal::Cited : cases::Deal::LetGo);
-  api::emit("lpdfr.ped.released", core::fmt("{\"ped\":%s,\"name\":%s,\"cited\":%s}", api::entity(p).c_str(),
+  api::emit("vcpdfr.person.released", core::fmt("{\"person\":%s,\"name\":%s,\"cited\":%s}", api::entity(p).c_str(),
                                             api::json(persona::name(p)).c_str(), cited ? "true" : "false"));
   releaseNow(p, cited);
   // The last person of a traffic stop let go, and nothing else on (no one else stopped or in custody, no call,
@@ -3330,7 +3334,7 @@ void arrest(const Ped& p, bool byOfficer, bool bringing, const char* who)
     if (!within(p) || reachFor(p, runrules::Moment::Cuffs))
       return;
   }
-  api::emit("lpdfr.ped.arrested", core::fmt("{\"ped\":%s,\"name\":%s,\"by_officer\":%s}", api::entity(p).c_str(),
+  api::emit("vcpdfr.person.arrested", core::fmt("{\"person\":%s,\"name\":%s,\"by_officer\":%s}", api::entity(p).c_str(),
                                             api::json(persona::name(p)).c_str(), byOfficer ? "true" : "false"));
   // A suspect of the call you're on: charged with what the call was about (a shoplifter with theft, not "no charges").
   {

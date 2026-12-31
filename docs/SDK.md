@@ -1,364 +1,226 @@
 # The VCPDFR SDK
 
-Plugins can add their own callouts and police menu rows. They can read what the player is doing, act on people and
-vehicles, start pursuits and call backup. They hear about every stop, arrest, booking, pursuit and court verdict.
+VCPDFR is a police station, and your mod can walk in. It has eleven desks: ask at the one you need, and it's done. The one
+at the back is the wire, where everything that happens is called out as it happens.
 
-There are two ways in. Both work at once, and a plugin can use both:
-
-| | For | How |
+| You write | Use | Your mod goes in |
 |---|---|---|
-| **The C API** | C and C++ plugins: DLLs in `mods\vcpdfr\plugins\` (or ViceHook `.asi` plugins) | `sdk/lpdfr/lpdfr.h` (C) and `sdk/lpdfr/lpdfr.hpp` (C++). VCPDFR hands each plugin a table of functions. Nothing to link. |
-| **The event bus** | Lua and JS mods, and plugins too | ViceHook's event bus. VCPDFR sends `lpdfr.*` events, and takes requests the same way. |
+| **C++** | `sdk/vcpdfr/vcpdfr.hpp` | `mods\vcpdfr\plugins\` (a DLL) |
+| **C**, or anything that can load a C header | `sdk/vcpdfr/vcpdfr.h` | the same |
+| **Lua or JavaScript** | [the wire](#the-wire) and [asking](#asking-over-the-wire) | your script mod's folder |
+| **No code at all** | [a callout pack](CALLOUTS.md) | `mods\vcpdfr\callouts\` |
 
-Callouts written as text (the `callouts.ini` format) are described in [CALLOUTS.md](CALLOUTS.md). Both ways can
-register those as well.
+Want to see one first? They're all short:
 
-Examples, ready to build or copy:
-- [sdk/lpdfr/examples/bodycam](../sdk/lpdfr/examples/bodycam): **Bodycam**, a complete plugin. It puts an
-  Axon-style body camera stamp on screen: REC, date and time, serial and unit. It records on calls, stops, pursuits
-  and custody, and buffers on patrol. It has switches in the police menu, settings saved in the plugins folder, and a
-  script of its own that draws every frame.
-- [sdk/lpdfr/examples/cpp-plugin](../sdk/lpdfr/examples/cpp-plugin): a C++ plugin for `mods\vcpdfr\plugins\`,
-  with its own callout, a menu row and an event handler. Run `build.sh` with MinGW.
-- [sdk/lpdfr/examples/lua-plugin](../sdk/lpdfr/examples/lua-plugin): a Lua mod that uses only events.
+- [Boat for sale](../sdk/vcpdfr/examples/boat-seller/boat-seller.cpp): a call from start to finish. Dale is selling a boat that
+  isn't Dale's.
+- [Notebook](../sdk/vcpdfr/examples/notebook/notebook.cpp): a page at the side of the screen that writes down your shift.
+- [The storm desk](../sdk/vcpdfr/examples/lua-storm-desk/main.lua) (Lua): somebody at the county who stays up for hurricanes.
+- [Lookouts](examples/lua/vcpdfr-lookouts/main.lua) (Lua): makes up a new call every few minutes.
 
-## Getting started (C++)
+## Your first plugin
 
-An VCPDFR plugin is a DLL in **`mods\vcpdfr\plugins\`**. VCPDFR loads every one once it's ready. **Settings >
-Plugins** lists them, shows whether each one loaded, and turns each one **on or off** at once, with no reload. The
-choice is kept in `vcpdfr.ini`. A plugin that's turned off is taken away with everything it added and made, the same
-as on a reload.
+You need the free Visual Studio Build Tools, with *Desktop development with C++*.
 
-1. Start from the example, [sdk/lpdfr/examples/cpp-plugin](../sdk/lpdfr/examples/cpp-plugin), which builds with
-   MinGW (`build.sh`). For Visual Studio, make a DLL project with ViceHook's SDK (`sdk/vicehook/inc`, link
-   `ViceHook.lib`).
-2. `#include "lpdfr.hpp"` (it includes `lpdfr.h`).
-3. Export `LpdfrPluginLoad` and register what you add there:
+1. Make a folder, `my-plugin`, with one file in it, `my-plugin.cpp`:
+
+   ```cpp
+   #include "vcpdfr.hpp"
+   using namespace vcpdfr;
+
+   VCPDFR_PLUGIN("My plugin", "1.0", "Your name", "Says good morning.")
+   {
+     Row("Good morning", "Dispatch says it back.").press([] { radio::say("Good morning, " + shift::callsign() + "."); });
+     return true;
+   }
+   ```
+
+2. Run `sdk\vcpdfr\build.bat` with the folder behind it:
+
+   ```
+   sdk\vcpdfr\build.bat C:\code\my-plugin
+   ```
+
+3. Put `sdk\vcpdfr\build\myplugin.dll` in `mods\vcpdfr\plugins\`.
+4. Start the game, or press **Insert** if it's running. **Settings > Plugins** shows your plugin and turns it on and off.
+   Your row is in the police menu (**M**).
+
+You can replace the DLL while the game runs: VCPDFR loads a copy. Press **Insert** and the new one is in.
+
+The game's own functions (natives) come from ViceHook's SDK in `sdk/vicehook`: include `natives.h` before `vcpdfr.hpp`. A
+`Person` turns into a `Ped` and a `Car` into a `Vehicle` by themselves.
+
+## A call of your own
+
+You make the scene. Dispatch, the way there, the blip, the menu and closing the call are VCPDFR's work.
 
 ```cpp
-VCPDFR_PLUGIN_EXPORT int LpdfrPluginLoad(const LpdfrApi* api, HMODULE self)
+class BoatForSale : public Call
 {
-  lpdfr::registerCallout<MyCallout>(self, "mymod_robbery", "Store robbery", "Alarm at a store in {district}.");
-  lpdfr::addMenuItem(self, "My plugin: hello", "Says hello.", [] { lpdfr::notify("Hello!"); });
-  lpdfr::subscribe(self, "lpdfr.ped.arrested", [](const std::string& json) {
-    lpdfr::notify(lpdfr::field(json, "name") + " is under arrest.");
-  });
-  return 1; // 0: you can't run (the Plugins page says it turned itself off)
-}
+  Person dale;
 
-VCPDFR_PLUGIN_EXPORT void LpdfrPluginAbout(LpdfrPluginInfo* out) // optional: what the Plugins page shows
-{
-  out->name = "My plugin";
-  out->version = "1.0";
-  out->author = "Me";
-  out->description = "Store robberies.";
-}
-
-VCPDFR_PLUGIN_EXPORT void LpdfrPluginUnload() {} // optional: undo what VCPDFR can't (see Reloads)
-```
-
-4. Put your `.dll` in `mods\vcpdfr\plugins\`, and reload (Insert) or restart the game.
-
-To run code of your own every frame, call ViceHook's `scriptRegister(self, main)` in `LpdfrPluginLoad`. ViceHook
-runs that script. If it faults, ViceHook stops the script, not the game. Callouts, menu rows and events need no
-script of your own.
-
-**ViceHook plugins can use the SDK too.** An `.asi` in the mods folder loads before or after VCPDFR, in any order. It
-gets the table with `lpdfrApi()` when VCPDFR emits `lpdfr.ready`, and registers again on every one, since a reload
-loads a new VCPDFR. Use this for a mod that also works without VCPDFR. Use the plugins folder for a plugin made only
-for VCPDFR.
-
-Look the table up again after a reload; don't keep the pointer. `lpdfrApi()` (and every `lpdfr::` helper) does so each
-time. The old VCPDFR can stay in memory for some seconds after a reload: it then answers with the new one's table, or
-`NULL` until that is there.
-
-## Rules
-
-- **Threads.** Call VCPDFR from:
-  - your `LpdfrPluginLoad`;
-  - your script;
-  - a keyboard handler;
-  - an event handler;
-  - one of VCPDFR's callbacks.
-
-  ViceHook runs all of these on the game's script thread. Never call VCPDFR from a thread of your own.
-- **Nothing waits**, except `spawnPed` and `spawnVehicle` (a few frames). Calls that change the world are queued and run on VCPDFR's script the same frame: stop, arrest,
-  pursuit, backup, offer a callout, notify, radio. Called from `LpdfrPluginLoad` or one of VCPDFR's callbacks, they
-  run at once. The events tell you how it went.
-- **VCPDFR's callbacks may wait.** They run on VCPDFR's script, so you may make peds and vehicles there with ViceHook's
-  `spawnPed` / `spawnVehicle`, which wait a few frames. Keep it short: VCPDFR does nothing else meanwhile. These
-  callbacks aren't guarded the way ViceHook guards scripts, so a crash in one takes the game down. Test them.
-- **Reloads and turning off.** Insert reloads VCPDFR and its plugins, and the player can turn a plugin off in
-  Settings > Plugins. Either way VCPDFR cleans up after you:
-  - your callout in progress ends, and your `onEnded` runs;
-  - VCPDFR calls your `LpdfrPluginUnload`;
-  - your scripts end;
-  - your `subscribe`d events, menu rows and callouts go, those from `registerCalloutsIni` too;
-  - **the people and vehicles you made with `spawnPed` / `spawnVehicle`, or `track`ed, are removed.**
-
-  The new VCPDFR then loads your DLL again from a fresh copy: plugins are loaded from copies in
-  `%TEMP%\VCPDFR\plugins`, so you can replace the file while the game runs. Undo anything else you set up in
-  `LpdfrPluginUnload`, such as keyboard handlers, threads of your own, or events you subscribed to with ViceHook's
-  `eventSubscribe` directly.
-- **Versions.** `VCPDFR_API_VERSION` is 1. New functions are only ever added to the end of the table. In
-  `LpdfrPluginLoad`, check `api->version` against what you use. Structs you pass in start with `size`: set it to
-  `sizeof(the struct)`.
-
-## The C API
-
-`lpdfrApi()` returns the table, or `NULL` while VCPDFR isn't loaded. In C++, every `lpdfr::` helper does nothing, or
-returns 0 or `""`, in that case.
-
-Entities are `LpdfrEntity`: 16 bytes, the same layout as ViceHook's `Entity` / `Ped` / `Vehicle`. In C++, the
-helpers take ViceHook's types directly.
-
-Functions that return text write it into `buf` and always end it with a NUL. They return the full length; in C++,
-they return a `std::string`.
-
-### VCPDFR and the player
-
-| Function | C++ | |
-|---|---|---|
-| `modVersion()` | `lpdfr::modVersion()` | `"0.9.11"` |
-| `isOnDuty()` | `lpdfr::onDuty()` | |
-| `getStatus()` | `lpdfr::status()` | an `LpdfrStatus`, below |
-| `isAvailable()` | `lpdfr::available()` | 10-8 with nothing to deal with for a minute: what dispatch waits for before a call or a crime on patrol |
-| `getCallsign(buf, cap)` | `lpdfr::callsign()` | `"1-Robert-27"` |
-| `getDepartment(buf, cap)` | `lpdfr::department()` | `"Lummox County Sheriff's Office"` |
-| `getDepartmentKey(buf, cap)` | `lpdfr::departmentKey()` | `"Lummox_Co__Sheriff"`, stable, for code |
-| `getDistrict(at, buf, cap)` | `lpdfr::district(x, y, z)` | `"Little Havana"` |
-| `getPatrolCar()` | `lpdfr::patrolCar<Vehicle>()` | `{0,0}` when there's none |
-| `getPartner()` | `lpdfr::partner<Ped>()` | `{0,0}` when there's none |
-
-`LpdfrStatus` matches the status bar:
-
-| Value | Name | Status bar |
-|---|---|---|
-| 0 | `OFF_DUTY` | |
-| 1 | `PATROL` | 10-8, available |
-| 2 | `BUSY` | 10-6 |
-| 3 | `DISPATCHED` | a call is being offered |
-| 4 | `EN_ROUTE` | |
-| 5 | `ON_SCENE` | |
-| 6 | `TRAFFIC_STOP` | 10-11 |
-| 7 | `FELONY_STOP` | 10-11, high risk |
-| 8 | `DETAINED` | someone detained on foot |
-| 9 | `CUSTODY` | 10-15 |
-| 10 | `PURSUIT` | |
-| 11 | `EMERGENCY` | 10-99, until the player goes 10-8 |
-
-### On screen and on the radio
-
-| Function | |
-|---|---|
-| `notify(text)` | a notice on the right |
-| `showReport(tag, title, body, accent)` | a report card, like a K9 alert or a court result. `body` has lines separated by `\n`; `accent` is `0xRRGGBBAA`, or 0 to pick one. C++: `lpdfr::report(tag, title, {lines}, accent)` |
-| `radio(text)` | dispatch says it: spoken if voices are on, and captioned |
-| `log(plugin, text)` | a line in `vcpdfr.log` with your plugin's file name |
-
-### People and vehicles
-
-| Function | |
-|---|---|
-| `isStopped(ped)`, `isInCustody(ped)`, `isSuspect(ped)` | |
-| `stopPed(ped)` | detain someone on foot, or pull a driver over |
-| `arrestPed(ped)` | cuffed, in the player's custody |
-| `releasePed(ped, cited)` | let someone stopped or in custody go, with or without a citation |
-| `markSuspect(ped, 1/0)` | backup and the partner treat them as a threat, or no longer |
-| `setPersonRecord(ped, &record)` | what running their ID shows: name, warrant, blood alcohol, armed, attitude, licence. Fields left unset keep VCPDFR's own |
-| `addCharge(ped, "Resisting arrest")` | added to what they're booked for |
-| `getPersonName(ped, buf, cap)` | their full name, known to the player or not |
-| `setVehicleRecord(vehicle, stolen, contraband)` | what running the plate and searching the car find |
-
-`LpdfrPersonRecord` fields, with the value that means "unset":
-
-| Field | Unset | |
-|---|---|---|
-| `firstName`, `lastName` | `NULL` | |
-| `warrant` | `NULL` | `""` clears it; any other text is the warrant |
-| `bloodAlcohol` | `< 0` | 0.08 and over is over the limit |
-| `armed` | `-1` | 1 means they carry a gun, which a pat-down finds |
-| `attitude` | `-1` | 0 calm, 1 nervous, 2 hostile |
-| `licence` | `-1` | 0 valid, 1 suspended, 2 expired, 3 none |
-
-### Pursuits and backup
-
-| Function | |
-|---|---|
-| `startPursuit(ped, reason)` | a pursuit of that person; call it again to add another |
-| `isPursuitActive()`, `isInPursuit(ped)` | |
-| `endPursuit(outcome)` | |
-| `requestBackup(type)` | `VCPDFR_BACKUP_PATROL_CODE2`, `_CODE3`, `_SWAT`, `_AIR`, `_EMS`, `_TRANSPORT`, `_K9`, `_TOW` (tows the vehicle the player is looking at) |
-| `getBackupCount()` | police units with the player; EMS isn't counted |
-
-### Callouts
-
-| Function | |
-|---|---|
-| `registerCalloutsIni(ini, source)` | calls written in the [callouts.ini format](CALLOUTS.md); returns how many were added. They go with your plugin when it's unloaded or turned off |
-| `registerCallout(plugin, &callout)` | a callout your code runs (below); 1 when added. The same id again replaces it |
-| `removeCallout(id)` | |
-| `offerCallout(id, why, cap)` | dispatch offers it now. From your own script it's queued: it returns 1, and the `lpdfr.callout.offered` or `lpdfr.callout.refused` event says how it went. From one of VCPDFR's callbacks it runs at once: 0 and a reason when it can't (off duty, busy with a call, the player is busy, unknown id) |
-| `endCallout(outcome)` | ends the call in progress, whichever it is. From one of VCPDFR's callbacks it ends at once: your `onEnded` runs before `endCallout` returns. In C++ the callout object stays valid until the method that called it returns |
-| `getCallout(&info)` | the call in progress; 0 when there's none |
-| `addCalloutSuspect(ped)` | that person is one of the call's suspects: blipped, and the call knows when they're arrested, escape or die. Works for VCPDFR's own calls too |
-
-### A callout of your own
-
-VCPDFR deals with:
-- dispatch: your call is offered with the others, by weight;
-- the radio, the status bar, the waypoint and the blip;
-- telling you when the player is close and when they've arrived;
-- closing the call.
-
-You make the scene and decide what happens.
-
-```cpp
-class StoreRobbery : public lpdfr::Callout
-{
-  Ped robber{};
-
-public:
-  bool onApproach(const LpdfrCalloutInfo& call) override // ~170 m away, the area is loaded
+  bool setup() override                     // you're 170 m away: make the scene
   {
-    Vector3 at{call.scene.x, call.scene.y, call.scene.z};
-    if (!spawnPed(lpdfr::localPedModel(), at, 0.f, &robber))
-      return false; // the call ends as "Nothing found"
-    lpdfr::addCalloutSuspect(robber);
-    return true;
+    dale = suspect(2, 0);                   // somebody local, 2 m to the right of the spot
+    dale.papers().name("Dale", "Pruitt").warrant("Theft of a vessel").nervous().file();
+    return bool(dale);                      // false: there's nothing there, the call ends
   }
-  void onScene(const LpdfrCalloutInfo&) override { lpdfr::startPursuit(robber, "Armed robbery"); }
-  void onEnded(const LpdfrCalloutInfo&, const std::string& outcome) override { /* delete what you made */ }
+  void arrived() override
+  {
+    radio::say("The caller says it's their boat in the pictures.");
+    after(12, [this] { if (!dale.stopped() && chance(45)) dale.chase("Ran from a boat sale"); });
+  }
 };
 
-lpdfr::CalloutOptions o;
-o.code = 3;
-o.weight = 6;   // VCPDFR's own calls are 2 to 12; 0 means only when you offer it
-o.autoEnd = true; // ends by itself once every suspect is dealt with
-lpdfr::registerCallout<StoreRobbery>(g_module, "mymod_robbery", "Store robbery|Robbery in progress",
-                                     "An alarm went off at a store in {district}.", o);
+VCPDFR_PLUGIN("Boat for sale", "1.0", "You", "Somebody is selling a boat that isn't theirs.")
+{
+  add<BoatForSale>(CallCard("boats_seller", "Boat for sale", "The caller found their own boat for sale in {district}.").often(5));
+  return true;
+}
 ```
 
-The callbacks run in this order. All are optional, and in C they are fields of `LpdfrCallout`:
+One object is made for each call that's offered, and it's gone when the call is over, so your members start fresh every time.
 
-| Callback | When | |
-|---|---|---|
-| `canOffer` | before it's offered | 0: not now, and dispatch tries another call |
-| `pickScene(&at, &heading)` | before it's offered | return 1 with a spot to choose it yourself; 0 lets VCPDFR pick a street the player's callout distance away |
-| `onOffered` | dispatch offers it | |
-| `onAccepted` | the player responds | |
-| `onApproach` | the player is about 170 m away and the area is loaded | make the scene and add the suspects. Return 0 if you couldn't |
-| `onScene` | the player arrived | within 35 m of the first suspect, or of the scene if there's none |
-| `onTick` | every frame from `onApproach` to the end | |
-| `onEnded(outcome)` | the call is over | also when it's declined, times out or the player goes off duty. Delete or release what you made; VCPDFR lets go of the suspects you added |
+| Write | When it runs |
+|---|---|
+| `place(at, heading)` | Before it's offered. Fill both in and return `true`, or leave it out: VCPDFR finds a street. |
+| `offered()`, `accepted()` | Dispatch has it for you; you took it. |
+| `setup()` | You're 170 m away. The only one you have to write. |
+| `arrived()` | You're there. |
+| `frame()` | Every frame, from `setup()` to the end. |
+| `over(how)` | Always the last one. Declined calls get it too. |
 
-With `autoEnd`, the call ends once every suspect you added is arrested, escaped, dead or released. Without it, or with
-no suspects, call `endCallout(outcome)` yourself. Title and details can hold variants (`A|B|C`) and placeholders:
-`{district}`, `{place}`, `{direction}`, `{distance}`, `{callsign}`.
+Inside a call: `suspect(right, ahead)`, `person(right, ahead)` and `car(right, ahead)` make somebody or something, in metres from
+the spot. `after(seconds, ...)` does a thing later, if the call is still going. `end("Code 4")` ends it. When it's over, everybody
+who wasn't a suspect goes back to being a person in the city.
 
-### The police menu
+On the card: `.arrival("...")` is what comes up when you get there, `.code3()` means lights and siren, `.often(6)` is how often
+it comes up (ours are 2 to 12), `.onlyWhenOffered()` keeps it off dispatch's list until you call `offer("boats_seller")`,
+`.youEndIt()` keeps it open when the suspects are dealt with, `.when(...)` decides if it's possible now.
+
+No scene to build? `addText()` takes calls in the [callouts.ini format](CALLOUTS.md).
+
+## The desks
+
+In C++ they are namespaces (`radio::say("...")`) and things people can do (`man.arrest()`). In C you ask the station
+(`station->radio->say("...")`). The names are the same, and `vcpdfr.h` has a line about each.
+
+| Desk | What it does |
+|---|---|
+| **shift** | On duty or not, what you're doing (`VC_PATROL`, `VC_EN_ROUTE`, `VC_CHASE`...), patrol, detective or air, your callsign, department, district, car and partner. |
+| **radio** | Dispatch says something, a notice, a card with lines, more units. |
+| **people** | Stop, arrest, let go, charge. Whether somebody is stopped, in cuffs or a suspect. What their papers say. |
+| **cars** | What the plate and a search turn up. The light bar on your car, and taking over the siren's sound. In C++: `Car` and `siren::`. |
+| **chase** | Start one, end one, is there one. |
+| **calls** | Calls of your own, the one you're on, one more suspect for it. |
+| **evidence** | Put something in a bag, how many bags stand against somebody, is there news from the lab. |
+| **career** | Your rank, how far the next one is, today's goal. To read only: points are earned on the street. |
+| **city** | Make people and cars, give them back. The hurricane: `VC_STORM_NONE`, `_COMING`, `_OVERHEAD`, `_GONE`. |
+| **menu** | A row in the police menu, closing it, keys you share with VCPDFR. |
+| **wire** | Hear what happens. |
+
+**A row** can have a value on the right and hide itself:
 
 ```cpp
-lpdfr::MenuOptions m;
-m.visible = [] { return lpdfr::onDuty(); };         // optional
-m.value = [] { return std::string("ON"); };         // optional: shown on the right
-int id = lpdfr::addMenuItem(g_module, "My plugin: do it", "What it does.", [] { /* ... */ }, m);
-lpdfr::removeMenuItem(id);
+Row("Notebook", "What you did today.").value([] { return open_ ? "OPEN" : "CLOSED"; }).shown([] { return shift::on(); }).press([] { open_ = !open_; });
 ```
 
-Plugin rows appear under **Plugins** in the police menu, both on duty and off. In C, use `LpdfrMenuItem`. The
-callbacks run on VCPDFR's script.
+**Something every frame**, like drawing: `everyFrame([] { ... });`. **Settings** go in `folder()`, which is
+`mods\vcpdfr\plugins\`. Don't look beside your own DLL: it's running from a copy somewhere else.
 
-### The light bar and the siren
+## House rules
 
-For plugins that work the siren. These were added after 0.9.6: check `VCPDFR_HAS(api, getLightBar)` first. The C++
-helpers do nothing, or say there is none, in an older VCPDFR.
+- **Stay on the game's thread.** Your script, a key handler, or whatever VCPDFR calls. Never a thread of your own.
+- **`city::person` and `city::car` wait a few frames**, while the game loads the model. Use them in a call or in your own script, not
+  while you're listening to the wire.
+- **You don't have to clean up.** When your plugin is turned off, VCPDFR takes away your rows, calls, scripts and everything you
+  listen to, and removes the people and cars you made. Only undo what it can't know about, with `whenStopped([] { ... })`: key
+  handlers, threads, files you keep open.
+- **If your plugin crashes** while VCPDFR is calling it, it's turned off with a note on screen, and the shift goes on. `vcpdfr.log`
+  says where it was. (A crash in your own `everyFrame` is ViceHook's to catch.)
+- **Leave the light bar's car to VCPDFR.** Ask for `siren::set(...)`, and take the siren with `siren::take()` if you make the sound.
+- **Newer and older versions.** Desks only grow at the end. In C, `VC_HAS(station->city, storm)` tells you if the running VCPDFR
+  has something. A plugin made for a newer SDK than the one that's running is told no at the door.
 
-| Function | C++ | |
+## The wire
+
+Everything VCPDFR does goes out on ViceHook's event bus, as an event with a name and JSON text. Any mod can listen.
+
+```cpp
+listen("person.booked", [](const Event& e) { log(e.text("name") + ", " + std::to_string(e.list("charges").size()) + " charge(s)"); });
+```
+```lua
+vh.on("vcpdfr.person.booked", function(_, v) vh.log(v.name .. ", " .. #v.charges .. " charge(s)") end)
+```
+
+`person.*` hears everything about people. A `person` in an event is a text like `"1A2B:3C4D"`: `e.person()` reads it in C++, and in
+Lua you hand it back as it is. You hear it at the start of the next frame.
+
+| Event | With |
+|---|---|
+| `vcpdfr.ready` | `version`, `sdk`. VCPDFR is open, and again after every reload: add your calls when you hear it |
+| `vcpdfr.shift.start` | `department`, `department_key`, `callsign`, `job` (patrol, detective, air) |
+| `vcpdfr.shift.end` | |
+| `vcpdfr.status` | `code` (`VcStatus`), `status`, `on_duty`, `free`, `job`, `callsign`, `department`, `department_key`, `district`, `units`, `prisoners` |
+| `vcpdfr.person.stopped` | `person`, `name`, `driving` |
+| `vcpdfr.person.released` | `person`, `name`, `cited` |
+| `vcpdfr.person.arrested` | `person`, `name`, `by_officer` (another one than you) |
+| `vcpdfr.person.booked` | `name`, `charges` (a list), `how` |
+| `vcpdfr.person.ticket` | `person`, `name`, `for`, `fine`, `court`, `signed` |
+| `vcpdfr.evidence.bagged` | `bag` (its number), `what`, `district`, `from` |
+| `vcpdfr.chase.start` | `person`, `reason`, `driving` |
+| `vcpdfr.chase.end` | `outcome` |
+| `vcpdfr.units.sent` | `unit` |
+| `vcpdfr.shots_fired` | `district` |
+| `vcpdfr.street.crime` | `kind`, `suspect`: something you saw happen |
+| `vcpdfr.court.verdict` | `name`, `outcome`, `detail` |
+| `vcpdfr.career.goal` | `goal`, `points`: today's goal is done |
+| `vcpdfr.career.rank` | `rank`, `before`, `next` |
+| `vcpdfr.storm` | `stage` (none, coming, overhead, gone), `line` |
+| `vcpdfr.call.*`, `vcpdfr.calls.*` | [Calls](CALLOUTS.md#what-you-hear) |
+
+## Asking over the wire
+
+A Lua or JavaScript mod can't walk in, so it asks. In Lua: `vh.emit("vcpdfr.ask.say", {text = "Good morning."})`. (Lua mods need
+ViceMenu.)
+
+| Ask | With | |
 |---|---|---|
-| `getLightBar(&car)` | `lpdfr::lightBar(&car)` | the stage of the emergency vehicle the player drives: `0` off, `1` lights only, `2` lights and siren. `-1` when they drive none, or with `lightbar=0` |
-| `setLightBar(stage)` | `lpdfr::setLightBar(stage)` | puts it on a stage at once. The siren button goes on from there. Lights a plugin switched off stay off when the player gets out |
-| `takeSiren(plugin, 1)` | `lpdfr::takeSiren(self)` | your plugin sounds the siren: the game's own stays silent at every stage. `0` gives it back, as does unloading your plugin |
-| `getPromptKey()` | `lpdfr::promptKey()` | the key that answers the Action prompt on screen (`E`), `0` with none |
-| `shareKey(plugin, vk)` | `lpdfr::shareKey(self, vk)` | a key the player holds for your plugin (a horn). An VCPDFR action on the same key is then done by a tap shorter than `VCPDFR_SHARED_TAP` (0.25 s), as the key is let go. `0` ends it |
-| `isMenuOpen()`, `closeMenu()` | `lpdfr::menuOpen()`, `lpdfr::closeMenu()` | the police menu: close it from your row before you open a menu of your own |
-| `isTyping()` | `lpdfr::typing()` | a name or a plate is being typed on the MDT: ignore your own keys until it's `0` (since 0.9.8) |
+| `vcpdfr.ask.status` | | You get a `vcpdfr.status` |
+| `vcpdfr.ask.say` | `text` | Dispatch says it |
+| `vcpdfr.ask.notice` | `text` | A line on the right |
+| `vcpdfr.ask.card` | `title`, `lines` (one text, parted by `\n`), `colour` (`0xRRGGBBAA`, or leave it out) | |
+| `vcpdfr.ask.units` | `unit`: `code2`, `code3`, `swat`, `air`, `ems`, `transport`, `k9`, `tow` | |
+| `vcpdfr.ask.stop`, `vcpdfr.ask.arrest` | `person` | |
+| `vcpdfr.ask.let_go` | `person`, `ticket` (true or false) | |
+| `vcpdfr.ask.suspect` | `person`, `yes` | How other officers treat them |
+| `vcpdfr.ask.charge` | `person`, `with` | |
+| `vcpdfr.ask.evidence` | `person`, `what`, `where` | A bag with their name on it |
+| `vcpdfr.ask.chase` | `person`, `why` | |
+| `vcpdfr.ask.chase.end` | `how` | |
+| `vcpdfr.ask.calls.suspect` | `person` | One more suspect for the call you're on |
+| `vcpdfr.ask.calls.*` | | [Calls](CALLOUTS.md#what-you-ask) |
 
-Go by `getLightBar` every frame: the siren button and the off key change the stage too. A second tap counts once it
-can't be a quick double tap any more (`lightbar_quick_off`).
+Desks that only answer questions (your rank, bags against somebody) are for plugins. Lua hears about them on the wire.
 
-### Helpers
+## From an .asi of your own
 
-| Function | |
-|---|---|
-| `modelKey("a_m_y_beach_01")` | a model's 64-bit key, for ViceHook's `spawnPed` / `spawnVehicle` |
-| `localPedModel()` | the model of someone around the player (0 when nobody's near), so the people you make look local |
-| `spawnPed(plugin, model, at, heading)`, `spawnVehicle(...)` | makes a person or vehicle that VCPDFR removes when your plugin is reloaded or turned off. These wait a few frames, so call them from your script or VCPDFR's callbacks. C++: `lpdfr::spawnPed<Ped>(self, model, x, y, z, heading)` |
-| `track(plugin, entity)`, `untrack(entity)` | something you made another way is cleaned up with the rest, or no longer is |
-| `localVehicleModel()` | a car model from the traffic around the player |
-| `subscribe(plugin, event, handler, ctx)` | VCPDFR's events (below), at the start of the next frame. A `*` at the end takes every event that begins that way: `"lpdfr.ped.*"`, or `"lpdfr.*"` for all of them (requests from other mods included). VCPDFR drops them when it unloads your plugin. C++: `lpdfr::subscribe(self, event, [](const std::string& json) {...})`, and `lpdfr::field(json, "name")` reads a field |
-| `unsubscribe(id)` | |
+A mod that also works without VCPDFR can sit in the `mods` folder and look for the station itself, in C with `vcStation()`, in C++
+with `station()`. It's empty while VCPDFR isn't there. Ask every time you need it and don't keep the answer: a reload builds a new
+station. `vcpdfr.ready` says when it opens.
 
-## Events
+Nobody cleans up after an `.asi` that is taken out while the game runs, so take away your own rows and calls then.
 
-VCPDFR sends these on ViceHook's event bus.
-- Plugins: `subscribe` (above).
-- Lua: `vh.on("lpdfr.ped.arrested", function(name, v) ... end)`.
+## Building it another way
 
-Entities are text, `"AAAAAAAAAAAAAAAA:BBBBBBBBBBBBB"`: send them back as they are. `lpdfrEntityParse` (C) turns one
-into an `LpdfrEntity`.
+`build.bat` is a few lines around Microsoft's compiler: a DLL, C++17, with `sdk/vicehook/inc` in the include path and a
+`ViceHook.lib` made from `ViceHook.def`. Other compilers for 64-bit Windows should do as well, but we haven't tried them.
 
-| Event | JSON |
-|---|---|
-| `lpdfr.ready` | `{"version", "api"}`: VCPDFR has loaded, so register now |
-| `lpdfr.duty.on` | `{"department", "department_key", "callsign"}` |
-| `lpdfr.duty.off` | `{}` |
-| `lpdfr.status` | `{"status", "name", "on_duty", "available", "callsign", "department", "department_key", "district", "backup", "custody"}`, whenever the status changes, and in answer to `lpdfr.status.get` |
-| `lpdfr.ped.stopped` | `{"ped", "name", "traffic"}` |
-| `lpdfr.ped.released` | `{"ped", "name", "cited"}` |
-| `lpdfr.ped.arrested` | `{"ped", "name", "by_officer"}` |
-| `lpdfr.ped.booked` | `{"name", "charges": [...], "how"}`, where `how` is `"station"` or `"transport"` |
-| `lpdfr.pursuit.started` | `{"ped", "reason", "in_vehicle"}` |
-| `lpdfr.pursuit.ended` | `{"outcome"}` |
-| `lpdfr.backup.requested` | `{"type"}`: `code2`, `code3`, `swat`, `air` or `ems` |
-| `lpdfr.shots_fired` | `{"district"}`: the player is 10-99 |
-| `lpdfr.patrol_crime` | `{"kind", "suspect"}`: a crime on patrol started (speeder, drunk driver, fight, bag snatch, carjacking) |
-| `lpdfr.court.verdict` | `{"name", "outcome", "detail"}` |
-| `lpdfr.callout.offered` | `{"id", "title", "district", "distance", "code"}` |
-| `lpdfr.callout.refused` | `{"id", "why"}` |
-| `lpdfr.callout.accepted` | `{"id", "title"}` |
-| `lpdfr.callout.on_scene` | `{"id", "title", "x", "y", "z", "suspects"}` |
-| `lpdfr.callout.twist` | `{"id", "event"}` |
-| `lpdfr.callout.suspect` | `{"id", "outcome"}` |
-| `lpdfr.callout.ended` | `{"id", "title", "outcome"}` |
-| `lpdfr.callouts.registered` | `{"source", "count"}` |
-| `lpdfr.callouts` | `{"ids": [...]}`, in answer to `lpdfr.callouts.list` |
+A plugin in plain C exports what `VCPDFR_PLUGIN` does for you: `VcpdfrPluginStart`, and if you like `VcpdfrPluginBadge` and
+`VcpdfrPluginStop`. The top of [vcpdfr.h](../sdk/vcpdfr/vcpdfr.h) shows one.
 
-## Requests over the bus
-
-These are for Lua and JS mods, since they can't call the C API. Plugins can send them too. Each request does what the
-C function of the same name does.
-
-| Event | JSON |
-|---|---|
-| `lpdfr.status.get` | `{}`: VCPDFR answers with `lpdfr.status` |
-| `lpdfr.notify` | `{"text"}` |
-| `lpdfr.radio` | `{"text"}` |
-| `lpdfr.report` | `{"tag", "title", "body", "accent"}` |
-| `lpdfr.backup.request` | `{"type"}`: `code2`, `code3`, `swat`, `air`, `ems`, `transport`, `k9` or `tow` |
-| `lpdfr.ped.stop` / `lpdfr.ped.arrest` | `{"ped"}` |
-| `lpdfr.ped.release` | `{"ped", "cited"}` |
-| `lpdfr.ped.suspect` | `{"ped", "suspect"}` |
-| `lpdfr.ped.charge` | `{"ped", "charge"}` |
-| `lpdfr.pursuit.start` | `{"ped", "reason"}` |
-| `lpdfr.pursuit.end` | `{"outcome"}` |
-| `lpdfr.callout.add_suspect` | `{"ped"}` |
-| `lpdfr.callouts.register` / `.remove` / `.offer` / `.end` / `.list` | see [CALLOUTS.md](CALLOUTS.md) |
-
-Callouts run by code (`registerCallout`) are for C and C++ plugins only. Lua mods can register calls in the
-callouts.ini format, offer them, and add suspects to the call in progress.
+Plugins made for other police mods don't load here. VCPDFR says so in **Settings > Plugins** and leaves them alone.
 
 ## Licence
 
-VCPDFR is GPL-3.0. The interface headers `lpdfr.h` and `lpdfr.hpp` may also be used under the MIT licence, so a plugin
-of any licence can include them.
+VCPDFR is GPL-3.0. `vcpdfr.h` and `vcpdfr.hpp` may also be used under the MIT licence, so your plugin can have any licence you like.

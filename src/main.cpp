@@ -2029,13 +2029,13 @@ void scriptMain()
     for (;;)
       WAIT(1000);
   }
-  // LPDFR does the same jobs on the same people and cars: with both running each would undo the other's work.
+  // Another police mod, LPDFR, does the same jobs on the same people and cars: with both running each would undo the other's work.
   if (GetModuleHandleW(L"LPDFR.asi"))
   {
-    core::log("LPDFR.asi is loaded too: this copy does nothing. Take LPDFR.asi out of the mods folder.");
+    core::log("another police mod is loaded too (LPDFR.asi): this copy does nothing");
     while (!game::exists(game::me()))
       WAIT(500);
-    showNotification("VCPDFR is off: LPDFR is running too. Take LPDFR.asi out of your mods folder.");
+    showNotification("VCPDFR is off: another police mod is running. Take LPDFR.asi out of your mods folder.");
     for (;;)
       WAIT(1000);
   }

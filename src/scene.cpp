@@ -585,7 +585,7 @@ void shotsFired()
   const Ped me = game::me();
   const std::string where = radio::district(game::pos(me));
   core::log("shots fired: 10-99 called");
-  api::emit("lpdfr.shots_fired", core::fmt("{\"district\":%s}", api::json(where).c_str()));
+  api::emit("vcpdfr.shots_fired", core::fmt("{\"district\":%s}", api::json(where).c_str()));
   callouts::set1099();
   const int freeUnits = backup::freeUnits();
   if (freeUnits < 1)

@@ -21,9 +21,9 @@ event=near:10 20% -> flee
 event=stopped -> say:I had the light!|Cars should stop for me!
 ```
 
-Then **Settings → Reload callouts.ini**, or `lpdfr reload` in the ViceHook console. Other mods can register,
+Then **Settings → Reload callouts.ini**, or `vcpdfr reload` in the ViceHook console. Other mods can register,
 offer and follow calls through ViceHook's event bus. The full format, every twist and the API:
-**[Callouts format and API](../CALLOUTS.md)**, with an example pack and a Lua mod in `docs/examples`.
+**[Making callouts](../CALLOUTS.md)**, with an example pack and a Lua mod in `docs/examples`.
 
 ## Duty loadout (`duty_loadout`)
 A list of slots separated by commas. Each slot is a list of weapon hashes separated by `/`: the first one the

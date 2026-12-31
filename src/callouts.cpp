@@ -1326,7 +1326,7 @@ void releaseAll()
   if (g.state != State::None)
   {
     const std::string how = g_endHow.empty() ? "Cancelled" : g_endHow;
-    emit("lpdfr.callout.ended", core::fmt("{\"id\":%s,\"title\":%s,\"outcome\":%s}", jsonText(def().id).c_str(),
+    emit("vcpdfr.call.over", core::fmt("{\"id\":%s,\"title\":%s,\"outcome\":%s}", jsonText(def().id).c_str(),
                                           jsonText(g.title).c_str(), jsonText(how).c_str()));
     if (scripted())
     {
@@ -2152,7 +2152,7 @@ bool offerIndex(int index)
   saveRecent();
   core::log("callout offered: %s (%s, from %s), %s %.0f m away", g.title.c_str(), d.id.c_str(), d.source.c_str(),
             g.atScene ? "scene" : "suspect nearby", focusDistance());
-  emit("lpdfr.callout.offered", core::fmt("{\"id\":%s,\"title\":%s,\"district\":%s,\"distance\":%.0f,\"code\":%d}",
+  emit("vcpdfr.call.offered", core::fmt("{\"id\":%s,\"title\":%s,\"district\":%s,\"distance\":%.0f,\"code\":%d}",
                                           jsonText(d.id).c_str(), jsonText(g.title).c_str(), jsonText(where).c_str(),
                                           focusDistance(), d.code));
   if (d.kind == Kind::Script)
@@ -2325,7 +2325,7 @@ void resolve(Suspect& s, const char* outcome)
     cases::dealt(s.ped, cases::Deal::Gone);
   game::blipRemove(s.blip);
   core::log("callout suspect %s: %s", game::ref(s.ped).c_str(), outcome);
-  emit("lpdfr.callout.suspect", core::fmt("{\"id\":%s,\"outcome\":%s}", jsonText(def().id).c_str(),
+  emit("vcpdfr.call.suspect", core::fmt("{\"id\":%s,\"outcome\":%s}", jsonText(def().id).c_str(),
                                           jsonText(outcome).c_str()));
 }
 
@@ -2518,7 +2518,7 @@ void apply(const Event& e);
 void runEvent(const Def& d, size_t i)
 {
   core::log("callout %s: twist %d fires", d.id.c_str(), int(i));
-  emit("lpdfr.callout.twist", core::fmt("{\"id\":%s,\"event\":%d}", jsonText(d.id).c_str(), int(i)));
+  emit("vcpdfr.call.twist", core::fmt("{\"id\":%s,\"event\":%d}", jsonText(d.id).c_str(), int(i)));
   apply(d.events[i]);
 }
 
@@ -2820,8 +2820,8 @@ void subscribeApi()
     core::log("callout API: this ViceHook has no event bus (0.12.0 or newer needed)");
     return;
   }
-  for (const char* n : {"lpdfr.callouts.register", "lpdfr.callouts.remove", "lpdfr.callouts.offer",
-                        "lpdfr.callouts.end", "lpdfr.callouts.list"})
+  for (const char* n : {"vcpdfr.ask.calls.add", "vcpdfr.ask.calls.remove", "vcpdfr.ask.calls.offer",
+                        "vcpdfr.ask.calls.end", "vcpdfr.ask.calls.list"})
     sub(g_module, n, onApiEvent, nullptr);
   core::log("callout API: listening on the event bus");
 }
@@ -2838,16 +2838,16 @@ void handleApi(const Inbox& m)
 {
   // The text may be a JSON object ({"ini": "..."}) or, for register, the ini text itself.
   const bool object = !m.json.empty() && m.json[0] == '{';
-  if (m.name == "lpdfr.callouts.register")
+  if (m.name == "vcpdfr.ask.calls.add")
   {
     std::string source = object ? jsonField(m.json, "source") : std::string();
     registerIni(object ? jsonField(m.json, "ini") : m.json, source.empty() ? "a mod" : source);
   }
-  else if (m.name == "lpdfr.callouts.remove")
+  else if (m.name == "vcpdfr.ask.calls.remove")
     removeById(object ? jsonField(m.json, "id") : m.json);
-  else if (m.name == "lpdfr.callouts.offer")
+  else if (m.name == "vcpdfr.ask.calls.offer")
     offerById(object ? jsonField(m.json, "id") : m.json);
-  else if (m.name == "lpdfr.callouts.end")
+  else if (m.name == "vcpdfr.ask.calls.end")
   {
     static std::string s_how;
     s_how = object ? jsonField(m.json, "outcome") : m.json;
@@ -2855,13 +2855,13 @@ void handleApi(const Inbox& m)
       s_how = "Code 4";
     finish(s_how.c_str());
   }
-  else if (m.name == "lpdfr.callouts.list")
+  else if (m.name == "vcpdfr.ask.calls.list")
   {
     std::string ids;
     for (const Def& d : g_defs)
       if (!d.gone)
         ids += (ids.empty() ? "" : ",") + jsonText(d.id);
-    emit("lpdfr.callouts", "{\"ids\":[" + ids + "]}");
+    emit("vcpdfr.calls", "{\"ids\":[" + ids + "]}");
   }
 }
 }
@@ -2904,7 +2904,7 @@ int registerIni(const std::string& ini, const std::string& source)
     ++added;
   }
   core::log("callout API: %s registered %d call(s)", source.c_str(), added);
-  emit("lpdfr.callouts.registered", core::fmt("{\"source\":%s,\"count\":%d}", jsonText(source).c_str(), added));
+  emit("vcpdfr.calls.added", core::fmt("{\"source\":%s,\"count\":%d}", jsonText(source).c_str(), added));
   return added;
 }
 
@@ -2949,7 +2949,7 @@ const char* offerById(const std::string& id)
     core::log("callout: %s can't be set up here (%s)", id.c_str(), g_noSpot.c_str());
   }
   if (why)
-    emit("lpdfr.callout.refused", core::fmt("{\"id\":%s,\"why\":%s}", jsonText(id).c_str(), jsonText(why).c_str()));
+    emit("vcpdfr.call.refused", core::fmt("{\"id\":%s,\"why\":%s}", jsonText(id).c_str(), jsonText(why).c_str()));
   return why;
 }
 
@@ -3541,7 +3541,7 @@ void tick(double now)
     radio::say(core::fmt("Copy %s, on scene at %s.", radio::callsignSpoken().c_str(), radio::district(focus()).c_str()));
     {
       const Vector3 at = focus();
-      emit("lpdfr.callout.on_scene", core::fmt("{\"id\":%s,\"title\":%s,\"x\":%.1f,\"y\":%.1f,\"z\":%.1f,\"suspects\":%d}",
+      emit("vcpdfr.call.arrived", core::fmt("{\"id\":%s,\"title\":%s,\"x\":%.1f,\"y\":%.1f,\"z\":%.1f,\"suspects\":%d}",
                                                jsonText(def().id).c_str(), jsonText(g.title).c_str(), at.x, at.y, at.z,
                                                int(g.suspects.size())));
     }
@@ -4354,7 +4354,7 @@ void accept()
   g_nextWaypoint = core::now() + 10.0;
   radio::call(d.code == 3 ? "show me en route, code three." : "show me en route.");
   radio::say(core::fmt("Copy %s, show you en route%s.", radio::callsignSpoken().c_str(), d.code == 3 ? ", code three" : ""));
-  emit("lpdfr.callout.accepted", core::fmt("{\"id\":%s,\"title\":%s}", jsonText(d.id).c_str(), jsonText(g.title).c_str()));
+  emit("vcpdfr.call.accepted", core::fmt("{\"id\":%s,\"title\":%s}", jsonText(d.id).c_str(), jsonText(g.title).c_str()));
   if (d.kind == Kind::Script)
     api::calloutEvent(d.script, api::CalloutStep::Accepted);
   ui::close();

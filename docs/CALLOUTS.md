@@ -3,8 +3,7 @@
 There are two ways to add calls, and you can use both:
 
 - **[A callout pack](#callout-packs):** an `.ini` file dropped into `mods\vcpdfr\callouts\`. No code.
-- **[The callout API](#the-callout-api):** a Lua mod or a plugin talks to VCPDFR over ViceHook's event bus
-  (ViceHook 0.12.0 or newer). It can make calls up while you play, offer them and hear how they end.
+- **[A mod](#calls-from-a-mod):** Lua, JavaScript or a plugin. It can make calls up while you play, offer them and hear how they end.
 
 Both use the same call format.
 
@@ -15,10 +14,10 @@ VCPDFR reads its calls in this order. A later section with the same `[id]` repla
 1. VCPDFR's built-in calls (35 of them; their ids are listed at the end of this page).
 2. `mods\vcpdfr\callouts.ini`, your own edits.
 3. Every `.ini` in `mods\vcpdfr\callouts\`, in alphabetical order (name a pack `zz-...` to load it last).
-4. Calls registered through the API.
+4. Calls that mods add.
 
 To turn off a built-in call, add its section with `enabled=0`. After editing the files, choose
-**Settings → Reload callouts.ini** (or `lpdfr reload` in the ViceHook console). Anything wrong (a key or
+**Settings → Reload callouts.ini** (or `vcpdfr reload` in the ViceHook console). Anything wrong (a key or
 kind that doesn't exist, a twist that isn't understood, a call left out) is reported in `vcpdfr.log` and
 `ViceHook.log` with the file and the line. Save the files as UTF-8.
 
@@ -53,7 +52,7 @@ event=arrive -> radio:{callsign}, caller says the suspects are still inside.
 | `comply` / `flee` / `fight` | How likely each reaction is when you arrive (relative weights). |
 | `armed` | Percent chance each suspect has a gun. |
 | `warrant`, `drunk`, `stolen` | `1` gives the suspect a warrant, drink in their blood, or a stolen car. |
-| `weight` | How often the call comes up compared with the others. `0`: only when a mod offers it through the API. |
+| `weight` | How often the call comes up compared with the others. `0`: only when a mod offers it. |
 | `code` | `2` respond normally, `3` lights and siren. |
 | `enabled` | `0` turns the call off. |
 | `case` | The [investigation](wiki/Playing-a-Shift.md#investigating-a-call) it gets: another call's id (`case=roadrage`), or `none`. Left out: its own, or one that fits its kind. |
@@ -122,65 +121,61 @@ A pack is an ini file of calls in `mods\vcpdfr\callouts\`, for example `mods\vcp
 See [examples/callouts/example-pack.ini](examples/callouts/example-pack.ini). To share a pack, share
 the file.
 
-## The callout API
+## Calls from a mod
 
-Plugins can also run callouts in code, add menu rows and react to everything VCPDFR does: see the
-[SDK](SDK.md). This section covers the text format over the event bus.
+A plugin can run a call in code, with a scene of its own: see the [SDK](SDK.md#a-call-of-your-own). A Lua or JavaScript mod can
+write calls in the format above while you play, and hear how they go. It talks to VCPDFR over ViceHook's event bus, with
+`vh.emit` and `vh.on` in Lua (Lua mods need ViceMenu).
 
-VCPDFR listens on ViceHook's event bus. Every event carries JSON text. Lua mods use `vh.emit` and
-`vh.on`; plugins use `eventEmit` and `eventSubscribe` from ViceHook's SDK. Lua mods need ViceMenu.
+### What you ask
 
-### Events you send
-
-| Event | JSON | Does |
+| Ask | With | Does |
 |---|---|---|
-| `lpdfr.callouts.register` | `{"ini": "<sections>", "source": "My mod"}` | Adds or replaces calls written in the format above. They stay until the game closes and survive a reload of the files. |
-| `lpdfr.callouts.remove` | `{"id": "my_call"}` | Takes a registered call away. |
-| `lpdfr.callouts.offer` | `{"id": "my_call"}` | Dispatch offers that call now (on duty, with no call active). |
-| `lpdfr.callouts.end` | `{"outcome": "Handled by the mod"}` | Ends the current call. |
-| `lpdfr.callouts.list` | `{}` | VCPDFR answers with `lpdfr.callouts`. |
+| `vcpdfr.ask.calls.add` | `{"ini": "<sections>", "source": "My mod"}` | Puts calls on dispatch's board, or replaces them. They stay until the game closes, through a reload of the files too. |
+| `vcpdfr.ask.calls.remove` | `{"id": "my_call"}` | Takes one off again. |
+| `vcpdfr.ask.calls.offer` | `{"id": "my_call"}` | Dispatch offers it now, if you're on duty with no call. |
+| `vcpdfr.ask.calls.end` | `{"outcome": "Handled"}` | Ends the call you're on. |
+| `vcpdfr.ask.calls.list` | `{}` | You get a `vcpdfr.calls`. |
 
-### Events VCPDFR sends
+### What you hear
 
-| Event | JSON |
+| Event | With |
 |---|---|
-| `lpdfr.ready` | `{"version", "api"}` (when VCPDFR loads: register your calls when you hear it) |
-| `lpdfr.callouts.registered` | `{"source", "count"}` |
-| `lpdfr.callouts` | `{"ids": [...]}` |
-| `lpdfr.callout.offered` | `{"id", "title", "district", "distance", "code"}` |
-| `lpdfr.callout.refused` | `{"id", "why"}` (off duty, busy, unknown id, no place for it here) |
-| `lpdfr.callout.accepted` | `{"id", "title"}` |
-| `lpdfr.callout.on_scene` | `{"id", "title", "x", "y", "z", "suspects"}` |
-| `lpdfr.callout.twist` | `{"id", "event"}` (the index of the `event=` line that fired) |
-| `lpdfr.callout.suspect` | `{"id", "outcome"}` (arrested, escaped, neutralized, ...) |
-| `lpdfr.callout.ended` | `{"id", "title", "outcome"}`. Every offered call ends with one; the outcome is `Cancelled` when it was declined, timed out, or dropped because you died or went off duty |
+| `vcpdfr.ready` | `version`, `sdk`. VCPDFR is open: add your calls now |
+| `vcpdfr.calls.added` | `source`, `count` |
+| `vcpdfr.calls` | `ids` |
+| `vcpdfr.call.offered` | `id`, `title`, `district`, `distance`, `code` |
+| `vcpdfr.call.refused` | `id`, `why` (off duty, busy, unknown id, no place for it here) |
+| `vcpdfr.call.accepted` | `id`, `title` |
+| `vcpdfr.call.arrived` | `id`, `title`, `x`, `y`, `z`, `suspects` |
+| `vcpdfr.call.twist` | `id`, `event` (which `event=` line it was, the first is 0) |
+| `vcpdfr.call.suspect` | `id`, `outcome` (arrested, escaped, neutralized...) |
+| `vcpdfr.call.over` | `id`, `title`, `outcome`. Every offered call ends with one. `Cancelled`: declined, too late, or you died or went off duty |
 
-### A Lua example
-
-[examples/lua/lpdfr-dynamic-calls/main.lua](examples/lua/lpdfr-dynamic-calls/main.lua) makes up a
-"be on the lookout" call every few minutes. Each one has a fresh vehicle, colour, crime and suspect
-behaviour. It registers the call and asks dispatch to offer it.
-
-The core of it:
+### One in Lua
 
 ```lua
-vh.on("lpdfr.ready", function()
-  vh.emit("lpdfr.callouts.register", {source = "My mod", ini = [[
-[my_call]
-title=Suspicious package
-details=A bag was left outside a bank in {district}.
+vh.on("vcpdfr.ready", function()
+  vh.emit("vcpdfr.ask.calls.add", {source = "My mod", ini = [[
+[my_iguana]
+title=Iguana on a power line
+details=Half of {district} is dark, and the caller says it's looking at them.
+on_scene=Talk to the caller.
 kind=single
-comply=70
-flee=30
+comply=95
+flee=5
 fight=0
-event=arrive -> radio:Bomb squad is notified. Hold the perimeter.
+event=arrive -> radio:The power company says do not touch the iguana.
 ]]})
 end)
 
-vh.on("lpdfr.callout.ended", function(_, v)
-  vh.log("VCPDFR call " .. v.id .. " ended: " .. v.outcome)
+vh.on("vcpdfr.call.over", function(_, v)
+  vh.log(v.title .. ": " .. v.outcome)
 end)
 ```
+
+[Lookouts](examples/lua/vcpdfr-lookouts/main.lua) goes further: it makes a new call up every few minutes, offers it, and takes it
+off the board again.
 
 ## Built-in call ids
 

@@ -784,7 +784,7 @@ void reload();
 // The emergency vehicle you're driving (or left with its lights on), and its stage: 0 off, 1 lights, 2 lights and siren.
 Vehicle car();
 int stage();
-// For plugins (sdk/lpdfr: getLightBar, setLightBar, takeSiren). The emergency vehicle you drive and its stage, -1 for
+// For plugins (sdk/vcpdfr, the cars desk: lights, setLights, takeSiren). The emergency vehicle you drive and its stage, -1 for
 // none; set puts it on a stage (FALSE: you drive none); offByPlugin: a plugin switched the lights off last.
 int driven(Vehicle* car);
 bool set(int stage);

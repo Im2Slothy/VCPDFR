@@ -2,6 +2,7 @@
 // the sergeant thinks of it. A goal pays more the more of them in a row you've met. Nothing here can cost you anything.
 #include "shiftcard.h"
 
+#include "api.h"
 #include "crews.h"
 #include "police.h"
 #include "radio.h"
@@ -85,6 +86,7 @@ void tick(double now)
     l.push_back(core::fmt("%d shifts in a row.", g_book.streak + 1));
   ui::toast("Today's goal: done", l, 8.0);
   core::log("shift: the goal is met, %d points", points);
+  api::emit("vcpdfr.career.goal", core::fmt("{\"goal\":%s,\"points\":%d}", api::json(info(g_goal).title).c_str(), points));
 }
 
 void ended(bool counted, int minutes)
@@ -119,6 +121,16 @@ void bagged() { ++g_did.bags; }
 void bolo() { ++g_did.bolos; }
 void lead() { ++g_did.leads; }
 void complaint() { ++g_did.complaints; }
+
+bool goal(std::string* what, int* have, int* need)
+{
+  if (!live())
+    return false;
+  load();
+  const GoalInfo& k = info(g_goal);
+  *what = k.title, *need = k.need, *have = g_met ? k.need : std::min(k.need, did().count(g_goal));
+  return true;
+}
 
 void goalRow(ui::Items& items)
 {

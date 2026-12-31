@@ -59,7 +59,7 @@ optional installer, the SDK and the licences. ViceHook isn't in it. How a releas
 | `contacts.cpp`, `persona.cpp`, `questions.cpp`, `silentrules.h`, `records.cpp` | Stops, people, questions, records, arrests and booking. |
 | `callouts.cpp` | Calls and the callouts API. |
 | `cases.cpp`, `stories.inc` | Investigations: what really happened on a call, who says what, what there is to find. |
-| `api.cpp` | The plugin API (`sdk/lpdfr/lpdfr.h`, [SDK](../SDK.md)): the function table, events, plugins' menu rows and callouts. |
+| `api.cpp` | The station plugins walk into (`sdk/vcpdfr/vcpdfr.h`, [SDK](../SDK.md)): its desks, the wire, plugins' menu rows and calls, and turning off one that crashes. |
 | `pursuit.cpp` | Pursuits. |
 | `backup.cpp`, `transport.cpp`, `tow.cpp`, `coroner.cpp` | Units. |
 | `crewload.h` | Which officer takes which prisoner to which door, how many cars that takes and when the car is fetched first; nothing of the game in it (used by `transport.cpp`). |

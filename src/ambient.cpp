@@ -389,7 +389,7 @@ void tick(double now)
       static const char* names[] = {"", "speeder", "drunk driver", "fight", "bag snatch", "carjacking"};
       town::incident(game::pos(game::me()), 1.f);
       core::log("patrol event: %s (%s)", names[int(k)], game::ref(g_ev.suspect).c_str());
-      api::emit("lpdfr.patrol_crime", core::fmt("{\"kind\":%s,\"suspect\":%s}", api::json(names[int(k)]).c_str(),
+      api::emit("vcpdfr.street.crime", core::fmt("{\"kind\":%s,\"suspect\":%s}", api::json(names[int(k)]).c_str(),
                                                 api::entity(g_ev.suspect).c_str()));
       return;
     }

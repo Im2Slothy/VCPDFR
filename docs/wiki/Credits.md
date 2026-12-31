@@ -6,6 +6,8 @@ builds on:
 - **[LPDFR](https://github.com/LPDFRMOD/LPDFR)** (GPL-3.0): by LPDFRMOD. VCPDFR is forked from its version 0.9.11.
 - **[The earlier VCPDFR](https://github.com/TheLinuxChoiceee/VCPDFR)** (GPL-3.0): the mod LPDFR itself grew out of. It has
   the same name as ours, but it's another project.
+- **The plugin SDK** (`sdk/vcpdfr`) is VCPDFR's own since 0.1.0. The idea of handing a plugin a table of functions came from
+  LPDFR's.
 - **[6LS](https://github.com/LPDFRMOD/6LS)** (GPL-3.0): what VCLS, our Vice City Lights & Sirens, is based on.
 - **[Luxart Vehicle Control](https://github.com/TrevorBarns/luxart-vehicle-control)** (GPL-3.0): VCLS's siren panel and button
   sounds. Coded by Lt. Caine, ELS clicks by Faction, additional modification by TrevorBarns.
@@ -58,17 +60,17 @@ Their work is in VCPDFR too. This is LPDFR's own list, so "LPDFR" here means LPD
 - **Lightbar** by keiranross ([keiranross/lightbar](https://github.com/keiranross/lightbar), GPL-3.0): the
   light bar stages, ported from Luau to C++ (`src/lightbar.cpp`).
 - **CopHolster** by DutchxArms ([dutchxarms/GTA6-Copholster](https://github.com/dutchxarms/GTA6-Copholster)):
-  the idea for the duty holster and which animations it uses. LPDFR's version is its own code.
+  the idea for the duty holster and which animations it uses. The code here is our own.
 - **GTA VI Rich Presence** by michaelpopi1
   ([michaelpopi1/GTA-VI-Rich-Presence](https://github.com/michaelpopi1/GTA-VI-Rich-Presence), GPL-3.0): the
-  idea of a Discord status for GTA VI and how it talks to Discord. LPDFR's version (`src/discord.cpp`) is its
-  own code, built into the plugin and about your shift.
+  idea of a Discord status for GTA VI and how it talks to Discord. The code here (`src/discord.cpp`) is our
+  own, built into the mod and about your shift.
 - **Save Garage** by NotHGM ([NotHGM/save-garage](https://github.com/NotHGM/save-garage), GPL-3.0 with additional
   terms, `licenses/SaveGarage-NOTICE.txt`): every agency's police cars. Its police tables, read from the game's own
   vehicle data (each department's livery and light set per police model, named from the text on the livery
   stickers, and the game's police configurations with their full part lists), are what `src/agencies.inc` is
-  generated from (`tools/gen_agencies.py`, converted for LPDFR). Based on Save Garage by NotHGM
-  (https://github.com/NotHGM/save-garage). LPDFR is not Save Garage, and NotHGM doesn't make, check or support it.
+  generated from (`tools/gen_agencies.py`, converted for this mod). Based on Save Garage by NotHGM
+  (https://github.com/NotHGM/save-garage). VCPDFR is not Save Garage, and NotHGM doesn't make, check or support it.
 - **Leonida Patrol** by Zockernext ([Zockernext/leonida-patrol](https://github.com/Zockernext/leonida-patrol),
   GPL-3.0): the police modules every patrol car carries (siren speaker, scanner, radio, light set), as found in
   game, used with the roof light bar to build a police car of a model the game has no police build for (Watson
@@ -80,8 +82,8 @@ Their work is in VCPDFR too. This is LPDFR's own list, so "LPDFR" here means LPD
   `licenses/MaterialSymbols-LICENSE.txt`): the fingerprint on the scanner's screen.
 - **Wraith ARS 2X** by WolfKnight ([WolfKnight98/wk_wars2x](https://github.com/WolfKnight98/wk_wars2x), MIT,
   `licenses/WraithARS2X-LICENSE.txt`): the second look of the radar and the plate reader. Its layout, colours, panel
-  pictures and sounds are the original's, drawn by LPDFR's own code (`src/wraithart.h`). The letters come from **Heebo**,
-  **Segment7** and **Barlow Condensed** (SIL Open Font License 1.1, `licenses/Fonts-OFL.txt`). The plates are LPDFR's own
+  pictures and sounds are the original's, drawn by this mod's own code (`src/wraithart.h`). The letters come from **Heebo**,
+  **Segment7** and **Barlow Condensed** (SIL Open Font License 1.1, `licenses/Fonts-OFL.txt`). The plates are this mod's own
   drawing of a Leonida plate.
 - Kerosene's wardrobe research and Viper's NPC list: the Highway Patrol's state troopers, two models the game has
   no name for (CA1803977EEBCB17, B647837703BBC0BB).

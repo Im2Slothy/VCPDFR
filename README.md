@@ -166,8 +166,8 @@ Vodka Continued, Tequila, larp, Darner and more. [Where's my mods folder?](docs/
    its `mods` folder into yours. (Or unpack it and run `install.bat`, which does the same.)
 4. Start the game and load story mode. VCPDFR starts by itself. Press **M**.
 
-**Coming from LPDFR?** Take `LPDFR.asi` out of the mods folder: VCPDFR stays off while both are there. Your career and settings
-come along the first time it runs.
+**Coming from LPDFR?** Take `LPDFR.asi` out of the mods folder: VCPDFR stays off while both are there. It starts
+fresh, with its own settings and career. Plugins made for LPDFR don't load here: ours have [an SDK of their own](docs/SDK.md).
 
 More in [Installing](docs/wiki/Installing.md) and [Troubleshooting](docs/wiki/Troubleshooting.md).
 

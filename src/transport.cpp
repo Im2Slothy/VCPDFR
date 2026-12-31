@@ -207,7 +207,7 @@ void Run::collect(const char* how)
       std::string charges;
       for (const std::string& ch : persona::charges(p))
         charges += (charges.empty() ? "" : ",") + api::json(ch);
-      api::emit("lpdfr.ped.booked", core::fmt("{\"name\":%s,\"charges\":[%s],\"how\":\"transport\"}",
+      api::emit("vcpdfr.person.booked", core::fmt("{\"name\":%s,\"charges\":[%s],\"how\":\"transport\"}",
                                               api::json(who).c_str(), charges.c_str()));
     }
     const std::vector<std::string> charged = persona::charges(p);
@@ -1638,7 +1638,7 @@ void book(const Ped& p, const char* how)
   std::string text;
   for (const std::string& ch : list)
     text += (text.empty() ? "" : ",") + api::json(ch);
-  api::emit("lpdfr.ped.booked", core::fmt("{\"name\":%s,\"charges\":[%s],\"how\":%s}", api::json(who).c_str(),
+  api::emit("vcpdfr.person.booked", core::fmt("{\"name\":%s,\"charges\":[%s],\"how\":%s}", api::json(who).c_str(),
                                           text.c_str(), api::json(how).c_str()));
   criminals::booked(p, list);
   career::booked(list, proof, who);

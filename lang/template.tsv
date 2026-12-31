@@ -352,7 +352,7 @@ On scene
 %s is used in the menus: press another key.	
 Binding saved.	
 Binding saved, but it's also used for: %s.	
-VCPDFR is off: LPDFR is running too. Take LPDFR.asi out of your mods folder.	
+VCPDFR is off: another police mod is running. Take LPDFR.asi out of your mods folder.	
 VCPDFR stopped. Type vcpdfr in the console to start it again.	
 VCPDFR settings and %d callouts reloaded.	
 %s %s ready. %s (keyboard) or %s (controller) opens the police menu.	
@@ -3108,6 +3108,7 @@ Stolen car
 Laser at the helicopter	
 Smoke reported	
 Pursuit called off	
+%s crashed and was turned off. Your shift goes on.	
 %s is on.	
 %s couldn't be turned on: %s.	
 %s is off. Everything it added has been removed.	
@@ -11875,10 +11876,22 @@ a plugin
 couldn't copy it (Windows error %lu)	
 needs something that isn't here (Windows error %lu): a newer ViceHook?	
 didn't load (Windows error %lu)	
-not an VCPDFR plugin (no LpdfrPluginLoad)	
+not a VCPDFR plugin: there's no VcpdfrPluginStart in it	
+crashed while it started	
 turned itself off	
+it crashed	
+crashed in %s	
 turned off in the menu	
 off: everything it added and made is removed.	
+a row's shown	
+a row's press	
+a row's value	
+a call's possible	
+a call's place	
+a call's setup	
+a call's offered, accepted or arrived	
+a call's frame	
+a call's over	
 inside the station	
 the booking is off	
 no officer for them	

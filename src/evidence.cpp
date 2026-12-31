@@ -15,6 +15,7 @@
 // vcpdfr.ini: evidence = 0 turns the markers off, evidence_search = 0 shows them at once.
 #include "evidence.h"
 
+#include "api.h"
 #include "cards.h"
 #include "evidencerules.h"
 #include "handset.h"
@@ -287,6 +288,7 @@ int bag(Kind kind, const std::string& what, const std::string& where, const std:
   if (g_whose.size() > 40)
     g_whose.erase(g_whose.begin());
   core::log("evidence: bag %d: %s", b.number, what.c_str());
+  api::emit("vcpdfr.evidence.bagged", core::fmt("{\"bag\":%d,\"what\":%s,\"district\":%s,\"from\":%s}", b.number, api::json(what).c_str(), api::json(where).c_str(), api::json(owner).c_str()));
   credit(b.number); // (what needs no lab)
   return b.number;
 }
@@ -824,6 +826,17 @@ void seized(const Ped& from, const std::vector<std::string>& things, const char*
     if (b.kind == Kind::Seized && b.owner == owner && b.what == what)
       return; // searched twice
   bag(Kind::Seized, what, radio::district(game::pos(game::me())), where, owner, from);
+}
+
+void handedIn(const Ped& from, const std::string& what, const std::string& where)
+{
+  if (!duty::on())
+    return;
+  const std::string owner = from.valid() && game::exists(from) ? persona::realName(from) : std::string();
+  for (const Bag& b : g_bags)
+    if (b.kind == Kind::Seized && b.owner == owner && b.what == what)
+      return; // that has been bagged
+  bag(Kind::Seized, what, radio::district(game::pos(game::me())), where, owner, owner.empty() ? Ped{} : from);
 }
 
 void breathTest(const Ped& p, float bac)

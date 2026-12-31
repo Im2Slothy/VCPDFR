@@ -23,10 +23,11 @@ How every release is made and written, so they all look the same. For whoever do
 
 ## Steps
 1. Set `MOD_VERSION` in `src/core.h`, build, and play it on a real PC.
-2. Commit, then run `tools/package.sh`. Two files come out: `VCPDFR-<version>.zip` and `VCLS-<version>-source.zip`.
+2. Commit, then run `tools/package.sh`. Three files come out: `VCPDFR-<version>.zip`,
+   `OneClick-VCPDFR-<version>.zip` (the same files for launchers that install by themselves) and `VCLS-<version>-source.zip`.
 3. Look in the zip: `INSTALL.txt`, `install.bat`, `install.ps1` and a `mods` folder with `VCPDFR.asi` and `vcpdfr`. Scan it for viruses.
 4. Tag the commit it was built from: `git tag v<version> <commit>`, then `git push origin v<version>`.
-5. Draft the release on that tag. Title: `VCPDFR <version>`. Notes: the format below. Attach both files.
+5. Draft the release on that tag. Title: `VCPDFR <version>`. Notes: the format below. Attach all three files.
    Leave *pre-release* off, unless it's a test build.
 6. Get the OK, publish, then download the zip once from the public page and compare its SHA-256.
 

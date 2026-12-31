@@ -95,7 +95,7 @@ Male	男性
 Female	女性
 Random	随机的
 Start with the game	随游戏启动
-OFF: VCPDFR waits until you type vcpdfr in the ViceHook console.	关闭：VCPDFR 会等待，直到你在 ViceHook 控制台中键入 lpdfr。
+OFF: VCPDFR waits until you type vcpdfr in the ViceHook console.	关闭：VCPDFR 会等待，直到你在 ViceHook 控制台中键入 vcpdfr。
 Radio & sound	电台与声音
 Dispatcher voice	调度员语音
 Dispatch speaks over the radio, radio filtered: your ElevenLabs voice when elevenlabs_key is set in vcpdfr.ini, the Windows voice otherwise.	调度通过电台说话，带电台音效：在 vcpdfr.ini 里设置了 elevenlabs_key 时用你的 ElevenLabs 语音，否则用 Windows 语音。
@@ -299,7 +299,7 @@ Take your suspects to %s (%s) or call a transport	把嫌疑人带到 %s（%s）�
 %s is used in the menus: press another key.	%s 已在菜单中使用：请换一个键。
 Binding saved.	绑定已保存。
 Binding saved, but it's also used for: %s.	按键已保存，但它还用于：%s。
-VCPDFR stopped. Type vcpdfr in the console to start it again.	VCPDFR 已停止。在控制台输入 lpdfr 可重新启动。
+VCPDFR stopped. Type vcpdfr in the console to start it again.	VCPDFR 已停止。在控制台输入 vcpdfr 可重新启动。
 VCPDFR settings and %d callouts reloaded.	VCPDFR 设置与 %d 个警情已重新加载。
 %s %s ready. %s (keyboard) or %s (controller) opens the police menu.	%s %s 就绪。按 %s（键盘）或 %s（手柄）打开警务菜单。
 Leonida 0123	雷奥尼达 0123
@@ -4779,7 +4779,6 @@ a plugin	一个插件
 couldn't copy it (Windows error %lu)	无法收到它（Windows 错误 %lu）
 needs something that isn't here (Windows error %lu): a newer ViceHook?	需要此处不存在的东西（Windows 错误 %lu）：较新的 ViceHook？
 didn't load (Windows error %lu)	未加载（Windows 错误 %lu）
-not an VCPDFR plugin (no LpdfrPluginLoad)	不是 VCPDFR 插件（无 LpdfrPluginLoad）
 turned itself off	自动关闭
 turned off in the menu	在菜单中关闭
 off: everything it added and made is removed.	已关闭：它添加和生成的所有内容都已移除。

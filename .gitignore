@@ -1,7 +1,7 @@
 build/
 .idea/
 .claude/
-sdk/lpdfr/examples/*/build/
+sdk/vcpdfr/build/
 affairs.exp
 affairs.lib
 __pycache__/

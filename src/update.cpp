@@ -21,7 +21,7 @@ std::mutex g_mx;
 std::string g_latest; // the newer version's tag ("v0.5.0"), under g_mx; empty: up to date or unknown
 HANDLE g_thread = nullptr;
 
-// "v0.4.10" -> {0,4,10}; compares part by part.
+// "v0.4.10" -> {0,4,10}; compares part by part. "0.1.0-rc1" comes before "0.1.0".
 bool newer(const std::string& tag, const std::string& mine)
 {
   auto parts = [](const std::string& v) {
@@ -46,7 +46,7 @@ bool newer(const std::string& tag, const std::string& mine)
     if (x != y)
       return x > y;
   }
-  return false;
+  return tag.find('-') == std::string::npos && mine.find('-') != std::string::npos;
 }
 
 bool fetch(std::string* out)

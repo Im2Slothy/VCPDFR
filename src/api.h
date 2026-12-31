@@ -1,6 +1,6 @@
 #pragma once
-// VCPDFR's plugin API (api.cpp): the table sdk/lpdfr/lpdfr.h describes, the events on ViceHook's bus, plugins' rows
-// in the police menu and their own callouts.
+// VCPDFR's plugin API (api.cpp): the station sdk/vcpdfr/vcpdfr.h describes, the wire on ViceHook's event bus,
+// plugins' rows in the police menu and their own calls.
 
 #include "game.h"
 #include "ui.h"
@@ -14,7 +14,7 @@ void bindScript();
 // Every frame on VCPDFR's script: queued plugin requests, status and duty events, plugins that went away.
 void tick(double now);
 
-// An event on ViceHook's bus ("lpdfr.<name>", JSON), for plugins and Lua and JS mods.
+// An event on ViceHook's bus ("vcpdfr.<name>", JSON), for plugins and Lua and JS mods.
 void emit(const char* name, const std::string& json);
 std::string json(const std::string& text);   // a JSON string, quoted
 std::string entity(const Entity& e);         // "AAAA:BBBB", quoted

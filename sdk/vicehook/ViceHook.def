@@ -1,4 +1,4 @@
-; ViceHook 0.13.0 exports, for building LPDFR with MinGW (dlltool) without ViceHook.lib.
+; ViceHook 0.13.0 exports, for building VCPDFR with MinGW (dlltool) without ViceHook.lib.
 LIBRARY ViceHook.dll
 EXPORTS
     addStoryCash

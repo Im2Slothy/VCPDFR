@@ -462,7 +462,7 @@ void start(const Ped& suspect, const char* reason, bool autoUnits)
   // (The status card and the key prompt have the rest.)
   core::notify("%s %s!", persona::name(suspect).c_str(), r.onFoot ? "is running on foot" : "is fleeing in a vehicle");
   core::log("pursuit started: %s (%s)", game::ref(suspect).c_str(), g_reason.c_str());
-  api::emit("lpdfr.pursuit.started", core::fmt("{\"ped\":%s,\"reason\":%s,\"in_vehicle\":%s}",
+  api::emit("vcpdfr.chase.start", core::fmt("{\"person\":%s,\"reason\":%s,\"driving\":%s}",
                                                api::entity(suspect).c_str(), api::json(g_reason).c_str(),
                                                game::inVehicle(suspect) ? "true" : "false"));
   const Vector3 at = game::pos(suspect);
@@ -1048,7 +1048,7 @@ void end(const char* how)
   dropRoute();
   if (!g_active)
     return;
-  api::emit("lpdfr.pursuit.ended", core::fmt("{\"outcome\":%s}", api::json(how ? how : "").c_str()));
+  api::emit("vcpdfr.chase.end", core::fmt("{\"outcome\":%s}", api::json(how ? how : "").c_str()));
   bool caught = false;
   for (Runner& r : g_runners)
   {

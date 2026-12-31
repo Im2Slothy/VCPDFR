@@ -53,7 +53,7 @@ and in `vcpdfr.log` (`drive test:`).
 **I can't shoot or punch people on duty.** Fixed in 0.3.0. If it happens again, send the
 `relationship:` and `uniform:` lines from the log.
 
-**Two police mods.** Remove the other one (`LPDFR.asi`, for example). With Lightbar or CopHolster, set `lightbar = 0` or
+**Two police mods.** Remove the other one (`LPDFR.asi`, for example): VCPDFR stays off while it's there. With Lightbar or CopHolster, set `lightbar = 0` or
 `duty_holster = 0`.
 
 ## The log, briefly

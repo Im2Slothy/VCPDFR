@@ -23,6 +23,7 @@ void bolo();
 void lead();
 void complaint();
 
+bool goal(std::string* what, int* have, int* need); // today's, for plugins: FALSE when there's none
 void goalRow(ui::Items& items);
 void cardsRow(ui::Items& items); // a link to the last twenty
 } // namespace shiftcard

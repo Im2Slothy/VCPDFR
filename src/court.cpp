@@ -238,7 +238,7 @@ void tick(double now)
         history::add(historyrules::Kind::Convicted, c.name, c.outcome, "");
       save();
       core::log("court: %s: %s. %s", c.name.c_str(), c.outcome.c_str(), c.detail.c_str());
-      api::emit("lpdfr.court.verdict", core::fmt("{\"name\":%s,\"outcome\":%s,\"detail\":%s}",
+      api::emit("vcpdfr.court.verdict", core::fmt("{\"name\":%s,\"outcome\":%s,\"detail\":%s}",
                                                  api::json(c.name).c_str(), api::json(c.outcome).c_str(),
                                                  api::json(c.detail).c_str()));
       ui::toast("Court: " + c.name, {c.outcome + ".", c.detail}, 9.0);

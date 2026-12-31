@@ -157,7 +157,7 @@ void run(HMODULE self)
   if (auto fn = reinterpret_cast<Dpi>(GetProcAddress(GetModuleHandleW(L"user32.dll"), "SetThreadDpiAwarenessContext")))
     fn(reinterpret_cast<HANDLE>(LONG_PTR(-4))); // per monitor, version 2
   WNDCLASSW c{};
-  c.lpfnWndProc = DefWindowProcW, c.hInstance = self, c.lpszClassName = L"LPDFRPointer";
+  c.lpfnWndProc = DefWindowProcW, c.hInstance = self, c.lpszClassName = L"VCPDFRPointer";
   UnregisterClassW(c.lpszClassName, self);
   RegisterClassW(&c);
   // Seen, never touched: clicks go through it and it never takes the focus from the game.

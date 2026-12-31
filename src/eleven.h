@@ -1,6 +1,6 @@
 #pragma once
 // ElevenLabs voices for the dispatcher and for people (optional): set elevenlabs_key in vcpdfr.ini. Lines are
-// turned into speech by ElevenLabs' text-to-speech API, kept on disk (lpdfr\voices) so a line said again
+// turned into speech by ElevenLabs' text-to-speech API, kept on disk (vcpdfr\voices) so a line said again
 // costs nothing, and the Windows voices take over whenever ElevenLabs can't answer.
 
 #include "core.h"

@@ -124,7 +124,7 @@ void load()
 {
   core::Ini ini;
   ini.load(core::iniPath());
-  look = ini.get("radar_look", "lpdfr") == "wraith" ? 1 : 0;
+  look = ini.get("radar_look", "vcpdfr") == "wraith" ? 1 : 0;
   size = std::max(kSmallest, std::min(kBiggest, ini.geti("radar_size", 100)));
   g_loaded = true;
 }
@@ -142,7 +142,7 @@ void change()
   look = look ? 0 : 1;
   core::Ini ini;
   ini.load(core::iniPath());
-  ini.set("radar_look", look ? "wraith" : "lpdfr");
+  ini.set("radar_look", look ? "wraith" : "vcpdfr");
   ini.save(core::iniPath());
   g_told = false;
   core::log("wraith: the radar's look is %s", look ? "Wraith ARS 2X" : "VCPDFR's own");
