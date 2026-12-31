@@ -16,6 +16,7 @@ constexpr ULONGLONG kLast = 300; // ms after the last hold(): a stalled script n
 std::atomic<ULONGLONG> g_until{0};
 std::atomic<unsigned> g_kept{0};
 std::atomic<int> g_inside{0};
+std::atomic<int> g_dx{0}, g_dy{0};
 std::atomic<Read> g_real{nullptr};
 ULONG_PTR* g_slot = nullptr; // where the host keeps the function's address
 int g_state = 0;             // 0 not tried, 1 in, -1 can't
@@ -36,6 +37,8 @@ UINT WINAPI read(HRAWINPUT h, UINT what, LPVOID data, PUINT size, UINT header)
       {
         if (m.lLastX || m.lLastY)
           ++g_kept;
+        if (!place)
+          g_dx += int(m.lLastX), g_dy += int(m.lLastY);
         m.lLastX = place ? g_x : 0, m.lLastY = place ? g_y : 0; // (the buttons and the wheel stay as they are)
       }
       else if (place)
@@ -101,6 +104,11 @@ bool hold()
 void release()
 {
   g_until = 0;
+}
+
+void moved(int* dx, int* dy)
+{
+  *dx = g_dx.exchange(0), *dy = g_dy.exchange(0);
 }
 
 unsigned kept()

@@ -20,5 +20,7 @@ void ended(int script, const char* outcome);
 
 void tick(double now); // puts the calls on dispatch's list
 void clear();
+extern bool enabled; // vcpdfr.ini robberies
+void saveSettings();
 void openCrews(); // who they are and who is still out there
 } // namespace heist

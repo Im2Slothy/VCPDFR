@@ -208,6 +208,9 @@ void load()
     core::log("detective: \"%s\" goes on, %d things found out", g.c.s().title, int(g.k.facts.size()));
 }
 
+// On a shift as a detective: a case waits while you do another job.
+bool working() { return duty::on() && jobs::is(jobrules::Job::Detective); }
+
 void changed()
 {
   g_dirty = true;
@@ -891,7 +894,7 @@ bool open()
 std::vector<callouts::Person> people()
 {
   std::vector<callouts::Person> out;
-  if (!g.on || !duty::on())
+  if (!g.on || !working())
     return out;
   const auto add = [&](const Ped& p, const char* tag, const char* sub, uint32_t colour) {
     if (p.valid() && game::exists(p) && !game::dead(p) && !contacts::known(p) && !pursuit::involves(p) && game::distTo(p) < 60.f)
@@ -908,7 +911,7 @@ std::vector<callouts::Person> people()
 std::vector<contacts::ContextAction> actions(const Ped& p)
 {
   std::vector<contacts::ContextAction> out;
-  if (!g.on || !p.valid() || contacts::inCustody(p) || pursuit::involves(p))
+  if (!g.on || !working() || !p.valid() || contacts::inCustody(p) || pursuit::involves(p))
     return out;
   if (p == g_scene.officer)
   {
@@ -955,7 +958,7 @@ std::vector<contacts::ContextAction> actions(const Ped& p)
 
 bool statusLine(std::string* title, std::string* where)
 {
-  if (!g.on || !duty::on())
+  if (!g.on || !working())
     return false;
   *title = std::string(g.c.s().title) + "  \xC2\xB7  " + kPlaces[g.c.place].name;
   *where = g_searching >= 0 ? std::string("Searching the place") : nextStep();
@@ -1307,7 +1310,7 @@ void tick(double now)
 {
   static double s_next = 0;
   static double s_slow = 0;
-  if (!duty::on())
+  if (!working())
   {
     if (g_scene.built || g_scene.making || std::any_of(g_people, g_people + kPeople, [](const Actor& a) { return a.ped.valid() || a.making || a.blip; }))
       everybodyHome();

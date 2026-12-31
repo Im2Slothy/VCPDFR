@@ -33,7 +33,7 @@ SECTIONS = [
     ("Calls", ["callouts.cpp"]),
     ("Everything else", None),
     ("What people say (subtitles: the voices stay English)", ["lines.cpp", "questions.cpp", "talk.cpp"]),
-    ("The stories behind calls (subtitles and notes: the voices stay English)", ["cases.cpp", "stories.inc"]),
+    ("The stories behind calls (subtitles and notes: the voices stay English)", ["cases.cpp", "stories.inc", "stories_more.inc"]),
 ]
 # The last section: texts that start in lowercase, mostly pieces of a longer one ("on foot", "heading %s"). Some are only
 # ever in the log; which ones can't be told from the source, so they're optional and not counted in "how much is done".

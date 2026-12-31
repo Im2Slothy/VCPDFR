@@ -53,6 +53,7 @@ Entity g_lock;
 double g_lockGone = 0;
 bool g_light = true, g_gameHeat = false, g_gameNight = false, g_help = true;
 int g_wheel = 0;
+double g_handsAt = 0;
 bool g_wheelSeen = false;
 WORD g_padWas = 0;
 double g_padDown = 0;
@@ -943,6 +944,13 @@ void taskTick(double now, float dt)
                                               : t.who + " is in custody. You never lost sight of them.",
                   now);
     }
+    if (t.step == Step::Closing && !g_ground.on && !g_ground.making && now - g_ground.since > 8.0 && t.fails < 12)
+    {
+      ++t.fails; // (no room for a car there a moment ago)
+      g_ground.making = true;
+      const int gen = g_gen;
+      fleet::inBackground([gen] { buildGround(gen); });
+    }
     if (t.step == Step::Closing && !g_ground.making && now - t.stepAt > 240.0)
       done(false, "The units couldn't get to them.", now);
     return;
@@ -955,7 +963,6 @@ void taskTick(double now, float dt)
 void keepFromGame()
 {
   blockGameInput(VH_BLOCK_KEYBOARD | VH_BLOCK_MOUSE);
-  rawmouse::hold();
   if (!game::has(kDisableControl))
     return;
   static const std::vector<uint32_t> kKept = [] {
@@ -1003,6 +1010,7 @@ void goDown(double now)
   }
   endCamera();
   airlight::off();
+  ++g_gen, g_making = false; // (one still being made is taken away by its maker)
   g_phase = Phase::Down;
   g_since = now;
   g_outSince = g_loadedAt = -1;
@@ -1015,7 +1023,14 @@ void hands(double now, float dt)
 {
   if (ui::isOpen())
     return;
+  // The mouse: its own moves where they can be read (the game's camera then stays still), else what the game makes of it.
   float x = 0.f, y = 0.f;
+  int dx = 0, dy = 0;
+  if (rawmouse::hold())
+    rawmouse::moved(&dx, &dy);
+  if (now - g_handsAt > 0.5)
+    dx = dy = 0; // (moved while the menu was open)
+  g_handsAt = now;
   if (game::has(kControlNormal))
   {
     const float a = vh::invoke<float>(kControlNormal, int32_t(0), kLookLeftRight), b = vh::invoke<float>(kControlNormal, int32_t(0), kLookUpDown);
@@ -1083,7 +1098,7 @@ void hands(double now, float dt)
     lockOn(now);
   if (g_lock.valid())
   {
-    if (std::fabs(x) + std::fabs(y) > 0.55f) // (your hand takes it back)
+    if (std::fabs(x) + std::fabs(y) > 0.55f || std::abs(dx) + std::abs(dy) > 1400.f * std::max(dt, 0.004f)) // (your hand takes it back)
       g_lock = Entity{};
     else if (!game::exists(g_lock))
       g_lock = Entity{};
@@ -1098,7 +1113,7 @@ void hands(double now, float dt)
     }
   }
   if (!g_lock.valid())
-    turn(g_lens, x, y, dt);
+    turn(g_lens, x, y, dt), nudge(g_lens, dx, dy);
   settle(g_lens, dt);
 }
 
@@ -1366,12 +1381,12 @@ void tick(double now)
   if (!aboard())
     return;
   flyTick(now);
-  if (!ui::isOpen())
-    keepFromGame();
   scan(now);
   hands(now, dt);
   if (g_phase != Phase::Up)
     return;
+  if (!ui::isOpen())
+    keepFromGame(); // (after they were read: what's switched off reads as nothing)
   showCamera();
   if (g_light)
   {

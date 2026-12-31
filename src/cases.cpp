@@ -4,6 +4,7 @@
 // at, then arrest, ticket or let go. When the call is over you're told what really happened and how you did.
 // vcpdfr.ini: investigations = 0 turns it off (calls as they were before).
 #include "caserules.h"
+#include "storyrules.h"
 #include "hud.h"
 #include "lang.h"
 #include "police.h"
@@ -15,49 +16,6 @@ namespace
 {
 constexpr int kA = 1, kB = 2;
 constexpr int kPressed = 1000; // Question::fact of what you found, put to them
-
-enum class Fit
-{
-  None,  // nobody did wrong
-  Cite,  // a ticket
-  Arrest,
-  Help   // they need help, not handcuffs
-};
-struct Said
-{
-  char who;
-  const char* question;
-  const char* answer;
-  const char* note;
-  char against;
-};
-struct Clue
-{
-  char where;
-  const char* text;
-  char against;
-};
-struct Press
-{
-  const char* say = nullptr;
-  const char* admit = nullptr;
-  const char* deny = nullptr;
-};
-struct Story
-{
-  const char* call;
-  int guilt;
-  Fit fit;
-  const char* charge;
-  float bac;
-  const char* truth;
-  const char* update;
-  const char* shoutA;
-  const char* shoutB;
-  std::vector<Said> said;
-  std::vector<Clue> clues;
-  Press a, b;
-};
 
 #include "stories.inc"
 

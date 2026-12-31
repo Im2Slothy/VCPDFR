@@ -8,6 +8,7 @@ namespace rawmouse
 // FALSE: the program that hosts the game doesn't read the mouse this way (another launcher): nothing was done.
 bool hold();
 void release();       // at once; without it, a moment after the last hold()
+void moved(int* dx, int* dy); // how far the hand went since the last call, while it's held
 unsigned kept();      // moves kept from the camera since the start, for the log
 void shutdown();      // before a reload: puts back what hold() changed
 }

@@ -475,6 +475,7 @@ void openSettings()
               items.push_back(ui::number("Time between people coming up to you", &street::flagMinutes, 2, 60, 1, " min",
                                          "Roughly how often somebody on the street waves you over to tell you something.",
                                          [] { street::saveSettings(); }));
+              items.push_back(ui::toggle("Robberies", &heist::enabled, "Bank robberies, armored trucks and hold-ups with people inside.", [] { heist::saveSettings(); }));
               items.push_back(ui::toggle("Newspaper", &paper::enabled, "The front page about what you did, a little into your shift.", [] { paper::saveSettings(); }));
               items.push_back(ui::choice("Callout distance", {"Near", "Medium", "Far"}, &callouts::distance,
                                          core::fmt("How far away calls happen: near %s to %s, medium %s to %s, far %s to %s.",

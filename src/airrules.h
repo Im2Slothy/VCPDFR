@@ -55,6 +55,13 @@ inline void turn(Lens& l, float x, float y, float dt)
   l.yaw = wrap(l.yaw - x * k);
   l.pitch = std::max(-89.f, std::min(8.f, l.pitch - y * k));
 }
+// By the mouse's own counts.
+inline void nudge(Lens& l, int dx, int dy)
+{
+  const float k = 0.05f * std::max(0.09f, l.fov / kWide);
+  l.yaw = wrap(l.yaw - float(dx) * k);
+  l.pitch = std::max(-89.f, std::min(8.f, l.pitch - float(dy) * k));
+}
 inline void zoom(Lens& l, float notches) { l.wantFov = std::max(kTight, std::min(kWide, l.wantFov * std::pow(0.82f, notches))); }
 inline void settle(Lens& l, float dt) { l.fov += (l.wantFov - l.fov) * std::min(1.f, dt * 8.f); }
 inline float times(const Lens& l) { return std::tan(kWide * 0.5f * kRadians) / std::tan(l.fov * 0.5f * kRadians); }

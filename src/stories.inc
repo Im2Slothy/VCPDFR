@@ -837,4 +837,5 @@ const Story kStories[] = {
   {'D', "The caller says they were both at it.", 'A'}},
  {"You're both to blame here.", "Yeah, okay. It takes two.", "It was them."},
  {"You're both to blame here.", "Yeah, okay. It takes two.", "It was them."}},
+#include "stories_more.inc"
 };

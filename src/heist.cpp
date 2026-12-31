@@ -16,6 +16,16 @@
 
 namespace heist
 {
+bool enabled = true;
+
+void saveSettings()
+{
+  core::Ini ini;
+  ini.load(core::iniPath());
+  ini.seti("robberies", enabled ? 1 : 0);
+  ini.save(core::iniPath());
+}
+
 namespace
 {
 using namespace heistrules;
@@ -113,12 +123,36 @@ void stage(Stage s)
   core::log("heist: %s", k[int(s)]);
 }
 
+// Whoever just came out of the door: they come up over half a second instead of from one frame to the next.
+struct Fade
+{
+  Ped p;
+  double from = 0;
+};
+std::vector<Fade> g_fades;
+
 void put(const Ped& p, bool out) // out of the door, or not there yet
 {
   if (!game::exists(p))
     return;
+  if (out)
+    ENTITY::SET_ENTITY_ALPHA(p, 0, FALSE), g_fades.push_back({p, core::now()});
   game::hide(p, !out);
-  ENTITY::FREEZE_ENTITY_POSITION(p, out ? FALSE : TRUE);
+}
+
+void fadeTick(double now, bool all)
+{
+  for (size_t i = 0; i < g_fades.size();)
+  {
+    const Fade f = g_fades[i];
+    const float t = all ? 1.f : float((now - f.from) / 0.5);
+    if (game::exists(f.p))
+      ENTITY::SET_ENTITY_ALPHA(f.p, std::max(0, std::min(255, int(t * 255.f))), FALSE);
+    if (t >= 1.f || !game::exists(f.p))
+      g_fades.erase(g_fades.begin() + std::ptrdiff_t(i));
+    else
+      ++i;
+  }
 }
 
 bool still(int gen) { return gen == g_gen && g.stage == Stage::Making; }
@@ -230,6 +264,8 @@ void build(int gen)
       continue;
     if (p.kind != Kind::Truck)
       put(ped, false);
+    else if (!robbers.empty())
+      game::handsUp(ped, robbers[0].ped, 90000);
     hostages.push_back(ped);
   }
   if (!going())
@@ -412,6 +448,8 @@ void outTick(double now)
     }
     else if (!inCar)
       pursuit::start(r.ped, charge()); // the car is gone, or nobody drives it: on foot
+    else if (!wheel || (int(i) > 0 && !g.left && (wheel->caught || wheel->dead || contacts::isStopped(wheel->ped))))
+      game::leaveVehicle(r.ped), r.next = now + 2.5;
     else if (g.left && int(i) > 0 && wheel)
     {
       // In the back while the driver runs from you: once that's over they're out as well.
@@ -442,6 +480,8 @@ void outTick(double now)
         game::driveWander(wheel->ped, g.car, 26.f, game::drive::kReckless);
     }
   }
+  if (g.left && !g.chased && wheel && !wheel->caught && !wheel->dead && game::inVehicle(wheel->ped) && !contacts::isStopped(wheel->ped) && game::distTo(wheel->ped) < 160.f && game::inSight(wheel->ped))
+    g.chased = true, pursuit::start(wheel->ped, charge()); // (you caught up with them)
   if (g.left && !g.chased && wheel && !pursuit::active() && game::inVehicle(wheel->ped) && game::distTo(wheel->ped) > 420.f && !game::inSight(wheel->ped) && !wheel->caught)
     callouts::finish("Suspects escaped");
 }
@@ -504,7 +544,7 @@ void dropLead()
 void startLead(double now)
 {
   g_leadAt = now + 60.0;
-  if (airone::up() || callouts::active() || callouts::pending() || pursuit::active() || contacts::custodyCount() > 0 || contacts::stoppedCount() > 0 || g.stage != Stage::None)
+  if (!enabled || airone::up() || callouts::active() || callouts::pending() || pursuit::active() || contacts::custodyCount() > 0 || contacts::stoppedCount() > 0 || g.stage != Stage::None)
     return;
   int crew = -1, member = -1, place = -1;
   const int from = core::randInt(0, kCrewCount - 1);
@@ -758,7 +798,7 @@ void swatTick(double now)
 bool can(int script)
 {
   load();
-  if (airone::up() || core::now() - g_lastJob < 720.0 || g.stage != Stage::None)
+  if (!enabled || airone::up() || core::now() - g_lastJob < 720.0 || g.stage != Stage::None)
     return false;
   const Kind k = kindOf(script);
   if (k == Kind::Truck)
@@ -829,6 +869,7 @@ void run(int)
   if (g.stage == Stage::None || g.stage == Stage::Making)
     return;
   const double now = core::now();
+  fadeTick(now, false);
   const Vector3 here = game::pos(game::me());
   const float d = game::dist2d(here, g.door);
   if (d < 220.f && game::exists(game::myVehicle()) && game::sirenOn(game::myVehicle()))
@@ -904,7 +945,8 @@ void ended(int, const char* outcome)
     ++g_gen;
     return;
   }
-  const bool played = g.stage == Stage::Out;
+  fadeTick(core::now(), true);
+  const bool played = g.stage == Stage::Out && std::string(outcome) != "cleared";
   int caught = 0, dead = 0, all = int(g.robbers.size());
   for (Robber& r : g.robbers)
   {
@@ -987,6 +1029,11 @@ void tick(double now)
     return leadTick(now);
   g_listed = true;
   load();
+  {
+    core::Ini ini;
+    ini.load(core::iniPath());
+    enabled = ini.getf("robberies", 1.f) != 0.f;
+  }
   callouts::addScripted("bankrobbery", "Bank robbery|Silent alarm at a bank", "A teller hit the silent alarm. Several people with their faces covered.|Silent alarm. The camera shows people with bags at the counter.",
                         "", 3, 9, kFirst + int(Kind::Bank), "built-in");
   callouts::addScripted("armoredtruck", "Armored truck robbery", "An armored truck is stopped in the road. The crew is standing outside with their hands up.", "", 3, 5, kFirst + int(Kind::Truck), "built-in");
