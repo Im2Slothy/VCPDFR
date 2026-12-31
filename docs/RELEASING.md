@@ -14,13 +14,20 @@ How every release is made and written, so they all look the same. For whoever do
 - Plain words, short lines, no hype. The Install part stays the same every time, only the version changes.
 - Publishing waits for Im2Slothy's OK: the Discord bot announces it to everyone within 5 minutes.
 
+## Version numbers
+- **0.1.0, 0.2.0, 0.3.0**: new things to do in the game.
+- **0.1.1, 0.1.2**: only fixes.
+- Publish them as full releases. PortWatch, Americas Launcher's Install button and GitHub's *Latest* skip a *pre-release*, so tick that
+  only for a real test build.
+- PortWatch and the website find the new version by themselves. Nothing to submit again.
+
 ## Steps
 1. Set `MOD_VERSION` in `src/core.h`, build, and play it on a real PC.
 2. Commit, then run `tools/package.sh`. Two files come out: `VCPDFR-<version>.zip` and `VCLS-<version>-source.zip`.
 3. Look in the zip: `INSTALL.txt`, `install.bat`, `install.ps1` and a `mods` folder with `VCPDFR.asi` and `vcpdfr`. Scan it for viruses.
 4. Tag the commit it was built from: `git tag v<version> <commit>`, then `git push origin v<version>`.
 5. Draft the release on that tag. Title: `VCPDFR <version>`. Notes: the format below. Attach both files.
-   Tick *pre-release* for a release candidate.
+   Leave *pre-release* off, unless it's a test build.
 6. Get the OK, publish, then download the zip once from the public page and compare its SHA-256.
 
 The website needs nothing: its Download button finds the newest release by itself, as long as the zip is named `VCPDFR-<version>.zip`.
