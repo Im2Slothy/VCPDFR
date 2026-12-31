@@ -255,4 +255,7 @@ index()
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + "".join("<url><loc>%s</loc></url>\n" % address for address in
               [SITE] + ["%swiki/%s.html" % (SITE, name) for name in NAMES]) + "</urlset>\n", encoding="utf-8", newline="\n")
+# The same list as plain text: Google says it can't fetch the .xml, though it's there and valid (2026-12-31).
+(DOCS / "sitemap.txt").write_text(
+    "".join(address + "\n" for address in [SITE] + ["%swiki/%s.html" % (SITE, name) for name in NAMES]), encoding="utf-8", newline="\n")
 print("Built", len(NAMES) + 1, "pages")
