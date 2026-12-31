@@ -355,7 +355,7 @@ void tick(double now)
     return;
   }
   const bool quiet = canStart(now); // (kept up to date every frame: it notes when you were last busy)
-  if (!enabled || now < g_next)
+  if (!enabled || now < g_next || duty::shiftSeconds() < 180.0)
     return;
   if (!quiet)
   {

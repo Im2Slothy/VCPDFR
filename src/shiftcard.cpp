@@ -24,6 +24,7 @@ Did g_did;
 double g_since = 0;
 std::vector<std::string> g_lines;
 
+bool g_unread = false; // it's there but couldn't be read: it isn't written over
 std::wstring path() { return core::dataDir() + L"shifts.txt"; }
 void load()
 {
@@ -31,7 +32,7 @@ void load()
     return;
   g_loaded = true;
   std::string text;
-  core::readText(path(), &text);
+  g_unread = !core::readText(path(), &text);
   g_book = read(text);
 }
 
@@ -105,7 +106,8 @@ void ended(bool counted, int minutes)
   c.when = (long long)std::time(nullptr), c.minutes = minutes, c.goal = int(g_goal), c.met = g_met, c.did = did();
   c.score = overall(c.did), c.points = pays(c.did);
   close(g_book, c);
-  core::writeText(path(), write(g_book));
+  if (!g_unread)
+    core::writeText(path(), write(g_book));
   career::award(c.points);
   g_lines.push_back(c.score < 0 ? std::string("Report card: a quiet one") : c.points > 0 ? core::fmt("Report card: %c, %d points", grade(c.score), c.points) : core::fmt("Report card: %c", grade(c.score)));
   g_lines.push_back(std::string("Goal: ") + info(g_goal).title + (c.met ? g_book.streak > 1 ? core::fmt(", done. %d in a row.", g_book.streak) : std::string(", done.") : std::string(", not this time.")));

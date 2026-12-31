@@ -785,7 +785,7 @@ void tickFlag(double now)
       g_nextFlag = now + core::randFloat(90.f, 200.f);
     if (now < g_nextFlag)
       return;
-    if (busy() || !callouts::available() || town::visitedLately(240.0))
+    if (busy() || !callouts::available() || town::visitedLately(240.0) || duty::shiftSeconds() < 240.0)
     {
       g_nextFlag = now + 30.0;
       return;

@@ -939,6 +939,14 @@ void run(int)
   }
 }
 
+std::string dollars(int n) // 48000: "48,000"
+{
+  std::string s = std::to_string(n);
+  for (int i = int(s.size()) - 3; i > 0; i -= 3)
+    s.insert(size_t(i), ",");
+  return s;
+}
+
 void ended(int, const char* outcome)
 {
   if (g.stage == Stage::None)
@@ -963,11 +971,11 @@ void ended(int, const char* outcome)
   {
     const bool won = caught + dead == all;
     const char* where = g.place.empty() ? "the armored truck" : g.place.c_str();
-    std::vector<std::string> lines = {won ? "All of them are off the street." : core::fmt("%d of %d got away.", all - caught - dead, all)};
+    std::vector<std::string> lines = {won ? "Nobody who robbed it got away." : core::fmt("%d of %d got away.", all - caught - dead, all)};
     if (g.plan.hostages > 0)
       lines.push_back(g.hurt ? "One of the people inside was hurt." : "Everybody who was inside goes home tonight.");
     if (g.recovered)
-      lines.push_back(core::fmt("$%d is back.", g.money));
+      lines.push_back(core::fmt("$%s is back.", dollars(g.money).c_str()));
     if (g.plan.crew >= 0)
     {
       ++g_gangs[g.plan.crew].jobs;

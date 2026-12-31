@@ -1896,6 +1896,11 @@ void shutdown()
   }
 }
 
+double shiftSeconds()
+{
+  return g_on ? core::now() - g_shiftStart : 0.0;
+}
+
 std::string shiftTime()
 {
   if (!g_on)

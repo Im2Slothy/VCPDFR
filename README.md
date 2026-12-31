@@ -11,7 +11,7 @@
   <a href="https://github.com/Im2Slothy/VCPDFR/releases"><b>Download</b></a> ·
   <a href="#install">Install</a> ·
   <a href="#what-you-can-do">Features</a> ·
-  <a href="#coming-soon">Coming soon</a> ·
+  <a href="#new-in-020">New in 0.2.0</a> ·
   <a href="#controls">Controls</a> ·
   <a href="docs/wiki/Home.md">Wiki</a> ·
   <a href="docs/wiki/FAQ.md">Questions</a> ·
@@ -27,7 +27,7 @@
 <p align="center"><b>Like it? Press the star at the top of this page.</b> It helps other players find the mod.</p>
 
 <p align="center"><a href="https://www.youtube.com/watch?v=wInDiTHsQ64"><img src="https://i.ytimg.com/vi/wInDiTHsQ64/maxresdefault.jpg" alt="Watch the video: one night as a cop in GTA 6 with VCPDFR (3 minutes, YouTube)" width="90%"></a></p>
-<p align="center"><b><a href="https://www.youtube.com/watch?v=wInDiTHsQ64">One night on duty (3 minutes, YouTube)</a></b><br><sub>Some of what you see comes with the next update: <a href="#coming-soon">what's coming</a>.</sub></p>
+<p align="center"><b><a href="https://www.youtube.com/watch?v=wInDiTHsQ64">One night on duty (3 minutes, YouTube)</a></b><br><sub>Everything you see is in the download: <a href="#new-in-020">what's new</a>.</sub></p>
 
 Clock in at any department in Leonida, take calls, pull people over, talk to them, chase the ones who run and book the
 ones who don't. It's in the spirit of LSPDFR, for keyboard and mouse or a controller.
@@ -152,10 +152,10 @@ Leave it off and everything is open from the start.
 **Also in it:** traffic radar and plate reader, a partner or your own K9, court cases, shift reports, translations, and a
 Discord status that shows what you're doing.
 
-## Coming soon
+## New in 0.2.0
 
-**None of this is in the download yet.** Most of it is in [the video](https://www.youtube.com/watch?v=wInDiTHsQ64), it's being
-tested, and it comes out when it's ready.
+Most of it is in [the video](https://www.youtube.com/watch?v=wInDiTHsQ64). It's brand new, so expect a bug here and there, and
+[tell us](https://github.com/Im2Slothy/VCPDFR/issues) when you find one.
 
 <table>
   <tr>
@@ -176,7 +176,7 @@ tested, and it comes out when it's ready.
 - **[Hurricanes](docs/wiki/Hurricane.md).** Clear the streets before it hits, take the emergencies while it's overhead, and help clean up the morning after.
 
 More about [the detective, Air One and robberies](docs/wiki/Jobs.md), [street crews](docs/wiki/Street-Crews.md) and
-[odd calls](docs/wiki/Odd-Calls.md). The K-9, traffic stops, tickets, chases and ranks from the video are in the download already.
+[odd calls](docs/wiki/Odd-Calls.md). You pick your job, patrol, detective or Air One, on the start-of-shift screen.
 
 ## Install
 

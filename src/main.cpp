@@ -881,7 +881,7 @@ void setMdtTabs()
                            }});
                },
                [] { return callouts::pending() ? 1 : 0; }});
-  if (unfinished::on)
+  if (unfinished::on && jobs::is(jobrules::Job::Detective))
     t.push_back({"Case", [] { detective::openBoard(); }, [] { return detective::badge(); }});
   t.push_back({"People", mdt::openPeople, [] { return int(contacts::withYou().size()); }});
   t.push_back({"Plates", mdt::openPlates, nullptr});
@@ -980,7 +980,8 @@ void openGoingOn()
               ui::Item c = ui::link("Your case", "The case board: who did it, and what you have on them.", [] { detective::openBoard(); });
               const int news = detective::badge();
               c.value = [news] { return news > 0 ? std::string("New") : std::string(); };
-              items.push_back(ui::colored(c, news > 0 ? ui::kAmber : 0u));
+              if (jobs::is(jobrules::Job::Detective)) // (on patrol it stays in the drawer)
+                items.push_back(ui::colored(c, news > 0 ? ui::kAmber : 0u));
               ui::Item w = ui::link("BOLOs", "Who's wanted, and where they were last seen.", [] { criminals::open(); });
               const int out = criminals::wanted();
               w.value = [out] { return core::fmt("%d out", out); };
@@ -1006,7 +1007,7 @@ void openMyShift()
                 w.value = [out] { return core::fmt("%d out", out); };
                 items.push_back(w);
               }
-              ui::Item on = ui::link("What's going on", "Your case, the street crews, who's wanted, and the weather.", openGoingOn);
+              ui::Item on = ui::link("What's going on", jobs::is(jobrules::Job::Detective) ? "Your case, the street crews, who's wanted, and the weather." : "The street crews, who's wanted, and the weather.", openGoingOn);
               const int waiting = crews::badge() + detective::badge();
               on.value = [waiting] { return storm::line().empty() ? waiting > 0 ? std::string("New") : std::string() : storm::line(); };
               if (unfinished::on)
@@ -2148,7 +2149,7 @@ void scriptMain()
       {
         core::Ini ini;
         ini.load(core::iniPath());
-        unfinished::on = ini.geti("unfinished", 0) != 0; // (before anything of it is read)
+        unfinished::on = ini.geti("unfinished", 1) != 0; // (before anything of it is read)
         core::log("unfinished=%d", unfinished::on ? 1 : 0);
       }
       lang::load();
@@ -2230,6 +2231,9 @@ void scriptMain()
       PERF("training", training::tick(now));
       PERF("storm", storm::tick(now));
       PERF("crews", crews::tick(now));
+      static bool s_detective = false; // (the laptop has the "Case" tab on a detective's shift)
+      if (const bool d = jobs::is(jobrules::Job::Detective); d != s_detective && !mdt::up())
+        s_detective = d, setMdtTabs();
       PERF("ambient", ambient::tick(now));
       PERF("heist", heist::tick(now));
       PERF("odd", odd::tick(now));

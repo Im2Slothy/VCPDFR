@@ -403,7 +403,7 @@ hud::IdCard leonidaCard(uint64_t s, bool male, const persona::Record& r)
   c.dob = core::fmt("%02d/%02d/%04d", r.month, r.day, r.year);
   const int expYear = 2027 + roll(7);
   c.expires = core::fmt("%02d/%02d/%04d", r.month, r.day, expYear);
-  c.issued = core::fmt("%02d/%02d/%04d", 1 + roll(12), 1 + roll(28), expYear - 8);
+  c.issued = core::fmt("%02d/%02d/%04d", 1 + roll(12), 1 + roll(28), std::max(expYear - 8, r.year + 17)); // (nobody has one at 13)
   c.sex = male ? "M" : "F";
   const int inches = male ? 64 + roll(12) : 60 + roll(10);
   c.height = core::fmt("%d'-%02d\"", inches / 12, inches % 12);

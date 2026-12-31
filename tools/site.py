@@ -28,7 +28,7 @@ PAGES = [  # file, name in the menu
     ("Customising", "Customising"), ("Translating", "Translating"), ("Settings", "Settings"),
     ("Troubleshooting", "Troubleshooting"), ("Building", "Building"), ("CALLOUTS", "Callout packs"), ("SDK", "SDK"),
     ("Credits", "Credits"),
-    ("Jobs", "Later: jobs"), ("Odd-Calls", "Later: odd calls"), ("Street-Crews", "Later: street crews"), ("Hurricane", "Later: the hurricane"),
+    ("Jobs", "Detective, Air One, robberies"), ("Odd-Calls", "Odd calls"), ("Street-Crews", "Street crews"), ("Hurricane", "The hurricane"),
 ]
 NAMES = dict(PAGES)
 # What a search result says for a page: its title and description. People type "GTA 6", so that's in here.
@@ -42,8 +42,8 @@ SEARCH = {
     "Backup-and-Units": ("Backup, SWAT, K9 and air support in VCPDFR", "Call patrol units, SWAT, a K9, a helicopter, EMS or a tow truck in VCPDFR, the GTA 6 police mod, and ride with a partner."),
     "Career-and-BOLOs": ("Police career mode in GTA 6: ranks and BOLOs in VCPDFR", "Rise from probationary officer to captain in VCPDFR, the GTA 6 police mod: points, ranks, repeat offenders and BOLOs."),
     "Neighbourhood": ("Life on the street in VCPDFR", "What happens around you on duty in VCPDFR, the GTA 6 police mod: people who come up to you, tips and trouble on the street."),
-    "Jobs": ("Coming later: detective and other police jobs in VCPDFR", "Not in VCPDFR 0.1.0: working as a detective, flying the air unit and bank robberies come in a later version."),
-    "Odd-Calls": ("Coming later: the strange 911 calls of Leonida in VCPDFR", "Not in VCPDFR 0.1.0: the odd calls of Leonida come in a later version."),
+    "Jobs": ("Play as a detective in GTA 6: jobs in VCPDFR", "Work a case as a detective, run the camera of the police helicopter or stop a bank robbery in VCPDFR, the GTA 6 police mod."),
+    "Odd-Calls": ("The strange 911 calls of Leonida in VCPDFR", "106 odd little calls in VCPDFR, the GTA 6 police mod: you decide how each one ends, and you can write your own."),
     "Voice-Commands": ("Voice commands in VCPDFR: talk to GTA 6 suspects", "Talk to suspects and dispatch with your own voice in VCPDFR, the GTA 6 police mod. All the phrases, and what to do if it can't hear you."),
     "On-Screen-UI": ("VCPDFR's screen, police laptop and MDT", "What's on your screen in VCPDFR, the GTA 6 police mod: the status bar, the police laptop (MDT), driver licenses, plates and the police menu."),
     "Department-Vehicles": ("GTA 6 police cars and departments in VCPDFR", "The police cars of every department in VCPDFR, the GTA 6 police mod: how they're made, undercover cars and customizing yours."),
@@ -202,7 +202,7 @@ def video():
     return """<section class="video" id="video">
 <h2>One night on duty.</h2>
 <iframe src="https://www.youtube-nocookie.com/embed/%s?rel=0" title="%s" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-<p class="next">Some of it comes with the next update: <a href="#soon">what's coming</a>. <a href="https://www.youtube.com/watch?v=%s">Watch it on YouTube</a>.</p>
+<p class="next">Everything you see is in the download: <a href="#soon">what's new</a>. <a href="https://www.youtube.com/watch?v=%s">Watch it on YouTube</a>.</p>
 </section>
 """ % (VIDEO, VIDEO_TITLE, VIDEO)
 

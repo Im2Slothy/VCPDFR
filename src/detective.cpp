@@ -751,7 +751,7 @@ void openSuspect(int i)
               const Person& p = g.c.people[i];
               const Suspect& s = g.c.s().suspects[i];
               const std::string state = strength(points(g.c, g.k, i));
-              items.push_back(ui::colored(ui::info("Your case against them", [state] { return state; }, core::fmt("%s, %d: %s.", s.role, p.age, s.who)),
+              items.push_back(ui::colored(ui::info("Your case against them", [state] { return state; }, core::fmt("%s, %d: %s.", s.role, p.age, fill(s.who, g.c, i).c_str())),
                                           strengthColor(points(g.c, g.k, i))));
               const int spot = g.c.spots[i];
               ui::Item go = ui::action("Set the route there", std::string("Now: ") + kPlaces[spot].name + ".", [spot] {
@@ -832,7 +832,7 @@ void openBoard()
               }
               g.unread.clear();
               const Story& s = g.c.s();
-              items.push_back(ui::info(s.title, [] { return std::string(g.c.s().question); }, core::fmt("%s at %s. ", s.crime, kPlaces[g.c.place].name) + nextStep() + "."));
+              items.push_back(ui::info(s.title, [] { return std::string(g.c.s().question); }, core::fmt("%s at %s. ", capital(s.crime).c_str(), kPlaces[g.c.place].name) + nextStep() + "."));
               if (g.k.has(kBrief))
               {
                 items.push_back(ui::section("Who could have done it"));
@@ -840,7 +840,7 @@ void openBoard()
                 {
                   const int n = points(g.c, g.k, i);
                   const std::string state = g.held == i ? "In custody" : strength(n);
-                  ui::Item it = ui::link(g.c.people[i].name(), core::fmt("%s, %d: %s.", s.suspects[i].role, g.c.people[i].age, s.suspects[i].who), [i] { openSuspect(i); });
+                  ui::Item it = ui::link(g.c.people[i].name(), core::fmt("%s, %d: %s.", s.suspects[i].role, g.c.people[i].age, fill(s.suspects[i].who, g.c, i).c_str()), [i] { openSuspect(i); });
                   it.value = [state] { return state; };
                   items.push_back(ui::colored(it, strengthColor(n)));
                 }
@@ -876,7 +876,7 @@ void addRows(ui::Items& items)
   if (!unfinished::on)
     return;
   load();
-  if (!g.on && !jobs::is(jobrules::Job::Detective))
+  if (!working()) // (an open case waits for your next shift as a detective)
     return;
   const std::string value = g.on ? std::string(g.c.s().title) : std::string("No open case");
   ui::Item it = ui::link("Case board", g.on ? nextStep() + "." : "The next case is on its way.", [] { openBoard(); });
@@ -886,7 +886,7 @@ void addRows(ui::Items& items)
 
 int badge()
 {
-  return int(g.unread.size());
+  return working() ? int(g.unread.size()) : 0;
 }
 
 bool open()
@@ -1348,7 +1348,7 @@ void tick(double now)
     const Story& s = g.c.s();
     game::setWaypoint(placeAt(g.c.place));
     radio::say(core::fmt("%s, we need a detective at %s. %s. Officers are holding the scene.", radio::callsignSpoken().c_str(), kPlaces[g.c.place].name, s.crime), true);
-    ui::toast("New case: " + std::string(s.title), {core::fmt("%s at %s. %s", s.crime, kPlaces[g.c.place].name, s.question), "The route is set. Take your time: they'll wait for you."}, 12.0);
+    ui::toast("New case: " + std::string(s.title), {core::fmt("%s at %s. %s", capital(s.crime).c_str(), kPlaces[g.c.place].name, s.question), "The route is set. Take your time: they'll wait for you."}, 12.0);
     g_tipAt = 0;
     return;
   }

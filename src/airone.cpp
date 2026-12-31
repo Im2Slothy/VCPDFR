@@ -42,6 +42,7 @@ bool g_making = false, g_rode = false;
 Vehicle g_heli;
 Ped g_pilot, g_anchor;
 Vector3 g_home{};
+Vector3 g_stay{}; // where it circles with nothing to do: over the last job, at first over where you got in
 float g_homeHeading = 0.f;
 double g_outSince = -1, g_loadedAt = -1;
 
@@ -78,7 +79,8 @@ struct Task
   Vehicle car;
   bool made = false, making = false, bailed = false, ran = false, sent = false;
   Watch watch;
-  double since = 0, stepAt = 0, next = 0, sayAt = 0;
+  double since = 0, stepAt = 0, next = 0, sayAt = 0, hintAt = 0;
+  int hints = 0;
   uint64_t seed = 0;
   int blip = 0, area = 0, fails = 0;
   float radius = 95.f;
@@ -273,8 +275,9 @@ void flyTick(double now)
 {
   if (!flying())
     return;
-  Vector3 at = g_home;
+  Vector3 at = g_stay;
   float radius = 60.f, height = 85.f;
+  bool over = false; // right over the one the call is about
   const Entity on = game::exists(g_task.target) ? (game::inVehicle(g_task.target) ? Entity(game::vehicleOf(g_task.target)) : Entity(g_task.target)) : Entity(g_task.car);
   if (g_task.step != Step::None)
   {
@@ -284,7 +287,15 @@ void flyTick(double now)
     {
       at = game::pos(on);
       radius = g_task.kind == Mission::Chase && !g_task.bailed ? 30.f : 48.f, height = 75.f;
+      over = true;
     }
+  }
+  // What you've locked the camera on is what it circles. (Not on the way to a call, and not far away from one.)
+  if (!over && g_task.step != Step::Going && g_lock.valid() && game::exists(g_lock) && (g_task.step == Step::None || game::dist2d(game::pos(g_lock), g_task.at) < 260.f))
+  {
+    at = game::pos(g_lock), radius = 48.f, height = 75.f;
+    if (g_task.step == Step::None)
+      g_stay = at;
   }
   hold(at, radius, height, now);
 }
@@ -404,6 +415,8 @@ void done(bool well, const std::string& line, double now)
   }
   else if (g_task.kind == Mission::Chase)
     history::add(historyrules::Kind::Escape, g_task.who, "", radio::district(g_task.at));
+  if (g_task.step >= Step::Looking)
+    g_stay = g_task.at;
   groundLeaves();
   dropTarget(g_task);
   g_task = Task{};
@@ -728,6 +741,24 @@ bool groundTick(double now)
 }
 
 // ---- Each job ----
+// Nothing found for a while: the pilot helps, first with the camera, then with where to look.
+void hint(Vector3 at, bool seen, double now)
+{
+  Task& t = g_task;
+  if (seen)
+    t.hintAt = std::max(t.hintAt, now + 8.0);
+  if (t.hintAt <= 0)
+    t.hintAt = now + 25.0;
+  if (now < t.hintAt || ui::isOpen())
+    return;
+  t.hintAt = now + 22.0;
+  if (t.hints++ == 0 && g_view != View::Heat && t.kind != Mission::Laser)
+    return pilot("Nothing yet? Switch to the heat camera. Anything warm shows up white.");
+  static const char* const kSay[] = {"Look a bit further ahead of the camera.", "Try more to the left.", "Try more to the right.", "Turn the camera around. They could be behind us.",
+                                     "Point the camera further down. Almost right below us."};
+  pilot(kSay[int(whichWay(v3(eye()), g_lens, v3(at)))]);
+}
+
 void taskTick(double now, float dt)
 {
   Task& t = g_task;
@@ -808,7 +839,7 @@ void taskTick(double now, float dt)
         game::blipRemove(t.area);
         pilot("Got it. Call it in.");
       }
-      else if (now - t.stepAt > 200.0)
+      else if (hint(t.at, t.watch.held > 0.f, now); now - t.stepAt > 200.0)
         done(false, "It burned itself out before anybody got there.", now);
     }
     else if (t.step == Step::Closing && now - t.stepAt > 26.0)
@@ -901,6 +932,7 @@ void taskTick(double now, float dt)
       t.watch.step(seen && off < (g_view == View::Heat ? 0.3f : 0.2f), dt);
       if (!seen)
         t.watch.held = std::max(0.f, t.watch.held - dt);
+      hint(game::pos(on), seen, now);
       if (t.watch.held > kFound)
       {
         step(Step::Found, now);
@@ -1084,7 +1116,7 @@ void hands(double now, float dt)
     g_help = !g_help;
   if (view)
   {
-    g_view = View((int(g_view) + 1) % int(View::Count));
+    g_view = next(g_view);
     views(g_view);
     radio::sfx(radio::Sfx::Move);
   }
@@ -1133,7 +1165,7 @@ void board()
     return core::notify("Get out of your car first.");
   if (!fleet::roadNear(game::pos(me), 60.f, &spot, &h))
     return core::notify("Go outside first, near a street.");
-  g_home = game::pos(me);
+  g_home = g_stay = game::pos(me);
   g_homeHeading = game::heading(me);
   g_phase = Phase::Boarding;
   g_since = core::now();
@@ -1142,6 +1174,7 @@ void board()
   g_doneCount = 0;
   g_nextMission = 0;
   g_view = View::Day;
+  g_light = g_help = true;
   g_lens = Lens{};
   g_wheelSeen = false;
   const int gen = ++g_gen;
@@ -1209,7 +1242,7 @@ void sit(double now)
       g_since = now;
       g_lens.yaw = game::heading(g_heli);
       core::log("air one: you're aboard, %.0f m up", game::pos(g_heli).z - g_home.z);
-      ui::toast("You're in Air One", {"Move the mouse to look, turn the wheel to zoom.", "E locks on, V changes the picture, L is the searchlight, 1 sends units in, F goes down."}, 13.0);
+      ui::toast("You're in Air One", {"Move the mouse to look, turn the wheel to zoom.", "E locks on, V is the heat camera, L is the searchlight, 1 sends units in, F goes down."}, 13.0);
     }
     return;
   }
@@ -1393,12 +1426,13 @@ void tick(double now)
     const Entity on = g_lock.valid() ? g_lock : Entity{};
     const V f = ahead(g_lens);
     const Vector3 e = eye();
-    const float ground = g_task.at.z ? g_task.at.z : g_home.z, reach = f.z < -0.05f ? std::min(350.f, (ground - e.z) / f.z) : 200.f;
-    const bool ped = on.valid() && ENTITY::IS_ENTITY_A_PED(on);
-    airlight::tick(g_heli, g_pilot, ped ? Ped(on) : on.valid() ? game::driverOf(Vehicle(on)) : Ped{}, !on.valid(), game::vec(e.x + f.x * reach, e.y + f.y * reach, ground), now);
+    const float ground = g_task.at.z ? g_task.at.z : g_stay.z, down = (ground - e.z) / std::min(-0.05f, f.z);
+    const float reach = f.z < -0.05f && down > 0.f ? std::min(350.f, down) : 200.f;
+    // (It goes where the camera looks: a light that only came on with somebody locked looked broken.)
+    airlight::aim(g_heli, g_pilot, on, game::vec(e.x + f.x * reach, e.y + f.y * reach, e.z + f.z * reach), now);
   }
   else
-    airlight::off();
+    airlight::dark(g_heli, now);
   taskTick(now, dt);
 }
 
@@ -1479,7 +1513,7 @@ void draw(double now)
   put(core::fmt("%.1fx", times(g_lens)), right, my + 0.041f, 0.021f, soft, 2);
   const float north = std::fmod(360.f - g_lens.yaw + 360.f, 360.f);
   put(core::fmt("%03.0f\xC2\xB0", north), left, 1.f - my - 0.036f, 0.022f, ink, 0);
-  put(core::fmt("ALT %s", core::distance(std::max(0.f, h.z - (g_task.at.z ? g_task.at.z : g_home.z))).c_str()), left + 0.055f, 1.f - my - 0.036f, 0.022f, soft, 0);
+  put(core::fmt("ALT %s", core::distance(std::max(0.f, h.z - (g_task.at.z ? g_task.at.z : g_stay.z))).c_str()), left + 0.055f, 1.f - my - 0.036f, 0.022f, soft, 0);
   if (std::fmod(now, 1.4) < 0.9)
     drawRect(right - 0.012f / asp, 1.f - my - 0.030f, 0.012f / asp, 0.012f, 0xFF3B3BFF);
   put("REC", right - 0.020f / asp, 1.f - my - 0.036f, 0.022f, soft, 2);
@@ -1539,7 +1573,7 @@ void draw(double now)
   if (g_help)
   {
     ui::hintRaw(pad ? "RB" : "E", g_lock.valid() ? "Let go" : "Lock on");
-    ui::hintRaw(pad ? "Y" : "V", "Picture");
+    ui::hintRaw(pad ? "Y" : "V", next(g_view) == View::Heat ? "Heat camera" : next(g_view) == View::Night ? "Night vision" : "Normal camera");
     ui::hintRaw(pad ? "X" : "L", "Light");
     ui::hintRaw(pad ? "RT" : "Mouse wheel", "Zoom");
     ui::hintRaw(pad ? "Hold B" : "F", "Go down");

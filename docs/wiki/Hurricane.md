@@ -1,7 +1,5 @@
 # The hurricane
 
-> **Not in 0.1.0.** This comes in a later version.
-
 Now and then, not before your fourth shift, the paper warns of one. It's there on your next shift. It lasts about half an hour and has
 three parts:
 

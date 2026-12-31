@@ -277,6 +277,7 @@ New	Nouveau
 Who's wanted, and where they were last seen.	Qui est recherché, et où il a été vu pour la dernière fois.
 Weather	Météo
 Your case, the street crews, who's wanted, and the weather.	Votre affaire, les gangs de rue, les avis de recherche et la météo.
+The street crews, who's wanted, and the weather.	Les gangs de rue, les avis de recherche et la météo.
 Rank, gear, courses and transfers.	Grade, équipement, formations et mutations.
 Undercover cars	Véhicules banalisés
 Drive an unmarked car: no livery, no roof bar, the lights hidden. It's parked beside you.	Conduisez une voiture banalisée : sans livrée, sans rampe, gyrophares dissimulés. Elle est garée à côté de vous.
@@ -3039,6 +3040,12 @@ Zoom in on a car near the middle of the picture and its plate can be read.	Zoome
 Whoa, that's in my eyes! Follow the beam down.	Ouh là, c'est dans mes yeux ! Suivez le faisceau jusqu'au sol.
 I can smell it from here. The heat camera will show it.	Je le sens d'ici. La caméra thermique va le montrer.
 Got it. Call it in.	Trouvé. Signalez-le.
+Nothing yet? Switch to the heat camera. Anything warm shows up white.	Toujours rien ? Passez à la caméra thermique. Tout ce qui est chaud apparaît en blanc.
+Look a bit further ahead of the camera.	Regardez un peu plus loin devant la caméra.
+Try more to the left.	Essayez plus à gauche.
+Try more to the right.	Essayez plus à droite.
+Turn the camera around. They could be behind us.	Tournez la caméra. Ils sont peut-être derrière nous.
+Point the camera further down. Almost right below us.	Baissez la caméra. C'est presque juste en dessous de nous.
 It burned itself out before anybody got there.	Le feu s'est éteint de lui-même avant l'arrivée de quiconque.
 The engine got there in time. It's out.	Le camion est arrivé à temps. C'est éteint.
 They're gone. Units on the ground lost them too.	Ils sont partis. Les unités au sol les ont perdus aussi.
@@ -3070,6 +3077,7 @@ Air One can't come right now. Try again in a moment.	Air One ne peut pas venir p
 You're in Air One	Vous êtes à bord d'Air One
 Move the mouse to look, turn the wheel to zoom.	Bougez la souris pour regarder, tournez la molette pour zoomer.
 E locks on, V changes the picture, L is the searchlight, 1 sends units in, F goes down.	E verrouille, V change la vue, L pour le projecteur, 1 envoie les unités, F pour descendre.
+E locks on, V is the heat camera, L is the searchlight, 1 sends units in, F goes down.	E verrouille, V pour la caméra thermique, L pour le projecteur, 1 envoie les unités, F pour descendre.
 In the air, waiting for a call	En vol, en attente d'appel
 On the way, %s	En route, %s
 Keep the car in the picture	Gardez la voiture dans le champ
@@ -3095,6 +3103,9 @@ Send a unit to them	Envoyer une unité
 Send units in	Envoyer les unités
 Lock on	Verrouiller
 Picture	Vue
+Heat camera	Caméra thermique
+Night vision	Vision nocturne
+Normal camera	Caméra normale
 Light	Projecteur
 Mouse wheel	Molette souris
 Zoom	Zoom
@@ -3753,6 +3764,7 @@ What you have on %s: %d%%.	Ce que vous avez sur %s : %d%%.
 %s, a tip came in. %s are meeting somebody at %s. Watch them, don't wave at them.	%s, un tuyau vient de tomber. %s ont un rendez-vous à %s. Surveillez-les discrètement.
 A tip about %s	Un tuyau sur %s
 At %s, %s. It's on your map.	À %s, %s. C'est indiqué sur votre carte.
+At %s, %s. The route is set.	À %s, %s. L'itinéraire est tracé.
 Park a little way off, lights out, and watch.	Garez-vous un peu plus loin, feux éteints, et observez.
 Dispatch: nobody turned up. The tip is closed.	Dispatch : personne ne s'est présenté. Le tuyau est clos.
 A photograph of them handing it over	Une photo de la remise
@@ -3815,6 +3827,7 @@ The route is set.	L'itinéraire est tracé.
 Ask around	Se renseigner
 Somebody always knows where they meet next.	Quelqu'un sait toujours où aura lieu la prochaine rencontre.
 Give people a few minutes. They've only just stopped talking about the last time.	Laissez passer quelques minutes. Ils viennent juste d'arrêter de parler de la dernière fois.
+Give people a minute. They've only just stopped talking about the last time.	Laissez passer une minute. Ils viennent juste d'arrêter de parler de la dernière fois.
 Nobody around here knows anything. Try closer to the city.	Personne dans le coin ne sait rien. Essayez plus près de la ville.
 Who they are	Qui ils sont
 Locked up	Enfermé
@@ -4172,10 +4185,12 @@ They're staying inside	Ils restent à l'intérieur
 Units you call for take the door.	Les unités demandées tiennent la porte.
 Call the number inside	Appeler le numéro à l'intérieur
 All of them are off the street.	Ils sont tous hors d'état de nuire.
+Nobody who robbed it got away.	Aucun des braqueurs ne s'est échappé.
 %d of %d got away.	%d sur %d se sont échappés.
 One of the people inside was hurt.	Une personne à l'intérieur a été blessée.
 Everybody who was inside goes home tonight.	Tous ceux qui étaient dedans rentrent chez eux ce soir.
 $%d is back.	%d $ ont été récupérés.
+$%s is back.	%s $ ont été récupérés.
 After the robbery	Après le braquage
 Silent alarm at a bank	Alarme silencieuse dans une banque
 A teller hit the silent alarm. Several people with their faces covered.	Un guichetier a déclenché l'alarme silencieuse. Plusieurs individus masqués.

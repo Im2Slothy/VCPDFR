@@ -275,6 +275,7 @@ New
 Who's wanted, and where they were last seen.	
 Weather	
 Your case, the street crews, who's wanted, and the weather.	
+The street crews, who's wanted, and the weather.	
 Rank, gear, courses and transfers.	
 Undercover cars	
 Drive an unmarked car: no livery, no roof bar, the lights hidden. It's parked beside you.	
@@ -3027,6 +3028,12 @@ Copy, Air One. Moving in.
 They're running! Air One, where are they going?	
 We're with them. They're okay, just cold.	
 One in custody. Nice eyes, Air One.	
+Nothing yet? Switch to the heat camera. Anything warm shows up white.	
+Look a bit further ahead of the camera.	
+Try more to the left.	
+Try more to the right.	
+Turn the camera around. They could be behind us.	
+Point the camera further down. Almost right below us.	
 Air One, the car is found empty. The driver ran and is hiding close by.	
 There it is, right below us. Keep the camera on it.	
 We're over it. They're down there somewhere. Try the heat camera.	
@@ -3067,7 +3074,7 @@ Air One, coming in over you. Watch your head.
 Air One can't come right now. Try again in a moment.	
 You're in Air One	
 Move the mouse to look, turn the wheel to zoom.	
-E locks on, V changes the picture, L is the searchlight, 1 sends units in, F goes down.	
+E locks on, V is the heat camera, L is the searchlight, 1 sends units in, F goes down.	
 In the air, waiting for a call	
 On the way, %s	
 Keep the car in the picture	
@@ -3092,7 +3099,9 @@ Call the engine
 Send a unit to them	
 Send units in	
 Lock on	
-Picture	
+Heat camera	
+Night vision	
+Normal camera	
 Light	
 Mouse wheel	
 Zoom	
@@ -3750,6 +3759,7 @@ That's enough for a warrant. Pick your day: Crews, on the MDT.
 What you have on %s: %d%%.	
 %s, a tip came in. %s are meeting somebody at %s. Watch them, don't wave at them.	
 A tip about %s	
+At %s, %s. The route is set.	
 At %s, %s. It's on your map.	
 Park a little way off, lights out, and watch.	
 Dispatch: nobody turned up. The tip is closed.	
@@ -3812,7 +3822,7 @@ At %s. Park a little way off, lights out.
 The route is set.	
 Ask around	
 Somebody always knows where they meet next.	
-Give people a few minutes. They've only just stopped talking about the last time.	
+Give people a minute. They've only just stopped talking about the last time.	
 Nobody around here knows anything. Try closer to the city.	
 Who they are	
 Locked up	
@@ -4169,11 +4179,11 @@ They're staying inside
 %d %s with them. Call the number inside, and take your time.	
 Units you call for take the door.	
 Call the number inside	
-All of them are off the street.	
+Nobody who robbed it got away.	
 %d of %d got away.	
 One of the people inside was hurt.	
 Everybody who was inside goes home tonight.	
-$%d is back.	
+$%s is back.	
 After the robbery	
 Silent alarm at a bank	
 A teller hit the silent alarm. Several people with their faces covered.	

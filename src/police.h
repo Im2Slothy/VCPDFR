@@ -211,6 +211,7 @@ void clockInHere(const std::string& chosenModel = "", bool stayHere = false);
 // The go-on-duty page: uniform and car for this jurisdiction, then start.
 void openClockIn();
 void clockOut();
+double shiftSeconds(); // since this shift began: people come up to you in the middle of one, not as it starts
 // ---- For the start-of-shift screen (shiftscreen.cpp) ----
 std::vector<std::string> agencyNames();          // every agency, in full
 std::string codeOf(const std::string& dept);     // its officers' model code

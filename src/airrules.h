@@ -29,6 +29,8 @@ inline const char* name(View v)
   static const char* const k[] = {"DAY", "NIGHT", "HEAT"};
   return k[int(v)];
 }
+// One button: the heat camera first, it's what finds them.
+inline View next(View v) { return v == View::Day ? View::Heat : v == View::Heat ? View::Night : View::Day; }
 constexpr float kWide = 52.f, kTight = 5.f;
 struct Lens
 {
@@ -75,6 +77,23 @@ inline void aim(Lens& l, V from, V at, float dt)
   const float yaw = std::atan2(-d.x, d.y) / kRadians, pitch = std::atan2(d.z, flat) / kRadians, k = std::min(1.f, dt * 7.f);
   l.yaw = wrap(l.yaw + wrap(yaw - l.yaw) * k);
   l.pitch += (std::max(-89.f, std::min(8.f, pitch)) - l.pitch) * k;
+}
+// Which way to turn the camera for something it doesn't show.
+enum class Where
+{
+  Ahead,
+  Left,
+  Right,
+  Behind,
+  Below
+};
+inline Where whichWay(V from, const Lens& l, V at)
+{
+  const V d = at - from;
+  const float flat = std::sqrt(d.x * d.x + d.y * d.y), side = flat < 0.01f ? 0.f : wrap(std::atan2(-d.x, d.y) / kRadians - l.yaw);
+  if (std::atan2(d.z, flat) / kRadians < l.pitch - 12.f && (std::fabs(side) < 25.f || flat < 25.f))
+    return Where::Below;
+  return std::fabs(side) > 120.f ? Where::Behind : side > 12.f ? Where::Left : side < -12.f ? Where::Right : Where::Ahead;
 }
 // How far off the middle of the picture something is, in halves of its height (0 the middle, 1 the edge).
 inline float offCentre(float sx, float sy, float aspect) { return std::hypot((sx - 0.5f) * 2.f * aspect, (sy - 0.5f) * 2.f); }

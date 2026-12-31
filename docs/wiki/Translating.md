@@ -11,11 +11,12 @@ The voices, the voice commands and `vcpdfr.log` stay English.
 
 What the file doesn't have shows in English.
 
-Ready to use:
+These are in the download already, so you only have to pick one:
 - **简体中文** (Simplified Chinese) by [CSTG-XiaoAI](https://github.com/CSTG-XiaoAI):
   [zh-CN.tsv](https://github.com/Im2Slothy/VCPDFR/raw/main/lang/zh-CN.tsv)
-- **Français** (French) by **authentik91**: [fr-FR.tsv](https://github.com/Im2Slothy/VCPDFR/raw/main/lang/fr-FR.tsv). It's also in the
-  next release's download.
+- **Français** (French) by **authentik91**: [fr-FR.tsv](https://github.com/Im2Slothy/VCPDFR/raw/main/lang/fr-FR.tsv)
+- **Español** (Spanish): [es.tsv](https://github.com/Im2Slothy/VCPDFR/raw/main/lang/es.tsv). Translated with AI, so a Spanish speaker
+  will find things to fix. [Tell us](https://github.com/Im2Slothy/VCPDFR/issues), or send your own version.
 
 ## Making one
 1. **Settings → Language → Start a new translation.** VCPDFR writes a file with every text it shows to

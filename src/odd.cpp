@@ -101,17 +101,15 @@ struct Loop
   std::atomic<float> left{0.f}, right{0.f}, dull{1.f};
   std::atomic<bool> stop{false};
 };
-DWORD WINAPI playLoop(void* arg)
+void playOut(Loop& l)
 {
-  std::unique_ptr<std::shared_ptr<Loop>> hold(static_cast<std::shared_ptr<Loop>*>(arg));
-  Loop& l = **hold;
   constexpr int kBlock = 1024, kBlocks = 4;
   WAVEFORMATEX wf{};
   wf.wFormatTag = WAVE_FORMAT_PCM, wf.nChannels = 2, wf.nSamplesPerSec = oddsound::kRate, wf.wBitsPerSample = 16, wf.nBlockAlign = 4;
   wf.nAvgBytesPerSec = wf.nSamplesPerSec * 4;
   HWAVEOUT h = nullptr;
   if (l.pcm.empty() || waveOutOpen(&h, WAVE_MAPPER, &wf, 0, 0, CALLBACK_NULL) != MMSYSERR_NOERROR)
-    return 0;
+    return;
   std::vector<int16_t> pcm(size_t(kBlock * 2 * kBlocks));
   WAVEHDR hdr[kBlocks] = {};
   bool ok = true;
@@ -151,6 +149,17 @@ DWORD WINAPI playLoop(void* arg)
   for (WAVEHDR& w : hdr)
     waveOutUnprepareHeader(h, &w, sizeof(WAVEHDR));
   waveOutClose(h);
+}
+// (It holds on to this module until its last step: see radio.cpp.)
+DWORD WINAPI playLoop(void* arg)
+{
+  {
+    std::unique_ptr<std::shared_ptr<Loop>> hold(static_cast<std::shared_ptr<Loop>*>(arg));
+    playOut(**hold);
+  }
+  HMODULE self = nullptr;
+  if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, reinterpret_cast<LPCWSTR>(&playLoop), &self))
+    FreeLibraryAndExitThread(self, 0);
   return 0;
 }
 
@@ -315,11 +324,14 @@ void sound(Actor& a, const std::string& what)
     return;
   auto l = std::make_shared<Loop>();
   l->pcm = oddsound::make(what);
+  HMODULE self = nullptr;
+  if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, reinterpret_cast<LPCWSTR>(&playLoop), &self))
+    return;
   auto* arg = new std::shared_ptr<Loop>(l);
   if (HANDLE t = CreateThread(nullptr, 0, playLoop, arg, 0, nullptr))
     CloseHandle(t), a.sound = l;
   else
-    delete arg;
+    delete arg, FreeLibrary(self);
 }
 void soundTick()
 {
@@ -346,11 +358,11 @@ void drop(Actor& a, bool leave) // LEAVE: it stays where it is for as long as yo
   game::blipRemove(a.blip);
   if (!a.e.valid())
     return;
-  if (a.scuffle)
-    game::setInvincible(a.e, false);
   game::unclaim(a.e);
   if (!there(a))
     return;
+  if (a.scuffle)
+    game::setInvincible(a.e, false);
   const char k = a.r->kind;
   if (a.held || game::attached(a.e))
     game::detach(a.e);
@@ -881,11 +893,17 @@ bool trigger(size_t i, double now)
     }
     if (d < 2.3f && !game::inVehicle(me))
     {
-      const uint64_t seed = g.play.seed + uint64_t(now * 10.0);
-      bool caught = false;
-      prompt::offer("Grab " + (a->r->first.empty() ? std::string("it") : a->r->first), [&] { caught = roll(seed, 3, 100) < 62; if (!caught) game::flee(a->e, me), a->next = now + 1.8, core::notify("So close."); });
-      if (caught)
-        return fire(false);
+      static double s_grabbed = -1; // (the panel and the target menu do it after this has returned: it's looked at here, next time round)
+      static Entity s_which;
+      const Entity it = a->e;
+      prompt::offer("Grab " + (a->r->first.empty() ? std::string("it") : a->r->first), [it] { s_grabbed = core::now(), s_which = it; });
+      if (s_grabbed >= 0 && s_which == it && now - s_grabbed < 1.0)
+      {
+        s_grabbed = -1;
+        if (roll(g.play.seed + uint64_t(now * 10.0), 3, 100) < 62)
+          return fire(false);
+        game::flee(it, me), a->next = now + 1.8, core::notify("So close.");
+      }
     }
     return false;
   }

@@ -1,7 +1,5 @@
 # Street crews
 
-> **Not in 0.1.0.** This comes in a later version.
-
 Three crews work the city, from one shift to the next:
 
 - **The Valets** steal cars, and always have the key.

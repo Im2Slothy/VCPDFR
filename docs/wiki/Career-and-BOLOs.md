@@ -120,8 +120,6 @@ your career. Criminals, BOLOs and other units work either way.
   starts you there.
 
 ### Discipline
-> **Not in 0.1.0.** This comes in a later version: nobody files a complaint against you yet.
-
 Hurt a bystander, or kill someone who was no threat, and the people who can see it are real witnesses:
 
 - Some take their **phone out and film you**. They keep you in the picture, walk after you and stop when you're gone or

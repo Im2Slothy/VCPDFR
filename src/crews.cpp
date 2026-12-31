@@ -7,6 +7,7 @@
 #include "affairs.h"
 #include "airone.h"
 #include "crewrules.h"
+#include "detective.h"
 #include "dressing.h"
 #include "evidence.h"
 #include "fleet.h"
@@ -41,7 +42,12 @@ std::vector<std::pair<Ped, bool>> g_asked; // who you've asked, and whether they
 constexpr uint32_t kSmoking = 0x53C5566Fu, kWaiting = 0xC6315488u; // (the game's scenario table)
 
 std::wstring path() { return core::dataDir() + L"crews.txt"; }
-void save() { core::writeText(path(), write(g_crews)); }
+bool g_unread = false; // it's there but couldn't be read: it isn't written over
+void save()
+{
+  if (!g_unread)
+    core::writeText(path(), write(g_crews));
+}
 void load()
 {
   if (g_loaded)
@@ -51,7 +57,7 @@ void load()
   ini.load(core::iniPath());
   enabled = unfinished::on && ini.geti("street_crews", 1) != 0;
   std::string text;
-  core::readText(path(), &text);
+  g_unread = !core::readText(path(), &text);
   read(text, g_crews);
 }
 
@@ -168,7 +174,7 @@ bool quietNow()
          !affairs::hearing() && !affairs::relieved() && !scene::gunfight() && storm::now() != 2;
 }
 
-bool startTip(int crew, double now)
+bool startTip(int crew, double now, bool asked = false)
 {
   Crew& c = g_crews[crew];
   std::vector<int> can;
@@ -184,8 +190,11 @@ bool startTip(int crew, double now)
   game::blipColour(g_tip.blip, {"color_purple", "color_yellow"});
   radio::sfx(radio::Sfx::Alert);
   radio::say(core::fmt("%s, a tip came in. %s are meeting somebody at %s. Watch them, don't wave at them.", radio::callsignSpoken().c_str(), info(crew).name, s.name.c_str()));
-  ui::toast(std::string("A tip about ") + info(crew).name, {core::fmt("At %s, %s. It's on your map.", s.name.c_str(), core::distance(game::dist2d(s.at, game::pos(game::me()))).c_str()),
+  const bool route = asked || !detective::open(); // (a detective's route to a scene stays)
+  ui::toast(std::string("A tip about ") + info(crew).name, {core::fmt(route ? "At %s, %s. The route is set." : "At %s, %s. It's on your map.", s.name.c_str(), core::distance(game::dist2d(s.at, game::pos(game::me()))).c_str()),
                                                             "Park a little way off, lights out, and watch."}, 11.0);
+  if (route)
+    game::setWaypoint(s.at);
   core::log("crews: tip: %s at %s", info(crew).name, s.name.c_str());
   return true;
 }
@@ -744,11 +753,11 @@ void openCrew(int crew)
                     const double now = core::now();
                     if (!duty::on())
                       return core::notify("Go on duty first.");
-                    if (now - g_askedAround < 240.0)
-                      return core::notify("Give people a few minutes. They've only just stopped talking about the last time.");
+                    if (now - g_askedAround < 60.0)
+                      return core::notify("Give people a minute. They've only just stopped talking about the last time.");
                     if (!quietNow())
                       return core::notify("Finish what you're doing first.");
-                    if (!startTip(crew, now))
+                    if (!startTip(crew, now, true))
                       return core::notify("Nobody around here knows anything. Try closer to the city.");
                     g_askedAround = now;
                     ui::close();

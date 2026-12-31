@@ -381,7 +381,7 @@ void findVisitor(double now)
   if (!slow)
     g_slowSince = now;
   std::string going;
-  if (now - g_slowSince < 6.0 || now - g_lastVisit < (g_memoryAfter > 0 ? 480.0 : 20.0) || (g_memoryAfter > 0 && street::cameUpLately(240.0)) || meeting::on() || ui::isOpen() || mdt::up() ||
+  if ((g_memoryAfter > 0 && duty::shiftSeconds() < 360.0) || now - g_slowSince < 6.0 || now - g_lastVisit < (g_memoryAfter > 0 ? 480.0 : 20.0) || (g_memoryAfter > 0 && street::cameUpLately(240.0)) || meeting::on() || ui::isOpen() || mdt::up() ||
       callouts::active() || callouts::pending() || callouts::in1099() || contacts::custodyCount() > 0 || scene::gunfight() ||
       scene::fistfight() || ambient::status(&going))
     return;

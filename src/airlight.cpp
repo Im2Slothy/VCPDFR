@@ -198,6 +198,7 @@ void out(const char* why)
   if (!g.lit)
     return;
   g.lit = false;
+  g.switchAt = 0;
   g.point = lamprules::Point::Nothing;
   g.on = Ped{};
   if (game::exists(g.heli))
@@ -335,6 +336,51 @@ void tick(const Vehicle& heli, const Ped& pilot, const Ped& runner, bool searchi
   if (g.turned)
     pointAt(heli, at, false);
   check(at, now);
+}
+
+void aim(const Vehicle& heli, const Ped& pilot, const Entity& on, Vector3 at, double now)
+{
+  if (!enabled())
+    return;
+  known(heli, now);
+  if (!ready(pilot, now))
+    return;
+  Ped who;
+  Vehicle car;
+  Vector3 place = at;
+  if (on.valid() && game::exists(on))
+  {
+    if (ENTITY::IS_ENTITY_A_PED(on))
+      who = Ped(on);
+    else
+      car = Vehicle(on);
+    at = game::pos(on), place = game::vec(0.f, 0.f, 0.f);
+  }
+  const bool first = !g.lit;
+  if (first || now >= g.switchAt)
+  {
+    turn(heli, true);
+    g.lit = true;
+    g.switchAt = now + 2.0;
+  }
+  if (first)
+    core::log("air light: on, where the camera looks, %.0f m from the helicopter", game::dist(game::pos(heli), at));
+  vh::invoke<void>(kTarget, pilot, who, car, place);
+  pointAt(heli, at, first);
+}
+
+// (Again and again: switched off just once it stayed on, most likely because the pilot has it in hand.)
+void dark(const Vehicle& heli, double now)
+{
+  if (!enabled() || !game::exists(heli))
+    return;
+  known(heli, now);
+  if (g.lit)
+    out("switched off");
+  if (!g.mounted || now < g.switchAt)
+    return;
+  g.switchAt = now + 0.2;
+  turn(heli, false);
 }
 
 void reload()

@@ -1,7 +1,5 @@
 # Jobs: detective, Air One, robberies
 
-> **Not in 0.1.0.** This comes in a later version.
-
 What there is besides patrol. You pick your job on the start-of-shift screen.
 
 ## Detective
