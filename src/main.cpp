@@ -20,6 +20,7 @@
 #include "sobriety.h"
 #include "pointer.h"
 #include "rawmouse.h"
+#include "ems.h"
 #include "evidence.h"
 #include "ticket.h"
 #include "training.h"
@@ -84,6 +85,7 @@ bool owner()
 // Nothing in here waits: it also runs in the handler before a reload, where a script can't.
 void shutdownWorld()
 {
+  ems::clear();
   shiftscreen::clear(); // first: you're yourself again, where you stood
   thirdeye::clear();
   repair::clear();
@@ -1023,6 +1025,11 @@ void openMyShift()
 
 void buildRoot(ui::Items& items)
 {
+  if (ems::active())
+  {
+    ems::addRows(items);
+    return;
+  }
   const std::string newer = update::latest();
   if (!newer.empty())
     items.push_back(ui::colored(ui::action("Update available: VCPDFR " + newer,
@@ -1043,6 +1050,7 @@ void buildRoot(ui::Items& items)
                                              duty::openClockIn();
                                            }),
                                 ui::kGreen));
+    ems::addClockIn(items);
     if (duty::atStation())
     {
       items.push_back(ui::action("Choose a uniform and go on duty", "Pick any uniform in the locker room.", [] {
@@ -1118,6 +1126,12 @@ bool canPullOver(const Ped& p)
 // Hotkeys: interact, traffic stop and radio work with the menu open or closed.
 void handleKeys()
 {
+  if (ems::active())
+  {
+    if (input::pressed(input::Action::Radio) && !ui::isOpen())
+      ems::open();
+    return;
+  }
   if (airone::up()) // (the camera's keys are its own)
     return;
   if (!duty::on())
@@ -1914,6 +1928,7 @@ void stopWorld()
 // `vcpdfr reload`: every module reads its part of vcpdfr.ini again.
 void reloadSettings()
 {
+  ems::reload();
   core::reloadUnits();
   lang::load();
   duty::load();
@@ -2154,6 +2169,7 @@ void scriptMain()
       }
       lang::load();
       duty::load();
+      ems::reload();
       partner::load();
       k9partner::load();
       motorpool::load();
@@ -2176,6 +2192,11 @@ void scriptMain()
     lastTick = now;
     input::setBlockWhileHeld(duty::on() && !scene::fistfight()); // (in a fist fight the buttons are the game's)
     input::tick(now, ui::isOpen());
+    if (ems::active() && (!game::exists(game::me()) || game::dead(game::me()) || duty::on()))
+    {
+      ems::clear();
+      ui::close();
+    }
     bindingNotices();
     Perf::frameStart();
     if (game::exists(game::me()))
@@ -2288,6 +2309,7 @@ void scriptMain()
     PERF("hudDraw", hud::draw(now));
     if (!repair::up())
       PERF("hintsDraw", ui::drawHints());
+    ems::draw();
     thirdeye::draw(now);
     g_drawn = true;
     Perf::frameEnd(now);
