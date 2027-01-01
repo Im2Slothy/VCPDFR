@@ -143,7 +143,8 @@ Write your own calls in a [text file](docs/CALLOUTS.md).
 ### Chase, and get help
 Tackle runners, lay spike strips, ask for a PIT or call a roadblock. Backup, SWAT, EMS, a K9 and a tow truck come when you
 ask. LPDFR's AI Air One can keep its light on whoever you lost. VCPDFR adds a playable Air One role with camera and
-spotlight controls.
+spotlight controls. It also adds a named training partner and changes how pursuits track escapes and count completed
+chases.
 
 <p align="center"><img src="docs/shots/pursuit.webp" alt="A patrol car chases a suspect under a highway bridge, with the police helicopter overhead calling out the way they went" width="90%"></p>
 
