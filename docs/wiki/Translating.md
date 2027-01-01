@@ -13,7 +13,8 @@ What the file doesn't have shows in English.
 
 These are in the download already, so you only have to pick one:
 - **简体中文** (Simplified Chinese) by [CSTG-XiaoAI](https://github.com/CSTG-XiaoAI):
-  [zh-CN.tsv](https://github.com/Im2Slothy/VCPDFR/raw/main/lang/zh-CN.tsv)
+  [zh-CN.tsv](https://github.com/Im2Slothy/VCPDFR/raw/main/lang/zh-CN.tsv). The rest was done with AI, so a
+  Chinese speaker will find things to fix. [Tell us](https://github.com/Im2Slothy/VCPDFR/issues).
 - **Français** (French) by **authentik91**: [fr-FR.tsv](https://github.com/Im2Slothy/VCPDFR/raw/main/lang/fr-FR.tsv)
 - **Español** (Spanish): [es.tsv](https://github.com/Im2Slothy/VCPDFR/raw/main/lang/es.tsv). Translated with AI, so a Spanish speaker
   will find things to fix. [Tell us](https://github.com/Im2Slothy/VCPDFR/issues), or send your own version.

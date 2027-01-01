@@ -22,7 +22,7 @@ None of them makes, checks or supports VCPDFR.
 
 ## Translations
 - **authentik91**: French (`lang/fr-FR.tsv`).
-- **CSTG-XiaoAI**: Simplified Chinese (`lang/zh-CN.tsv`), first made for LPDFR.
+- **CSTG-XiaoAI**: Simplified Chinese (`lang/zh-CN.tsv`), first made for LPDFR. The rest was done with AI.
 
 ## The people LPDFR thanks
 Their work is in VCPDFR too. This is LPDFR's own list, so "LPDFR" here means LPDFR:
