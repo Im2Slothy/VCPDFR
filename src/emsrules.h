@@ -120,14 +120,19 @@ public:
     return true;
   }
 
-  bool load()
+  bool readyToLoad() const
   {
     if (stage_ != Stage::AtScene)
       return false;
     for (int i = 0; i < call().count; ++i)
       if (!treated(i))
         return false;
-    return advance(Stage::AtScene, Stage::Transport);
+    return true;
+  }
+
+  bool load()
+  {
+    return readyToLoad() && advance(Stage::AtScene, Stage::Transport);
   }
 
 private:

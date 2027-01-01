@@ -1,6 +1,10 @@
 #include "ems.h"
 
 #include "emsrules.h"
+#include "emsstretcher.h"
+#include "mdt.h"
+#include "repair.h"
+#include "shiftscreen.h"
 #include "emsview.h"
 #include "police.h"
 #include "servicerules.h"
@@ -13,6 +17,20 @@ bool g_enabled = false;
 services::Shift g_shift;
 Drill g_drill;
 int g_treatment = -1;
+using SceneState = emsstretcher::State;
+using WorldAction = emsstretcher::Action;
+
+void runWorldAction(WorldAction action)
+{
+  if (emsstretcher::perform(action, g_drill.readyToLoad()) && ui::isOpen())
+    ui::close();
+}
+
+void cancelCall()
+{
+  emsstretcher::clear();
+  g_drill.cancel();
+}
 
 const ui::Host kHost{
     [](const ui::Items& items, int* selected, input::Nav* nav) { emsview::input(g_drill, ui::pageTitle() == "EMS treatment" ? g_treatment : -1, items, selected, nav); },
@@ -63,6 +81,7 @@ void reload()
 
 void clear()
 {
+  emsstretcher::clear();
   g_shift.end();
   g_drill = Drill{};
   g_treatment = -1;
@@ -77,7 +96,7 @@ bool active()
 void addClockIn(ui::Items& items)
 {
   if (g_enabled)
-    items.push_back(ui::link("EMS training shift", "Run a simulated EMS call from dispatch to hospital handoff.", [] {
+    items.push_back(ui::link("EMS training shift", "Set up a real ambulance, practice patient, and stretcher for a training call.", [] {
       if (!g_shift.begin(services::Role::Ems, duty::on()))
         return;
       g_drill = Drill{};
@@ -100,7 +119,15 @@ void addRows(ui::Items& items)
     break;
   case Stage::EnRoute:
     status(items, "En route");
-    items.push_back(ui::action("Simulate arrival", "Open the simulated patient assessment.", [] { g_drill.arrive(); }));
+    if (emsstretcher::state() == SceneState::SettingUp)
+      items.push_back(ui::info("Setting up the scene", [] { return std::string("Please wait"); }));
+    else
+      items.push_back(ui::action("Set up practice scene", "Stage an ambulance, stretcher, and practice patient near this area.", [] {
+        if (game::inVehicle(game::me()))
+          core::notify("Step out of your vehicle before setting up the EMS practice scene.");
+        else
+          emsstretcher::setup();
+      }));
     break;
   case Stage::AtScene:
   {
@@ -113,17 +140,26 @@ void addRows(ui::Items& items)
       if (g_drill.treated(i))
         items.push_back(ui::info(region, [] { return std::string("Treated"); }));
       else
-        items.push_back(ui::link(region, std::string("Training supply: ") + name(injury.treatment), [i] { treatment(i); }));
+        items.push_back(ui::link(region, std::string("Training supply: ") + name(injury.treatment), [i] {
+          if (emsstretcher::byPatient())
+            treatment(i);
+          else
+            core::notify("Move beside the practice patient first.");
+        }));
     }
-    items.push_back(ui::action("Simulate loading patient", "Complete the marked treatments before transport.", [] {
-      if (!g_drill.load())
-        core::notify("Finish the marked training treatments before loading.");
-    }));
+    const WorldAction action = emsstretcher::available(g_drill.readyToLoad());
+    if (action != WorldAction::None)
+      items.push_back(ui::action(emsstretcher::label(action), "Use the stretcher at the scene.", [action] { runWorldAction(action); }));
+    else
+      items.push_back(ui::info("Stretcher", [] { return std::string("Use near the stretcher"); }));
     break;
   }
   case Stage::Transport:
     status(items, "Transporting");
-    items.push_back(ui::action("Simulate hospital handoff", "Close out the incident at the hospital.", [] { g_drill.handoff(); }));
+    items.push_back(ui::action("End transport drill", "Complete the simulated hospital handoff.", [] {
+      if (g_drill.handoff())
+        emsstretcher::clear();
+    }));
     break;
   case Stage::Complete:
     status(items, "Handoff complete");
@@ -131,7 +167,7 @@ void addRows(ui::Items& items)
     break;
   }
   if (g_drill.stage() != Stage::Available && g_drill.stage() != Stage::Complete)
-    items.push_back(ui::action("Cancel call", "Clear the current training incident.", [] { g_drill.cancel(); }));
+    items.push_back(ui::action("Cancel call", "Clear the current training incident.", cancelCall));
   items.push_back(ui::action("End EMS training shift", "Return to the normal off-duty menu.", [] {
     clear();
     ui::close();
@@ -146,6 +182,27 @@ void open()
     emsview::reset();
     ui::push({"EMS training", addRows, {}, &kHost});
   }
+}
+
+void tick(double now)
+{
+  if (!active())
+    return;
+  emsstretcher::tick(now);
+  const SceneState state = emsstretcher::state();
+  if (state == SceneState::Failed && (g_drill.stage() == Stage::AtScene || g_drill.stage() == Stage::Transport))
+  {
+    cancelCall();
+    return;
+  }
+  if (state == SceneState::Parked && g_drill.stage() == Stage::EnRoute)
+    g_drill.arrive();
+  if (state == SceneState::Loaded && g_drill.stage() == Stage::AtScene && g_drill.load())
+    core::notify("Patient secured in rear seat %d.", emsstretcher::passengerSeat());
+
+  const WorldAction action = emsstretcher::available(g_drill.readyToLoad());
+  if (action != WorldAction::None && game::gameFocused() && !ui::isOpen() && !mdt::up() && !repair::up() && !shiftscreen::up())
+    prompt::offer(emsstretcher::label(action), [action] { runWorldAction(action); });
 }
 
 } // namespace ems

@@ -2190,7 +2190,7 @@ void scriptMain()
     if (now - lastTick > 0.5)
       input::reset();
     lastTick = now;
-    input::setBlockWhileHeld(duty::on() && !scene::fistfight()); // (in a fist fight the buttons are the game's)
+    input::setBlockWhileHeld((duty::on() || ems::active()) && !scene::fistfight()); // (in a fist fight the buttons are the game's)
     input::tick(now, ui::isOpen());
     if (ems::active() && (!game::exists(game::me()) || game::dead(game::me()) || duty::on()))
     {
@@ -2201,6 +2201,7 @@ void scriptMain()
     Perf::frameStart();
     if (game::exists(game::me()))
     {
+      PERF("ems", ems::tick(now));
       PERF("offroad", offroad::tick(now));
       PERF("lightbar", lightbar::tick(now));
       PERF("uniform", uniform::tick(now));
