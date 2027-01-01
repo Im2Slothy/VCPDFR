@@ -10,5 +10,4 @@ bool active();
 void addClockIn(ui::Items& items);
 void addRows(ui::Items& items);
 void open();
-void draw();
 } // namespace ems

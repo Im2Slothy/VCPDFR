@@ -431,12 +431,18 @@ int opened()
   return g_opened;
 }
 
+// An enclosing screen (MDT, shift setup) keeps ownership. Standalone pages can draw their own layout.
+const Host* pageHost()
+{
+  return g_host ? g_host : (g_stack.empty() ? nullptr : g_stack.back().page.host);
+}
+
 void keepFromGame()
 {
   if (!g_open)
     return;
-  if (g_host && g_host->block)
-    g_host->block();
+  if (const Host* host = pageHost(); host && host->block)
+    host->block();
   else
   {
     if (!input::keepMenuKeys())
@@ -1121,9 +1127,9 @@ void tick(double)
   if (!follow(lv, items))
     in.ok = in.left = in.right = false; // the row you were on just went: a press meant for it does nothing
   fixSelection(lv, items, 1);
-  if (g_host && g_host->input)
+  if (const Host* host = pageHost(); host && host->input)
   {
-    g_host->input(items, &lv.sel, &in);
+    host->input(items, &lv.sel, &in);
     if (!g_open)
       return;
     fixSelection(lv, items, 1);
@@ -1171,7 +1177,7 @@ void tick(double)
     fixSelection(top, items, 1);
     remember(top, items);
   }
-  if (g_host)
+  if (const Host* host = pageHost())
   {
     View view;
     for (const Level& l : g_stack)
@@ -1179,8 +1185,8 @@ void tick(double)
     view.items = &items;
     view.sel = top.sel;
     view.scroll = &top.scroll;
-    if (g_host->draw)
-      g_host->draw(view);
+    if (host->draw)
+      host->draw(view);
     return;
   }
   const int n = int(items.size());

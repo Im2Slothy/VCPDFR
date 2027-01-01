@@ -43,11 +43,14 @@ Item section(std::string label);
 Item field(std::string label, std::string* text, std::string hint, std::string desc, std::function<void()> submit);
 Item colored(Item it, uint32_t color);
 
+struct Host;
+
 struct Page
 {
   std::string title;
   std::function<void(Items&)> build;
   std::function<std::string()> line = {}; // under the title: the police menu's first page has your department and unit
+  const Host* host = nullptr;            // optional renderer for this page, unless an enclosing screen supplies one
 };
 
 void open(const Page& root); // the police menu itself: the menu key opens this page from now on

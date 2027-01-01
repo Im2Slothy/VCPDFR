@@ -1,6 +1,7 @@
 #include "ems.h"
 
 #include "emsrules.h"
+#include "emsview.h"
 #include "police.h"
 #include "servicerules.h"
 
@@ -11,9 +12,16 @@ namespace
 bool g_enabled = false;
 services::Shift g_shift;
 Drill g_drill;
+int g_treatment = -1;
+
+const ui::Host kHost{
+    [](const ui::Items& items, int* selected, input::Nav* nav) { emsview::input(g_drill, ui::pageTitle() == "EMS treatment" ? g_treatment : -1, items, selected, nav); },
+    [](const ui::View& view) { emsview::draw(g_drill, !view.path.empty() && view.path.back() == "EMS treatment" ? g_treatment : -1, view); },
+    emsview::block};
 
 void treatment(int injury)
 {
+  g_treatment = injury;
   ui::push({"EMS treatment", [injury](ui::Items& items) {
               if (!active() || g_drill.stage() != Stage::AtScene || injury >= g_drill.call().count)
                 return;
@@ -32,7 +40,7 @@ void treatment(int injury)
                 action.value = [supply] { return std::to_string(g_drill.remaining(supply)); };
                 items.push_back(std::move(action));
               }
-            }});
+            }, {}, &kHost});
 }
 
 void status(ui::Items& items, const char* label)
@@ -57,6 +65,8 @@ void clear()
 {
   g_shift.end();
   g_drill = Drill{};
+  g_treatment = -1;
+  emsview::reset();
 }
 
 bool active()
@@ -131,37 +141,11 @@ void addRows(ui::Items& items)
 void open()
 {
   if (active() && ui::pageTitle() != "EMS training" && ui::pageTitle() != "EMS treatment")
-    ui::push({"EMS training", addRows});
-}
-
-void draw()
-{
-  if (!active() || g_drill.stage() != Stage::AtScene)
-    return;
-  const std::string page = ui::pageTitle();
-  if (page != "EMS training" && page != "EMS treatment")
-    return;
-
-  struct Area { Region region; float x, y, w, h; };
-  constexpr Area areas[] = {
-      {Region::Head, .785f, .282f, .034f, .055f},
-      {Region::Torso, .771f, .347f, .062f, .112f},
-      {Region::LeftArm, .744f, .350f, .020f, .128f},
-      {Region::RightArm, .840f, .350f, .020f, .128f},
-      {Region::LeftLeg, .774f, .469f, .024f, .140f},
-      {Region::RightLeg, .806f, .469f, .024f, .140f},
-  };
-  drawRect(.704f, .226f, .196f, .451f, 0x101827F2);
-  drawText("Patient assessment", .723f, .242f, .018f, 0xFFFFFFFF, 0);
-  for (const Area& area : areas)
   {
-    uint32_t color = 0x405369FF;
-    for (int i = 0; i < g_drill.call().count; ++i)
-      if (g_drill.call().injuries[std::size_t(i)].region == area.region)
-        color = g_drill.treated(i) ? 0x61D7A7FF : 0xFFB565FF;
-    drawRect(area.x, area.y, area.w, area.h, color);
+    g_treatment = -1;
+    emsview::reset();
+    ui::push({"EMS training", addRows, {}, &kHost});
   }
-  drawText("Amber: needs attention", .723f, .618f, .013f, 0xFFB565FF, 0);
-  drawText("Green: treated", .723f, .644f, .013f, 0x61D7A7FF, 0);
 }
+
 } // namespace ems

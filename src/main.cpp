@@ -2309,7 +2309,6 @@ void scriptMain()
     PERF("hudDraw", hud::draw(now));
     if (!repair::up())
       PERF("hintsDraw", ui::drawHints());
-    ems::draw();
     thirdeye::draw(now);
     g_drawn = true;
     Perf::frameEnd(now);
