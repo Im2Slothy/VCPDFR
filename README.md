@@ -64,6 +64,9 @@ menu too, but we highly recommend it.
 
 ## What you can do
 
+VCPDFR builds on LPDFR 0.9.11 for patrol, traffic stops, dispatch, AI backup, the in-car MDT, and career mode.
+The sections below highlight what VCPDFR adds and changes. [Full credits](docs/wiki/Credits.md)
+
 ### Go on duty
 Work for any of Leonida's **16 agencies**, from the Vice City police to the Highway Patrol, in their uniform and their cars.
 Pick your officer, your car and the parts on it, then start at the station or right where you are.
@@ -74,8 +77,8 @@ Pick your officer, your car and the parts on it, then start at the station or ri
 Get behind a car, signal it, and the driver finds a safe place to stop. Ask questions out loud or from a list, run them
 through the sobriety tests, search the car, then write a ticket, give a warning or make an arrest.
 
-When you ask for ID, they hand you a **Leonida driver licence** with their own details on it. Run the plate and you see the
-**plate that's on the car**: there are about 100 designs, from oranges and flamingos to out-of-state ones.
+VCPDFR adds new **Leonida driver licence artwork** and about **100 fitted plate designs** to the existing ID and plate checks.
+Ask for ID to see the driver's details, or run the plate to see the design on the car.
 
 <p align="center"><img src="docs/shots/traffic-stop.webp" alt="A traffic stop in the rain: the pickup's flamingo plate on a card, the radio call and the siren box" width="90%"></p>
 
@@ -119,7 +122,8 @@ Whelen siren box**, by Jefflix. It's also made to work without VCPDFR.
 <p align="center"><img src="docs/shots/vcls.webp" alt="Luxart Vehicle Control's panel on the screen: a slider for the lights, siren, horn, take down and lock buttons, with the wail on" width="55%"></p>
 
 ### Patrol CAD
-A new computer for your patrol car, dark and made for the mouse. Run a name and one wide line says it first: **WARRANT**,
+Patrol CAD redesigns and extends LPDFR's in-car MDT with mouse controls, expanded records, and evidence views.
+Run a name and one wide line says it first: **WARRANT**,
 **CAUTION** or **NO WANTS**. Plates look like the real ones, and evidence like its bag's label. Set your status with one press,
 take calls and send for units.
 
@@ -128,9 +132,8 @@ take calls and send for units.
 <p align="center"><img src="docs/shots/mdt-pages.webp" alt="Patrol CAD on the laptop. Left: a person's page with a red WARRANT line, photo, license, arrests and car. Right: an evidence bag shown as its label, with a match" width="90%"></p>
 
 ### Take calls
-**59 kinds of call**, and each one can go differently. The people there may lie, confess, run or fight. Question the
-witnesses, look over the scene and find out what really happened. Between calls, things happen in front of you that nobody
-phoned in.
+Respond to **59 core callout types** inherited from LPDFR. Question witnesses, look over the scene, and find out what
+happened. VCPDFR 0.2.0 adds a separate set of **106 odd calls**.
 
 Write your own calls in a [text file](docs/CALLOUTS.md).
 
@@ -139,7 +142,8 @@ Write your own calls in a [text file](docs/CALLOUTS.md).
 
 ### Chase, and get help
 Tackle runners, lay spike strips, ask for a PIT or call a roadblock. Backup, SWAT, EMS, a K9 and a tow truck come when you
-ask, and Air One keeps its light on whoever you lost.
+ask. LPDFR's AI Air One can keep its light on whoever you lost. VCPDFR adds a playable Air One role with camera and
+spotlight controls.
 
 <p align="center"><img src="docs/shots/pursuit.webp" alt="A patrol car chases a suspect under a highway bridge, with the police helicopter overhead calling out the way they went" width="90%"></p>
 
@@ -149,13 +153,16 @@ ask, and Air One keeps its light on whoever you lost.
 Turn on career mode to earn ranks, cars, units, the fingerprint scanner and your own crime lab, and meet the same criminals again.
 Leave it off and everything is open from the start.
 
-**Also in it:** traffic radar and plate reader, a partner or your own K9, court cases, shift reports, translations, and a
-Discord status that shows what you're doing.
+Career mode, court cases, and Internal Affairs carry over from LPDFR. VCPDFR adds evidence-based progression and updates
+how disciplinary outcomes count toward shifts and promotions.
+
+**Also in it:** traffic radar and plate reader, a partner or your own K9, shift reports, translations, and a Discord status
+that shows what you're doing.
 
 ## New in 0.2.0
 
-Most of it is in [the video](https://www.youtube.com/watch?v=wInDiTHsQ64). It's brand new, so expect a bug here and there, and
-[tell us](https://github.com/Im2Slothy/VCPDFR/issues) when you find one.
+See the new scenarios in [the video](https://www.youtube.com/watch?v=wInDiTHsQ64).
+[Report bugs](https://github.com/Im2Slothy/VCPDFR/issues) as you try them.
 
 <table>
   <tr>
@@ -172,7 +179,6 @@ Most of it is in [the video](https://www.youtube.com/watch?v=wInDiTHsQ64). It's 
   </tr>
 </table>
 
-- **Internal Affairs.** In career mode, people complain and film you. Enough of it and you explain yourself at a hearing. It can cost you your rank.
 - **[Hurricanes](docs/wiki/Hurricane.md).** Clear the streets before it hits, take the emergencies while it's overhead, and help clean up the morning after.
 
 More about [the detective, Air One and robberies](docs/wiki/Jobs.md), [street crews](docs/wiki/Street-Crews.md) and
