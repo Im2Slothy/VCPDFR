@@ -21,7 +21,7 @@ SRC = os.path.join(ROOT, "src")
 SECTIONS = [
     ("Menus and settings", ["main.cpp", "ui.cpp", "input.cpp", "lang.cpp", "langrules.h", "careerrules.h", "career.cpp", "duty.cpp", "armory.cpp",
                             "fleet.cpp", "undercover_cars.inc", "agencies.inc", "agencies.cpp", "uniform.cpp", "uniforms.cpp",
-                            "shiftscreen.cpp", "shiftpanel.cpp", "stationspots.cpp", "repair.cpp"]),
+                            "shiftscreen.cpp", "officerlook.cpp", "officer_pieces.inc", "shiftpanel.cpp", "stationspots.cpp", "repair.cpp"]),
     ("On the screen: status bar, cards, radar, plate reader", ["hud.cpp", "radar.cpp", "platereader.cpp", "core.cpp", "tow.cpp",
                                                               "street.cpp", "clearway.cpp", "carlooks.inc"]),
     ("The laptop (MDT)", ["mdt.cpp", "mdtpages.cpp", "mdtcam.h"]),

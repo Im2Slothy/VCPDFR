@@ -566,40 +566,40 @@ Certifications to take, awards, and how good you are at each job.	Certificacione
 %d to take	%d por hacer
 Ask for another department.	Pide otro departamento.
 Pending	Pendiente
-Hamlet Police Department	
-Vice City Police Department	
-Vice Beach Police Department	
-Vice Beach Police (Washington Beach)	
-Capri Police Department	
-Belville Police Department	
-Leonard County Sheriff's Office	
-Waning Sands Police Department	
-Ambrosia Police Department	
-Watson Bay Police Department	
-Kelly County Sheriff (State Prison)	
-Port Gellhorn Police Department	
-Lummox County Sheriff (Highway Patrol HQ)	
-Mariana County Sheriff's Office	
-Vice-Dale Police Department	
-Key Lento Police Department	
-Leonida Highway Patrol	
-Vice-Dale PD	
-Key Lento PD	
-Highway Patrol	
-Hamlet PD	
-Vice City PD	
-Vice Beach PD	
-Capri PD	
-Belville PD	
-Leonard Co. Sheriff	
-Waning Sands PD	
-Ambrosia PD	
-Watson Bay PD	
-Kelly Co. Sheriff	
-Port Gellhorn PD	
-Lummox County Sheriff's Office	
-Lummox Co. Sheriff	
-Mariana Co. Sheriff	
+Hamlet Police Department	Hamlet Police Department
+Vice City Police Department	Vice City Police Department
+Vice Beach Police Department	Vice Beach Police Department
+Vice Beach Police (Washington Beach)	Vice Beach Police (Washington Beach)
+Capri Police Department	Capri Police Department
+Belville Police Department	Belville Police Department
+Leonard County Sheriff's Office	Leonard County Sheriff's Office
+Waning Sands Police Department	Waning Sands Police Department
+Ambrosia Police Department	Ambrosia Police Department
+Watson Bay Police Department	Watson Bay Police Department
+Kelly County Sheriff (State Prison)	Kelly County Sheriff (State Prison)
+Port Gellhorn Police Department	Port Gellhorn Police Department
+Lummox County Sheriff (Highway Patrol HQ)	Lummox County Sheriff (Highway Patrol HQ)
+Mariana County Sheriff's Office	Mariana County Sheriff's Office
+Vice-Dale Police Department	Vice-Dale Police Department
+Key Lento Police Department	Key Lento Police Department
+Leonida Highway Patrol	Leonida Highway Patrol
+Vice-Dale PD	Vice-Dale PD
+Key Lento PD	Key Lento PD
+Highway Patrol	Highway Patrol
+Hamlet PD	Hamlet PD
+Vice City PD	Vice City PD
+Vice Beach PD	Vice Beach PD
+Capri PD	Capri PD
+Belville PD	Belville PD
+Leonard Co. Sheriff	Leonard Co. Sheriff
+Waning Sands PD	Waning Sands PD
+Ambrosia PD	Ambrosia PD
+Watson Bay PD	Watson Bay PD
+Kelly Co. Sheriff	Kelly Co. Sheriff
+Port Gellhorn PD	Port Gellhorn PD
+Lummox County Sheriff's Office	Lummox County Sheriff's Office
+Lummox Co. Sheriff	Lummox Co. Sheriff
+Mariana Co. Sheriff	Mariana Co. Sheriff
 Your %s is being parked %s away (marked on the map): ready in a few seconds.	Tu %s se está estacionando a %s (marcado en el mapa): listo en unos segundos.
 Doesn't look like one of theirs? Get into a real one near the station: VCPDFR copies its look.	¿No se parece a los suyos? Súbete a uno real cerca de la comisaría: VCPDFR copia su aspecto.
 Take a patrol car from the station lot.	Toma una patrulla del estacionamiento de la comisaría.
@@ -761,6 +761,148 @@ Uniforms	Uniformes
 Change into this uniform and go on duty.	Ponte este uniforme y entra de servicio.
 Start of shift	Inicio del turno
 Customize your car	Personaliza tu auto
+Red	Rojo
+Blue	Azul
+Navy blue	Azul marino
+Green	Verde
+Olive	Verde olivo
+Khaki	Caqui
+Brown	Café
+Orange	Naranja
+Purple	Morado
+Gold	Dorado
+Brunette	Castaño
+Ginger	Pelirrojo
+%d of %d.	%d de %d.
+A beard goes with it.	La barba va a juego.
+Afro	Afro
+As issued	De dotación
+Aviators	Lentes de aviador
+Badge	Placa
+Beard	Barba
+Behind the ears	Detrás de las orejas
+Belt	Cinturón
+Beside the one on the belt.	Además de la del cinturón.
+Blond	Rubio
+Bob	Melena corta
+Boots	Botas
+Box braids	Trenzas africanas
+Boxed beard	Barba recortada
+Bun	Chongo
+Buzz cut	Corte al rape
+Caesar cut	Corte César
+Campaign hat	Sombrero de campaña
+Cap	Gorra
+Cargo pants	Pantalón cargo
+Chevron	Chevron
+Clothes check	Prueba de ropa
+Clothes check: %d of %d pieces work.	Prueba de ropa: funcionan %d de %d prendas.
+Cornrows	Trenzas pegadas
+Crew cut	Corte militar
+Curtains	Raya en medio
+Dreadlocks	Rastas
+Ducktail beard	Barba en punta
+Dutch braid	Trenza holandesa
+Duty belt	Cinturón de servicio
+Duty pants	Pantalón de servicio
+Duty shirt	Camisa de servicio
+Duty shoes	Zapatos de servicio
+Everything back to how the uniform is issued. The face stays.	Todo vuelve al uniforme de dotación. La cara se queda.
+Face %d	Cara %d
+Face 1	Cara 1
+Fauxhawk	Falso mohicano
+Flat top	Corte plano
+Flight coveralls	Overol de vuelo
+Flight helmet	Casco de vuelo
+Flight suit	Traje de vuelo
+For the radio, or for the helicopter.	Para la radio o para el helicóptero.
+French braid	Trenza francesa
+From patrol	De patrulla
+Full beard	Barba completa
+Glasses	Lentes
+Gloves	Guantes
+Goatee	Perilla
+Goggles	Gafas protectoras
+Gray	Gris
+Hair	Cabello
+Hair color	Color de cabello
+Half bun	Medio chongo
+Hat	Gorro
+Hats, caps and helmets of your agency.	Sombreros, gorras y cascos de tu agencia.
+Headset	Auriculares
+Heavy vest	Chaleco pesado
+Holster	Funda
+Horseshoe	Herradura
+Hungarian	Húngaro
+Imperial	Imperial
+Leg holster	Funda de pierna
+Life vest	Chaleco salvavidas
+Light vest	Chaleco ligero
+Long beard	Barba larga
+Long bob	Melena media
+Mask	Máscara
+Mohawk	Mohicano
+Motorcycle helmet	Casco de moto
+Mullet	Mullet
+Mustache	Bigote
+Mustache and stubble	Bigote y barba de días
+Name tag	Placa de nombre
+On the chest.	En el pecho.
+On the wrist.	En la muñeca.
+Pants	Pantalón
+Patrol vest	Chaleco de patrulla
+Pigtails	Dos coletas
+Pilot headset	Auriculares de piloto
+Pixie cut	Corte pixie
+Polo shirt	Polo
+Pompadour	Pompadour
+Ponytail	Cola de caballo
+Quiff	Tupé
+Riding boots	Botas de moto
+Riding gloves	Guantes de moto
+Riding gloves and tactical gloves.	Guantes de moto y guantes tácticos.
+Riding shirt	Camisa de moto
+Right: somebody new. Left: back to one you've seen. Whoever you pick stays your officer.	Derecha: alguien nuevo. Izquierda: volver a uno que ya viste. El que elijas será siempre tu oficial.
+Round sunglasses	Lentes de sol redondos
+Shirt	Camisa
+Shoulder holster	Funda de hombro
+Spiky	De punta
+Sport sunglasses	Lentes de sol deportivos
+Sports watch	Reloj deportivo
+Square sunglasses	Lentes de sol cuadrados
+Stubble	Barba de días
+Sunglasses, glasses and goggles.	Lentes de sol, lentes y gafas protectoras.
+Swept back	Hacia atrás
+T-shirt	Camiseta
+T-shirt, long sleeves	Camiseta de manga larga
+T-shirt, rolled sleeves	Camiseta remangada
+Tactical belt	Cinturón táctico
+Tactical boots	Botas tácticas
+Tactical gloves	Guantes tácticos
+Tactical helmet	Casco táctico
+Tactical pants	Pantalón táctico
+The duty belt.	El cinturón de servicio.
+The game won't put this on here. Try another one.	El juego no deja poner esto aquí. Prueba otra cosa.
+Their face, hair, hat, glasses, vest and the rest: change it piece by piece. It stays that way each shift.	Su cara, cabello, gorro, lentes, chaleco y lo demás: cámbialo pieza por pieza. Se queda así en cada turno.
+Their own	El suyo
+Thin beard	Barba fina
+Topknot	Moño alto
+Tries every piece of this uniform once and writes down what the game takes.	Prueba cada prenda de este uniforme una vez y anota lo que el juego acepta.
+Van Dyke	Van Dyke
+Vest	Chaleco
+Watch	Reloj
+What covers your officer's face.	Lo que cubre la cara de tu oficial.
+What you wear, piece by piece: it changes on you right here.	Lo que llevas, pieza por pieza: cambia aquí mismo.
+What your agency wears.	Lo que usa tu agencia.
+With its own badge, name tag and pants, unless you pick those yourself.	Con su placa, nombre y pantalón, a menos que los elijas tú.
+Worn over the shirt, with what's on it.	Se lleva sobre la camisa, con todo lo que trae.
+Wraparounds	Lentes envolventes
+Your agency's badge.	La placa de tu agencia.
+Your officer	Tu oficial
+Your officer looks like this each shift, with career mode or without.	Tu oficial se ve así en cada turno, con modo carrera o sin él.
+Your officer's beard, in every uniform.	La barba de tu oficial, con cualquier uniforme.
+Your officer's hair, in every uniform.	El cabello de tu oficial, con cualquier uniforme.
+Your officer's mustache, in every uniform.	El bigote de tu oficial, con cualquier uniforme.
 Your own clothes	Tu propia ropa
 None: I'll take one from the lot	Ninguno: tomaré uno del estacionamiento
 Couldn't reach %s: your shift starts where you stood.	No se pudo llegar a %s: tu turno empieza donde estabas.
@@ -982,7 +1124,7 @@ Tow cancelled: the vehicle is gone.	Remolque cancelado: el vehículo ya no está
 Tow cancelled: you took the vehicle.	Remolque cancelado: te llevaste el vehículo.
 Tow cancelled: someone is at the wheel of the vehicle again.	Remolque cancelado: hay alguien otra vez al volante del vehículo.
 The tow truck has arrived.	Llegó la grúa.
-%.0f m from its place, speed %.1f, %.0f s without getting nearer, %.0f s of %.0f on the road	
+%.0f m from its place, speed %.1f, %.0f s without getting nearer, %.0f s of %.0f on the road	A %.0f m de su lugar, velocidad %.1f, %.0f s sin acercarse, %.0f de %.0f s en la carretera
 The tow truck couldn't load the vehicle and is leaving without it.	La grúa no pudo cargar el vehículo y se va sin él.
 Tow truck	Grúa
 Tow is loaded up and clear of the scene.	La grúa ya cargó y dejó libre el lugar.
@@ -1006,7 +1148,7 @@ Somebody was trying car doors down the street. I think they've gone now. Just th
 All units, a crash alarm from a vehicle: two cars in %s.	A todas las unidades, alarma de choque de un vehículo: dos autos en %s.
 All units, we're getting 911 calls: two-vehicle collision in %s.	A todas las unidades, estamos recibiendo llamadas al 911: choque de dos vehículos en %s.
 Copy %s, code four on that collision.	Copiado %s, código cuatro en ese choque.
-%d car(s) of traffic taken out of the way; %d in the way left alone (%d kept by VCPDFR, a mission or you, %d emergency, %d long or towing, %d with nobody driving, %d with somebody's aboard, %d off the road)%s	
+%d car(s) of traffic taken out of the way; %d in the way left alone (%d kept by VCPDFR, a mission or you, %d emergency, %d long or towing, %d with nobody driving, %d with somebody's aboard, %d off the road)%s	%d vehículos apartados del tráfico; %d obstáculos respetados (%d reservados por VCPDFR, una misión o por ti, %d de emergencia, %d largos o con remolque, %d sin conductor, %d ocupados, %d fuera de la carretera)%s
 Black %s	%s negro
 Dark gray %s	%s gris oscuro
 Gray %s	%s gris
@@ -1553,20 +1695,20 @@ Another unit takes the suspect to jail.	Otra unidad lleva al sospechoso a la cá
 Cancel transport	Cancelar el transporte
 The transport unit goes back; your prisoners stay with you.	La unidad de transporte se vuelve; tus detenidos se quedan contigo.
 Remove the handcuffs and let the person go.	Quita las esposas y deja ir a la persona.
-You are %s %s, %d, %s, a resident of Leonida (a fictional Florida). You are %s and talk %s.	
-The officer hasn't read you your rights yet: say nothing about what happened until they have, just ask why you're under arrest or whether they're going to read you your rights. When the officer does (the right to remain silent, a lawyer), that is the question "%s".	
-You asked for a lawyer and won't answer any questions: refuse them all, whatever is asked, except how you are and who to call.	
-When they are read, you say you understand and that you won't answer any questions without a lawyer.	
-A police officer has arrested you and you're in handcuffs.	
-A police officer has pulled you over; you're sitting in your car.	
-A police officer has stopped you on the street.	
-You're in a car and a police officer talks to you.	
-You're out on the street and a police officer talks to you.	
-You're drunk and slur your words.	
-You had a drink or two.	
-What you'd rather not tell the officer, and lie about or dodge unless you're cornered: %s.	
-You ran from the officer earlier.	
-You fought the officer earlier.	
+You are %s %s, %d, %s, a resident of Leonida (a fictional Florida). You are %s and talk %s.	Eres %s %s, tienes %d años, %s y resides en Leonida (una Florida ficticia). Eres %s y hablas %s.
+The officer hasn't read you your rights yet: say nothing about what happened until they have, just ask why you're under arrest or whether they're going to read you your rights. When the officer does (the right to remain silent, a lawyer), that is the question "%s".	El agente aún no te ha leído tus derechos. No hables de lo ocurrido hasta entonces. Pregunta por qué te arrestan o si te leerán tus derechos. Cuando lo haga (derecho a guardar silencio y a un abogado), esa es la pregunta «%s».
+You asked for a lawyer and won't answer any questions: refuse them all, whatever is asked, except how you are and who to call.	Has pedido un abogado y no responderás preguntas. Recházalas todas salvo cómo estás y a quién llamar.
+When they are read, you say you understand and that you won't answer any questions without a lawyer.	Cuando te lean tus derechos, di que los entiendes y que no responderás sin un abogado.
+A police officer has arrested you and you're in handcuffs.	Un agente te ha arrestado y estás esposado.
+A police officer has pulled you over; you're sitting in your car.	Un agente te ha parado y estás en tu vehículo.
+A police officer has stopped you on the street.	Un agente te ha parado en la calle.
+You're in a car and a police officer talks to you.	Estás en un vehículo y un agente te habla.
+You're out on the street and a police officer talks to you.	Estás en la calle y un agente te habla.
+You're drunk and slur your words.	Estás borracho y arrastras las palabras.
+You had a drink or two.	Has bebido una o dos copas.
+What you'd rather not tell the officer, and lie about or dodge unless you're cornered: %s.	Lo que prefieres ocultar al agente y sobre lo que mientes o evades preguntas: %s.
+You ran from the officer earlier.	Antes huiste del agente.
+You fought the officer earlier.	Antes te peleaste con el agente.
 It took too long.	Tardaste demasiado.
 The field test was stopped. %s	Se detuvo la prueba de sobriedad. %s
 The breath test was stopped. %s	Se detuvo la prueba de aliento. %s
@@ -4135,12 +4277,12 @@ No key	Sin clave
 Key refused	Clave rechazada
 Used up for now	Agotada por ahora
 Google didn't accept your Gemini key. Copy it again and set it in Settings.	Google no aceptó tu clave de Gemini. Cópiala otra vez y ponla en Ajustes.
-RIFF	
-WAVEfmt	
-SAID SO FAR:\n%s	
-ORDERS (number: what the officer wants):	
-QUESTIONS (number: question -> your answer, as facts; say it in your own words):	
-Now the officer speaks to you:	
+RIFF	RIFF
+WAVEfmt	WAVEfmt
+SAID SO FAR:\n%s	DICHO HASTA AHORA:\n%s
+ORDERS (number: what the officer wants):	ÓRDENES (número: lo que pide el agente):
+QUESTIONS (number: question -> your answer, as facts; say it in your own words):	PREGUNTAS (número: pregunta -> tu respuesta, como hechos; exprésala con tus palabras):
+Now the officer speaks to you:	Ahora te habla el agente:
 Armed robbery of an armored truck	Robo a mano armada de un camión blindado
 Bank robbery	Robo a un banco
 Dispatch: false alarm, the bank called back. Disregard.	Central: falsa alarma, el banco devolvió la llamada. Descarten.
@@ -4483,7 +4625,7 @@ German shepherd	Pastor alemán
 From the next time it joins you.	Desde la próxima vez que te acompañe.
 %s comes after you.	%s va tras de ti.
 Send %s after them	Mandar a %s tras ellos
-AEIOUaeiou	
+AEIOUaeiou	AEIOUaeiou
 Officer! I hoped I'd run into you. You really helped me that day.	¡Oficial! Esperaba encontrarlo. De verdad me ayudó ese día.
 Hey, it's you! You came when I called. I never got to say thank you.	¡Oiga, es usted! Vino cuando llamé. Nunca pude darle las gracias.
 Officer, remember me? You took my report. It meant a lot that somebody listened.	Oficial, ¿se acuerda de mí? Tomó mi denuncia. Significó mucho que alguien escuchara.
@@ -4710,17 +4852,17 @@ Out in the country	En el campo
 Around town	Por la ciudad
 Crimes, more or less	Delitos, más o menos
 Hurricane	Huracán
-%s: no place (at ...)	
-%s: dispatch has nothing to say (call ...)	
-%s: no beat called start	
-%s: nobody in it	
-%s is with nobody called %s	
-%s needs an id, a look and a name	
-%s needs a look and a name	
-%s needs more	
-%s leads nowhere	
-%s can go two ways: > one > other	
-%s needs a beat to go to	
+%s: no place (at ...)	%s: falta el lugar (at ...)
+%s: dispatch has nothing to say (call ...)	%s: despacho no tiene nada que decir (call ...)
+%s: no beat called start	%s: falta la etapa start
+%s: nobody in it	%s: no hay nadie
+%s is with nobody called %s	%s no está con nadie llamado %s
+%s needs an id, a look and a name	%s necesita un identificador, aspecto y nombre
+%s needs a look and a name	%s necesita aspecto y nombre
+%s needs more	%s necesita más
+%s leads nowhere	%s no conduce a ningún lado
+%s can go two ways: > one > other	%s puede ir por dos caminos: > one > other
+%s needs a beat to go to	%s necesita una etapa de destino
 Sunday	Domingo
 Monday	Lunes
 Tuesday	Martes
@@ -4779,7 +4921,7 @@ USNavy	USNavy
 Read them their rights	Leerle sus derechos
 Do you understand these rights?	¿Entiende estos derechos?
 A backup officer	Un oficial de refuerzo
-%.1f m %s the lane's edge (%.1f m from the road's line, %s), %.1f m to %s, %.0f degrees to the road	
+%.1f m %s the lane's edge (%.1f m from the road's line, %s), %.1f m to %s, %.0f degrees to the road	%.1f m %s del borde del carril (%.1f m de la línea de la carretera, %s), %.1f m hasta %s, %.0f grados respecto a la carretera
 You called off the chase in	Cancelaste la persecución en
 Got away from you in	Se te escapó en
 Arrested: %s	Arrestado: %s
@@ -12797,3 +12939,20 @@ won't say what's in the note
 ...That was a joke. It was in bad taste. I've got insurance. I think.	
 says they're the designated driver	
 admits to four drinks	
+One press for backup in a chase	Refuerzos con un botón en persecuciones
+The radio button sends the helicopter or more cars at once, whichever you don't have yet. The radio page is in the police menu meanwhile. Off: the button opens the radio page.	El botón de la radio envía de inmediato el helicóptero o más patrullas, lo que todavía no tengas. Mientras tanto, la página de radio está en el menú policial. Desactivado: el botón abre la página de radio.
+Or	O bien
+Turn career mode off	Desactivar el modo carrera
+Work at any station you like. Nothing this shift counts toward your career, and it waits for you as it is.	Trabaja en la comisaría que quieras. Nada de este turno cuenta para tu carrera, que te espera tal como está.
+Stay where I am	Quedarme donde estoy
+Back to your shift.	Volver a tu turno.
+Your station in career mode. Press it to ask for a transfer, or to turn career mode off and work anywhere.	Tu comisaría en el modo carrera. Púlsala para pedir un traslado, o para desactivar el modo carrera y trabajar donde quieras.
+Career mode keeps you at your own station. To change departments, press here: ask for a transfer, or turn career mode off.	El modo carrera te mantiene en tu propia comisaría. Para cambiar de departamento, pulsa aquí: pide un traslado o desactiva el modo carrera.
+The car beside you	El auto a tu lado
+Send more units	Enviar más unidades
+Send the helicopter	Enviar el helicóptero
+Your station	Tu comisaría
+a guarded yard	un patio vigilado
+Pull over %s%s	Parar a %s%s
+Another department? Pick this to transfer, or turn off Career mode below.	¿Otro departamento? Elige esto para trasladarte, o desactiva abajo el modo carrera.
+Get out of the car, so the tow truck can take it.	Sal del auto para que la grúa pueda llevárselo.

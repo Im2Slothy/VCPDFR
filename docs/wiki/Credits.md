@@ -22,7 +22,9 @@ None of them makes, checks or supports VCPDFR.
 
 ## Translations
 - **authentik91**: French (`lang/fr-FR.tsv`).
+- **Fahlevvys**: Indonesian (`lang/id.tsv`).
 - **CSTG-XiaoAI**: Simplified Chinese (`lang/zh-CN.tsv`), first made for LPDFR. The rest was done with AI.
+- Spanish, German, Brazilian Portuguese, Polish and Russian were done with AI.
 
 ## The people LPDFR thanks
 Their work is in VCPDFR too. This is LPDFR's own list, so "LPDFR" here means LPDFR:
@@ -90,5 +92,6 @@ Their work is in VCPDFR too. This is LPDFR's own list, so "LPDFR" here means LPD
   **Segment7** and **Barlow Condensed** (SIL Open Font License 1.1, `licenses/Fonts-OFL.txt`). The plates are this mod's own
   drawing of a Leonida plate.
 - Kerosene's wardrobe research and Viper's NPC list: the Highway Patrol's state troopers, two models the game has
-  no name for (CA1803977EEBCB17, B647837703BBC0BB).
+  no name for (CA1803977EEBCB17, B647837703BBC0BB). The names of the clothes on the "Your officer" page come from
+  Kerosene's lists.
 - Station positions: the community map at [map.gtadb.org](https://map.gtadb.org) (CC BY 4.0).

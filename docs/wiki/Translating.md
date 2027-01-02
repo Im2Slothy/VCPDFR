@@ -16,8 +16,15 @@ These are in the download already, so you only have to pick one:
   [zh-CN.tsv](https://github.com/Im2Slothy/VCPDFR/raw/main/lang/zh-CN.tsv). The rest was done with AI, so a
   Chinese speaker will find things to fix. [Tell us](https://github.com/Im2Slothy/VCPDFR/issues).
 - **Français** (French) by **authentik91**: [fr-FR.tsv](https://github.com/Im2Slothy/VCPDFR/raw/main/lang/fr-FR.tsv)
-- **Español** (Spanish): [es.tsv](https://github.com/Im2Slothy/VCPDFR/raw/main/lang/es.tsv). Translated with AI, so a Spanish speaker
-  will find things to fix. [Tell us](https://github.com/Im2Slothy/VCPDFR/issues), or send your own version.
+- **Bahasa Indonesia** (Indonesian) by **Fahlevvys**: [id.tsv](https://github.com/Im2Slothy/VCPDFR/raw/main/lang/id.tsv)
+- **Español** (Spanish): [es.tsv](https://github.com/Im2Slothy/VCPDFR/raw/main/lang/es.tsv)
+- **Deutsch** (German): [de.tsv](https://github.com/Im2Slothy/VCPDFR/raw/main/lang/de.tsv)
+- **Português (Brasil)** (Brazilian Portuguese): [pt-BR.tsv](https://github.com/Im2Slothy/VCPDFR/raw/main/lang/pt-BR.tsv)
+- **Polski** (Polish): [pl.tsv](https://github.com/Im2Slothy/VCPDFR/raw/main/lang/pl.tsv). Some of the stories are still in English.
+- **Русский** (Russian): [ru.tsv](https://github.com/Im2Slothy/VCPDFR/raw/main/lang/ru.tsv). Some of the stories are still in English.
+
+Spanish, German, Portuguese, Polish and Russian were translated with AI, and nobody who speaks them has read it all yet.
+[Tell us](https://github.com/Im2Slothy/VCPDFR/issues) what sounds wrong, or send your own version.
 
 ## Making one
 1. **Settings → Language → Start a new translation.** VCPDFR writes a file with every text it shows to

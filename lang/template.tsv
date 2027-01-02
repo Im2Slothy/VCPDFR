@@ -101,6 +101,8 @@ Near
 Medium	
 Far	
 How far away calls happen: near %s to %s, medium %s to %s, far %s to %s.	
+One press for backup in a chase	
+The radio button sends the helicopter or more cars at once, whichever you don't have yet. The radio page is in the police menu meanwhile. Off: the button opens the radio page.	
 No wanted level on duty	
 Other police leave you alone while you are on duty.	
 Officer	
@@ -108,6 +110,10 @@ Who you play when you go on duty.
 Male	
 Female	
 Random	
+Your officer	
+What you wear, piece by piece: it changes on you right here.	
+Done	
+Your officer looks like this each shift, with career mode or without.	
 Start with the game	
 OFF: VCPDFR waits until you type vcpdfr in the ViceHook console.	
 Radio & sound	
@@ -207,6 +213,13 @@ A handler and a police dog: sniffs cars you stopped for drugs, runs down suspect
 I need a K9 unit at my location.	
 Release units (%d)	
 Send every unit with you back to patrol.	
+Traffic control	
+Open the road (%s held)	
+Let the stopped traffic drive on.	
+Stop all traffic	
+Every car within the radius stops and waits, shown on the map. Your units, pursuits and you are left alone.	
+Radius	
+How far around you traffic is stopped.	
 Radio	
 Go on duty to use the radio	
 10-99: officer needs assistance	
@@ -221,13 +234,6 @@ Plate reader
 Comes on with the radar. Cameras front and back read the plates around you, and a tone tells you about a stolen car or a wanted owner.	
 Show the car it read	
 The plate and what came back for it, over the car: in the radar's marker, or for a moment by itself. A stolen car or a wanted owner is always marked.	
-Traffic control	
-Open the road (%s held)	
-Let the stopped traffic drive on.	
-Radius	
-How far around you traffic is stopped.	
-Stop all traffic	
-Every car within the radius stops and waits, shown on the map. Your units, pursuits and you are left alone.	
 Services	
 Call a tow truck...	
 Pick the vehicle from the ones around you (numbered on screen): a tow truck comes and takes it away. Police cars can't be towed.	
@@ -308,6 +314,7 @@ Call medic
 Backup officer	
 Bag the evidence	
 Dust for fingerprints	
+Tow the vehicle	
 Impound the vehicle	
 Repair the car	
 Refill ammo and health	
@@ -321,10 +328,9 @@ FLEEING
 Stop them	
 Talk	
 Talk  ·  %s	
-Pursuit units	
 Code 4: close the call	
 10-8: back in service	
-Pull over %s	
+Pull over %s%s	
 Commands: %s	
 Stop right there	
 Traffic stop: tell them to stop there	
@@ -548,7 +554,6 @@ They're awarded for what you do on the street.
 Record	
 Points	
 BOLO arrests %d. Assists %d. Good evidence %d. Reprimands %d.	
-Transfer	
 Department	
 Where the go-on-duty page starts you.	
 Request pending	
@@ -557,6 +562,12 @@ Move to
 Where you'd like to move.	
 Request the transfer	
 Needs the rank of Officer and a clean enough file.	
+Transfer	
+Or	
+Turn career mode off	
+Work at any station you like. Nothing this shift counts toward your career, and it waits for you as it is.	
+Stay where I am	
+Back to your shift.	
 Career mode is off	
 You can turn it on the next time you go on duty.	
 What moves you up: arrests that hold up, and calls you finish.	
@@ -662,6 +673,7 @@ Couldn't reach the station: going on duty here.
 Changing into a %s uniform...	
 That uniform isn't worn in this department: you're in the patrol uniform instead.	
 No %s uniform could be loaded: you go on duty in your own clothes (see vcpdfr.log).	
+Your station in career mode. Press it to ask for a transfer, or to turn career mode off and work anywhere.	
 Who you work for this shift: any police department, sheriff's office or the Highway Patrol. Their uniform, their cars, their backup.	
 Choose for me	
 Uniform	
@@ -776,8 +788,8 @@ The car comes with: %s.
 Undo	
 Everything back to how the car comes.	
 Back to how it comes	
-Done	
 Your picks are kept: this car has them each shift.	
+Career mode keeps you at your own station. To change departments, press here: ask for a transfer, or turn career mode off.	
 Who you work for: their station, their uniform, their cars, their backup.	
 You go on duty as you are, with a badge and a duty weapon.	
 What you wear on this shift.	
@@ -785,6 +797,7 @@ Body
 Woman	
 Man	
 Who's in the uniform.	
+Their face, hair, hat, glasses, vest and the rest: change it piece by piece. It stays that way each shift.	
 Face	
 Show me another	
 Somebody else in the same uniform. You play the one you see.	
@@ -821,8 +834,147 @@ On foot
 Back to where you were	
 Getting your gear	
 Get out of your vehicle first, then go on duty.	
+Flight coveralls	
+Pilot headset	
+Tactical gloves	
+Clothes check: %d of %d pieces work.	
+Hair	
+Your officer's hair, in every uniform.	
+Hair color	
+A beard goes with it.	
+Beard	
+Your officer's beard, in every uniform.	
+Mustache	
+Your officer's mustache, in every uniform.	
+Shirt	
+With its own badge, name tag and pants, unless you pick those yourself.	
+Pants	
+What your agency wears.	
+Boots	
+Hat	
+Hats, caps and helmets of your agency.	
+Glasses	
+Sunglasses, glasses and goggles.	
+Headset	
+For the radio, or for the helicopter.	
+Mask	
+What covers your officer's face.	
+Vest	
+Worn over the shirt, with what's on it.	
+Belt	
+The duty belt.	
+Holster	
+Beside the one on the belt.	
+Badge	
+Your agency's badge.	
+Name tag	
+On the chest.	
+Gloves	
+Riding gloves and tactical gloves.	
+Watch	
+On the wrist.	
+As issued	
+Right: somebody new. Left: back to one you've seen. Whoever you pick stays your officer.	
+Face 1	
+Face %d	
+Their own	
+From patrol	
+The game won't put this on here. Try another one.	
+Clothes check	
+Tries every piece of this uniform once and writes down what the game takes.	
+Everything back to how the uniform is issued. The face stays.	
+Campaign hat	
+Cap	
+Brown	
+Green	
+Navy blue	
+Olive	
+Purple	
+Flight helmet	
+Motorcycle helmet	
+Tactical helmet	
+Aviators	
+Gold	
+Goggles	
+Round sunglasses	
+Square sunglasses	
+Sunglasses	
+Gray	
+Khaki	
+Wraparounds	
+Blue	
+Orange	
+Red	
+Duty shirt	
+Flight suit	
+Polo shirt	
+Riding shirt	
+T-shirt	
+T-shirt, long sleeves	
+T-shirt, rolled sleeves	
+Cargo pants	
+Duty pants	
+Tactical pants	
+Duty shoes	
+Riding boots	
+Tactical boots	
+Duty belt	
+Tactical belt	
+Leg holster	
+Shoulder holster	
+Heavy vest	
+Life vest	
+Light vest	
+Patrol vest	
+Sports watch	
+Buzz cut	
+Crew cut	
+Caesar cut	
+Flat top	
+Quiff	
+Spiky	
+Curtains	
+Pompadour	
+Swept back	
+Behind the ears	
+Mullet	
+Cornrows	
+Dreadlocks	
+Box braids	
+Mohawk	
+Fauxhawk	
+Ponytail	
+Half bun	
+Bob	
+Long bob	
+Stubble	
+Mustache and stubble	
+Thin beard	
+Goatee	
+Van Dyke	
+Boxed beard	
+Full beard	
+Ducktail beard	
+Imperial	
+Long beard	
+Chevron	
+Horseshoe	
+Hungarian	
+Brunette	
+Blond	
+Ginger	
+Sport sunglasses	
+Riding gloves	
+Afro	
+Topknot	
+Bun	
+Pixie cut	
+Pigtails	
+Dutch braid	
+French braid	
 D-pad ‹ ›	
 Right stick	
+Another department? Pick this to transfer, or turn off Career mode below.	
 Where you're standing	
 Leonard County Sheriff (Waning Sands)	
 You're %s from %s. Go there first.	
@@ -981,6 +1133,7 @@ Dispatch: the tow truck can't make it.
 Tow cancelled: the vehicle is gone.	
 Tow cancelled: you took the vehicle.	
 Tow cancelled: someone is at the wheel of the vehicle again.	
+Get out of the car, so the tow truck can take it.	
 The tow truck has arrived.	
 %.0f m from its place, speed %.1f, %.0f s without getting nearer, %.0f s of %.0f on the road	
 The tow truck couldn't load the vehicle and is leaving without it.	
@@ -1252,11 +1405,11 @@ There is no vehicle to run.
 %s, vehicle comes back registered to %s	
 Be advised, the registered owner is wanted: %s. Check who is driving.	
 Plate reader: %s. %s	
+Nothing of note.	
+You found contraband in the vehicle.	
 There is no vehicle to search.	
 Get out of your car to search the vehicle.	
 Walk up to the vehicle to search it.	
-Nothing of note.	
-You found contraband in the vehicle.	
 Vehicle search	
 Eyes: %d of %d clues	
 Walk and turn: %d of %d clues	
@@ -1482,6 +1635,9 @@ MDT: the owner of %s is wanted: %s.
 They're gone.	
 You don't know who this is yet: ask for their ID first.	
 MDT: %s %s has an ACTIVE WARRANT for %s.	
+The car beside you	
+Look through the car and the trunk.	
+A tow truck comes and takes their car away.	
 Walk up to the car of someone you stopped to search it.	
 This person is gone	
 Status	
@@ -1511,9 +1667,6 @@ Turn off the engine
 The driver switches the engine off.	
 %s turns off the engine.	
 The person gets out and waits beside it.	
-Look through the car and the trunk.	
-Tow the vehicle	
-A tow truck comes and takes their car away.	
 The prints on the driver's door, for the laptop to compare.	
 Towed to the lot, with a reason and a list of what's in it. What shouldn't be there is seized.	
 Ask for identification	
@@ -1607,7 +1760,6 @@ Phone
 Car keys	
 Lighter	
 Receipt	
-Sunglasses	
 Gum	
 Loose change	
 Bus pass	
@@ -1892,6 +2044,9 @@ All units, %s in pursuit of %s %s, heading %s in %s.
 There is no pursuit to join.	
 %s, no units available in your area. Keep the suspect in sight.	
 Copy %s, %d unit%s joining the pursuit, code three.	
+Send more units	
+Send the helicopter	
+Can I get air support over this pursuit?	
 Suspect escaped	
 Suspect neutralized	
 Suspect arrested	
@@ -1916,7 +2071,6 @@ Request pursuit units (%d with you)
 Police cars and officers nearby join the chase.	
 Request air support	
 A police helicopter finds and follows the suspect from above.	
-Can I get air support over this pursuit?	
 Call off the pursuit	
 Stop chasing. The suspect gets away.	
 Called off	
@@ -4779,6 +4933,7 @@ USNavy
 Read them their rights	
 Do you understand these rights?	
 A backup officer	
+Your station	
 %.1f m %s the lane's edge (%.1f m from the road's line, %s), %.1f m to %s, %.0f degrees to the road	
 You called off the chase in	
 Got away from you in	
@@ -11452,6 +11607,7 @@ someone stands where the car goes
 you left	
 the police menu was opened	
 your character changed	
+%d of %d.	
 engine %.2f, body %.1f, tank %.1f, %d flat tyre(s)	
 a wreck	
 health %d %%	
@@ -12127,6 +12283,7 @@ gone or too far away
 right-click	
 fire truck	
 by the way	
+a guarded yard	
 the station	
 , but not in a way that could be read	
 gemini: %s answered %d in %d ms%s	

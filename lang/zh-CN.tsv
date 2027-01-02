@@ -930,6 +930,147 @@ Get in a vehicle, or stand at your patrol car.	上车，或站到你的巡逻车
 Your ammo and health are full again.	你的弹药和生命值已补满。
 Your ammo and health are full already.	你的弹药和生命值本来就是满的。
 Every weapon you carry, the taser too, and your health.	你携带的所有武器（包括电击枪），以及你的生命值。
+Your officer	你的警员
+What you wear, piece by piece: it changes on you right here.	你身上的穿着，一件一件地换：就在这里直接换上。
+Your officer looks like this each shift, with career mode or without.	无论是否开启生涯模式，你的警员每个班次都是这副模样。
+Their face, hair, hat, glasses, vest and the rest: change it piece by piece. It stays that way each shift.	脸、发型、帽子、眼镜、背心等等：一件一件地换。之后每个班次都保持这样。
+Flight coveralls	飞行连体服
+Pilot headset	飞行员耳机
+Tactical gloves	战术手套
+Clothes check: %d of %d pieces work.	服装检查：%d / %d 件可用。
+Hair	发型
+Your officer's hair, in every uniform.	你的警员的发型，穿任何制服都一样。
+Hair color	发色
+A beard goes with it.	胡子颜色会随之改变。
+Beard	胡须
+Your officer's beard, in every uniform.	你的警员的胡须，穿任何制服都一样。
+Mustache	小胡子
+Your officer's mustache, in every uniform.	你的警员的小胡子，穿任何制服都一样。
+Shirt	衬衫
+With its own badge, name tag and pants, unless you pick those yourself.	自带警徽、姓名牌和裤子，除非你自己另选。
+Pants	裤子
+What your agency wears.	你所在警局的穿着。
+Boots	靴子
+Hat	帽子
+Hats, caps and helmets of your agency.	你所在警局的礼帽、便帽和头盔。
+Glasses	眼镜
+Sunglasses, glasses and goggles.	墨镜、眼镜和护目镜。
+Headset	耳机
+For the radio, or for the helicopter.	用于无线电或直升机。
+Mask	面罩
+What covers your officer's face.	遮住警员面部的东西。
+Vest	背心
+Worn over the shirt, with what's on it.	穿在衬衫外面，连同上面的装备。
+Belt	腰带
+The duty belt.	执勤腰带。
+Holster	枪套
+Beside the one on the belt.	腰带枪套之外的另一个。
+Badge	警徽
+Your agency's badge.	你所在警局的警徽。
+Name tag	姓名牌
+On the chest.	戴在胸前。
+Gloves	手套
+Riding gloves and tactical gloves.	骑行手套和战术手套。
+Watch	手表
+On the wrist.	戴在手腕上。
+As issued	标准配发
+Right: somebody new. Left: back to one you've seen. Whoever you pick stays your officer.	右：换个新人。左：回到之前看过的。你选中的人将一直是你的警员。
+Face 1	面孔 1
+Face %d	面孔 %d
+Their own	原本的样子
+From patrol	沿用巡逻制服
+The game won't put this on here. Try another one.	游戏不允许在这里穿戴这件。换一件试试。
+Clothes check	服装检查
+Tries every piece of this uniform once and writes down what the game takes.	把这套制服的每一件都试一遍，并记录游戏接受哪些。
+Everything back to how the uniform is issued. The face stays.	全部恢复为制服的标准配发。面孔不变。
+Campaign hat	宽檐警帽
+Cap	便帽
+Brown	棕色
+Green	绿色
+Navy blue	藏青色
+Olive	橄榄色
+Purple	紫色
+Flight helmet	飞行头盔
+Motorcycle helmet	摩托车头盔
+Tactical helmet	战术头盔
+Aviators	飞行员墨镜
+Gold	金色
+Goggles	护目镜
+Round sunglasses	圆框墨镜
+Square sunglasses	方框墨镜
+Gray	灰色
+Khaki	卡其色
+Wraparounds	包覆式墨镜
+Blue	蓝色
+Orange	橙色
+Red	红色
+Duty shirt	执勤衬衫
+Flight suit	飞行服
+Polo shirt	Polo 衫
+Riding shirt	骑行衬衫
+T-shirt	T 恤
+T-shirt, long sleeves	长袖 T 恤
+T-shirt, rolled sleeves	卷袖 T 恤
+Cargo pants	工装裤
+Duty pants	执勤裤
+Tactical pants	战术裤
+Duty shoes	执勤皮鞋
+Riding boots	骑行靴
+Tactical boots	战术靴
+Duty belt	执勤腰带
+Tactical belt	战术腰带
+Leg holster	腿部枪套
+Shoulder holster	肩部枪套
+Heavy vest	重型背心
+Life vest	救生衣
+Light vest	轻型背心
+Patrol vest	巡逻背心
+Sports watch	运动手表
+Buzz cut	寸头
+Crew cut	平头
+Caesar cut	凯撒头
+Flat top	平顶头
+Quiff	飞机头
+Spiky	刺猬头
+Curtains	中分
+Pompadour	庞帕多发型
+Swept back	背头
+Behind the ears	别在耳后
+Mullet	鲻鱼头
+Cornrows	玉米辫
+Dreadlocks	脏辫
+Box braids	盒子辫
+Mohawk	莫霍克头
+Fauxhawk	仿莫霍克头
+Ponytail	马尾
+Half bun	半丸子头
+Bob	波波头
+Long bob	长波波头
+Stubble	胡茬
+Mustache and stubble	小胡子加胡茬
+Thin beard	细胡须
+Goatee	山羊胡
+Van Dyke	范戴克胡
+Boxed beard	方形胡须
+Full beard	络腮胡
+Ducktail beard	鸭尾胡
+Imperial	帝国式胡须
+Long beard	长胡须
+Chevron	人字形
+Horseshoe	马蹄形
+Hungarian	匈牙利式
+Brunette	棕发
+Blond	金发
+Ginger	红发
+Sport sunglasses	运动墨镜
+Riding gloves	骑行手套
+Afro	爆炸头
+Topknot	顶髻
+Bun	丸子头
+Pixie cut	精灵短发
+Pigtails	双马尾
+Dutch braid	荷兰辫
+French braid	法式辫
 
 # ---- On the screen: status bar, cards, radar, plate reader ----
 ON PATROL	巡逻中
@@ -12931,3 +13072,21 @@ won't say what's in the note	不肯说字条上写了什么
 ...That was a joke. It was in bad taste. I've got insurance. I think.	……那是个玩笑。很没品味。我有保险。大概有吧。
 says they're the designated driver	说自己是指定代驾
 admits to four drinks	承认喝了四杯
+%d of %d.	第 %d 项，共 %d 项。
+One press for backup in a chase	追捕中一键支援
+The radio button sends the helicopter or more cars at once, whichever you don't have yet. The radio page is in the police menu meanwhile. Off: the button opens the radio page.	无线电键会立即派出直升机或更多警车，缺什么派什么。此时无线电页面在警察菜单里。关闭后：该键打开无线电页面。
+Or	或者
+Turn career mode off	关闭生涯模式
+Work at any station you like. Nothing this shift counts toward your career, and it waits for you as it is.	可在任意警局工作。本班次不计入生涯，生涯进度会原样保留。
+Stay where I am	留在原处
+Back to your shift.	返回你的班次。
+Your station in career mode. Press it to ask for a transfer, or to turn career mode off and work anywhere.	生涯模式中你所属的警局。按下可申请调动，或关闭生涯模式后在任意地点工作。
+Career mode keeps you at your own station. To change departments, press here: ask for a transfer, or turn career mode off.	生涯模式下你只能留在自己的警局。要更换部门，请按此处：申请调动，或关闭生涯模式。
+The car beside you	你身旁的车
+Send more units	增派警力
+Send the helicopter	派出直升机
+Your station	你的警局
+a guarded yard	有人看守的院子
+Pull over %s%s	拦停 %s%s
+Another department? Pick this to transfer, or turn off Career mode below.	想换部门？选这里申请调动，或在下方关闭生涯模式。
+Get out of the car, so the tow truck can take it.	请下车，好让拖车把它拖走。
