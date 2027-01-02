@@ -1,3 +1,4 @@
+#include "officerlook.h"
 #include "police.h"
 
 namespace uniform
@@ -72,7 +73,7 @@ void adopt()
   core::log("uniform: picked up from an earlier copy (character %s, uniform %s)", game::ref(g_original).c_str(),
             game::ref(g_officer).c_str());
   if (game::exists(g_officer) && game::me() == g_officer)
-    settle(g_officer, g_original);
+    settle(g_officer, g_original), officerlook::adopt(g_officer);
 }
 
 // Beside a car (the driver's side, clear of its body): nobody is put down inside one.
@@ -297,6 +298,7 @@ bool wear(const char* model, bool quiet)
     game::removePed(officer);
     return false;
   }
+  officerlook::dressAs(officer, o.model);
   return true;
 }
 
@@ -337,6 +339,7 @@ bool respawnAt(Vector3 at, float heading)
   g_home = at;
   g_showUntil = core::now() + 5.0;
   store();
+  officerlook::dress(officer, false);
   // The fallen officer stays where they fell; the game cleans the body up.
   game::release(dead);
   core::log("uniform: respawned at %.0f, %.0f", at.x, at.y);
@@ -347,6 +350,7 @@ void takeOff()
 {
   if (!wearing())
     return;
+  officerlook::away();
   const Ped cur = game::me();
   if (!game::exists(g_original))
   {
@@ -397,6 +401,7 @@ void tick(double now)
     }
     if (game::exists(g_officer))
       game::release(g_officer);
+    officerlook::away();
     forget();
     duty::onCharacterSwitched();
     return;

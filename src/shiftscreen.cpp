@@ -26,6 +26,7 @@
 #include "carsetup.h"
 #include "fleet.h"
 #include "lang.h"
+#include "officerlook.h"
 #include "parking.h"
 #include "police.h"
 #include "radio.h"
@@ -44,6 +45,7 @@ using shiftstage::Stage;
 
 constexpr const char* kTitle = "Start of shift";
 constexpr const char* kPartsTitle = "Customize your car";
+constexpr const char* kOfficerTitle = "Your officer";
 constexpr uint64_t kControlNormal = 0xACD84A9C13C36472ull;  // GET_CONTROL_NORMAL
 constexpr uint64_t kDisableControl = 0xF863094301664992ull; // DISABLE_CONTROL_ACTION
 constexpr uint64_t kTraffic = 0x03D84ECC9F9C8B14ull;        // SET_VEHICLE_DENSITY_MULTIPLIER_THIS_FRAME
@@ -83,6 +85,7 @@ bool g_drew = false;
 struct Uniform
 {
   std::string name, man, woman; // the officers' models ("": there's none)
+  bool airMan = false, airWoman = false; // a patrol officer in flight gear: the game has no crew like that
 };
 struct Car
 {
@@ -120,6 +123,10 @@ bool asWoman()
 std::string chosenModel()
 {
   return ownClothes() ? std::string() : modelOf(g_uniforms[size_t(g_uniform)], asWoman());
+}
+bool flightGear()
+{
+  return !ownClothes() && (asWoman() ? g_uniforms[size_t(g_uniform)].airWoman : g_uniforms[size_t(g_uniform)].airMan);
 }
 const Car& chosenCar()
 {
@@ -169,6 +176,23 @@ void chooseAgency(int i, const core::Ini& ini)
     std::string& to = woman ? it->woman : it->man;
     if (to.empty())
       to = u.second;
+  }
+  if (officerlook::on() && !g_uniforms.empty())
+  {
+    // Every agency has a flight crew, men and women: the game has only some of the men.
+    Uniform patrol;
+    for (const Uniform& u : g_uniforms)
+    {
+      patrol.man = patrol.man.empty() ? u.man : patrol.man;
+      patrol.woman = patrol.woman.empty() ? u.woman : patrol.woman;
+    }
+    auto it = std::find_if(g_uniforms.begin(), g_uniforms.end(), [](const Uniform& u) { return u.name == "Air unit"; });
+    if (it == g_uniforms.end())
+      it = g_uniforms.insert(g_uniforms.end(), Uniform{"Air unit", "", ""});
+    if (it->man.empty())
+      it->man = patrol.man, it->airMan = !patrol.man.empty();
+    if (it->woman.empty())
+      it->woman = patrol.woman, it->airWoman = !patrol.woman.empty();
   }
   g_uniforms.push_back({"Your own clothes", "", ""});
   g_uniform = 0;
@@ -300,6 +324,9 @@ double g_stillAt = 0;
 float g_turn = 0.f, g_orbit = 0.f, g_orbitLow = 0.f, g_orbitHigh = 0.f, g_faced = 1e6f, g_look = 0.f;
 // The page with the car's parts.
 bool g_onParts = false;                 // it's up
+bool g_onOfficer = false;               // the officer's page is
+int g_close = 0, g_wantClose = 0;       // what of the officer the camera looks at (shiftstage.h)
+std::vector<int> g_closes;              // of each row there
 float g_roundLow = 0.f, g_roundHigh = 0.f; // how far round the car the camera can go there
 int g_kind = -1, g_lookedAt = -1;       // the piece the highlight is on; the one the camera went to
 bool g_ownLook = false;                 // you've turned it yourself since
@@ -684,13 +711,18 @@ bool blocked(double now, const char* why, bool picked, bool (*inTheWay)())
 void officerTick(double now)
 {
   const std::string model = chosenModel();
-  const std::string want = model.empty() ? std::string() : model + "|" + std::to_string(g_face);
+  const std::string want = model.empty() ? std::string() : model + (flightGear() ? "_air|" : "|") + std::to_string(g_face);
+  if (!model.empty())
+    officerlook::choose(model, flightGear());
   if (want != g_officerWant)
     g_officerWant = want, g_officerAt = now, g_officerTries = 0, g_officerFailed = false;
   if (model.empty())
   {
     if (game::exists(g_officer))
+    {
+      officerlook::away();
       game::removePed(g_officer);
+    }
     g_officer = Ped{};
     g_officerIs.clear();
     if (!g_posing)
@@ -698,7 +730,11 @@ void officerTick(double now)
     return;
   }
   if (g_officerIs == want && game::exists(g_officer))
+  {
+    if (!officerlook::has(g_officer)) // (you went to another uniform and straight back)
+      officerlook::dress(g_officer, false);
     return;
+  }
   if (g_officerFailed || (now - g_officerAt < kSettle && (game::exists(g_officer) || g_officerTries)))
     return;
   const uint64_t key = game::modelKey(model.c_str());
@@ -739,6 +775,7 @@ void officerTick(double now)
   put(p, standing());
   g_officer = p;
   g_officerIs = want;
+  officerlook::dress(p, true);
   game::keep(p);
   game::claim(p);
   game::ignoreWorld(p, true);
@@ -893,6 +930,13 @@ void look(double now, float dt)
     g_view = view;
     g_lookedAt = -1, g_ownLook = false;
   }
+  const int close = g_view || !g_onOfficer ? 0 : g_wantClose;
+  if (close != g_close)
+  {
+    if (!g_view && now - g_viewAt > 0.05 && now - g_cutAt > kCut)
+      g_from = g_pose, g_viewAt = now;
+    g_close = close;
+  }
   if (g_view == 2)
   {
     // Round to the piece you're choosing, until you turn it yourself.
@@ -917,7 +961,8 @@ void look(double now, float dt)
     g_orbit = std::max(g_orbitLow, std::min(g_orbitHigh, g_orbit - g_look * 70.f * dt));
   else
     g_turn = std::fmod(g_turn + g_look * 190.f * dt, 360.f);
-  const Pose want = g_view ? shiftstage::carView(g_stage, g_size, aspect, g_orbit, g_view == 2) : shiftstage::officerView(g_stage, aspect);
+  const Pose want = g_view ? shiftstage::carView(g_stage, g_size, aspect, g_orbit, g_view == 2)
+                           : shiftstage::officerView(g_stage, aspect, g_close);
   const float t = float((now - g_viewAt) / kGlide);
   aim(now - g_cutAt < kCut ? g_before : t < 1.f ? mdtcam::blend(g_from, want, mdtcam::smooth(t)) : want);
   light();
@@ -950,6 +995,7 @@ bool someoneThere()
 // Everything it made away, and you back where you stood, as you were.
 void putBack()
 {
+  officerlook::away();
   if (game::exists(g_officer))
   {
     game::unclaim(g_officer);
@@ -1240,6 +1286,20 @@ void buildParts(ui::Items& items)
   add(ui::action("Done", "Your picks are kept: this car has them each shift.", [] { ui::pop(); }), -1);
 }
 
+void buildOfficer(ui::Items& items)
+{
+  g_views.clear(), g_kinds.clear(), g_closes.clear();
+  officerlook::rows(&items, &g_closes, [](int by) {
+    bool fresh = false;
+    officerlook::otherFace(by, &fresh);
+    if (fresh)
+      ++g_face; // (somebody else is made)
+  });
+  items.push_back(ui::action("Done", "Your officer looks like this each shift, with career mode or without.", [] { ui::pop(); }));
+  g_closes.push_back(0);
+  g_views.assign(items.size(), 0);
+}
+
 void build(ui::Items& items)
 {
   constexpr int kOfficer = 0, kCar = 1;
@@ -1251,8 +1311,18 @@ void build(ui::Items& items)
   };
   auto heading = [&](const char* s) { add(ui::section(s), -1); };
   const std::string name = duty::shortName(g_dept);
-  add(choice("Agency", name, "Who you work for: their station, their uniform, their cars, their backup.",
-             [](int by) { chooseAgency(g_agency + by); }), kCar);
+  if (const std::string home = career::homeDepartment(); !home.empty() && duty::shortName(home) == name)
+  {
+    // Career mode: your own station, and nothing to scroll past by accident.
+    ui::Item row = ui::action("Agency", "Career mode keeps you at your own station. To change departments, press here: ask for a transfer, or "
+                                        "turn career mode off.", [] { career::openMove({}); });
+    row.value = [name] { return name; };
+    row.hint = "Career mode"; // (the amber tag: why left and right do nothing here)
+    add(std::move(row), kCar);
+  }
+  else
+    add(choice("Agency", name, "Who you work for: their station, their uniform, their cars, their backup.",
+               [](int by) { chooseAgency(g_agency + by); }), kCar);
   heading("Officer");
   add(choice("Uniform", g_uniforms[size_t(g_uniform)].name,
              ownClothes() ? "You go on duty as you are, with a badge and a duty weapon." : "What you wear on this shift.",
@@ -1262,8 +1332,16 @@ void build(ui::Items& items)
     const Uniform& u = g_uniforms[size_t(g_uniform)];
     if (!u.man.empty() && !u.woman.empty())
       add(choice("Body", asWoman() ? "Woman" : "Man", "Who's in the uniform.", [](int) { g_woman = !asWoman(), g_womanPicked = true; }), kOfficer);
-    add(choice("Face", "Show me another", "Somebody else in the same uniform. You play the one you see.", [](int) { ++g_face; }),
-        kOfficer);
+    if (officerlook::on())
+    {
+      ui::Item row = ui::action("Your officer", "Their face, hair, hat, glasses, vest and the rest: change it piece by piece. It stays "
+                                "that way each shift.", [] { ui::push({kOfficerTitle, buildOfficer}); });
+      row.value = [] { return officerlook::summary(); };
+      add(std::move(row), kOfficer);
+    }
+    else
+      add(choice("Face", "Show me another", "Somebody else in the same uniform. You play the one you see.", [](int) { ++g_face; }),
+          kOfficer);
   }
   heading("Vehicle");
   {
@@ -1409,7 +1487,7 @@ shiftpanel::Info info()
 {
   shiftpanel::Info i;
   i.callsign = radio::callsign();
-  if (!g_onParts)
+  if (!g_onParts && !g_onOfficer)
     career::standing(&i.rank, &i.next, &i.part);
   if (g_staged && !g_ready)
     i.busy = g_going.station.empty() || g_going.station == "?" ? "Setting it up" : "On your way there";
@@ -1421,6 +1499,8 @@ shiftpanel::Info info()
     i.busy = "Bringing the car round";
   else if (g_onParts && fleet::customizing(g_vehicle))
     i.busy = "Fitting the parts";
+  else if (!g_wantView && officerlook::busy())
+    i.busy = "Your officer is getting dressed";
   i.canLook = someoneThere();
   const std::string agency = duty::shortName(g_dept);
   i.place = g_here || g_going.station == "?" ? std::string() : g_going.station;
@@ -1439,6 +1519,8 @@ void onDraw(const ui::View& v)
   if (v.sel >= 0 && v.sel < int(g_views.size()) && g_views[size_t(v.sel)] >= 0)
     g_wantView = g_views[size_t(v.sel)];
   g_kind = v.sel >= 0 && v.sel < int(g_kinds.size()) ? g_kinds[size_t(v.sel)] : -1;
+  if (g_onOfficer && v.sel >= 0 && v.sel < int(g_closes.size()) && g_closes[size_t(v.sel)] >= 0)
+    g_wantClose = g_closes[size_t(v.sel)];
   float dark = g_shownAt < 0 ? std::min(1.f, float((now - g_since) / kShade))
                                    : std::max(0.f, 1.f - float((now - g_shownAt) / kUnshade));
   const float cut = float(now - g_cutAt);
@@ -1478,7 +1560,7 @@ void begin(double now)
     ENTITY::FREEZE_ENTITY_POSITION(g_officer, FALSE);
     dressed = uniform::become(g_officer, model.c_str());
     if (dressed)
-      g_officer = Ped{};
+      officerlook::keep(), g_officer = Ped{};
   }
   if (!dressed)
   {
@@ -1547,7 +1629,7 @@ void open(const std::string& station)
   g_woman = duty::gender() == 1 || (duty::gender() == 2 && core::chance(0.5f));
   g_paint = duty::undercoverPaint();
   startingAgency();
-  if (!station.empty())
+  if (!station.empty() && career::homeDepartment().empty()) // (career mode: your own)
   {
     for (int i = 0; i < int(g_agencies.size()); ++i)
       if (duty::shortName(g_agencies[size_t(i)]) == duty::shortName(station))
@@ -1557,7 +1639,8 @@ void open(const std::string& station)
   g_noWay.clear();
   g_cutAt = -10;
   g_staged = g_away = g_posing = false;
-  g_onParts = g_ownLook = g_partsChanged = false;
+  g_onParts = g_onOfficer = g_ownLook = g_partsChanged = false;
+  g_close = g_wantClose = 0;
   g_kind = g_lookedAt = g_flash = -1;
   g_officerIs.clear(), g_officerWant.clear(), g_carIs.clear(), g_carWant.clear();
   g_officerFailed = g_carFailed = g_carWhole = g_womanPicked = g_still = false;
@@ -1593,13 +1676,17 @@ void tick(double now)
     if (!ui::isOpen())
       return leave("you left", now);
     g_onParts = ui::pageTitle() == kPartsTitle;
-    if (!g_onParts && ui::pageTitle() != kTitle)
+    const bool was = g_onOfficer;
+    g_onOfficer = ui::pageTitle() == kOfficerTitle;
+    if (was && !g_onOfficer)
+      officerlook::keep();
+    if (!g_onParts && !g_onOfficer && ui::pageTitle() != kTitle && ui::pageTitle() != career::kMoveTitle)
       return leave("the police menu was opened", now);
     if (!g_onParts)
       keepParts();
   }
   else
-    g_onParts = false;
+    g_onParts = g_onOfficer = false;
   if ((g_state == State::Starting || g_state == State::Returning) && ui::isOpen())
     ui::close(); // (the menu key in the dark)
   if (g_staged && (game::me() != g_me || game::dead(g_me)))
@@ -1633,7 +1720,7 @@ void tick(double now)
   }
   if (g_state == State::Starting && now - g_waitSince > 0.3)
   {
-    const bool officer = chosenModel().empty() || g_officerFailed || (game::exists(g_officer) && g_officerIs == g_officerWant);
+    const bool officer = chosenModel().empty() || g_officerFailed || (game::exists(g_officer) && g_officerIs == g_officerWant && !officerlook::busy());
     const bool car = noCar() || g_noRoom || g_carFailed || (game::exists(g_vehicle) && g_carIs == g_carWant && !fleet::held(g_vehicle));
     if ((officer && car) || now - g_waitSince > kCarWait)
       begin(now);

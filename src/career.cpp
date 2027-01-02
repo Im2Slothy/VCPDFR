@@ -965,9 +965,8 @@ void openCourses()
             }});
 }
 
-void openTransfer()
+void transferRows(ui::Items& items)
 {
-  ui::push({"Transfer", [](ui::Items& items) {
               text(items, "Department", g.department.empty() ? std::string("-") : duty::shortName(g.department), "Where the go-on-duty page starts you.");
               if (g.transferAt != 0)
                 return text(items, "Request pending", duty::shortName(g.transferTo), "The answer comes while you're on duty.", ui::kAmber);
@@ -982,9 +981,28 @@ void openTransfer()
               const std::string to = names[size_t(s_dept)];
               items.push_back(ui::action("Request the transfer", "Needs the rank of Officer and a clean enough file.",
                                          [to] { requestTransfer(to); }));
+}
+
+void openTransfer() { ui::push({"Transfer", transferRows}); }
+} // namespace
+
+void openMove(std::function<void()> changed)
+{
+  load();
+  ui::push({kMoveTitle, [changed](ui::Items& items) {
+              transferRows(items);
+              items.push_back(ui::section("Or"));
+              items.push_back(ui::action("Turn career mode off", "Work at any station you like. Nothing this shift counts toward your career, and it "
+                                         "waits for you as it is.", [changed] {
+                g_mode = false;
+                save();
+                ui::pop();
+                if (changed)
+                  changed();
+              }));
+              items.push_back(ui::action("Stay where I am", "Back to your shift.", [] { ui::pop(); }));
             }});
 }
-} // namespace
 
 // Where you stand and what's next. Everything else is one step further.
 void open()

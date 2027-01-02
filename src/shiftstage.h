@@ -104,15 +104,23 @@ inline Pose look(V at, V target, float fov, float x, float aspect)
   return p;
 }
 
-// The officer from head to boots, the car behind them.
-inline Pose officerView(const Stage& s, float aspect)
+// What of the officer it looks at: all of them, their head, chest or legs.
+struct Close
 {
+  float away, up, at; // m: how far off the camera is, how high, and what height it looks at
+};
+constexpr Close kClose[] = {{kOfficerAway, 1.18f, 0.93f}, {1.45f, 1.66f, 1.60f}, {2.15f, 1.38f, 1.24f}, {2.35f, 0.92f, 0.48f}};
+
+// The officer from head to boots, the car behind them.
+inline Pose officerView(const Stage& s, float aspect, int close = 0)
+{
+  const Close& c = kClose[close];
   const V o = officer(s);
   const V way = s.apart ? V{-std::sin(s.face * kRad), std::cos(s.face * kRad), 0.f}
                         : mdtcam::unit(ahead(s) * 0.86f + right(s) * (0.51f * float(s.side)));
-  V at = o + way * kOfficerAway;
-  at.z = o.z + 1.18f;
-  return look(at, o + V{0.f, 0.f, 0.93f}, kOfficerFov, middle(aspect), aspect);
+  V at = o + way * c.away;
+  at.z = o.z + c.up;
+  return look(at, o + V{0.f, 0.f, c.at}, kOfficerFov, middle(aspect), aspect);
 }
 
 inline void box(const Stage& s, const Size& z, V out[8])

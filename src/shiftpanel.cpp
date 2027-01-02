@@ -305,7 +305,11 @@ void draw(const ui::View& view, const Info& info, float shade, double now)
     const bool sel = view.sel == 0, turns = bool(it.adjust);
     if (sel)
       picked(x, kHead, w, kHeadH);
-    const float room = w - across(turns ? 0.060f : 0.f), size = std::min(kHeadText, sized(s.value, kHeadText * 0.92f, room) / 0.92f);
+    // (Career mode: left and right do nothing here. That's said all the time, not only with this row picked.)
+    const std::string tag = sub || it.hint.empty() ? std::string() : lang::tr(it.hint);
+    const float tagW = tag.empty() ? 0.f : measure(tag, 0.0145f) + across(0.016f);
+    const float room = w - across(turns ? 0.060f : tag.empty() ? 0.f : 0.040f) - tagW;
+    const float size = std::min(kHeadText, sized(s.value, kHeadText * 0.92f, room) / 0.92f);
     text(s.value, x, kHead + 0.0100f + (kHeadText - size) * 0.5f, size, kWhite, 0, 2);
     const float cy = kHead + 0.0100f + kHeadText * 0.5f;
     if (turns)
@@ -313,7 +317,16 @@ void draw(const ui::View& view, const Info& info, float shade, double now)
       arrow(right - across(0.034f), cy, 0.0105f, -1, sel ? kWhite : kDim);
       arrow(right - across(0.004f), cy, 0.0105f, 1, sel ? kWhite : kDim);
     }
-    if (!sub)
+    if (!tag.empty())
+    {
+      const float th = 0.0245f, tx = right - tagW - across(0.022f);
+      rounded(tx, cy - th * 0.5f, tagW, th, 0.006f, 0xFFB84AFF);
+      text(tag, tx + tagW * 0.5f, cy - 0.0145f * 0.62f, 0.0145f, kInk, 1);
+      arrow(right - across(0.004f), cy, 0.0095f, 1, 0xFFB84AFF);
+      const std::string how = lang::tr("Another department? Pick this to transfer, or turn off Career mode below.");
+      text(how, x, kHead + kHeadH - 0.0290f, sized(how, 0.0165f, w), 0xFFB84AFF);
+    }
+    else if (!sub)
     {
       const std::string count = info.of > 1 ? core::fmt("%d / %d", info.number, info.of) : std::string();
       const std::string where = lang::tr(info.place.empty() ? "Where you're standing" : info.place);

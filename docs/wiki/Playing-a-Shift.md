@@ -1,5 +1,11 @@
 # Playing a shift
 
+**Your officer** on that screen dresses your own officer: hair, beard, hat, glasses, vest, gloves, belt and more, piece by piece.
+It stays that way each shift, in every department.
+
+**In career mode** you work at your own station. For another one, pick the department's name at the top: ask for a transfer, or turn
+career mode off.
+
 ## 1. Going on duty
 Open the menu (**M** / **LT + D-pad →**) and choose **Go on duty...**, or talk to the sergeant at a station. The
 **start of shift** screen opens at the station of the agency you pick: your car in its parking spot, your officer at the
