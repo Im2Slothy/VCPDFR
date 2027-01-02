@@ -33,8 +33,8 @@ enum class Source
 struct Panel
 {
   bool shown = true;
-  int style = 1;        // 0 the control head, 1 Luxart's panel, 2 the one with a readout
-  bool toneName = true; // what sounds, written by the panel (the readout has it in it)
+  int style = 1;        // 0 full controller, 1 Luxart
+  bool toneName = true; // show the active tone
   float x = 0.985f, y = 0.955f; // its bottom right corner, in fractions of the window
   float scale = 1.f;
   int backlight = 0; // 0 by the clock, 1 off, 2 on

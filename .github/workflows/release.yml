@@ -32,7 +32,7 @@ jobs:
       - name: VCPDFR.asi
         shell: cmd
         run: call build.bat
-      - name: VCLS.dll (lights and sirens)
+      - name: VCLS.dll (the siren panel, an add-on)
         shell: cmd
         run: call vcls\build.bat
       - name: VCLS's tests
@@ -43,7 +43,7 @@ jobs:
         run: |
           tools/package.sh build/VCPDFR.asi vcls
           cd build
-          sha256sum VCPDFR-*.zip OneClick-VCPDFR-*.zip VCLS-*-source.zip package/mods/VCPDFR.asi package/mods/vcpdfr/plugins/VCLS.dll |
+          sha256sum VCPDFR-*.zip OneClick-VCPDFR-*.zip VCLS-*.zip package/mods/VCPDFR.asi vcls/mods/vcpdfr/plugins/VCLS.dll |
             tee >(sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY")
       - name: GitHub's signature on them
         uses: actions/attest-build-provenance@v4
@@ -51,9 +51,9 @@ jobs:
           subject-path: |
             build/VCPDFR-*.zip
             build/OneClick-VCPDFR-*.zip
-            build/VCLS-*-source.zip
+            build/VCLS-*.zip
             build/package/mods/VCPDFR.asi
-            build/package/mods/vcpdfr/plugins/VCLS.dll
+            build/vcls/mods/vcpdfr/plugins/VCLS.dll
       - uses: actions/upload-artifact@v7
         with:
           name: release
@@ -61,7 +61,7 @@ jobs:
           path: |
             build/VCPDFR-*.zip
             build/OneClick-VCPDFR-*.zip
-            build/VCLS-*-source.zip
+            build/VCLS-*.zip
   draft:
     if: github.ref_type == 'tag'
     needs: build

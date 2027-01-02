@@ -13,10 +13,10 @@ namespace
 {
 using control::Fn;
 
-constexpr float kW = 0.250f, kH = 0.094f; // the readout's, in window heights, at scale 1
+constexpr float kW = 0.250f, kH = 0.094f; // compact bar, in window heights
 // Luxart's is 602 by 161 pixels, shown at 0.6 of that on a screen 1080 high.
 constexpr float kPixel = 0.6f / 1080.f, kLuxartW = 602.f, kLuxartH = 161.f, kFiveMTop = 0.68f;
-constexpr uint32_t kCase = 0x14181DEE, kRim = 0x39424CFF, kScreen = 0x0A1613FF, kInk = 0x7CF0C4FF, kInkLow = 0x3D7A66FF,
+constexpr uint32_t kCase = 0x060B16F2, kRim = 0x354050FF,
                    kLabelDay = 0x9AA5B0FF, kLabelNight = 0xE9F6FFFF, kOff = 0x272E36FF, kAmber = 0xFFB547FF,
                    kRed = 0xFF4A4AFF, kBlue = 0x4A8DFFFF, kGreen = 0x4FE07AFF;
 
@@ -31,8 +31,7 @@ static_assert(sizeof(kKeys) / sizeof(kKeys[0]) == head::Flash - head::Standby + 
 constexpr float kMargin = 21.f;
 
 bool g_moving = false;
-int g_shownTone = -1;
-double g_toneSince = 0;
+
 
 bool lit()
 {
@@ -54,13 +53,13 @@ enum Look
 {
   Head,
   Luxart,
-  Readout
+  Compact
 };
 // The one you chose, or the next whose pictures can be drawn.
 Look look()
 {
   const int s = config::settings().panel.style;
-  return s == Head && art::headReady() ? Head : s != Readout && art::ready() ? Luxart : Readout;
+  return s == Head && art::headReady() ? Head : art::ready() ? Luxart : Compact;
 }
 
 float width()
@@ -295,15 +294,8 @@ void drawLuxart(const Shown& v, double now)
   nameTag(v, false);
 }
 
-// Recordings and the game's tones: a pitch nobody told VCLS, so just a ripple.
-float pitch(const synth::Tone& t, double at)
-{
-  if (t.kind == synth::Kind::Sample || t.kind == synth::Kind::Game)
-    return float(0.5 + 0.3 * std::sin(at * 7.0) + 0.15 * std::sin(at * 17.0));
-  return synth::pitchAt(t, at);
-}
-
-void drawReadout(const Shown& v, double now)
+// Keep the controls usable if the embedded panel textures fail to load.
+void drawCompact(const Shown& v, double now)
 {
   const config::Panel& p = config::settings().panel;
   const control::Box& b = v.box;
@@ -330,23 +322,11 @@ void drawReadout(const Shown& v, double now)
   box(0.010f, 0.012f, 0.017f, 0.038f, 0.004f, b.lights && first ? kRed : kOff);
   box(0.029f, 0.012f, 0.017f, 0.038f, 0.004f, b.lights && !first ? kBlue : kOff);
 
-  // The readout: what sounds now, and the run of its pitch.
-  box(0.054f, 0.010f, 0.186f, 0.042f, 0.004f, kScreen);
   const int tone = b.air >= 0 ? b.air : b.sounding() >= 0 ? b.sounding() : b.aux;
-  if (tone != g_shownTone)
-    g_shownTone = tone, g_toneSince = now;
-  const synth::ToneRef t = config::tone(tone);
-  const std::string words = locked && !t ? "LOCKED" : t ? upper(t->name) : b.lights ? "STANDBY" : "OFF";
-  text(words, 0.060f, 0.014f, 0.0185f, t ? kInk : kInkLow, 0);
-  constexpr int kBars = 30;
-  const float span = !t ? 1.f : t->rise + t->fall > 1.f ? 6.f : 1.5f;
-  for (int i = 0; i < kBars; ++i)
-  {
-    const double at = now - g_toneSince - double(kBars - 1 - i) / kBars * span;
-    const float v = t && at >= 0 ? pitch(*t, at) : -1.f;
-    const float bar = v < 0.f ? 0.0008f : 0.002f + 0.011f * v;
-    drawRect(X(0.060f + float(i) * 0.0058f), Y(0.049f - bar), draw::wide(0.0042f * s), bar * s, t ? kInk : kInkLow);
-  }
+  const synth::ToneRef current = config::tone(tone);
+  const std::string state = locked ? "LOCKED" : current && p.toneName ? upper(current->name) : b.lights ? "STANDBY" : "OFF";
+  text("VCLS", .059f, .021f, .0135f, 0xB9C5D8FF, 0);
+  text(state, .238f, .019f, .017f, 0xEFF3FAFF, 2);
 
   // What is on: a small lamp and a name each.
   struct Lamp
@@ -358,14 +338,15 @@ void drawReadout(const Shown& v, double now)
   const Lamp lamps[] = {{"SIREN", b.main >= 0, kGreen},
                         {"AUX", b.aux >= 0, kGreen},
                         {"MAN", b.onManual(), kAmber},
-                        {"HORN", b.hornHeld && b.air >= 0, kAmber},
+                        {"HORN", b.hornHeld, kAmber},
+                        {"TAKE", v.lit[int(Fn::Takedown)], kGreen},
                         {"LOCK", locked, kRed}};
-  const float each = 0.0415f;
-  for (int i = 0; i < 5; ++i)
+  const float each = 0.0345f;
+  for (int i = 0; i < 6; ++i)
   {
     const float lx = 0.0215f + float(i) * each;
-    box(lx, 0.061f, 0.036f, 0.0045f, 0.002f, lamps[i].on ? lamps[i].colour : kOff);
-    text(lamps[i].name, lx + 0.018f, 0.068f, 0.0125f, lamps[i].on || night ? kLabelNight : kLabelDay, 1);
+    box(lx, 0.061f, 0.029f, 0.0045f, 0.002f, lamps[i].on ? lamps[i].colour : kOff);
+    text(lamps[i].name, lx + 0.0145f, 0.068f, 0.0125f, lamps[i].on || night ? kLabelNight : kLabelDay, 1);
   }
 
   // Turn signals at both ends.
@@ -436,9 +417,9 @@ std::vector<Area> areas()
   }
   else
   {
-    const Fn keys[] = {Fn::Siren, Fn::Aux, Fn::Manual, Fn::Horn, Fn::Lock};
-    for (int i = 0; i < 5; ++i)
-      area(keys[i], 0.0215f + 0.0415f * float(i), 0.056f, 0.036f, 0.034f);
+    const Fn keys[] = {Fn::Siren, Fn::Aux, Fn::Manual, Fn::Horn, Fn::Takedown, Fn::Lock};
+    for (int i = 0; i < 6; ++i)
+      area(keys[i], 0.0215f + 0.0345f * float(i), 0.056f, 0.029f, 0.034f);
     area(Fn::LightsKey, 0.008f, 0.010f, 0.040f, 0.042f);
     area(Fn::Left, 0.001f, 0.056f, 0.018f, 0.034f);
     area(Fn::Right, kW - 0.020f, 0.056f, 0.019f, 0.034f);
@@ -449,7 +430,7 @@ std::vector<Area> areas()
 void draw(const Shown& s, double now)
 {
   const Look l = look();
-  (l == Head ? drawHead : l == Luxart ? drawLuxart : drawReadout)(s, now);
+  (l == Head ? drawHead : l == Luxart ? drawLuxart : drawCompact)(s, now);
   if (s.pointer && !g_moving)
     drawPointer(s);
   if (g_moving)

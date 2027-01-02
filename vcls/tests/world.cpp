@@ -421,6 +421,23 @@ bool lamp(const char* picture)
   return g_drawn.find(std::string("\\") + picture + "\n") != std::string::npos;
 }
 
+// Luxart's panel with everything off, and with just the lights on.
+bool panelOff() { return lamp("slide_off.png") && lamp("siren_off.png"); }
+// A tone's name on the tag over the panel, by itself or with others ("AIR HORN + YELP").
+bool sounds(const char* tone)
+{
+  for (size_t at = 0, end; (end = g_drawn.find('\n', at)) != std::string::npos; at = end + 1)
+  {
+    const std::string line = g_drawn.substr(at, end - at);
+    const std::string words = " + " + line.substr(line.rfind('\t') + 1) + " + ";
+    if (words.find(std::string(" + ") + tone + " + ") != std::string::npos)
+      return true;
+  }
+  return false;
+}
+bool panelLocked() { return lamp("lock_on.png"); }
+bool panelStandby() { return lamp("slide_on.png") && lamp("siren_off.png"); }
+
 // The settings a panel starts with, but the big one, which has every key.
 config::Panel fullPanel()
 {
@@ -443,9 +460,9 @@ void gameSirens(const char* dir)
   CHECK(config::settings().sound.source == config::Source::Synth);
   config::ini().set("game.police", "horn", "gamehorn"), config::ini().set("custom.police", "horn", "gamehorn"); // policeHorn() has the usual one
   tap(VK_OEM_5);
-  CHECK(drawn("Sirens") && drawn("<  Real siren box  >"));
+  CHECK(drawn("Sirens") && drawn("‹  Real siren box  ›"));
   tap(VK_RIGHT);
-  CHECK(drawn("<  The game's own  >") && config::settings().sound.source == config::Source::Game);
+  CHECK(drawn("‹  The game's own  ›") && config::settings().sound.source == config::Source::Game);
   shot(dir, "8-menu-game");
   tap(VK_BACK), frames(5);
   CHECK(police.muted && siren.state == 0 && lamp("background.png") && lamp("day\\siren_off.png") && lamp("day\\slide_off.png"));
@@ -598,7 +615,7 @@ void yourFiles(const char* dir)
   CHECK(GetFileAttributesA("build/vcls/sirens/Put your siren files here.txt") != INVALID_FILE_ATTRIBUTES);
   tap('K'), tap(VK_LMENU), frames(5);
   tap(VK_OEM_5), tap(VK_RIGHT);
-  CHECK(drawn("<  My sound files  >") && drawn("none found"));
+  CHECK(drawn("‹  My sound files  ›") && drawn("none found"));
   CHECK(siren.state == 2 && drawn("WAIL")); // none there: the game's own goes on
   shot(dir, "10-menu-files");
   writeWave("build/vcls/sirens/01 Phaser.wav", 700), writeWave("build/vcls/sirens/02 Hyper yelp.wav", 900);
@@ -630,7 +647,7 @@ void yourFiles(const char* dir)
   tap(VK_RETURN);
   CHECK(drawn("Look") && drawn("Luxart") && drawn("Bottom right"));
   tap(VK_DOWN), tap(VK_DOWN), tap(VK_DOWN), tap(VK_RIGHT);
-  CHECK(drawn("<  Left, as in FiveM  >") && hud::place() == hud::AsInFiveM);
+  CHECK(drawn("‹  Left, as in FiveM  ›") && hud::place() == hud::AsInFiveM);
   tap(VK_DOWN), tap(VK_DOWN), tap(VK_RIGHT);
   CHECK(hud::place() == hud::AsInFiveM && config::settings().panel.scale > 1.01f);
   tap(VK_LEFT);
@@ -679,15 +696,15 @@ void policeHorn(const char* dir)
   std::printf("the police air horn\n");
   Car& police = g_cars[1];
   fakegame::Siren& siren = fakegame::sirens[1];
-  config::settings().panel = fullPanel(), config::settings().panel.style = 2;
+  config::settings().panel = fullPanel(), config::settings().panel.style = 1;
   config::ini().removeSection("game.police"), config::ini().removeSection("custom.police");
   // The sirens gone round once in the menu: every vehicle's tones are chosen again.
   tap(VK_OEM_5), tap(VK_RIGHT), tap(VK_RIGHT), tap(VK_RIGHT);
-  CHECK(drawn("<  The game's own  >"));
+  CHECK(drawn("‹  The game's own  ›"));
   for (int i = 0; i < 5; ++i)
     tap(VK_DOWN);
-  CHECK(drawn("Air horn") && drawn("<  Air horn  >"));
-  tap(VK_BACK), frames(10);
+  CHECK(drawn("Air horn") && drawn("‹  Air horn  ›"));
+  tap(VK_BACK), frames(160); // (the tag says which flash pattern first)
   fakegame::forced = fakegame::taps = 0;
   auto air = [&] { return drawn("AIR HORN") && !siren.horn; };
 
@@ -1238,15 +1255,15 @@ void panelKeys(const char* dir)
   CHECK(g_lights.empty());
 
   // The other panels: every place on them does something.
-  for (int style : {1, 2})
+  for (int style : {1})
   {
     config::settings().panel = fullPanel(), config::settings().panel.style = style, frames(2);
     click(Fn::Siren), frames(20);
     CHECK(siren.state == 2);
     aim(Fn::Horn), g_mouse.buttons = 1, frames(10);
-    CHECK(siren.horn && (style == 1 || drawn("HORN")));
+    CHECK(siren.horn && lamp("horn_on.png"));
     g_mouse.buttons = 0, frames(5);
-    shot(dir, style == 1 ? "20-panel-pointer" : "21-panel-pointer-readout");
+    shot(dir, "20-panel-pointer");
     click(Fn::Siren), click(Fn::LightsKey), frames(40);
     CHECK(!police.lights && siren.state == 0);
     click(Fn::LightsKey), frames(20);
@@ -1329,7 +1346,6 @@ void readme(const char* dir)
   g_hour = 12, frames(60), shot(dir, "off");
   tap('Q'), tap(VK_LMENU), frames(30);
   config::settings().panel.style = 1, frames(5), shot(dir, "luxart");
-  config::settings().panel.style = 2, frames(90), shot(dir, "readout");
   config::settings().panel.style = 0, tap('Q'), frames(30);
   tap(VK_OEM_5), frames(3), shot(dir, "menu");
   for (int i = 0; i < 12; ++i)
@@ -1351,7 +1367,7 @@ int main(int argc, char** argv)
   // First everything with VCLS's own tones and the panel that says what sounds; the game's sirens and yours come after.
   CreateDirectoryA("build/vcls", nullptr);
   if (FILE* f = std::fopen("build/vcls/vcls.ini", "wb"))
-    std::fputs(pictures ? "" : "[general]\r\ntap_starts=0\r\nstop_at_once=0\r\n[keys]\r\npanel=J\r\n[sound]\r\nsource=synth\r\n[panel]\r\nlook=readout\r\n[medical]\r\ntones=wail,yelp,hilo,chirp,warble\r\n", f),
+    std::fputs(pictures ? "" : "[general]\r\ntap_starts=0\r\nstop_at_once=0\r\n[keys]\r\npanel=J\r\n[sound]\r\nsource=synth\r\n[panel]\r\nlook=luxart\r\n[medical]\r\ntones=wail,yelp,hilo,chirp,warble\r\n", f),
         std::fclose(f);
   g_mainFiber = ConvertThreadToFiber(nullptr);
   DllMain(GetModuleHandleW(nullptr), DLL_PROCESS_ATTACH, nullptr);
@@ -1399,51 +1415,51 @@ int main(int argc, char** argv)
   g_driving = 1;
   frames(40);
   CHECK(g_notes.size() == 1 && g_notes[0].find("Q lights, LALT siren") != std::string::npos);
-  CHECK(drawn("OFF") && police.muted && blocked('Q') && blocked(VK_MENU) && !blocked('W'));
+  CHECK(panelOff() && police.muted && blocked('Q') && blocked(VK_MENU) && !blocked('W'));
   shot(dir, "1-off");
   tap(VK_LMENU);
-  CHECK(drawn("OFF"));
+  CHECK(panelOff());
   tap('Q');
-  CHECK(police.lights && police.muted && drawn("STANDBY"));
+  CHECK(police.lights && police.muted && panelStandby());
   tap(VK_MENU); // as Windows names either Alt
-  CHECK(drawn("WAIL"));
+  CHECK(sounds("WAIL"));
   tap('R');
-  CHECK(drawn("YELP"));
+  CHECK(sounds("YELP"));
   tap('Z');
   key('E', true), frames(20);
-  CHECK(drawn("AIR HORN"));
+  CHECK(sounds("AIR HORN"));
   key('E', false), frames(2);
-  CHECK(drawn("YELP"));
+  CHECK(sounds("YELP"));
   tap('3');
   frames(40);
-  CHECK(drawn("PIERCE"));
+  CHECK(sounds("PIERCE"));
   tap(VK_OEM_MINUS);
   shot(dir, "2-siren");
   tap(VK_OEM_MINUS);
   // Alt+Tab is not the siren key.
   key(VK_LMENU, true), key(VK_TAB, true), frames(3), key(VK_TAB, false), key(VK_LMENU, false), frames(2);
-  CHECK(drawn("PIERCE"));
+  CHECK(sounds("PIERCE"));
   // The game's own siren button switched the lights off.
   sirenButton(3);
-  CHECK(drawn("OFF"));
+  CHECK(panelOff());
   tap('Q');
-  CHECK(police.lights && drawn("STANDBY"));
+  CHECK(police.lights && panelStandby());
   key('R', true), frames(30);
-  CHECK(drawn("WAIL"));
+  CHECK(sounds("WAIL"));
   key('R', false), frames(2);
-  CHECK(drawn("STANDBY"));
+  CHECK(panelStandby());
   // The game's horn button.
   CHECK(police.horn);
   g_hornControl = true, frames(3);
-  CHECK(!drawn("AIR HORN") && !police.horn); // a tap is the game's siren switch
+  CHECK(!sounds("AIR HORN") && !police.horn); // a tap is the game's siren switch
   frames(20);
-  CHECK(drawn("AIR HORN"));
+  CHECK(sounds("AIR HORN"));
   g_hornControl = false, frames(2);
-  CHECK(!drawn("AIR HORN"));
+  CHECK(!sounds("AIR HORN"));
 
   std::printf("lock\n");
   tap('P');
-  CHECK(drawn("LOCKED"));
+  CHECK(panelLocked());
   for (int i = 0; i < 5; ++i)
     tap('Q');
   CHECK(police.lights && g_notes.size() == 2);
@@ -1495,7 +1511,7 @@ int main(int argc, char** argv)
   g_now += 1;
   g_pad.buttons = XINPUT_GAMEPAD_LEFT_SHOULDER, frames(2);
   g_pad.buttons |= XINPUT_GAMEPAD_DPAD_DOWN, frames(3);
-  CHECK(drawn("WAIL") && (g_blockedAll & VH_BLOCK_PAD_NAV));
+  CHECK(sounds("WAIL") && (g_blockedAll & VH_BLOCK_PAD_NAV));
   g_pad.buttons = 0, frames(3);
 
   std::printf("left with the siren on, a trailer, an ambulance\n");
@@ -1506,12 +1522,12 @@ int main(int argc, char** argv)
   g_driving = 3;
   frames(40);
   tap('K'), tap(VK_LMENU);
-  CHECK(g_cars[3].lights && drawn("WAIL"));
+  CHECK(g_cars[3].lights && sounds("WAIL"));
   tap('4');
   CHECK(drawn("CHIRP"));
   g_driving = 1;
   frames(5);
-  CHECK(drawn("WAIL"));
+  CHECK(sounds("WAIL"));
   tap('K');
   CHECK(!police.lights && !g_cars[4].lights);
   tap('K');
@@ -1545,7 +1561,7 @@ int main(int argc, char** argv)
   getOut(false), frames(60 * 6);
   CHECK(police.lights && police.muted);
   g_driving = 1, frames(40);
-  CHECK(drawn("STANDBY"));
+  CHECK(panelStandby());
   tap(VK_LMENU), frames(60);
   getOut(false), frames(60 * 6);
   CHECK(police.lights && police.muted);
@@ -1575,7 +1591,7 @@ int main(int argc, char** argv)
       watchFrom(1);
       tap('K'), frames(70);
       CHECK(!police.lights && g_changes == 1 && g_litFrames <= 1 + late);
-      CHECK(g_vcpdfrStage == 0 && drawn("OFF"));
+      CHECK(g_vcpdfrStage == 0 && panelOff());
       CHECK(g_factoryFrames == 0);
     }
     // On and off again as fast as a finger goes.
@@ -1587,35 +1603,35 @@ int main(int argc, char** argv)
 
     // VCLS's siren, with VCPDFR at lights only: off with the lights.
     tap('K'), tap(VK_LMENU), frames(60);
-    CHECK(police.lights && police.muted && drawn("WAIL"));
+    CHECK(police.lights && police.muted && sounds("WAIL"));
     watchFrom(1);
     tap('K'), frames(90);
-    CHECK(!police.lights && drawn("OFF") && g_changes == 1 && g_factoryFrames == 0);
+    CHECK(!police.lights && panelOff() && g_changes == 1 && g_factoryFrames == 0);
 
     // The game's siren button: lights, siren, off.
     police.speed = 15;
     watchFrom(1);
     sirenButton(40);
-    CHECK(police.lights && drawn("STANDBY"));
+    CHECK(police.lights && panelStandby());
     sirenButton(10);
-    CHECK(police.lights && drawn("STANDBY"));
+    CHECK(police.lights && panelStandby());
     frames(40);
-    CHECK(police.lights && drawn("WAIL") && g_factoryFrames <= late);
+    CHECK(police.lights && sounds("WAIL") && g_factoryFrames <= late);
     sirenButton(30);
-    CHECK(!police.lights && drawn("OFF"));
+    CHECK(!police.lights && panelOff());
     // A quick double tap is off, with no siren.
     sirenButton(40), sirenButton(8), sirenButton(12);
-    CHECK(!police.lights && drawn("OFF"));
+    CHECK(!police.lights && panelOff());
     frames(60);
-    CHECK(!police.lights && drawn("OFF"));
+    CHECK(!police.lights && panelOff());
     // The siren is already on from the keyboard: the button's next tap is off.
     sirenButton(40), tap(VK_LMENU), frames(40);
-    CHECK(drawn("WAIL"));
+    CHECK(sounds("WAIL"));
     sirenButton(60);
-    CHECK(!police.lights && drawn("OFF"));
+    CHECK(!police.lights && panelOff());
     // Locked: the button starts no siren.
     tap('K'), frames(40), tap('P'), sirenButton(60);
-    CHECK(police.lights && drawn("LOCKED"));
+    CHECK(police.lights && panelLocked());
     tap('P'), tap('K'), frames(60);
     CHECK(!police.lights);
 
@@ -1635,25 +1651,25 @@ int main(int argc, char** argv)
     frames(60 * 6);
     CHECK(police.lights && police.muted && g_darkFrames <= 2 && g_factoryFrames == 0);
     g_driving = 1, frames(40);
-    CHECK(drawn("WAIL"));
+    CHECK(sounds("WAIL"));
     // Lights only and out: no siren starts by itself.
     tap(VK_LMENU), frames(60);
     getOut();
     frames(60 * 6);
     g_driving = 1, frames(40);
-    CHECK(police.lights && drawn("STANDBY"));
+    CHECK(police.lights && panelStandby());
 
     // On duty, a number with the right mouse button held is VCPDFR's.
     g_rightMouse = true, tap('3'), g_rightMouse = false;
-    CHECK(drawn("STANDBY"));
+    CHECK(panelStandby());
     tap('3');
-    CHECK(drawn("PIERCE"));
+    CHECK(sounds("PIERCE"));
     tap('K'), frames(60);
     CHECK(!police.lights);
   }
 
   std::printf("the panels stand clear of VCPDFR's radar\n");
-  for (int style = 0; style < 3; ++style)
+  for (int style = 0; style < 2; ++style)
   {
     // radar.cpp: x 0.696 to 0.985, y 0.600 to 0.742 (0.747 with its shadow).
     config::settings().panel = fullPanel();

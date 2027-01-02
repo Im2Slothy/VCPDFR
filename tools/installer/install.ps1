@@ -110,7 +110,7 @@ foreach ($ModsDir in $targets) {
 foreach ($ModsDir in $targets) {
 Write-Host "Mods folder: $ModsDir"
 Get-ChildItem -LiteralPath $from -Force | Copy-Item -Destination $ModsDir -Recurse -Force
-Write-Host 'VCPDFR and VCLS (lights and sirens) are installed.'
+Write-Host 'VCPDFR is installed.'
 
 # VCPDFR stays off while LPDFR is there. It's put aside, not deleted.
 $old = Join-Path $ModsDir 'LPDFR.asi'

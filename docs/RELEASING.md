@@ -25,16 +25,16 @@ How every release is made and written, so they all look the same. For whoever do
 1. Set `MOD_VERSION` in `src/core.h`, build it on your PC as always, and play it. If the siren changed, put its source in `vcls/`.
 2. Commit and push. Tag that commit: `git tag v<version> <commit>`, then `git push origin v<version>`.
 3. GitHub builds it from the code in this repository ([Actions](https://github.com/Im2Slothy/VCPDFR/actions), a few minutes) and puts
-   `VCPDFR-<version>.zip`, `OneClick-VCPDFR-<version>.zip` and `VCLS-<version>-source.zip` in a **draft** release. Nobody sees a draft.
+   `VCPDFR-<version>.zip`, `OneClick-VCPDFR-<version>.zip`, `VCLS-<version>.zip` and `VCLS-<version>-source.zip` in a **draft** release. Nobody sees a draft.
 4. Take the zip **from the draft** and start it once in the game: that's the file people get, not the one from your PC. Look in it:
-   `INSTALL.txt`, `install.bat`, `install.ps1` and a `mods` folder with `VCPDFR.asi` and `vcpdfr`. Scan it for viruses.
+   `INSTALL.txt`, `install.bat`, `install.ps1` and a `mods` folder with `VCPDFR.asi` and `vcpdfr`, and no `VCLS.dll`: that one is an add-on people choose themselves, in its own zip. Scan it for viruses.
 5. Write the notes in the draft: the format below. Leave *pre-release* off, unless it's a test build.
 6. Get the OK, publish, then download the zip once from the public page and compare its SHA-256.
 
 Something wrong before it's published? Delete the draft and the tag, fix it, tag again. Once it's published, never change a file or move
 the tag: make a new version.
 
-GitHub down? `tools/package.sh build/VCPDFR.asi vcls` makes the same three files on your PC, after `build.bat` and `vcls\build.bat`. Say in the notes
+GitHub down? `tools/package.sh build/VCPDFR.asi vcls` makes the same four files on your PC, after `build.bat` and `vcls\build.bat`. Say in the notes
 that this one was built by hand.
 
 **Is this file really built from this code?** Anybody can check, with [GitHub's own tool](https://cli.github.com/):
@@ -70,5 +70,5 @@ There's nothing to run. You copy files into your game's `mods` folder.
 What's newest and may have bugs. Leave this part out if there's nothing.
 
 ---
-For GTA VI Xbox Series build 1.0.2.1 on a PC, story mode only. `VCLS-<version>-source.zip` is only the siren controller's source code: you don't need it to play. `OneClick-VCPDFR-<version>.zip` is for launchers that install mods by themselves. Who made what: [Credits](https://im2slothy.github.io/VCPDFR/wiki/Credits.html).
+For GTA VI Xbox Series build 1.0.2.1 on a PC, story mode only. `VCLS-<version>.zip` is an add-on, a siren panel: you don't need it to play. `VCLS-<version>-source.zip` is its source code. `OneClick-VCPDFR-<version>.zip` is for launchers that install mods by themselves. Who made what: [Credits](https://im2slothy.github.io/VCPDFR/wiki/Credits.html).
 ```

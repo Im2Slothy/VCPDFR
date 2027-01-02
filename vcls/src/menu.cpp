@@ -182,19 +182,19 @@ std::vector<Row> panelPage()
 {
   config::Panel& p = config::settings().panel;
   static const char* const kLight[] = {"By the clock", "Off", "On"};
-  static const char* const kLook[] = {"Every key", "Luxart", "Readout"};
+  static const char* const kLook[] = {"Full controller", "Luxart"};
   static const char* const kPlace[] = {"Bottom right", "Left, as in FiveM", "Where you put it"};
   std::vector<Row> r;
   r.push_back(toggle("Show the panel", p.shown, "The siren box on screen while you drive an emergency vehicle."));
-  r.push_back({"Look", kLook[p.style], "Luxart's panel, the big one with every key, or a readout with the tone in it.",
-               [&p](int d) {
+  r.push_back({"Look", kLook[p.style == 0 ? 0 : 1], "Full hardware-style controller or the original Luxart panel.",
+               [&p](int) {
                  const hud::Place at = hud::place();
-                 p.style = (p.style + d + 3) % 3, config::touch();
+                 p.style = p.style == 0 ? 1 : 0;
+                 config::touch();
                  hud::put(at);
                },
                nullptr});
-  if (p.style != 2)
-    r.push_back(toggle("Name of the tone", p.toneName, "What sounds, written by the panel."));
+  r.push_back(toggle("Name of the tone", p.toneName, "Show the active tone beside the controls."));
   r.push_back({"Place", kPlace[hud::place()], "",
                [](int) { hud::put(hud::place() == hud::BottomRight ? hud::AsInFiveM : hud::BottomRight); }, nullptr});
   r.push_back({"Move it", "", "With the arrow keys, then Enter.", nullptr, [] { hud::startMoving(); }, true});
@@ -384,52 +384,46 @@ void tick(const Vehicle& v)
   if (g_open && !rows.empty())
   {
     static const char* const kTitles[] = {"Siren box", "Siren tones", "Panel", "Sound", "Keys", "Copy and reset"};
-    // Laid out like the menu Luxart Vehicle Control has in FiveM: a banner, the page's name on black, rows on a see-through
-    // black with the chosen one white, and what it does below.
-    constexpr float kW = 0.50f, kRow = 0.034f, kX = 0.02f, kPad = 0.012f, kBanner = 0.070f, kTitle = 0.032f, kLine = 0.021f;
+    constexpr float kW = .50f, kRow = .033f, kX = .02f, kPad = .014f, kTitle = .083f, kLine = .021f;
+    constexpr uint32_t kNight = 0x060B16F2, kText = 0xEFF3FAFF, kDim = 0xA9B8CCFF, kAccent = 0x8B5CF6FF;
     constexpr int kShown = 13;
-    const float x = kX;
-    float y = 0.04f;
+    const float x = kX, top = .04f;
+    float y = top + kTitle;
     g_at = std::min(g_at, int(rows.size()) - 1);
     const int shown = std::min(kShown, int(rows.size()));
     g_top = std::max(std::min(g_top, g_at), g_at - shown + 1);
     g_top = std::max(0, std::min(g_top, int(rows.size()) - shown));
     auto wide = [](float v) { return draw::wide(v); };
-    drawRect(x, y, wide(kW), kBanner, 0x15171AFF);
-    drawRect(x, y + kBanner - 0.004f, wide(kW * 0.5f), 0.004f, 0xD8232AFF);
-    drawRect(x + wide(kW * 0.5f), y + kBanner - 0.004f, wide(kW * 0.5f), 0.004f, 0x2A5BE8FF);
-    drawTextFont("LEONIDA VEHICLE CONTROL", x + wide(kW * 0.5f), y + 0.018f, 0.027f, 0xFFFFFFFF, 1, 1);
-    y += kBanner;
-    drawRect(x, y, wide(kW), kTitle, 0x000000F5);
-    drawText(kTitles[int(g_page)], x + wide(kPad), y + 0.006f, 0.018f, 0x5DB6E5FF, 0);
+    const std::vector<std::string> notes = rows[size_t(g_at)].help.empty() ? std::vector<std::string>{} : wrap(rows[size_t(g_at)].help);
+    const float footer = .013f + kLine * float(notes.size());
+    draw::box(x, top, kW, kTitle + kRow * float(shown) + footer, .013f, kNight);
+    drawTextFont("VCLS", x + wide(kPad), top + .013f, .025f, kText, 0, 1);
+    drawText(kTitles[int(g_page)], x + wide(kPad), top + .049f, .017f, kDim, 0);
     if (int(rows.size()) > shown)
-      drawText((std::to_string(g_at + 1) + " / " + std::to_string(rows.size())).c_str(), x + wide(kW - kPad), y + 0.006f,
-               0.018f, 0x5DB6E5FF, 2);
-    y += kTitle;
-    drawRect(x, y, wide(kW), kRow * float(shown), 0x0A0B0DC8);
+      drawText((std::to_string(g_at + 1) + " / " + std::to_string(rows.size())).c_str(),
+               x + wide(kW - kPad), top + .049f, .015f, kDim, 2);
     for (int i = 0; i < shown; ++i, y += kRow)
     {
       const Row& r = rows[size_t(g_top + i)];
       const bool on = g_top + i == g_at;
       if (on)
-        drawRect(x, y, wide(kW), kRow, 0xF1F1F1FF);
-      const uint32_t ink = on ? 0x0B0C0EFF : 0xF1F1F1FF;
-      drawText(r.label.c_str(), x + wide(kPad), y + 0.007f, 0.0185f, ink, 0);
-      std::string value = r.open ? ">" : r.value;
+      {
+        draw::box(x + wide(.005f), y, kW - .01f, kRow, .007f, 0xFFFFFF24);
+        draw::box(x + wide(.005f), y + .006f, .004f, kRow - .012f, .002f, kAccent);
+      }
+      drawText(r.label.c_str(), x + wide(kPad), y + .007f, .018f, kText, 0);
+      std::string value = r.open ? "›" : r.value;
       if (on && r.change)
-        value = "<  " + value + "  >";
-      drawText(value.c_str(), x + wide(kW - kPad), y + 0.007f, 0.0185f, ink, 2);
+        value = "‹  " + value + "  ›";
+      drawText(value.c_str(), x + wide(kW - kPad), y + .007f, .017f, on ? kText : kDim, 2);
     }
-    const std::string& help = rows[size_t(g_at)].help;
-    if (!help.empty())
+    if (!notes.empty())
     {
-      const std::vector<std::string> lines = wrap(help);
-      y += 0.004f;
-      drawRect(x, y, wide(kW), 0.003f, 0x000000FF);
-      drawRect(x, y, wide(kW), 0.014f + kLine * float(lines.size()), 0x0A0B0DC8);
-      for (size_t i = 0; i < lines.size(); ++i)
-        drawText(lines[i].c_str(), x + wide(kPad), y + 0.007f + kLine * float(i), 0.0155f, 0xF1F1F1FF, 0);
+      drawRect(x + wide(kPad), y + .003f, wide(kW - 2 * kPad), .001f, 0xFFFFFF24);
+      for (size_t i = 0; i < notes.size(); ++i)
+        drawText(notes[i].c_str(), x + wide(kPad), y + .009f + kLine * float(i), .0155f, kDim, 0);
     }
+
   }
 }
 }

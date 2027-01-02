@@ -634,8 +634,8 @@ void testSources()
     config::touch(), config::save(), loadConfig(true);
     return config::settings().panel.style == was ? was : -1;
   };
-  CHECK(look("style=luxart\n") == 1 && look("") == 1 && look("style=readout\n") == 2);
-  CHECK(look("look=luxart\nstyle=readout\n") == 1 && look("look=readout\n") == 2 && look("look=head\n") == 1 && look("look=full\n") == 0);
+  CHECK(look("style=luxart\n") == 1 && look("") == 1 && look("style=readout\n") == 1);
+  CHECK(look("look=luxart\nstyle=readout\n") == 1 && look("look=readout\n") == 1 && look("look=compact\n") == 1 && look("look=head\n") == 1 && look("look=full\n") == 0);
   g_files["vcls.ini"] = "[sound]\nsource=game\n";
 
   // Another game build: just its first tone, and the car's own horn.

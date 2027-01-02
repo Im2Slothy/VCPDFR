@@ -195,7 +195,7 @@ void load(const std::wstring& folder)
       }
   }
   if (!g_ready)
-    game::log("Luxart's panel pictures can't be used: the panel with the readout is shown");
+    game::log("Legacy panel pictures unavailable; the compact VCLS bar needs no images");
   loadSounds();
 }
 

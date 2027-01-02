@@ -91,7 +91,7 @@ enabled=1
 
 [panel]
 shown=1
-; luxart (the panel of Luxart Vehicle Control), full (every key), or readout (with the name and the pitch of the tone in it)
+; luxart (the original Luxart panel) or full (every key)
 look=luxart
 ; The tone that sounds, written by the panel
 tone_name=1
@@ -454,11 +454,9 @@ void readSettings()
   // Version 1.0.0 put it here, over the lock line of VCPDFR's radar.
   if (std::fabs(d.panel.x - 0.985f) < 0.0005f && std::fabs(d.panel.y - 0.80f) < 0.0005f)
     d.panel.y = Panel{}.y;
-  // 1.3 had it as "style", and wrote its default there, luxart, whether you chose it or not.
-  std::string look = Ini::lower(g_ini.get("panel", "look", ""));
-  if (look.empty() && Ini::lower(g_ini.get("panel", "style", "")) == "readout")
-    look = "readout";
-  d.panel.style = look == "readout" ? 2 : look == "full" ? 0 : 1; // (until December 2026 "head" was written by itself)
+  // Older compact and readout settings fall back to Luxart.
+  const std::string look = Ini::lower(g_ini.get("panel", "look", ""));
+  d.panel.style = look == "full" ? 0 : 1;
   d.panel.toneName = flag("panel", "tone_name", true);
   d.panel.pointer = float(g_ini.number("panel", "pointer_speed", 100, 25, 400)) / 100.f;
   d.panel.scale = float(g_ini.number("panel", "scale", 1, 0.5, 2.5));
@@ -503,7 +501,7 @@ void writeSettings()
   g_ini.set("panel", "x", num(g_set.panel.x, 3));
   g_ini.set("panel", "y", num(g_set.panel.y, 3));
   g_ini.set("panel", "scale", num(g_set.panel.scale, 2));
-  g_ini.set("panel", "look", g_set.panel.style == 2 ? "readout" : g_set.panel.style == 1 ? "luxart" : "full");
+  g_ini.set("panel", "look", g_set.panel.style == 0 ? "full" : "luxart");
   flag("panel", "tone_name", g_set.panel.toneName);
   g_ini.set("panel", "pointer_speed", num(g_set.panel.pointer * 100, 0));
   g_ini.set("panel", "backlight", g_set.panel.backlight == 1 ? "off" : g_set.panel.backlight == 2 ? "on" : "auto");

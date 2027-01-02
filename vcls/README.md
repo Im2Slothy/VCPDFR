@@ -1,7 +1,7 @@
 # Vice City Lights & Sirens (VCLS)
 
-A siren controller for GTA VI story mode, built to work and sound like the ones in Florida patrol cars. It comes with
-[VCPDFR](https://github.com/Im2Slothy/VCPDFR), and can be used without it.
+A siren controller for GTA VI story mode, built to work and sound like the ones in Florida patrol cars. It's an add-on for
+[VCPDFR](https://github.com/Im2Slothy/VCPDFR) that you install yourself, and it can be used without it.
 
 - **Tap Q** for the lights and **tap R** for the siren, which stays on. Tap R again for the next tone, or hold it to sound
   the siren only while you hold.

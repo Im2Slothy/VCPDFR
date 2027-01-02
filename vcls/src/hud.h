@@ -1,6 +1,6 @@
 #pragma once
 
-// The siren box on screen: Luxart's panel, or one with a readout.
+// The siren box on screen, as a full controller or a compact VCLS bar.
 
 #include "control.h"
 
