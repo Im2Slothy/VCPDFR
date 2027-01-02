@@ -14,7 +14,7 @@ the menu uses (the arrows, Enter, Backspace, the number pad) and VCPDFR's own ar
 | Police menu | **M** | **LT + D-pad →** |
 | Interact: talk to the person you face or aim at | **Y** | **LT + D-pad ↑** |
 | Pull over the car in front of you, or open the traffic stop (from your car: the loudspeaker) | **B** | **LT + D-pad ←** |
-| Radio: answer a call, backup, pursuit units, transport | **T** | **LT + D-pad ↓** |
+| Radio: answer a call, backup, transport. In a pursuit: one press sends more units or the helicopter | **T** | **LT + D-pad ↓** |
 | Prompts in the world (locker room, motor pool) | **E** | **LT + A** |
 | Radio: speak to dispatch | hold **K** | hold **R3** |
 | Talk to the person near you | hold **N** | hold **R3** |

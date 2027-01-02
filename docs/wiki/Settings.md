@@ -29,6 +29,7 @@ Edit the file while the game is closed (or use `vcpdfr reload`). `1` is on, `0` 
 | `shots_fired_backup` | `1` | After shots (yours, or at you) you're asked "10-99?". `0`: never asked. `2`: two Code 3 units are sent at once, without asking. |
 | `fire_truck_model` | | A fire truck model name to try first, if the usual ones aren't in your game. |
 | `pursuit_auto_backup` | `1` | Two Code 3 units join every pursuit. |
+| `pursuit_one_button` | `1` | In a pursuit the radio button sends the next unit at once. `0`: it opens the radio page. |
 | `backup_dynamic` | `1` | Officers get out one by one, check in, spread out to keep watch, and units clear one at a time. `0`: the old behaviour. |
 | `backup_local_units` | `1` | A police car already on patrol near you joins before a unit is made. `0`: units are always made. |
 | `criminals` | `1` | People you arrested, cited or lost can turn up again. |

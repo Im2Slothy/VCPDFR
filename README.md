@@ -11,7 +11,7 @@
   <a href="https://github.com/Im2Slothy/VCPDFR/releases"><b>Download</b></a> ·
   <a href="#install">Install</a> ·
   <a href="#what-you-can-do">Features</a> ·
-  <a href="#new-in-020">New in 0.2.0</a> ·
+  <a href="#new-in-021">New in 0.2.1</a> ·
   <a href="#controls">Controls</a> ·
   <a href="docs/wiki/Home.md">Wiki</a> ·
   <a href="docs/wiki/FAQ.md">Questions</a> ·
@@ -113,8 +113,10 @@ fills, and **you take the sample** at the right moment. Too soon and they blow a
 
 <p align="center"><img src="docs/shots/breath.webp" alt="The yellow breathalyzer in three steps: held up and ready, the bar at the mark to take the sample, then .123 and over the limit" width="92%"></p>
 
-### Lights and sirens: VCLS
-**Vice City Lights & Sirens** is built in, with the panel you know from FiveM: the one of
+### Add-on: lights and sirens (VCLS)
+Your siren button works without this. Want the whole panel? **Vice City Lights & Sirens** is a download of its own: take
+`VCLS-<version>.zip` from the [same page](https://github.com/Im2Slothy/VCPDFR/releases/latest) and copy its `mods` folder in the same way.
+(In 0.2.0 it still came with the mod.) It has the panel you know from FiveM: the one of
 [Luxart Vehicle Control](https://github.com/TrevorBarns/luxart-vehicle-control), by Lt. Caine, Faction and TrevorBarns. Lights in
 stages, siren tones you step through, a manual siren and an air horn. The wail, yelp, piercer and horn are **recordings of a real
 Whelen siren box**, by Jefflix. It's also made to work without VCPDFR.
@@ -159,6 +161,16 @@ how disciplinary outcomes count toward shifts and promotions.
 
 **Also in it:** traffic radar and plate reader, a partner or your own K9, shift reports, translations, and a Discord status
 that shows what you're doing.
+
+## New in 0.2.1
+- **Your officer.** Dress your own officer piece by piece, men and women, in every department and in the air unit. Your look stays.
+- **Backup in a chase with one press.** The radio button sends the helicopter or more cars, without a menu.
+- **Five more languages:** German, Brazilian Portuguese, Indonesian, Polish and Russian. Simplified Chinese is finished, French and
+  Spanish are up to date. [Most were made with AI](docs/wiki/Translating.md): tell us what sounds wrong.
+- **Traffic goes round your stop**, or waits behind it, and the suspect's car can be searched and towed after they've been taken away.
+- **The siren panel is an add-on now**, a [download of its own](https://github.com/Im2Slothy/VCPDFR/releases/latest).
+
+And a lot of bugs are gone: [the whole list](https://github.com/Im2Slothy/VCPDFR/releases/tag/v0.2.1).
 
 ## New in 0.2.0
 
