@@ -1053,6 +1053,11 @@ void neverWanted(bool on)
 {
   static int saved = -1;
   const Ped p = me();
+  // Guards too: without a wanted level they still warned you off (a prison's yard, in uniform), drew their guns and pulled
+  // you out of your car. (VISE's notes on the police: a flag on the player, this call puts it on and takes it off.)
+  constexpr uint64_t kPoliceIgnore = 0x3CDC5451252F7504ull; // SET_POLICE_IGNORE_PLAYER (ped, on)
+  if (has(kPoliceIgnore) && exists(p))
+    PLAYER::SET_POLICE_IGNORE_PLAYER(p, on ? TRUE : FALSE);
   if (on)
   {
     if (saved < 0)

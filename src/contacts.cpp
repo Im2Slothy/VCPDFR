@@ -100,7 +100,9 @@ struct Contact
   double testUntil = 0; // told to get out for the field test: it begins once they're out (until then at the latest)
   bool cited = false, quiet = false; // (LetGo)
   Vehicle vehicle;        // the car this person was pulled over in
+  bool lettingGo = false; // they're released: the car stays theirs
   bool carLocked = false; // that car was locked behind them (a felony stop): unlocked when they're dealt with
+  std::string heldName;   // who they are, for their car once they've been taken away
   Vehicle leftCar;        // the car they left running from you: theirs to search and tow once they're in custody
   Vehicle seatCar;        // the car they were told to get in, and the seat (nobody else is sent to that one)
   int seatTo = -2;
@@ -176,9 +178,47 @@ Contact& ensure(const Ped& p, Role role)
   return g_list.back();
 }
 
+// The car of somebody you arrested, once they've been taken away: still there to search and to tow, for as long as you're
+// around. Whose it is is written down while they're still here.
+struct LeftCar
+{
+  Vehicle car;
+  std::string owner;
+  bool searched = false;
+  double since = 0;
+};
+std::vector<LeftCar> g_leftCars;
+constexpr double kLeftCarFor = 900.0; // s
+constexpr float kLeftCarFar = 250.f;  // m
+
+LeftCar* leftCar(const Vehicle& v)
+{
+  for (LeftCar& l : g_leftCars)
+    if (l.car == v)
+      return &l;
+  return nullptr;
+}
+
+void leftCarsTick(double now)
+{
+  for (size_t i = 0; i < g_leftCars.size();)
+  {
+    const LeftCar& l = g_leftCars[i];
+    const bool there = game::exists(l.car), taken = there && l.car == tow::target();
+    if (there && !taken && (l.car == game::myVehicle() || (now - l.since < kLeftCarFor && game::distTo(l.car) < kLeftCarFar)))
+    {
+      ++i;
+      continue;
+    }
+    if (there && !taken)
+      game::release(l.car);
+    g_leftCars.erase(g_leftCars.begin() + long(i));
+  }
+}
+
 // Their car goes back to the game, unlocked and with its signals off. Not the one you drive, and not one the tow truck
-// is there for (the tow keeps it).
-void letCarGo(const Contact& c)
+// is there for (the tow keeps it). An arrested person's stays where it is (STAYS).
+void letCarGo(const Contact& c, bool stays = false)
 {
   if (game::exists(c.vehicle))
   {
@@ -187,8 +227,22 @@ void letCarGo(const Contact& c)
     game::indicators(c.vehicle, false, false);
   }
   for (const Vehicle& v : {c.vehicle, c.leftCar})
-    if (game::exists(v) && v != game::myVehicle() && v != duty::patrolCar() && v != tow::target())
-      game::release(v);
+  {
+    if (!game::exists(v) || v == game::myVehicle() || v == duty::patrolCar() || v == tow::target() || leftCar(v))
+      continue;
+    // (somebody else you have was in it too)
+    if (std::any_of(g_list.begin(), g_list.end(), [&](const Contact& o) { return o.ped != c.ped && (o.vehicle == v || o.leftCar == v); }))
+      continue;
+    if (stays && !c.lettingGo && c.role == Role::Custody && duty::on())
+    {
+      game::keep(v);
+      const std::string owner = c.ped.valid() && game::exists(c.ped) ? persona::realName(c.ped) : c.heldName;
+      g_leftCars.push_back({v, owner, c.vehicleSearched, core::now()});
+      core::log("their car %s stays, to search and tow (%s)", game::ref(v).c_str(), c.vehicleSearched ? "searched" : "not searched yet");
+      continue;
+    }
+    game::release(v);
+  }
 }
 
 void forget(const Ped& p)
@@ -197,7 +251,7 @@ void forget(const Ped& p)
   // Their car isn't kept for good (booked, handed over, let go...).
   for (const Contact& c : g_list)
     if (c.ped == p)
-      letCarGo(c);
+      letCarGo(c, true);
   g_list.erase(std::remove_if(g_list.begin(), g_list.end(),
                               [&](const Contact& c) {
                                 return c.ped == p;
@@ -688,6 +742,18 @@ void plateKnown(const Ped& p, Contact& c)
                  r.stolen ? ("Reported stolen. Registered to " + r.owner + ".").c_str() : about.c_str());
 }
 
+std::vector<std::string> trunkLines(const persona::VehicleRecord& r)
+{
+  std::vector<std::string> lines;
+  if (r.trunk.empty())
+    lines.push_back("Nothing of note.");
+  for (const std::string& s : r.trunk)
+    lines.push_back("- " + s);
+  if (r.contraband)
+    lines.push_back("You found contraband in the vehicle.");
+  return lines;
+}
+
 void searchVehicle(const Ped& p, Contact* c)
 {
   const Vehicle v = carOf(p, c);
@@ -702,14 +768,9 @@ void searchVehicle(const Ped& p, Contact* c)
   const persona::VehicleRecord r = persona::vehicle(v, p);
   if (c)
     c->vehicleSearched = true;
-  std::vector<std::string> lines;
-  if (r.trunk.empty())
-    lines.push_back("Nothing of note.");
-  for (const std::string& s : r.trunk)
-    lines.push_back("- " + s);
+  std::vector<std::string> lines = trunkLines(r);
   if (r.contraband)
   {
-    lines.push_back("You found contraband in the vehicle.");
     persona::conduct(p).contrabandFound = true;
     foundOn(p, r.trunk);
     evidence::seized(p, r.trunk, "in their car");
@@ -3234,6 +3295,8 @@ void releaseNow(const Ped& p, bool cited)
       g_quietRelease = false;
       return;
     }
+  if (Contact* c = find(p))
+    c->lettingGo = true;
   arrestscene::cancel(p);
   sobriety::cancel(p, "You let them go.");
   sobriety::sway(p, false);
@@ -3671,10 +3734,101 @@ Ped vehicleToSearch(Vehicle* car)
   return owner;
 }
 
+namespace
+{
+// Beside you, on foot: the car of somebody who has been taken away.
+LeftCar* leftCarHere(float reach)
+{
+  LeftCar* best = nullptr;
+  if (!game::inVehicle(game::me()))
+    for (LeftCar& l : g_leftCars)
+      if (game::exists(l.car) && game::distTo(l.car) < reach)
+        reach = game::distTo(l.car), best = &l;
+  return best;
+}
+
+// The car of somebody in custody right beside you: one key searches it, then the same key has it towed.
+void carPrompt()
+{
+  const Ped me = game::me();
+  if (game::inVehicle(me) || g_fights.size() || pursuit::active())
+    return;
+  Vehicle car;
+  bool searched = false;
+  if (const LeftCar* l = leftCarHere(3.5f))
+    car = l->car, searched = l->searched;
+  else
+    for (const Contact& c : g_list)
+    {
+      if (handsOn(c) || c.byArm)
+        return; // (your hands are full)
+      if (c.role == Role::Custody && game::exists(c.vehicle) && game::exists(c.ped) && !seatedIn(c.ped, c.vehicle) && game::distTo(c.vehicle) < 3.5f)
+        car = c.vehicle, searched = c.vehicleSearched;
+    }
+  // (Somebody else right in front of you comes first. The one you arrested, waiting beside their car, doesn't.)
+  const Ped other = interactionTarget();
+  if (!game::exists(car) || (other.valid() && !inCustody(other) && game::distTo(other) < 2.5f))
+    return;
+  if (!searched)
+    prompt::offer("Search the vehicle", [] { searchVehicleHere(); });
+  else if (!tow::busy() && tow::allowed(car))
+    prompt::offer("Tow the vehicle", [car] { tow::call(car); });
+}
+} // namespace
+
+bool searchable(const Vehicle& v)
+{
+  Vehicle car;
+  const LeftCar* l = leftCarHere(6.f);
+  return (l && l->car == v) || (vehicleToSearch(&car).valid() && car == v);
+}
+
+bool suspectsCar(const Vehicle& v)
+{
+  return leftCar(v) || std::any_of(g_list.begin(), g_list.end(), [&](const Contact& c) {
+           return c.role == Role::Custody && (c.vehicle == v || c.leftCar == v) && game::exists(c.ped) && !seatedIn(c.ped, v);
+         });
+}
+
+void towTook(const Vehicle& v)
+{
+  game::unclaim(v);
+  g_leftCars.erase(std::remove_if(g_leftCars.begin(), g_leftCars.end(), [&](const LeftCar& l) { return l.car == v; }), g_leftCars.end());
+}
+
+// The menu's first rows beside such a car: what you walked up to it for.
+void addCarRows(ui::Items& items)
+{
+  Vehicle car;
+  if (const LeftCar* l = leftCarHere(6.f))
+    car = l->car;
+  else if (!vehicleToSearch(&car).valid())
+    return;
+  items.push_back(ui::section("The car beside you"));
+  items.push_back(ui::action("Search the vehicle", "Look through the car and the trunk.", [] {
+    ui::close();
+    searchVehicleHere();
+  }));
+  if (!tow::busy() && tow::allowed(car))
+    items.push_back(ui::action("Tow the vehicle", "A tow truck comes and takes their car away.", [car] {
+      ui::close();
+      tow::call(car);
+    }));
+}
+
 void searchVehicleHere()
 {
   Vehicle car;
   const Ped owner = vehicleToSearch(&car);
+  LeftCar* left = leftCarHere(6.f);
+  if (left && (!owner.valid() || game::distTo(left->car) < game::distTo(car)))
+  {
+    const persona::VehicleRecord r = persona::vehicle(left->car, Ped{});
+    left->searched = true;
+    if (r.contraband)
+      evidence::seized(left->owner, r.trunk, "in their car");
+    return ui::toast("Vehicle search", trunkLines(r), 9.0);
+  }
   if (!owner.valid())
     return core::notify("Walk up to the car of someone you stopped to search it.");
   searchVehicle(owner, find(owner));
@@ -3954,6 +4108,7 @@ void buildPerson(const Ped& p, ui::Items& items)
                                  [p] {
                                    runVehicle(p, find(p));
                                  }));
+      items.push_back(ui::action("Search the vehicle", "Look through the car and the trunk.", [p] { searchVehicle(p, find(p)); }));
       if (!tow::busy())
         items.push_back(ui::action("Tow the vehicle", "A tow truck comes and takes their car away.", [car] {
           tow::call(car);
@@ -4236,6 +4391,23 @@ void tick(double now)
       mimic::stop("no longer stopped");
   std::vector<Ped> bolting;
   std::vector<std::pair<Ped, bool>> swinging; // (TRUE: a gun)
+  {
+    static double s_cars = 0;
+    if (now >= s_cars)
+    {
+      s_cars = now + 1.0;
+      leftCarsTick(now);
+      // (who they are and whose the car is, while they're here to ask)
+      for (Contact& c : g_list)
+        if (c.role == Role::Custody && c.heldName.empty() && game::exists(c.ped))
+        {
+          c.heldName = persona::realName(c.ped);
+          if (game::exists(c.vehicle))
+            persona::vehicleRead(c.vehicle, c.ped);
+        }
+    }
+    carPrompt();
+  }
   for (size_t i = 0; i < g_list.size();)
   {
     Contact& c = g_list[i];
@@ -4258,7 +4430,7 @@ void tick(double now)
         game::noteCasualty(c.ped);
         game::release(c.ped);
       }
-      letCarGo(c);
+      letCarGo(c, true);
       // Callouts see for themselves that the suspect is dead or gone.
       g_list.erase(g_list.begin() + long(i));
       continue;
@@ -4448,7 +4620,10 @@ void tick(double now)
       const bool slow = !smart && now - c.pullStarted > 2.5 && game::speed(c.vehicle) < 0.6f;
       const bool there = !smart && (c.pullSpot.x != 0.f || c.pullSpot.y != 0.f) &&
                          game::dist(game::pos(c.vehicle), c.pullSpot) < 4.f;
-      if (slow || there || done || now >= c.pullUntil)
+      // You stopped behind them, got out and walked up: that's where it is, good place or not. (They'd go on looking for a
+      // better one meanwhile, "Pulling over" all the while you talk to them.)
+      const bool walkedUp = smart && !done && !game::inVehicle(self) && d < 12.f && now - c.pullStarted > 4.0 && game::speed(c.vehicle) < 0.4f;
+      if (slow || there || done || walkedUp || now >= c.pullUntil)
       {
         game::haltVehicle(c.vehicle, c.ped);
         c.job = {};
@@ -4456,7 +4631,7 @@ void tick(double now)
         c.nextHold = now + 15.0;
         c.badPlace = placeIsBad(c.vehicle);
         core::log("traffic stop %s: parked (%s)%s%s", game::ref(c.ped).c_str(),
-                  did == pullover::Do::Parked ? "in place" : done ? "found no place: where they were" : slow ? "stopped" : "timed out",
+                  did == pullover::Do::Parked ? "in place" : done ? "found no place: where they were" : walkedUp ? "you walked up to them" : slow ? "stopped" : "timed out",
                   c.badPlace.empty() ? "" : ", not a good place: ", c.badPlace.c_str());
         std::string why;
         const bool can = canMove(c.ped, &why);
@@ -4712,6 +4887,10 @@ void clearAll()
     letCarGo(c);
   }
   g_list.clear();
+  for (const LeftCar& l : g_leftCars)
+    if (game::exists(l.car) && l.car != game::myVehicle() && l.car != tow::target())
+      game::release(l.car);
+  g_leftCars.clear();
   game::blipRemove(g_moveBlip);
   for (Mark& m : g_marks)
     game::blipRemove(m.blip);

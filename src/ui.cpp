@@ -892,58 +892,59 @@ void drawHints()
 void commandPanel(const std::string& title, const std::string& status,
                   const std::vector<std::pair<std::string, std::string>>& rows, int selected)
 {
-  // The commands for the person you hold LT on: a card on the right, as the HUD looks. The driver license and the
-  // plate take the right side (x .70-.975, y .30-.85): while one shows, the panel stands just left of them.
-  constexpr float w = 0.205f, size = 0.0185f, rowH = 0.036f, headH = 0.062f;
+  // The commands for the person you hold LT on: a card on the right, drawn as the police menu is. The driver license and
+  // the plate take the right side (x .70-.975, y .30-.85): while one shows, the panel stands just left of them.
+  constexpr float w = 0.205f, rowH = 0.034f, edge = 0.013f, titleSize = 0.0225f, lineSize = 0.0142f;
   const bool card = hud::cardShowing();
   const float x = card ? 0.70f - w - 0.012f : 0.775f;
   // What doesn't fit on a line goes on over the next one.
   measuredTick();
-  constexpr float lineH = 0.0205f, statusH = 0.017f;
-  const std::vector<std::string>& says = wrapped(lang::tr(status), 0.0145f, w - 0.024f);
-  const float head = headH + statusH * float(says.size() - 1);
+  constexpr float statusH = 0.0175f;
+  const std::vector<std::string> none;
+  const std::vector<std::string>& says = status.empty() ? none : wrapped(lang::tr(status), lineSize, w - edge * 2.f);
+  const float head = (says.empty() ? 0.046f : 0.044f) + statusH * float(says.size()) + (says.empty() ? 0.f : 0.004f);
   std::vector<const std::vector<std::string>*> texts;
-  float h = head + 0.006f + 0.010f;
+  float h = head + 0.005f + 0.008f;
   for (const auto& r : rows)
   {
-    const float at = 0.018f + (r.first.empty() ? 0.f : buttonIcons(r.first, 0.f, 0.f, 0.022f, false) + 0.008f);
-    texts.push_back(&wrapped(withoutDots(lang::tr(r.second)), size, w - at - 0.024f));
-    h += rowH + lineH * float(texts.back()->size() - 1);
+    const float at = edge + (r.first.empty() ? 0.f : buttonIcons(r.first, 0.f, 0.f, 0.022f, false) + 0.008f);
+    texts.push_back(&wrapped(withoutDots(lang::tr(r.second)), kText, w - at - 0.024f));
+    h += rowH + kLineH * float(texts.back()->size() - 1);
   }
   float y = std::min(card ? 0.30f : 0.54f, 0.965f - h);
-  rounded(x + 0.004f, y + 0.006f, w, h, 0.012f, 0x00000070);
-  rounded(x, y, w, h, 0.012f, 0x0A1122EE);
-  // header
-  rounded(x, y, w, head, 0.012f, 0x163266F2);
-  drawRect(x, y + head * 0.5f, w, head * 0.5f, 0x0E244CF2);
-  drawRect(x, y + 0.002f, 0.0032f, head - 0.002f, 0xE8C25AFF);
-  drawTextFont(fit(lang::tr(title, false), 0.024f, w - 0.024f).c_str(), x + 0.012f, y + 0.007f, 0.024f, kWhite, 0, 2);
+  for (int i = 3; i > 0; --i)
+  {
+    const float o = 0.0022f * float(i);
+    rounded(x - o * aspect(), y - o + 0.002f, w + 2.f * o * aspect(), h + 2.f * o, 0.010f + o, 0x00000022);
+  }
+  rounded(x, y, w, h, 0.010f, kCard);
+  drawTextFont(fit(lang::tr(title, false), titleSize, w - edge * 2.f).c_str(), x + edge, y + 0.0115f, titleSize, kWhite, 0, 2);
   for (size_t k = 0; k < says.size(); ++k)
-    drawText(says[k].c_str(), x + 0.012f, y + 0.036f + statusH * float(k), 0.0145f, 0xA9C1E6FF, 0);
-  lightBar(x, y + head - 0.003f, w, 0.003f);
-  y += head + 0.006f;
+    drawTextFont(says[k].c_str(), x + edge, y + 0.0375f + statusH * float(k), lineSize, kSoftText, 0, 3);
+  drawRect(x + edge, y + head, w - edge * 2.f, 0.0010f, kLine);
+  y += head + 0.005f;
   for (size_t i = 0; i < rows.size(); ++i)
   {
     const auto& r = rows[i];
     const bool sel = int(i) == selected;
     const std::vector<std::string>& lines = *texts[i];
-    const float tall = rowH + lineH * float(lines.size() - 1);
+    const float tall = rowH + kLineH * float(lines.size() - 1);
     if (sel)
     {
-      rounded(x + 0.006f, y + 0.002f, w - 0.012f, tall - 0.004f, 0.007f, 0x2D63D8F2);
-      rounded(x + 0.006f, y + 0.002f, w - 0.012f, (rowH - 0.004f) * 0.5f, 0.007f, 0xFFFFFF14);
+      rounded(x + 0.006f, y + 0.001f, w - 0.012f, tall - 0.002f, 0.006f, 0xFFFFFF1C);
+      rounded(x + 0.006f, y + 0.0075f, 0.0020f, tall - 0.015f, 0.002f, kBrand);
     }
-    float tx = x + 0.018f;
+    float tx = x + edge;
     if (!r.first.empty())
-    {
-      const float iw = buttonIcons(r.first, tx, y + (rowH - 0.022f) * 0.5f, 0.022f, true);
-      tx += iw + 0.008f;
-    }
+      tx += buttonIcons(r.first, tx, y + (rowH - 0.022f) * 0.5f, 0.022f, true) + 0.008f;
     for (size_t k = 0; k < lines.size(); ++k)
-      drawTextFont(lines[k].c_str(), tx, y + (rowH - size) * 0.5f - 0.001f + lineH * float(k), size,
-                   sel ? 0xFFFFFFFF : 0xC2CCDAFF, 0, 3);
-    if (sel)
-      drawTextFont(">", x + w - 0.016f, y + (tall - size) * 0.5f - 0.001f, size, 0xFFFFFFFF, 1, 2);
+      drawText(lines[k].c_str(), tx, y + (rowH - kText) * 0.5f - kTextUp + kLineH * float(k), kText, sel ? kWhite : 0xD6DEEAFF, 0);
+    if (r.second == "More...") // (it goes on to their full menu: the mark the menu's own links have)
+    {
+      const float cx = x + w - edge - 0.002f, cy = y + tall * 0.5f, k = 0.0055f;
+      drawLine(cx - k * aspect() * 1.2f, cy - k, cx, cy, 0.0022f, sel ? kWhite : 0x5F6B7DFF);
+      drawLine(cx, cy, cx - k * aspect() * 1.2f, cy + k, 0.0022f, sel ? kWhite : 0x5F6B7DFF);
+    }
     y += tall;
   }
 }

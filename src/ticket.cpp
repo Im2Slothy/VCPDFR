@@ -9,6 +9,7 @@
 #include "lang.h"
 #include "police.h"
 #include "radio.h"
+#include "rawmouse.h"
 #include "ui.h"
 
 #include <cmath>
@@ -163,6 +164,7 @@ void onInput(const ui::Items&, int*, input::Nav* in)
 
 void block()
 {
+  rawmouse::hold(); // (the launcher turns the camera with the mouse's own moves, whatever the game is kept from)
   blockGameInput(VH_BLOCK_MOUSE);
   input::keepPad();
   for (int vk : {VK_UP, VK_DOWN, VK_LEFT, VK_RIGHT, VK_RETURN, VK_BACK, VK_ESCAPE, VK_SPACE})

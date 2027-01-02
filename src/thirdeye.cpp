@@ -284,8 +284,7 @@ std::vector<Row> actionRows(const Target& t)
     out.push_back({"Run the plate", [v = t.car] { contacts::runPlateByRadio(v); }});
   if (t.car.valid() && !g_driving)
   {
-    Vehicle beside;
-    if (contacts::vehicleToSearch(&beside).valid() && beside == t.car &&
+    if (contacts::searchable(t.car) &&
         std::none_of(out.begin(), out.end(), [](const Row& r) { return r.label == "Search the vehicle"; }))
       out.push_back({"Search the vehicle", [] { contacts::searchVehicleHere(); }});
   }

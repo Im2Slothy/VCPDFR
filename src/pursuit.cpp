@@ -8,6 +8,7 @@
 #include "arrestscene.h"
 #include "carlook.h"
 #include "chaseroute.h"
+#include "chaserules.h"
 #include "lookwords.h"
 #include "pedlook.h"
 #include "police.h"
@@ -24,6 +25,8 @@ bool takeCar(const Ped& p, const Vehicle& v);
 
 namespace pursuit
 {
+bool oneButton = true; // pursuit_one_button in vcpdfr.ini
+
 namespace
 {
 struct Runner
@@ -526,6 +529,54 @@ void requestUnits()
   }
   radio::say(core::fmt("Copy %s, %d unit%s joining the pursuit, code three.", radio::callsignSpoken().c_str(), added,
                        added == 1 ? "" : "s"));
+}
+
+namespace
+{
+double g_askedUntil = 0; // a press is being said on the radio: what it sends isn't counted yet
+
+chaserules::Next nextNow()
+{
+  if (!oneButton || !g_active)
+    return chaserules::Next::None;
+  return chaserules::next(backup::count(), backup::freeUnits(), career::unlocked(careerrules::Kit::Air), backup::airAssigned());
+}
+} // namespace
+
+const char* nextUnit()
+{
+  switch (nextNow())
+  {
+  case chaserules::Next::Cars: return "Send more units";
+  case chaserules::Next::Air: return "Send the helicopter";
+  case chaserules::Next::None: break;
+  }
+  return "";
+}
+
+bool sendNext()
+{
+  const chaserules::Next what = nextNow();
+  if (what == chaserules::Next::None)
+    return false;
+  const double now = core::now();
+  if (now < g_askedUntil)
+    return true; // (pressed twice in a hurry: once is enough)
+  g_askedUntil = now + 8.0;
+  if (what == chaserules::Next::Air)
+    radio::call("Can I get air support over this pursuit?", [] {
+      g_askedUntil = core::now() + 1.0;
+      if (g_active && !backup::airAssigned())
+        backup::request(backup::Type::Air);
+    }, true);
+  else
+    radio::call("I need more units on this pursuit!", [] {
+      g_askedUntil = core::now() + 1.0;
+      if (g_active)
+        requestUnits();
+    }, true);
+  core::log("pursuit: one press: %s (%d with you, %d free)", what == chaserules::Next::Air ? "the helicopter" : "units", backup::count(), backup::freeUnits());
+  return true;
 }
 
 bool demandSurrender(const Ped& p)

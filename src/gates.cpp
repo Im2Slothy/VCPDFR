@@ -89,8 +89,9 @@ std::vector<doorlist::Door> doorsNear(Vector3 at, float within)
   });
 }
 
-// The gate in front of the car, REACH meters ahead at the most. 0: none.
-uint64_t gateAhead(const Vehicle& car, float reach, Vector3* at)
+// The gate in front of the car, REACH meters ahead at the most. 0: none. At the PRISON one the game keeps locked for good is
+// asked to open too: a deputy with a prisoner has no other way in.
+uint64_t gateAhead(const Vehicle& car, float reach, bool prison, Vector3* at)
 {
   const std::vector<doorlist::Door> doors = doorsNear(game::pos(car), reach + 12.f);
   if (doors.empty())
@@ -113,7 +114,7 @@ uint64_t gateAhead(const Vehicle& car, float reach, Vector3* at)
     how = "by the way";
     const Vector3 a = game::pos(car), b = game::offset(car, 0.f, 1.f, 0.f);
     const float fx = b.x - a.x, fy = b.y - a.y;
-    float off = gaterules::kReach;
+    float off = prison ? gaterules::kWide : gaterules::kReach;
     for (const doorlist::Door& d : doors)
     {
       const float o = gaterules::offTheWay((d.x - a.x) * fx + (d.y - a.y) * fy, (d.x - a.x) * fy - (d.y - a.y) * fx, reach);
@@ -130,7 +131,7 @@ uint64_t gateAhead(const Vehicle& car, float reach, Vector3* at)
       core::log("gates: door %016llX at %.1f, %.1f, %.1f, %.0f m from the car, flags %08X, %.2f open", (unsigned long long)d.id, d.x, d.y, d.z,
                 game::dist2d(game::pos(car), game::vec(d.x, d.y, d.z)), d.flags, std::fabs(vh::invoke<float>(kOpenRatio, d.id)));
     }
-  if (!best || best->flags == doorlist::kForGood)
+  if (!best || (best->flags == doorlist::kForGood && !prison))
   {
     static uint64_t s_never = 0;
     if (best && s_never != best->id)
@@ -162,10 +163,31 @@ bool atStation(Vector3 at, std::string* which)
   {
     Vector3 there{};
     *which = duty::stationAt(i, &there);
-    if (game::dist2d(at, there) < gaterules::kStation)
+    if (game::dist2d(at, there) < gaterules::around(*which))
       return true;
   }
   return false;
+}
+
+// A yard with guards in it, a station of ours or not: looked at every second and a half.
+bool guarded(Vector3 at, double now)
+{
+  static double s_next = 0;
+  static bool s_is = false;
+  static Vector3 s_told{};
+  if (now < s_next)
+    return s_is;
+  s_next = now + 1.5;
+  int n = 0;
+  for (const Ped& p : game::nearbyPeds(gaterules::kGuarded, 40))
+    n += game::isCop(p) && !game::isPlayer(p) && !game::claimed(p) && !game::dead(p) && !game::inVehicle(p);
+  s_is = n >= gaterules::kGuards;
+  if (s_is && game::dist2d(at, s_told) > 150.f)
+  {
+    s_told = at;
+    core::log("gates: %d officers on foot at %.1f, %.1f, %.1f: its gates open too", n, at.x, at.y, at.z);
+  }
+  return s_is;
 }
 
 void openIt(uint64_t door, Vector3 at, const std::string& station, double now)
@@ -245,10 +267,15 @@ void tick(double now)
   {
     std::string station;
     const float speed = game::speed(car);
-    if (!lightbar::policeCar(car) || speed > gaterules::kFastest || !atStation(here, &station))
+    if (!lightbar::policeCar(car) || speed > gaterules::kFastest)
       return;
+    const bool ours = atStation(here, &station);
+    if (!ours && !guarded(here, now))
+      return;
+    if (!ours)
+      station = "a guarded yard";
     Vector3 at{};
-    if (const uint64_t door = gateAhead(car, gaterules::ahead(speed), &at))
+    if (const uint64_t door = gateAhead(car, gaterules::ahead(speed), !ours || gaterules::prison(station), &at))
       openIt(door, at, station, now);
     return;
   }

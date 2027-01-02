@@ -449,7 +449,10 @@ void tick(double now, bool menuOpen)
 
   // Keyboard. Action keys are read every frame (an unread press is dropped, so it cannot fire later).
   bool kbAny = false;
-  const bool rmb = !menuOpen && game::keyDown(VK_RBUTTON);
+  // (Asked of ViceHook first, as the third eye does: Windows doesn't always tell about a mouse button the game has taken.)
+  VhMouse rat{};
+  rat.size = sizeof(rat);
+  const bool rmb = !menuOpen && game::gameFocused() && ((getMouseState(&rat) && (rat.buttons & 2)) || keyHeld(VK_RBUTTON) || game::keyDown(VK_RBUTTON));
   if (rmb)
   {
     g_contextHeld = true;
@@ -478,8 +481,11 @@ void tick(double now, bool menuOpen)
     const bool down = kbPressed(g_keys[i], now, false);
     if (g_typing)
       continue; // a letter in a search box, not a command
-    if (g_keys[i] && g_keys[i] == g_sharedKey ? sharedTap : down)
-      g_fired[i] = kbAny = true;
+    if (!(g_keys[i] && g_keys[i] == g_sharedKey ? sharedTap : down))
+      continue;
+    kbAny = true;
+    // (With the command panel up that key does what's picked: your right hand is on the mouse, Enter is far away.)
+    (rmb && g_contextMode && i == int(Action::Context) ? g_ctx[2] : g_fired[i]) = true;
   }
   if (menuOpen)
   {
@@ -932,6 +938,8 @@ std::string contextHint(int slot)
   if (device() == Device::Pad)
     return contextPrompt(slot);
   static const char* const kKeys[] = {"Up", "2", "Enter", "Right", "Down"};
+  if (slot == 2 && g_keys[int(Action::Context)]) // (that key does what's picked too, and is right by your hand)
+    return keyName(g_keys[int(Action::Context)]);
   return slot >= 0 && slot <= 4 ? kKeys[slot] : "";
 }
 

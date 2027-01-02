@@ -64,7 +64,7 @@ double g_aftermathOver = -1000; // when you last left one
 int g_hotBlips[4] = {0, 0, 0, 0};
 
 // The game's scenarios (the ones backup.cpp's officers use).
-constexpr uint32_t kNotebook = 0x34609DACu, kClipboard = 0xD5BA327Du, kPhone = 0x924F0761u, kPhonePhoto = 0xF7356024u,
+constexpr uint32_t kNotebook = 0x34609DACu, kClipboard = 0xD5BA327Du, kPhone = 0xA98783F1u, kPhonePhoto = 0xF7356024u,
                    kCamera = 0x7A36875Au, kArms = 0x03F4C5C7u;
 
 long long wall()

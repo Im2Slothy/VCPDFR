@@ -816,7 +816,9 @@ void dropped(const Ped& by)
     add(Kind::Weapon, game::offset(by, 0.f, 0.6f, 0.f), by);
 }
 
-void seized(const Ped& from, const std::vector<std::string>& things, const char* where)
+namespace
+{
+void seizedFrom(const Ped& from, const std::string& owner, const std::vector<std::string>& things, const char* where)
 {
   std::string what;
   for (const std::string& t : things)
@@ -824,11 +826,21 @@ void seized(const Ped& from, const std::vector<std::string>& things, const char*
       what += (what.empty() ? "" : ", ") + lang::tr(t);
   if (what.empty())
     return;
-  const std::string owner = from.valid() ? persona::realName(from) : std::string();
   for (const Bag& b : g_bags)
     if (b.kind == Kind::Seized && b.owner == owner && b.what == what)
       return; // searched twice
   bag(Kind::Seized, what, radio::district(game::pos(game::me())), where, owner, from);
+}
+} // namespace
+
+void seized(const Ped& from, const std::vector<std::string>& things, const char* where)
+{
+  seizedFrom(from, from.valid() ? persona::realName(from) : std::string(), things, where);
+}
+
+void seized(const std::string& owner, const std::vector<std::string>& things, const char* where)
+{
+  seizedFrom(Ped{}, owner, things, where);
 }
 
 void handedIn(const Ped& from, const std::string& what, const std::string& where)
@@ -999,7 +1011,7 @@ void impound(const Vehicle& v)
   bool flagged = false;
   why.run = records::car(v, &value, &about, &flagged) || platereader::known(v, &value, &about, &flagged);
   why.stolen = why.run && r.stolen;
-  why.ownerArrested = owner.valid() && contacts::inCustody(owner);
+  why.ownerArrested = contacts::suspectsCar(v) || (owner.valid() && contacts::inCustody(owner));
   why.unregistered = r.registration != "Valid";
   why.uninsured = r.insurance != "Insured";
   why.evidence = r.contraband;

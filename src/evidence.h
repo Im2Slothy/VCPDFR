@@ -17,6 +17,7 @@ void dropped(const Ped& by);                                                    
 int practice(Vector3 at); // a shell casing for a lesson (training.cpp): its number
 bool lies(int id);        // it hasn't been picked up
 void seized(const Ped& from, const std::vector<std::string>& things, const char* where); // found in a search
+void seized(const std::string& owner, const std::vector<std::string>& things, const char* where); // ... of somebody taken away already
 
 void handedIn(const Ped& from, const std::string& what, const std::string& where); // by a plugin (api.cpp), on duty
 

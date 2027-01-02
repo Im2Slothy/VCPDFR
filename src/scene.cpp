@@ -657,7 +657,10 @@ void trafficTick(double now)
   {
     s_nextRefresh = now + 15.0;
     // Drop the ones a stop or a chase has taken over since (their own tasks must not be halted again).
-    g_held.erase(std::remove_if(g_held.begin(), g_held.end(), [](const Held& h) { return ignoredDriver(h.driver); }),
+    g_held.erase(std::remove_if(g_held.begin(), g_held.end(), [](const Held& h) {
+                   return !game::exists(h.v) || ignoredDriver(h.driver) || !game::inVehicle(h.driver) ||
+                          game::vehicleOf(h.driver) != h.v;
+                 }),
                  g_held.end());
     for (const Held& h : g_held)
       if (game::exists(h.v) && game::exists(h.driver) && !game::dead(h.driver))

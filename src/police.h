@@ -377,8 +377,13 @@ void bookAll();
 Ped interactionTarget();
 // On foot beside the car of someone you stopped or arrested (and out of it): that person (car set), else none.
 Ped vehicleToSearch(Vehicle* car);
-// Searches that car (its trunk and inside), whether its driver is stopped, cuffed or in your car.
+// Searches that car (its trunk and inside), whether its driver is stopped, cuffed, in your car or taken away already.
 void searchVehicleHere();
+void addCarRows(ui::Items& items); // beside the car of somebody you have: search it, tow it
+bool searchable(const Vehicle& v); // you're beside it on foot, and it's theirs
+// The car of somebody you arrested: they're out of it, and may be long gone to the station or the hospital.
+bool suspectsCar(const Vehicle& v);
+void towTook(const Vehicle& v); // the tow truck has it from here on
 // The driver of a car you pulled over, if one is close.
 Ped stoppedDriverNear(float radius);
 Vehicle lastVehicle();
@@ -524,6 +529,11 @@ bool involves(const Ped& p);
 // Someone this pursuit lost: callouts end with "escaped".
 bool lost(const Ped& p);
 void requestUnits();
+// One press of the radio button sends the next unit that makes sense: what the button does now ("" when it opens the radio
+// page as always), and doing it. FALSE: nothing to send.
+extern bool oneButton; // [Settings]
+const char* nextUnit();
+bool sendNext();
 // You order a runner to give up at gunpoint. TRUE when they do.
 bool demandSurrender(const Ped& p);
 // Brought down (a K9 caught them): they give up now.
@@ -580,7 +590,7 @@ bool doused();         // the crew put the call's fire out
 bool sent();           // a truck is on its way, at work or leaving
 void ready(bool yes);  // the crew wait at the scene until then
 void request();        // you call them over the radio
-void addRows(ui::Items& items);
+void addRows(ui::Items& items, bool header = true);
 std::string hudLine();
 }
 
@@ -946,6 +956,7 @@ int requestPursuit(int cars);
 bool requestAirSearch();
 // Where your air unit is (FALSE when none is up and working).
 bool airPosition(Vector3* out);
+bool airAssigned();          // one is with you, or on its way
 bool airUnit(Vehicle* heli); // the helicopter itself (FALSE: none is with you)
 bool trouble();              // somebody runs, shoots or fights
 // Four fingers up (codefour.cpp): the air unit goes home and the police units still on the way turn round. How many did.
@@ -1156,6 +1167,9 @@ namespace career
 void tick(double now);
 void open();
 bool enabled(); // career mode, chosen when going on duty
+constexpr const char* kMoveTitle = "Your station";
+// Career mode: you work at your own station. This page asks for a transfer or switches career mode off (CHANGED: it was).
+void openMove(std::function<void()> changed);
 void modeRow(ui::Items& items, std::function<void()> changed); // the on/off row
 void shiftStarted();
 void shiftEnded();

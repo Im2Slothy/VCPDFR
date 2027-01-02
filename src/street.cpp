@@ -22,7 +22,7 @@ namespace
 constexpr uint64_t kDriveStyle = 0x827750982531E41Cull; // SET_DRIVE_TASK_DRIVING_STYLE
 constexpr uint64_t kAbility = 0xFBD03A3C4E6A0057ull;    // SET_DRIVER_ABILITY
 constexpr uint64_t kFullBeam = 0x9408EC238C9C66B2ull;   // SET_VEHICLE_FULLBEAM
-constexpr uint32_t kPhone = 0x924F0761u, kPhonePhoto = 0xF7356024u;
+constexpr uint32_t kPhone = 0xA98783F1u, kPhonePhoto = 0xF7356024u;
 
 bool g_loaded = false, g_traffic = true, g_yields = true, g_presence = true, g_flags = true, g_crashes = true;
 int g_backupChance = 30;
@@ -252,6 +252,92 @@ void makeWay(double now)
   }
 }
 
+// ---- Round a stop ----
+struct Passing
+{
+  Ped driver;
+  Vehicle car;
+  Vector3 from{};
+  float fx = 0.f, fy = 0.f, lx = 0.f, ly = 0.f; // ahead, and their left, when they set out
+  float to = 0.f;                               // metres on: past it all
+  float side = yieldrules::kPassSide;           // metres to the left of that line
+  bool straight = false;                        // only kept in their own lane, beside the stop
+  float was = 12.f;
+  double since = 0;
+};
+std::vector<Passing> g_passing;
+int g_passed = 0, g_beside = 0;
+
+bool passes(const Ped& driver)
+{
+  return std::any_of(g_passing.begin(), g_passing.end(), [&](const Passing& p) { return p.driver == driver; });
+}
+
+// The way round on the left, TO metres on: no wall, no car, and nobody on foot (you, at their window).
+bool roomRound(const Vehicle& v, float to, const std::vector<Vehicle>& all, const std::vector<Vehicle>& obstacles)
+{
+  const Vector3 at = game::pos(v), f = game::offset(v, 0.f, 1.f, 0.f);
+  for (float side : {-yieldrules::kPassSide + 1.f, -yieldrules::kPassSide - 1.1f})
+    if (pullover::solid(game::offset(v, side, 4.f, 0.4f), game::offset(v, side, to, 0.4f), v) >= 0.f)
+      return false;
+  for (const Vehicle& o : all)
+  {
+    if (o == v || !game::exists(o) || std::find(obstacles.begin(), obstacles.end(), o) != obstacles.end())
+      continue;
+    float along = 0, across = 0;
+    seenFrom(v, game::pos(o), &along, &across);
+    const Vector3 a = game::pos(o), g = game::offset(o, 0.f, 1.f, 0.f);
+    const float same = (g.x - a.x) * (f.x - at.x) + (g.y - a.y) * (f.y - at.y);
+    if (yieldrules::blocksRound(along, across, game::speed(o) * same, to, false))
+      return false;
+  }
+  for (const Ped& p : game::nearbyPeds(30.f, 24))
+  {
+    if (game::inVehicle(p))
+      continue;
+    float along = 0, across = 0;
+    seenFrom(v, game::pos(p), &along, &across);
+    if (yieldrules::blocksRound(along, across, 0.f, to, true))
+      return false;
+  }
+  float along = 0, across = 0;
+  seenFrom(v, game::pos(game::me()), &along, &across);
+  return game::inVehicle(game::me()) || !yieldrules::blocksRound(along, across, 0.f, to, true);
+}
+
+// Five times a second: on past it, always steering at a point a little ahead, then back to driving as they were.
+void passTick(double now)
+{
+  for (size_t i = 0; i < g_passing.size();)
+  {
+    const Passing p = g_passing[i];
+    const bool there = ordinary(p.driver) && game::exists(p.car) && game::driverOf(p.car) == p.driver;
+    const Vector3 at = there ? game::pos(p.car) : p.from;
+    const float on = (at.x - p.from.x) * p.fx + (at.y - p.from.y) * p.fy;
+    if (there && on < p.to && now - p.since < 15.0)
+    {
+      // (Somebody stepped out in front of them: they stop for it.)
+      float along = 0, across = 0;
+      seenFrom(p.car, game::pos(game::me()), &along, &across);
+      const bool you = !game::inVehicle(game::me()) && along > 0.f && along < 9.f && std::fabs(across) < 1.7f;
+      const float ahead = on + 8.f;
+      if (you)
+        game::cruiseSpeed(p.driver, 0.f);
+      else
+        game::driveTo(p.driver, p.car, game::vec(p.from.x + p.fx * ahead + p.lx * p.side, p.from.y + p.fy * ahead + p.ly * p.side, at.z),
+                      p.straight ? 6.f : 5.f, (p.straight ? game::drive::kNormal : game::drive::kNormal | 0x3C) & ~(1 << 7), 1.f);
+      ++i;
+      continue;
+    }
+    g_passing.erase(g_passing.begin() + long(i));
+    if (there)
+    {
+      game::ignoreWorld(p.driver, false);
+      game::driveWander(p.driver, p.car, std::max(11.f, p.was), game::drive::kNormal);
+    }
+  }
+}
+
 // Speeders who see your police car, and everyone coming up on a stop or your parked cruiser.
 void calmTraffic(double now)
 {
@@ -272,26 +358,75 @@ void calmTraffic(double now)
   if (!presence && !yield)
     return;
   const Vector3 here = game::pos(game::me());
-  for (const Vehicle& v : game::nearbyVehicles(55.f, 32))
+  const std::vector<Vehicle> all = game::nearbyVehicles(55.f, 32);
+  for (const Vehicle& v : all)
   {
     Ped driver;
-    if (!ambientCar(v, &driver) || yields(driver))
+    if (!ambientCar(v, &driver) || yields(driver) || passes(driver))
       continue;
     const float speed = game::speed(v);
     if (yield)
     {
-      bool coming = false;
+      // The nearest of them in their lane, and how far on the last one is.
+      float nearest = 1e9f, side = 0.f, last = 0.f;
+      Vehicle by;
       for (const Vehicle& o : obstacles)
       {
-        if (!game::exists(o) || o == v)
+        if (!game::exists(o) || o == v || std::fabs(game::pos(o).z - game::pos(v).z) > 4.f)
           continue;
         float along = 0, across = 0;
         seenFrom(v, game::pos(o), &along, &across);
-        coming = coming || (along > 0.f && along < 12.f + speed * 2.f && std::fabs(across) < 5.f);
+        if (along <= 0.f || std::fabs(across) > 5.f)
+          continue;
+        last = along < 45.f ? std::max(last, along) : last;
+        const bool inLane = std::fabs(across) <= 2.3f, was = nearest < 1e8f && std::fabs(side) <= 2.3f;
+        if ((inLane && !was) || (inLane == was && along < nearest))
+          nearest = along, side = across, by = o;
       }
-      if (coming)
+      using yieldrules::Past;
+      const int rounding = int(std::count_if(g_passing.begin(), g_passing.end(), [](const Passing& p) { return !p.straight; }));
+      Past what = yieldrules::past(nearest, side, speed, true);
+      if (what == Past::Round && (rounding >= 2 || speed > 12.f || !roomRound(v, last + yieldrules::kPassOn, all, obstacles)))
+        what = yieldrules::past(nearest, side, speed, false);
+      if (what == Past::Round)
       {
-        ease(driver, v, 4.5f, now + 3.0);
+        const Vector3 at = game::pos(v), f = game::offset(v, 0.f, 1.f, 0.f), l = game::offset(v, -1.f, 0.f, 0.f);
+        Passing p;
+        p.driver = driver, p.car = v, p.from = at, p.since = now, p.to = last + yieldrules::kPassOn;
+        p.fx = f.x - at.x, p.fy = f.y - at.y, p.lx = l.x - at.x, p.ly = l.y - at.y;
+        p.was = std::max(13.f, speed);
+        g_eased.erase(std::remove_if(g_eased.begin(), g_eased.end(), [&](const Eased& e) { return e.driver == driver; }), g_eased.end());
+        game::ignoreWorld(driver, true);
+        g_passing.push_back(p);
+        if (++g_passed <= 5 || g_passed % 25 == 0)
+          core::log("round the stop: %s goes by on the left, %.0f m before it (%d so far)", game::ref(v).c_str(), nearest, g_passed);
+        continue;
+      }
+      if (what == Past::Ease && game::exists(by) && g_passing.size() < 6)
+      {
+        const Vector3 o = game::pos(by), of = game::offset(by, 0.f, 1.f, 0.f), a = game::pos(v), vf = game::offset(v, 0.f, 1.f, 0.f);
+        const bool aligned = (of.x - o.x) * (vf.x - a.x) + (of.y - o.y) * (vf.y - a.y) > 0.9f;
+        if (yieldrules::beside(nearest, side, speed, aligned))
+        {
+          // Along the line the stopped car stands on, and that far to its side: a bend in the road doesn't matter then.
+          const Vector3 l = game::offset(by, -1.f, 0.f, 0.f);
+          Passing p;
+          p.driver = driver, p.car = v, p.from = o, p.since = now, p.straight = true;
+          p.to = last - nearest + yieldrules::kPassOn + 4.f; // (a new way from there: an exit they missed is missed)
+          p.fx = of.x - o.x, p.fy = of.y - o.y, p.lx = l.x - o.x, p.ly = l.y - o.y;
+          p.side = side > 0.f ? std::max(yieldrules::kBesideGap, side) : std::min(-yieldrules::kBesideGap, side);
+          p.was = std::max(13.f, speed);
+          g_eased.erase(std::remove_if(g_eased.begin(), g_eased.end(), [&](const Eased& e) { return e.driver == driver; }), g_eased.end());
+          game::ignoreWorld(driver, true);
+          g_passing.push_back(p);
+          if (++g_beside <= 5 || g_beside % 25 == 0)
+            core::log("beside the stop: %s is kept in its lane, %.0f m before it, %.1f m to the side (%d so far)", game::ref(v).c_str(), nearest, p.side, g_beside);
+          continue;
+        }
+      }
+      if (what != Past::No)
+      {
+        ease(driver, v, what == Past::Hold ? 0.f : 4.5f, now + 3.0);
         continue;
       }
     }
@@ -1036,6 +1171,7 @@ void tick(double now)
     s_fast = now + 0.2;
     carefulPullOver();
     makeWay(now);
+    passTick(now);
   }
   if (now < s_next)
     return;
@@ -1073,6 +1209,13 @@ void clear()
   for (const Yielding& y : g_yielding)
     driveOn(y);
   g_yielding.clear();
+  for (const Passing& p : g_passing)
+    if (ordinary(p.driver) && game::exists(p.car) && game::driverOf(p.car) == p.driver)
+    {
+      game::ignoreWorld(p.driver, false);
+      game::driveWander(p.driver, p.car, p.was, game::drive::kNormal);
+    }
+  g_passing.clear();
   g_stoodSince = 0;
   g_careful = Ped{};
   g_carefulSpeed = -1.f;

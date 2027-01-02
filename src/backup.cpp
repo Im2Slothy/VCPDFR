@@ -2648,7 +2648,7 @@ void busyOnScene(Unit& u, Member& m, double now, float d)
   // No "Police Guard" (797321EB, hitches the duty belt over and over) and no "Stand Inspect" (A1784D18, arms up
   // as if on a pull-up bar).
   constexpr uint32_t kNotebook = 0x34609DACu, kClipboard = 0xD5BA327Du, kTablet = 0x671519D0u,
-                     kPhone1 = 0x924F0761u, kPhone2 = 0x8EC5546Eu, kPhonePhoto = 0xF7356024u, kCamera = 0x7A36875Au,
+                     kPhone = 0xA98783F1u, kPhonePhoto = 0xF7356024u, kCamera = 0x7A36875Au,
                      kArms = 0x03F4C5C7u;
   // Only scenarios whose names say what they are (no unnamed "kneel"/"squat" ones: some are gym moves). Any that
   // still looks silly can be listed in vcpdfr.ini backup_idle_skip=HASH,HASH (the log names each one played).
@@ -2659,8 +2659,9 @@ void busyOnScene(Unit& u, Member& m, double now, float d)
     s_loaded = true;
     core::Ini ini;
     ini.load(core::iniPath());
-    // The game's scenarios are off unless asked for: some of them look like gym moves (pull-ups) on an officer,
-    // and which one does it couldn't be pinned down. Without them officers stand by, face what they're watching
+    // The game's scenarios are off unless asked for: two of them were pull-ups on an officer (924F0761 and 8EC5546E are
+    // the pull-up bar's, not a phone call: both gone since).
+    // Without them officers stand by, face what they're watching
     // and look around.
     s_scenarios = ini.geti("backup_idle_scenarios", 0) != 0;
     std::string list = ini.get("backup_idle_skip");
@@ -2805,7 +2806,7 @@ void busyOnScene(Unit& u, Member& m, double now, float d)
     return;
   }
   m.posted = false;
-  std::vector<uint32_t> jobs = {kArms, kArms, kNotebook, kNotebook, kPhone1, kPhone2, kPhonePhoto};
+  std::vector<uint32_t> jobs = {kArms, kArms, kNotebook, kNotebook, kPhone, kPhonePhoto};
   if (male)
     for (uint32_t j : {kClipboard, kTablet, kCamera})
       jobs.push_back(j);
@@ -5233,6 +5234,11 @@ float nearestUnit(Vector3 at)
         best = std::min(best, game::dist(game::pos(m.ped), at));
   }
   return best;
+}
+
+bool airAssigned()
+{
+  return airUnits() > 0;
 }
 
 bool requestAirSearch()

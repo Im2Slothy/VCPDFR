@@ -43,6 +43,8 @@ Vehicle g_truck, g_trailer, g_target;
 int g_blip = 0, g_targetBlip = 0;
 double g_deadline = 0, g_nextTask = 0, g_stageStart = 0, g_requestedAt = 0;
 Vector3 g_leaveFrom{};
+double g_inItSince = 0, g_askOutAt = 0; // you've been sitting in the car since; asked out of it again then
+Vector3 g_inItAt{};
 bool g_secured = false; // the car is on the deck (it goes with the truck)
 int g_leaveStalls = 0;
 double g_signalOff = 0; // when the signal it pulls out with goes off (0: it is off)
@@ -206,9 +208,16 @@ void hookUp()
             carHalf, off.y, off.z, g_pitch, game::attached(g_target) ? 1 : 0);
 }
 
+// The car of somebody you stopped or arrested.
+bool theirs(const Vehicle& v)
+{
+  return contacts::suspectsCar(v) || contacts::ownerOf(v).valid();
+}
+
+// (A suspect's car you sat in for a moment, to move or to look at it, is still theirs.)
 bool ownedByPlayer(const Vehicle& v)
 {
-  return v == game::myVehicle() || v == contacts::lastVehicle();
+  return v == game::myVehicle() || (v == contacts::lastVehicle() && !theirs(v));
 }
 
 // Empty vehicles (or ones whose driver is out of the picture) near the middle of the screen, within 30 m.
@@ -243,9 +252,11 @@ const char* keptFromTow(const Vehicle& v)
 {
   if (ownedByPlayer(v))
     return "That's your own vehicle.";
-  if (v == duty::patrolCar() || v == lightbar::car() || elights::lightBar(v) == 1 || game::sirenOn(v))
+  const bool suspects = theirs(v);
+  if (v == duty::patrolCar() || (!suspects && (v == lightbar::car() || elights::lightBar(v) == 1 || game::sirenOn(v))))
     return "That's a police vehicle. The tow truck won't take it.";
-  if (fleet::madeHere(v) || game::claimed(v) || v == g_truck || v == g_trailer)
+  // (A suspect's car may be one VCPDFR made for the call: theirs once they're arrested.)
+  if (((fleet::madeHere(v) || game::claimed(v)) && !suspects) || v == g_truck || v == g_trailer)
     return "That's a unit's vehicle. The tow truck won't take it.";
   if (game::attached(v))
     return "That vehicle is fixed to another. The tow truck won't take it.";
@@ -265,6 +276,14 @@ bool towable(const Vehicle& v)
 
 bool allowed(const Vehicle& v)
 {
+  // (Why a suspect's car is refused, once for each: the log tells what the menu can't.)
+  static Vehicle s_told;
+  if (v != s_told && game::exists(v) && theirs(v))
+    if (const char* why = keptFromTow(v))
+    {
+      s_told = v;
+      core::log("tow: a suspect's car %s is refused: %s", game::ref(v).c_str(), why);
+    }
   return towable(v);
 }
 
@@ -1585,6 +1604,7 @@ void request(const Vehicle& v)
   // What the deck can't carry stays (a bus, a lorry, a trailer): over 7.5 m.
   if (g_body != "hook" && g_trailerModels.empty() && 2.f * game::halfLength(v, 2.4f) > 7.5f)
     return core::notify("Dispatch: that vehicle is too long for the flatbed.");
+  contacts::towTook(v);
   g_target = v;
   g_swaps = 0;
   // Kept from here on: making the truck waits for its models, and the game could take the car away meanwhile. (Given
@@ -1725,6 +1745,14 @@ void tick(double now)
     release();
     return;
   }
+  // You sit in it while the truck is still coming (to look at something, to move it a little): that's no reason to send the
+  // truck away. Driving off with it is, and so is not getting out.
+  const bool inIt = game::exists(g_target) && game::myVehicle() == g_target;
+  if (!inIt)
+    g_inItSince = 0;
+  else if (g_inItSince == 0)
+    g_inItSince = now, g_inItAt = game::pos(g_target);
+  const bool tookIt = inIt && (g_stage != Stage::Driving || game::dist2d(game::pos(g_target), g_inItAt) > 15.f || now - g_inItSince > 90.0);
   // (Once it's leaving, the car is its business: the game may well delete it on the way.)
   // Somebody at the wheel again before it's loaded (the driver was let go and got back in): it isn't dragged off with them.
   bool driven = false;
@@ -1733,10 +1761,10 @@ void tick(double now)
     const Ped at = game::driverOf(g_target);
     driven = game::exists(at) && !game::dead(at) && !game::isPlayer(at) && !contacts::inCustody(at);
   }
-  if (g_stage != Stage::Leaving && (!game::exists(g_target) || game::myVehicle() == g_target || driven))
+  if (g_stage != Stage::Leaving && (!game::exists(g_target) || tookIt || driven))
   {
     core::notify(!game::exists(g_target)              ? "Tow cancelled: the vehicle is gone."
-                 : game::myVehicle() == g_target ? "Tow cancelled: you took the vehicle."
+                 : tookIt ? "Tow cancelled: you took the vehicle."
                                                  : "Tow cancelled: someone is at the wheel of the vehicle again.");
     core::log("tow: cancelled (%s)", !game::exists(g_target) ? "the car is gone" : driven ? "a driver is in the car again"
                                                                                          : "you took the car");
@@ -1858,6 +1886,17 @@ void tick(double now)
         break;
       }
       how = "out of time: it works from where it stands";
+    }
+    if (how && inIt)
+    {
+      // There, and you're still in the car: it waits for you to get out.
+      game::haltVehicle(g_truck, driver);
+      if (now >= g_askOutAt)
+      {
+        g_askOutAt = now + 15.0;
+        core::notify("Get out of the car, so the tow truck can take it.");
+      }
+      break;
     }
     if (how)
     {

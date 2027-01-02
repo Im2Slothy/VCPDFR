@@ -612,11 +612,12 @@ void request()
   radio::call("I need the fire department at my location.", [] { call(); });
 }
 
-void addRows(ui::Items& items)
+void addRows(ui::Items& items, bool header)
 {
   if (sent())
     return;
-  items.push_back(ui::section("Fire"));
+  if (header)
+    items.push_back(ui::section("Fire"));
   items.push_back(ui::action("Request the fire department", "A fire truck comes to the fire call, or to a fire near you.", [] {
     ui::close();
     request();

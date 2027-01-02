@@ -411,11 +411,31 @@ void respectTick(double now)
   if (!mine)
     return;
   std::vector<Hash> groups = {core::joaat("COP")};
+  std::vector<Hash> guards; // police who aren't in the police's own group: a prison's guards
+  constexpr uint64_t kFighting = 0x9959D871B7A60E03ull; // IS_PED_IN_COMBAT(ped, target), as scene.cpp
+  static std::vector<std::pair<Ped, double>> s_calmed;
   for (const Ped& p : game::nearbyPeds(70.f, 40))
   {
     const Hash g = PED::GET_PED_RELATIONSHIP_GROUP_HASH(p);
     if (g && g != mine && std::find(groups.begin(), groups.end(), g) == groups.end())
       groups.push_back(g);
+    if (!game::isCop(p) || game::isPlayer(p) || game::claimed(p))
+      continue;
+    if (g && g != mine && std::find(guards.begin(), guards.end(), g) == guards.end())
+      guards.push_back(g);
+    // One of them already after you (you drove into their yard before they knew you): called off.
+    if (neverWantedOnDuty && game::distTo(p) < 50.f && game::has(kFighting) && (vh::invoke<uint64_t>(kFighting, p, game::me()) & 0xFF))
+    {
+      auto it = std::find_if(s_calmed.begin(), s_calmed.end(), [&](const std::pair<Ped, double>& c) { return c.first == p; });
+      if (it == s_calmed.end())
+      {
+        if (s_calmed.size() > 40)
+          s_calmed.clear();
+        s_calmed.push_back({p, now});
+        core::log("relationship: an officer (%016llX, group %08X) was after you, %.0f m off: called off", (unsigned long long)game::model(p), g, game::distTo(p));
+      }
+      game::clearTasks(p, false);
+    }
   }
   // Only the police respect you (they leave a fellow officer alone). Everyone else stays neutral: a group that
   // respects you counts as friendly, and the game won't let you shoot or punch a friendly ped (respect for every
@@ -425,7 +445,7 @@ void respectTick(double now)
   for (Hash g : groups)
   {
     const std::pair<Hash, Hash> pair{g, mine};
-    if (g != cop)
+    if (g != cop && std::find(guards.begin(), guards.end(), g) == guards.end())
     {
       if (std::find(s_neutral.begin(), s_neutral.end(), pair) == s_neutral.end())
       {
@@ -676,6 +696,7 @@ void load()
   calloutMinutes = std::max(1, std::min(30, ini.geti("callout_minutes", 3)));
   showPrompts = ini.geti("show_prompts", 1) != 0;
   neverWantedOnDuty = ini.geti("never_wanted_on_duty", 1) != 0;
+  pursuit::oneButton = ini.geti("pursuit_one_button", 1) != 0;
   autoStart = ini.geti("auto_start", 1) != 0;
   givePatrolCar = ini.geti("patrol_car", 1) != 0;
   {
@@ -719,6 +740,7 @@ void save()
   ini.seti("callout_minutes", calloutMinutes);
   ini.seti("show_prompts", showPrompts ? 1 : 0);
   ini.seti("never_wanted_on_duty", neverWantedOnDuty ? 1 : 0);
+  ini.seti("pursuit_one_button", pursuit::oneButton ? 1 : 0);
   ini.seti("booking_range", int(g_bookingRange));
   ini.set("station_map_style", g_mapStyle);
   ini.seti("career_arrests", g_career.arrests);
@@ -1749,7 +1771,14 @@ void openClockIn()
               std::vector<std::string> agencyLabels;
               for (const std::string& n : names)
                 agencyLabels.push_back(shortName(n));
-              items.push_back(ui::choice("Agency", agencyLabels, &s_agency,
+              if (const std::string home = career::homeDepartment(); !home.empty() && shortName(home) == sname)
+              {
+                items.push_back(ui::link("Agency", "Your station in career mode. Press it to ask for a transfer, or to turn career mode off "
+                                         "and work anywhere.", [] { career::openMove({}); }));
+                items.back().value = [sname] { return sname; };
+              }
+              else
+                items.push_back(ui::choice("Agency", agencyLabels, &s_agency,
                                          "Who you work for this shift: any police department, sheriff's office or the "
                                          "Highway Patrol. Their uniform, their cars, their backup.",
                                          [](int) { s_uniform = 0; }));
